@@ -3,14 +3,11 @@ package vadiole.unicode.ui.common
 import android.graphics.Path
 import android.graphics.RectF
 import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.min
-import kotlin.math.sin
-import kotlin.math.sqrt
-import kotlin.math.tan
+import kotlin.math.pow
 
 /**
- * [Source](https://github.com/vadiole/squircle/blob/main/SquircleDrawable.kt)
+ * [Source](https://github.com/vadiole/squircle/blob/master/SquircleDrawable.kt)
  */
 fun Path.addSquircle(rect: RectF, radius: Float, smoothing: Float = 0.6f) {
     addSquircle(rect.left, rect.top, rect.right, rect.bottom, radius, radius, radius, radius, smoothing)
@@ -23,73 +20,69 @@ fun Path.addSquircle(rect: RectF, radii: FloatArray, smoothing: Float = 0.6f) {
 }
 
 private fun Path.addSquircle(
-    left: Float,
-    top: Float,
-    right: Float,
-    bottom: Float,
-    topLeft: Float,
-    topRight: Float,
-    bottomRight: Float,
-    bottomLeft: Float,
+    left: Float, top: Float, right: Float, bottom: Float,
+    topLeft: Float, topRight: Float, bottomRight: Float, bottomLeft: Float,
     smoothing: Float,
 ) {
     require(smoothing in 0f..1f) { "smoothing must be from 0 to 1" }
     val width = right - left
     val height = bottom - top
     if (width <= 0f || height <= 0f) return
-    val tl = topLeft.coerceAtLeast(0f)
-    val tr = topRight.coerceAtLeast(0f)
-    val br = bottomRight.coerceAtLeast(0f)
-    val bl = bottomLeft.coerceAtLeast(0f)
-    val scale = minOf(1f, fit(width, tl + tr), fit(height, tr + br), fit(width, br + bl), fit(height, bl + tl))
+    val tl = topLeft.coerceIn(0f, MAX_RADIUS)
+    val tr = topRight.coerceIn(0f, MAX_RADIUS)
+    val br = bottomRight.coerceIn(0f, MAX_RADIUS)
+    val bl = bottomLeft.coerceIn(0f, MAX_RADIUS)
+    val scale = minOf(minOf(1f, fit(width, tl + tr), fit(height, tr + br)), fit(width, br + bl), fit(height, bl + tl))
     val r0 = tl * scale
     val r1 = tr * scale
     val r2 = br * scale
     val r3 = bl * scale
-    corner(0, left, top, r0, min(share(height, r0, r3), share(width, r0, r1)), smoothing)
-    corner(1, right, top, r1, min(share(width, r1, r0), share(height, r1, r2)), smoothing)
-    corner(2, right, bottom, r2, min(share(height, r2, r1), share(width, r2, r3)), smoothing)
-    corner(3, left, bottom, r3, min(share(width, r3, r2), share(height, r3, r0)), smoothing)
+    corner(0, left, top, r0, share(height, r0, r3), share(width, r0, r1), smoothing)
+    corner(1, right, top, r1, share(width, r1, r0), share(height, r1, r2), smoothing)
+    corner(2, right, bottom, r2, share(height, r2, r1), share(width, r2, r3), smoothing)
+    corner(3, left, bottom, r3, share(width, r3, r2), share(height, r3, r0), smoothing)
     close()
 }
 
+private val MAX_RADIUS = 2f.pow(125)
 private val IN_X = floatArrayOf(0f, 1f, 0f, -1f)
 private val IN_Y = floatArrayOf(-1f, 0f, 1f, 0f)
 
-private fun Path.corner(index: Int, cornerX: Float, cornerY: Float, radius: Float, budget: Float, smoothing: Float) {
+private fun Path.corner(index: Int, cornerX: Float, cornerY: Float, radius: Float, startBudget: Float, endBudget: Float, smoothing: Float) {
     val ix = IN_X[index]
     val iy = IN_Y[index]
-    val r = min(radius, budget)
-    if (r <= 0f) {
-        if (index == 0) moveTo(cornerX, cornerY) else lineTo(cornerX, cornerY)
-        return
-    }
-    val s = min(smoothing, budget / r - 1f)
-    val p = (1f + s) * r
-    val angle = (PI / 4).toFloat() * s
-    val arc = sqrt(2f) * r * sin((PI / 4).toFloat() - angle)
-    val tangent = r * tan(angle / 2f)
-    val c = tangent * cos(angle)
-    val d = tangent * sin(angle)
-    val b = (p - arc - c - d) / 3f
-    val a = 2f * b
-    val startX = cornerX - p * ix
-    val startY = cornerY - p * iy
-    val endX = cornerX - p * iy
-    val endY = cornerY + p * ix
+    val r = minOf(radius, startBudget, endBudget)
+    if (r <= 0f) return if (index == 0) moveTo(cornerX, cornerY) else lineTo(cornerX, cornerY)
+    val s1 = min(smoothing, startBudget / r - 1f)
+    val s2 = min(smoothing, endBudget / r - 1f)
+    val t1 = tanEighthPi(s1)
+    val t2 = if (s2 == s1) t1 else tanEighthPi(s2)
+    val sin = 2f * t1 / (1f + t1 * t1)
+    val b1 = r * (s1 + t1)
+    val a1 = b1 * (2f / 3f)
+    val c = r * (s1 + sin)
+    val d = r * t1 * sin
+    val b2 = r * (s2 + t2)
+    val a2 = b2 * (2f / 3f)
+    val startX = cornerX - (r + r * s1) * ix
+    val startY = cornerY - (r + r * s1) * iy
+    val endX = cornerX - (r + r * s2) * iy
+    val endY = cornerY + (r + r * s2) * ix
     if (index == 0) moveTo(startX, startY) else lineTo(startX, startY)
-    if (s > 0f) {
-        cubicTo(startX + a * ix, startY + a * iy, startX + (a + b) * ix, startY + (a + b) * iy, startX + (a + b + c) * ix - d * iy, startY + (a + b + c) * iy + d * ix)
-    }
-    if (s < 1f) {
+    if (s1 > 0f) cubicTo(startX + a1 * ix, startY + a1 * iy, startX + b1 * ix, startY + b1 * iy, startX + c * ix - d * iy, startY + c * iy + d * ix)
+    if (s1 + s2 < 2f) {
         val centerX = cornerX - r * ix - r * iy
         val centerY = cornerY - r * iy + r * ix
-        val start = 180f + 90f * index + angle * (180f / PI.toFloat())
-        arcTo(centerX - r, centerY - r, centerX + r, centerY + r, start, 90f - 2f * angle * (180f / PI.toFloat()), false)
+        arcTo(centerX - r, centerY - r, centerX + r, centerY + r, 180f + 90f * index + 45f * s1, 90f - 45f * (s1 + s2), false)
     }
-    if (s > 0f) {
-        cubicTo(endX + (a + b) * iy, endY - (a + b) * ix, endX + a * iy, endY - a * ix, endX, endY)
-    }
+    if (s2 > 0f) cubicTo(endX + b2 * iy, endY - b2 * ix, endX + a2 * iy, endY - a2 * ix, endX, endY)
+}
+
+// faster tan(s * PI / 8): Taylor series up to x^9, https://en.wikipedia.org/wiki/Taylor_series#Trigonometric_functions
+private fun tanEighthPi(s: Float): Float {
+    val x = (PI / 8).toFloat() * s
+    val x2 = x * x
+    return x * (1f + x2 * (1f / 3f + x2 * (2f / 15f + x2 * (17f / 315f + x2 * (62f / 2835f)))))
 }
 
 private fun fit(side: Float, sum: Float) = if (sum > 0f) side / sum else 1f
