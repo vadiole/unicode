@@ -2,6 +2,8 @@ package vadiole.unicode.data.config
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
 
@@ -11,11 +13,15 @@ class RecentRepository(private val context: Context, private val userConfig: Use
         private const val PREFS_NAME = "recents"
         private const val KEY_RECENTS = "recents"
         private const val MAX_RECENTS = 200
+        private const val FLUSH_DELAY_MS = 2_000L
     }
 
     private var sharedPreferences: SharedPreferences? = null
     private var loaded = false
     private val recents: MutableList<Int> = mutableListOf()
+    private var dirty = false
+    private val handler = Handler(Looper.getMainLooper())
+    private val flushRunnable = Runnable { flush() }
 
     fun load() {
         if (loaded) return
@@ -40,6 +46,13 @@ class RecentRepository(private val context: Context, private val userConfig: Use
         if (recents.size > MAX_RECENTS) {
             recents.removeAt(recents.size - 1)
         }
+        dirty = true
+        handler.removeCallbacks(flushRunnable)
+        handler.postDelayed(flushRunnable, FLUSH_DELAY_MS)
+    }
+
+    fun flush() {
+        if (!dirty) return
         saveToDisk()
     }
 
@@ -56,6 +69,8 @@ class RecentRepository(private val context: Context, private val userConfig: Use
     }
 
     private fun saveToDisk() {
+        dirty = false
+        handler.removeCallbacks(flushRunnable)
         val raw = recents.joinToString(",")
         sharedPreferences?.edit()?.putString(KEY_RECENTS, raw)?.apply()
     }
