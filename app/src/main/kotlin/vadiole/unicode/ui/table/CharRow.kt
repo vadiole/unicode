@@ -360,14 +360,15 @@ class CharRow(
     @SuppressLint("MissingSuperCall")
     override fun draw(canvas: Canvas) {
         ripple.draw(canvas)
-        codePoints.forEachIndexed { index, codePoint ->
+        for (index in 0 until codePoints.size) {
+            val codePoint = codePoints[index]
             val charCoordX = charCoordsX[index]
             if (charRipples[index]) {
                 canvas.drawCircle(charCoordX, charPivotY, rippleRadius, ripplePaint)
             }
             val scale = inkScales[index]
             val bitmap = sprites
-            if (spriteTextSize > 0f && isSprite[index] && bitmap != null && drawSprite(canvas, index, bitmap)) return@forEachIndexed
+            if (spriteTextSize > 0f && isSprite[index] && bitmap != null && drawSprite(canvas, index, bitmap)) continue
             if (scale > 1f) {
                 val save = canvas.save()
                 canvas.scale(scale, scale, inkPivotsX[index], inkPivotsY[index])
@@ -380,7 +381,8 @@ class CharRow(
     }
 
     private fun loadInk() {
-        codePoints.forEachIndexed { index, codePoint ->
+        for (index in 0 until codePoints.size) {
+            val codePoint = codePoints[index]
             if (abbreviations.containsKey(codePoint)) {
                 inkBoxes.fill(0f, index * 4, index * 4 + 4)
             } else {
