@@ -9,7 +9,6 @@ import java.io.File
 import vadiole.unicode.data.UnicodeStorage
 import vadiole.unicode.data.config.RecentRepository
 import vadiole.unicode.data.config.UserConfig
-import vadiole.unicode.ui.keyboard.UnicodeKeyboardService
 import vadiole.unicode.ui.table.TableController
 
 @SuppressLint("StaticFieldLeak")
@@ -28,7 +27,7 @@ class UnicodeApp : Application() {
         }
         if (userConfig.crashReportDisabled) {
             Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-                if (UnicodeKeyboardService.isShown) {
+                if (UncaughtExceptionHandler.isKeyboardCrash()) {
                     android.os.Process.killProcess(android.os.Process.myPid())
                 } else {
                     defaultHandler?.uncaughtException(thread, error)

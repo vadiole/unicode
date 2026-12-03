@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.core.os.ConfigurationCompat
 import vadiole.unicode.ui.SendCrashActivity
+import vadiole.unicode.ui.UnicodeActivity
 import vadiole.unicode.ui.keyboard.UnicodeKeyboardService
 import java.io.File
 import java.lang.Thread.UncaughtExceptionHandler
@@ -27,7 +28,7 @@ class UncaughtExceptionHandler(private val context: Context) : UncaughtException
     }
 
     private fun handleException(e: Throwable) {
-        val isKeyboard = UnicodeKeyboardService.isShown
+        val isKeyboard = isKeyboardCrash()
         val outputText = e.stackTraceToString() + "\n\n\n" + getDebugInfo(isKeyboard)
         val stackTraceFile = File(stackTraceDir, if (isKeyboard) KEYBOARD_TRACE else APP_TRACE).apply {
             createNewFile()
@@ -48,6 +49,8 @@ class UncaughtExceptionHandler(private val context: Context) : UncaughtException
     companion object {
         private const val APP_TRACE = "stacktrace.log"
         private const val KEYBOARD_TRACE = "keyboard.log"
+
+        fun isKeyboardCrash() = UnicodeKeyboardService.isAlive && !UnicodeActivity.isForeground
 
         fun reportKeyboardCrash(context: Context, reportsDisabled: Boolean) {
             val pending = File(context.cacheDir, "stacktrace/$KEYBOARD_TRACE")

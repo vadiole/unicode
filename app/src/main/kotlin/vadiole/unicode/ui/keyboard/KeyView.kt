@@ -19,6 +19,7 @@ import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.rippleDrawable
+import vadiole.unicode.ui.common.sp
 
 class KeyView(
     context: Context,
@@ -33,7 +34,7 @@ class KeyView(
     private val icon: Drawable? = icon?.mutate()?.apply { setTint(context.getColor(R.color.windowTextPrimary)) }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
-        textSize = TEXT_SECONDARY.dp(context)
+        textSize = TEXT_SECONDARY.sp(context)
         color = context.getColor(R.color.windowTextSecondary)
     }
     private val maskRect = RectF()
@@ -105,11 +106,17 @@ class KeyView(
             MotionEvent.ACTION_UP -> {
                 val fire = isPressed && !repeats && !isHeld
                 release()
-                if (fire) onPress()
+                if (fire) performClick()
             }
 
             MotionEvent.ACTION_CANCEL -> release()
         }
+        return true
+    }
+
+    override fun performClick(): Boolean {
+        super.performClick()
+        onPress()
         return true
     }
 

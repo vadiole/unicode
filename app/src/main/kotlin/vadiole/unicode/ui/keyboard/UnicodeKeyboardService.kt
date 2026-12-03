@@ -14,18 +14,28 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import androidx.core.view.WindowCompat
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp
 import vadiole.unicode.data.CodePoint
+import vadiole.unicode.ui.common.isDarkMode
 import vadiole.unicode.ui.table.TableController
 
 class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private var keyboardView: KeyboardView? = null
     private var isPrivateField = false
 
+    override fun onCreate() {
+        isAlive = true
+        super.onCreate()
+    }
+
     override fun onCreateInputView(): View {
-        @Suppress("DEPRECATION")
-        window.window?.navigationBarColor = getColor(R.color.layer0)
+        window.window?.let { window ->
+            @Suppress("DEPRECATION")
+            window.navigationBarColor = getColor(R.color.layer0)
+            WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars = !resources.configuration.isDarkMode
+        }
         val controller = TableController(UnicodeApp.unicodeStorage, UnicodeApp.userConfig)
         return KeyboardView(this, UnicodeApp.unicodeStorage, UnicodeApp.userConfig, controller, this).also { keyboardView = it }
     }
@@ -34,17 +44,11 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         super.onStartInputView(info, restarting)
         val isIncognito = Build.VERSION.SDK_INT >= 26 && info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
         isPrivateField = isIncognito || isPassword(info.inputType)
-        isShown = true
         if (!restarting) keyboardView?.show(UnicodeApp.recentRepository.getRecents())
     }
 
-    override fun onFinishInputView(finishingInput: Boolean) {
-        isShown = false
-        super.onFinishInputView(finishingInput)
-    }
-
     override fun onDestroy() {
-        isShown = false
+        isAlive = false
         keyboardView = null
         super.onDestroy()
     }
@@ -52,6 +56,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     override fun onEvaluateFullscreenMode() = false
 
     override fun onChar(codePoint: CodePoint) {
+        if (codePoint.value == 0) return
         currentInputConnection?.commitText(codePoint.char, 1)
         if (!isPrivateField) UnicodeApp.recentRepository.record(codePoint)
     }
@@ -63,7 +68,15 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     override fun onDelete() = sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
 
     override fun onEnter() {
-        if (!sendDefaultEditorAction(true)) sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
+        val options = currentInputEditorInfo?.imeOptions ?: 0
+        val action = options and EditorInfo.IME_MASK_ACTION
+        val isNewline = options and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0 ||
+            action == EditorInfo.IME_ACTION_NONE || action == EditorInfo.IME_ACTION_UNSPECIFIED
+        if (isNewline) {
+            sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
+        } else {
+            currentInputConnection?.performEditorAction(action)
+        }
     }
 
     override fun onPreviousKeyboard() {
@@ -95,7 +108,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
     companion object {
         @Volatile
-        var isShown = false
+        var isAlive = false
             private set
 
         fun openSetup(context: Context) {

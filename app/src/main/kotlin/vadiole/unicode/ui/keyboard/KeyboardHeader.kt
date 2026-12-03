@@ -2,7 +2,9 @@ package vadiole.unicode.ui.keyboard
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.drawable.ColorDrawable
 import android.text.TextPaint
 import android.text.TextUtils
 import android.view.View
@@ -13,6 +15,7 @@ import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.TEXT_TITLE
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontSemibold
+import vadiole.unicode.ui.common.rippleDrawable
 import vadiole.unicode.ui.common.sp
 
 class KeyboardHeader(context: Context) : View(context) {
@@ -46,6 +49,18 @@ class KeyboardHeader(context: Context) : View(context) {
     private var code = ""
     private var name = ""
     private var isPeeking = false
+    private val chevronSize = 24.dp(context)
+    private val chevron = context.getDrawable(R.drawable.ic_chevron_down)!!.mutate().apply {
+        setTint(context.getColor(R.color.windowTextSecondary))
+    }
+    private var titleWidth = 0f
+
+    var isOpen = false
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
 
     var title: String = ""
         set(value) {
@@ -53,6 +68,11 @@ class KeyboardHeader(context: Context) : View(context) {
             field = value
             fit()
         }
+
+    init {
+        background = context.rippleDrawable(mask = ColorDrawable(Color.WHITE))
+        contentDescription = context.getString(R.string.table_choose_block)
+    }
 
     fun peek(char: CharObj) {
         glyph = char.char
@@ -73,7 +93,8 @@ class KeyboardHeader(context: Context) : View(context) {
     private fun fit() {
         val content = width - sidePadding * 2
         if (content > 0f) {
-            fittedTitle = TextUtils.ellipsize(title, titlePaint, content, TextUtils.TruncateAt.END)
+            fittedTitle = TextUtils.ellipsize(title, titlePaint, content - chevronSize, TextUtils.TruncateAt.END)
+            titleWidth = titlePaint.measureText(fittedTitle, 0, fittedTitle.length)
             val nameWidth = content - glyphWidth - gap * 2 - codePaint.measureText(code)
             fittedName = TextUtils.ellipsize(name, namePaint, maxOf(0f, nameWidth), TextUtils.TruncateAt.END)
         }
@@ -83,6 +104,13 @@ class KeyboardHeader(context: Context) : View(context) {
     override fun onDraw(canvas: Canvas) {
         if (!isPeeking) {
             canvas.drawText(fittedTitle, 0, fittedTitle.length, sidePadding, baseline(titlePaint), titlePaint)
+            val left = (sidePadding + titleWidth).toInt()
+            val top = (height - chevronSize) / 2
+            chevron.setBounds(left, top, left + chevronSize, top + chevronSize)
+            val save = canvas.save()
+            if (isOpen) canvas.rotate(180f, left + chevronSize / 2f, height / 2f)
+            chevron.draw(canvas)
+            canvas.restoreToCount(save)
             return
         }
         canvas.drawText(glyph, sidePadding + glyphWidth / 2f, baseline(glyphPaint), glyphPaint)

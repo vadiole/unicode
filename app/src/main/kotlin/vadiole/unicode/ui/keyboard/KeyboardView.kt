@@ -1,10 +1,12 @@
 package vadiole.unicode.ui.keyboard
 
 import android.content.Context
+import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -19,11 +21,13 @@ import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.UnicodeStorage
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.CollectionView
+import vadiole.unicode.ui.common.DotsLoader
 import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.isLandscape
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
-import vadiole.unicode.ui.common.maxContentWidth
+import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.table.CharRow
 import vadiole.unicode.ui.table.TableAdapter
 import vadiole.unicode.ui.table.TableController
@@ -35,13 +39,14 @@ class KeyboardView(
     private val userConfig: UserConfig,
     private val tableController: TableController,
     private val delegate: Delegate,
-) : LinearLayout(context), CoroutineScope {
+) : FrameLayout(context), CoroutineScope {
     override val coroutineContext = SupervisorJob() + Dispatchers.Main.immediate
 
-    private val isLandscape = resources.configuration.isLandscape
-    private val spanCount = if (isLandscape) 16 else 8
-    private val visibleRows = if (isLandscape) 2 else 4
+    private val maxWidth = MAX_WIDTH.dp(context)
+    private val spanCount = (minOf(resources.displayMetrics.widthPixels, maxWidth) / MIN_CELL.dp(context)).coerceIn(MIN_SPAN, MAX_SPAN)
+    private val visibleRows = if (resources.configuration.isLandscape) 2 else 4
     private var recents = CodePointArray(0)
+    private var recentRowChars = emptyArray<CodePointArray>()
     private var recentRows = 0
     private var characterScale = 1f
     private var enlargeSmallChars = false
@@ -78,12 +83,17 @@ class KeyboardView(
             row.characterScale = characterScale
             row.enlargeSmallChars = enlargeSmallChars
             if (position < recentRows) {
-                val from = position * spanCount
-                val to = minOf(recents.size, from + spanCount)
-                row.bind(CodePointArray(recents.storage.copyOfRange(from, to)), tableController.abbreviations)
-            } else {
-                row.bind(tableController.getChars(position - recentRows, spanCount), tableController.abbreviations)
+                row.bind(recentRowChars[position], tableController.abbreviations)
+                return
             }
+            val tableRow = position - recentRows
+            val chars = tableController.getChars(tableRow, spanCount)
+            val count = tableController.totalChars - tableRow * spanCount
+            row.bind(if (count < spanCount) CodePointArray(chars.storage.copyOf(count)) else chars, tableController.abbreviations)
+        }
+
+        override fun onViewRecycled(holder: CollectionView.Cell) {
+            (holder.itemView as CharRow).releaseSprites()
         }
     }
 
@@ -92,7 +102,33 @@ class KeyboardView(
         override fun onScrollProgressChanged(progress: Float) = updateTitle()
     }
 
-    private val header = KeyboardHeader(context)
+    private val header = KeyboardHeader(context).apply {
+        setOnClickListener { setBlocksOpen(!isBlocksOpen) }
+    }
+    private val blocksView = KeyboardBlocksView(context) { block ->
+        tableView.stopScroll()
+        val row = if (block.id == KeyboardBlocksView.RECENTS_ID) 0 else recentRows + tableController.getPosition(block) / spanCount
+        tableView.scrollToPositionTop(row)
+        setBlocksOpen(false)
+        updateTitle()
+    }.apply {
+        visibility = INVISIBLE
+        alpha = 0f
+    }
+    private val content = object : FrameLayout(context) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val rowHeight = (MeasureSpec.getSize(widthMeasureSpec) - tableView.paddingLeft - tableView.paddingRight) / spanCount
+            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(rowHeight * visibleRows, MeasureSpec.EXACTLY))
+        }
+    }
+    private val column = object : LinearLayout(context) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val width = minOf(MeasureSpec.getSize(widthMeasureSpec), maxWidth)
+            super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), heightMeasureSpec)
+        }
+    }
+    private val loader = DotsLoader(context)
+    private var isBlocksOpen = false
     private val recentsTitle = context.getString(R.string.search_recents)
     private var peekJob: Job? = null
     private var isTouching = false
@@ -100,7 +136,7 @@ class KeyboardView(
     private val tableView = TableView(context, adapter, spanCount, tableDelegate)
 
     private val keys = LinearLayout(context).apply {
-        orientation = HORIZONTAL
+        orientation = LinearLayout.HORIZONTAL
         val gap = 6.dp(context)
         val keyHeight = 46.dp(context)
         val squareWidth = 52.dp(context)
@@ -131,15 +167,20 @@ class KeyboardView(
     }
 
     init {
-        orientation = VERTICAL
         setBackgroundColor(context.getColor(R.color.layer0))
         tableView.setPadding(8.dp(context), 0, 8.dp(context), 0)
-        addView(header, linearParams(matchParent, 44.dp(context)))
-        addView(tableView, linearParams(matchParent, 0))
-        addView(keys, linearParams(matchParent, LayoutParams.WRAP_CONTENT))
+        column.orientation = LinearLayout.VERTICAL
+        column.addView(header, linearParams(matchParent, 44.dp(context)))
+        content.addView(tableView, frameParams(matchParent, matchParent))
+        content.addView(blocksView, frameParams(matchParent, matchParent))
+        column.addView(content, linearParams(matchParent, wrapContent))
+        column.addView(keys, linearParams(matchParent, wrapContent))
+        addView(column, frameParams(matchParent, wrapContent, gravity = Gravity.CENTER_HORIZONTAL))
         if (!tableController.loadCache()) {
+            content.addView(loader, frameParams(wrapContent, wrapContent, gravity = Gravity.CENTER))
             launch {
                 tableController.loadChars()
+                content.removeView(loader)
                 adapter.notifyDataSetChanged()
                 tableController.loadBlocks()
                 updateTitle()
@@ -151,17 +192,51 @@ class KeyboardView(
         val shown = minOf(recents.size, spanCount * MAX_RECENT_ROWS)
         this.recents = CodePointArray(recents.storage.copyOf(shown))
         recentRows = (shown + spanCount - 1) / spanCount
+        recentRowChars = Array(recentRows) { row ->
+            CodePointArray(recents.storage.copyOfRange(row * spanCount, minOf(shown, (row + 1) * spanCount)))
+        }
         characterScale = userConfig.tableCharacterScale
         enlargeSmallChars = userConfig.enlargeSmallChars
         adapter.notifyDataSetChanged()
         tableView.scrollToPositionTop(0)
+        setBlocksOpen(false, animate = false)
         header.title = if (recentRows > 0) recentsTitle else tableController.getBlock(0)?.name.orEmpty()
     }
 
     private fun updateTitle() {
+        header.title = if (tableView.firstVisibleRow < recentRows) recentsTitle else currentBlock()?.name ?: return
+    }
+
+    private fun currentBlock(): Block? {
         val row = tableView.firstVisibleRow
-        if (row < 0) return
-        header.title = if (row < recentRows) recentsTitle else adapter.getBlock(row * spanCount)?.name ?: return
+        if (row < recentRows) return null
+        val first = (row - recentRows) * spanCount
+        return tableController.getBlock(first + spanCount - 1) ?: tableController.getBlock(first)
+    }
+
+    private fun setBlocksOpen(open: Boolean, animate: Boolean = true) {
+        if (open == isBlocksOpen) return
+        if (open) {
+            val blockList = tableController.blockList
+            if (blockList.blocks.isEmpty()) return
+            tableView.stopScroll()
+            blocksView.show(blockList, recents, recentsTitle, currentBlock(), content.height)
+        }
+        isBlocksOpen = open
+        header.isOpen = open
+        val shown = if (open) blocksView else tableView
+        val hidden = if (open) tableView else blocksView
+        shown.animate().cancel()
+        hidden.animate().cancel()
+        shown.visibility = VISIBLE
+        if (animate) {
+            shown.animate().alpha(1f).setDuration(FADE_DURATION).withEndAction(null).start()
+            hidden.animate().alpha(0f).setDuration(FADE_DURATION).withEndAction { hidden.visibility = INVISIBLE }.start()
+        } else {
+            shown.alpha = 1f
+            hidden.alpha = 0f
+            hidden.visibility = INVISIBLE
+        }
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -174,20 +249,6 @@ class KeyboardView(
             }
         }
         return super.dispatchTouchEvent(event)
-    }
-
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val width = MeasureSpec.getSize(widthMeasureSpec)
-        val side = maxOf(0, (width - maxContentWidth(context)) / 2)
-        if (paddingLeft != side) setPadding(side, 0, side, 0)
-        val rowHeight = (width - side * 2 - tableView.paddingLeft - tableView.paddingRight) / spanCount
-        val tableHeight = rowHeight * visibleRows + tableView.paddingTop
-        val params = tableView.layoutParams
-        if (params.height != tableHeight) {
-            params.height = tableHeight
-            tableView.layoutParams = params
-        }
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
     override fun onDetachedFromWindow() {
@@ -206,5 +267,10 @@ class KeyboardView(
 
     private companion object {
         const val MAX_RECENT_ROWS = 2
+        const val FADE_DURATION = 120L
+        const val MAX_WIDTH = 800
+        const val MIN_CELL = 45
+        const val MIN_SPAN = 8
+        const val MAX_SPAN = 16
     }
 }

@@ -142,11 +142,13 @@ class UnicodeActivity : Activity() {
     override fun onResume() {
         super.onResume()
         isResumed = true
+        isForeground = true
     }
 
     override fun onPause() {
         super.onPause()
         isResumed = false
+        isForeground = false
     }
 
     override fun onStop() {
@@ -159,5 +161,11 @@ class UnicodeActivity : Activity() {
         super.onDestroy()
         navigationViewNullable = null
         coroutineScope.cancel()
+    }
+
+    companion object {
+        @Volatile
+        var isForeground = false
+            private set
     }
 }
