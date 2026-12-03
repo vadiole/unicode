@@ -150,7 +150,7 @@ class TableScreen(
     private var isShowingRecents = false
     private val areRecentsDisplayed: Boolean
         get() = isShowingRecents && searchController.recentResult.isNotEmpty()
-    private val onMoreResults: () -> Unit = { updateSearchResults() }
+    private val onMoreResults: (Int) -> Unit = { updateSearchResults() }
     private val searchAdapter = object : CollectionView.Adapter() {
         private val headerCount: Int
             get() = if (searchAtTop && areRecentsDisplayed) 1 else 0
@@ -760,8 +760,7 @@ class TableScreen(
         noResultsView.visibility = GONE
         isShowingRecents = true
         topBar.setSearchShown(!searchAtTop)
-        searchController.recentResult = emptyArray()
-        searchController.cancel()
+        searchController.reset()
         updateSearchResults()
         searchResultView.scrollToPosition(0)
         delegate.onSearchShown()

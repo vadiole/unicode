@@ -72,14 +72,14 @@
     <string name="keyboard_space_description">Διάστημα</string>
     <string name="keyboard_delete">Διαγραφή</string>
     <string name="keyboard_enter">Enter</string>
-    <string name="keyboard_clear">Απαλοιφή</string>
+    <string name="keyboard_clear">Απαλοιφή αναζήτησης</string>
     <string name="keyboard_setup_enable">Ενεργοποίηση στις ρυθμίσεις Android</string>
     <string name="keyboard_setup_switch">Αλλαγή πληκτρολογίου</string>
     <string name="keyboard_setup_try">Δοκιμάστε εδώ</string>
     <string name="keyboard_setup_on">Ενεργό</string>
     <string name="keyboard_setup_note">Το Android προειδοποιεί ότι κάθε πληκτρολόγιο μπορεί να συλλέγει ό,τι πληκτρολογείτε. Το Unicode δεν μπορεί να χρησιμοποιήσει το διαδίκτυο, οπότε ό,τι πληκτρολογείτε μένει στο τηλέφωνό σας.</string>
     <string name="keyboard_setup_return">Για να επιστρέψετε στο συνηθισμένο σας πληκτρολόγιο, πατήστε το πλήκτρο πληκτρολογίου στην κάτω σειρά.</string>
-    <string name="keyboard_search_empty">Πληκτρολογήστε όνομα ή κωδικό</string>
+    <string name="keyboard_search_empty">Αναζήτηση με όνομα ή κωδικό</string>
     <string name="keyboard_action_search">Αναζήτηση</string>
     <string name="keyboard_action_send">Αποστολή</string>
     <string name="keyboard_action_go">Μετάβαση</string>

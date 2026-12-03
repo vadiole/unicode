@@ -72,14 +72,14 @@
     <string name="keyboard_space_description">Espaço</string>
     <string name="keyboard_delete">Apagar</string>
     <string name="keyboard_enter">Enter</string>
-    <string name="keyboard_clear">Limpar</string>
+    <string name="keyboard_clear">Limpar pesquisa</string>
     <string name="keyboard_setup_enable">Ativar nas definições do Android</string>
     <string name="keyboard_setup_switch">Mudar de teclado</string>
     <string name="keyboard_setup_try">Experimente aqui</string>
     <string name="keyboard_setup_on">Ativado</string>
     <string name="keyboard_setup_note">O Android avisa que qualquer teclado pode recolher o que escreve. O Unicode não pode usar a internet, por isso o que escreve fica no seu telemóvel.</string>
     <string name="keyboard_setup_return">Para voltar ao seu teclado habitual, toque na tecla do teclado na fila de baixo.</string>
-    <string name="keyboard_search_empty">Escreva um nome ou um código</string>
+    <string name="keyboard_search_empty">Pesquise por nome ou código</string>
     <string name="keyboard_action_search">Pesquisar</string>
     <string name="keyboard_action_send">Enviar</string>
     <string name="keyboard_action_go">Ir</string>

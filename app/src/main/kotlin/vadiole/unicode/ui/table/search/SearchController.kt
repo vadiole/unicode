@@ -17,6 +17,7 @@ class SearchController(
     private val session = search.session()
     private var results = SearchResults.EMPTY
     var recentResult: Array<SearchResult> = emptyArray()
+        private set
     val queryTokens: Array<String>
         get() = results.tokens
     val resultCount: Int
@@ -44,12 +45,13 @@ class SearchController(
         }
     }
 
-    fun loadMore(position: Int, onResults: () -> Unit) {
+    fun loadMore(position: Int, onResults: (appendedFrom: Int) -> Unit) {
         if (isLoadingMore || results.codePoints.size == results.total || position < results.codePoints.size - LOAD_MORE_DISTANCE) return
         isLoadingMore = true
         search.search(session, results.query, 0) {
+            val previous = results
             show(it)
-            onResults()
+            onResults(if (extends(previous, it)) previous.codePoints.size else -1)
         }
     }
 
@@ -58,8 +60,18 @@ class SearchController(
         isLoadingMore = false
     }
 
+    fun reset() {
+        cancel()
+        recentResult = emptyArray()
+        results = SearchResults.EMPTY
+        matches = arrayOfNulls(0)
+    }
+
+    private fun extends(previous: SearchResults, next: SearchResults) =
+        next.search === previous.search && next.query == previous.query && next.codePoints.size >= previous.codePoints.size
+
     private fun show(next: SearchResults) {
-        val known = if (next.search === results.search && next.query == results.query) minOf(matches.size, next.codePoints.size) else 0
+        val known = if (extends(results, next)) matches.size else 0
         matches = matches.copyOf(known).copyOf(next.codePoints.size)
         results = next
     }

@@ -72,14 +72,14 @@
     <string name="keyboard_space_description">スペース</string>
     <string name="keyboard_delete">削除</string>
     <string name="keyboard_enter">Enter</string>
-    <string name="keyboard_clear">消去</string>
+    <string name="keyboard_clear">検索をクリア</string>
     <string name="keyboard_setup_enable">Android の設定でオンにする</string>
     <string name="keyboard_setup_switch">キーボードを切り替える</string>
     <string name="keyboard_setup_try">ここで試す</string>
     <string name="keyboard_setup_on">オン</string>
     <string name="keyboard_setup_note">Android は、どのキーボードも入力内容を収集できると警告します。Unicode はインターネットを使用できないため、入力した内容はスマートフォンの外に出ません。</string>
     <string name="keyboard_setup_return">いつものキーボードに戻るには、最下段のキーボードキーをタップします。</string>
-    <string name="keyboard_search_empty">名前またはコードを入力</string>
+    <string name="keyboard_search_empty">名前またはコードで検索</string>
     <string name="keyboard_action_search">検索</string>
     <string name="keyboard_action_send">送信</string>
     <string name="keyboard_action_go">移動</string>

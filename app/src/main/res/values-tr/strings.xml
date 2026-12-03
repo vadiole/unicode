@@ -72,14 +72,14 @@
     <string name="keyboard_space_description">Boşluk</string>
     <string name="keyboard_delete">Sil</string>
     <string name="keyboard_enter">Enter</string>
-    <string name="keyboard_clear">Temizle</string>
+    <string name="keyboard_clear">Aramayı temizle</string>
     <string name="keyboard_setup_enable">Android ayarlarında aç</string>
     <string name="keyboard_setup_switch">Klavyeyi değiştir</string>
     <string name="keyboard_setup_try">Burada deneyin</string>
     <string name="keyboard_setup_on">Açık</string>
     <string name="keyboard_setup_note">Android, her klavyenin yazdıklarınızı toplayabileceği konusunda uyarır. Unicode interneti kullanamaz, bu yüzden yazdıklarınız telefonunuzda kalır.</string>
     <string name="keyboard_setup_return">Her zamanki klavyenize dönmek için alt sıradaki klavye tuşuna dokunun.</string>
-    <string name="keyboard_search_empty">Bir ad veya kod yazın</string>
+    <string name="keyboard_search_empty">Ada veya koda göre ara</string>
     <string name="keyboard_action_search">Ara</string>
     <string name="keyboard_action_send">Gönder</string>
     <string name="keyboard_action_go">Git</string>

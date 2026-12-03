@@ -72,14 +72,14 @@
     <string name="keyboard_space_description">Mellanslag</string>
     <string name="keyboard_delete">Radera</string>
     <string name="keyboard_enter">Retur</string>
-    <string name="keyboard_clear">Rensa</string>
+    <string name="keyboard_clear">Rensa sökning</string>
     <string name="keyboard_setup_enable">Aktivera i Android-inställningarna</string>
     <string name="keyboard_setup_switch">Byt tangentbord</string>
     <string name="keyboard_setup_try">Prova här</string>
     <string name="keyboard_setup_on">På</string>
     <string name="keyboard_setup_note">Android varnar för att alla tangentbord kan samla in det du skriver. Unicode kan inte använda internet, så det du skriver stannar på din telefon.</string>
     <string name="keyboard_setup_return">Tryck på tangentbordstangenten på nedersta raden för att gå tillbaka till ditt vanliga tangentbord.</string>
-    <string name="keyboard_search_empty">Skriv ett namn eller en kod</string>
+    <string name="keyboard_search_empty">Sök på namn eller kod</string>
     <string name="keyboard_action_search">Sök</string>
     <string name="keyboard_action_send">Skicka</string>
     <string name="keyboard_action_go">Gå</string>

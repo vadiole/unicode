@@ -3,13 +3,19 @@ package vadiole.unicode.ui.keyboard
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.os.Build
+import android.os.Bundle
 import android.view.View
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.EditText
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.sp
 
-class KeyboardQueryView(context: Context) : View(context) {
+class KeyboardQueryView(context: Context, private val onTextSet: (String) -> Unit) : View(context) {
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = TEXT_BODY.sp(context)
         color = context.getColor(R.color.windowTextPrimary)
@@ -40,13 +46,16 @@ class KeyboardQueryView(context: Context) : View(context) {
         }
     }
 
+    private val accessibility = context.getSystemService(AccessibilityManager::class.java)
+
     var query: String = ""
         set(value) {
             if (field == value) return
+            val before = field
             field = value
             textWidth = textPaint.measureText(value)
-            contentDescription = value.ifEmpty { hint }
             restartBlink()
+            sendTextChanged(before, value)
         }
 
     var isActive = false
@@ -57,7 +66,46 @@ class KeyboardQueryView(context: Context) : View(context) {
         }
 
     init {
-        contentDescription = hint
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
+    }
+
+    override fun getAccessibilityClassName(): CharSequence = EditText::class.java.name
+
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        info.isEditable = true
+        info.text = query.ifEmpty { hint }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            info.hintText = hint
+            info.isShowingHintText = query.isEmpty()
+        }
+        info.setTextSelection(query.length, query.length)
+        info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_TEXT)
+    }
+
+    override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
+        if (action != AccessibilityNodeInfo.ACTION_SET_TEXT) return super.performAccessibilityAction(action, arguments)
+        onTextSet(arguments?.getCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE)?.toString().orEmpty())
+        return true
+    }
+
+    private fun sendTextChanged(before: String, after: String) {
+        if (!accessibility.isEnabled || !isShown) return
+        val prefix = before.commonPrefixWith(after).length
+        val suffix = minOf(before.length, after.length).minus(prefix).let { room ->
+            var length = 0
+            while (length < room && before[before.length - 1 - length] == after[after.length - 1 - length]) length++
+            length
+        }
+        @Suppress("DEPRECATION")
+        val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED)
+        onInitializeAccessibilityEvent(event)
+        event.text.add(after)
+        event.beforeText = before
+        event.fromIndex = prefix
+        event.removedCount = before.length - prefix - suffix
+        event.addedCount = after.length - prefix - suffix
+        parent?.requestSendAccessibilityEvent(this, event)
     }
 
     private fun restartBlink() {

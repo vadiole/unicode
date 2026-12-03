@@ -72,14 +72,14 @@
     <string name="keyboard_space_description">Spacja</string>
     <string name="keyboard_delete">Usuń</string>
     <string name="keyboard_enter">Enter</string>
-    <string name="keyboard_clear">Wyczyść</string>
+    <string name="keyboard_clear">Wyczyść wyszukiwanie</string>
     <string name="keyboard_setup_enable">Włącz w ustawieniach Androida</string>
     <string name="keyboard_setup_switch">Zmień klawiaturę</string>
     <string name="keyboard_setup_try">Wypróbuj tutaj</string>
     <string name="keyboard_setup_on">Włączona</string>
     <string name="keyboard_setup_note">Android ostrzega, że każda klawiatura może zbierać wpisywany tekst. Unicode nie może korzystać z internetu, więc to, co piszesz, zostaje na telefonie.</string>
     <string name="keyboard_setup_return">Aby wrócić do zwykłej klawiatury, dotknij klawisza z ikoną klawiatury w dolnym rzędzie.</string>
-    <string name="keyboard_search_empty">Wpisz nazwę lub kod</string>
+    <string name="keyboard_search_empty">Szukaj po nazwie lub kodzie</string>
     <string name="keyboard_action_search">Szukaj</string>
     <string name="keyboard_action_send">Wyślij</string>
     <string name="keyboard_action_go">Przejdź</string>

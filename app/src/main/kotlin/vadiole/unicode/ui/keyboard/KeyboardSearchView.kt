@@ -1,16 +1,21 @@
 package vadiole.unicode.ui.keyboard
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Rect
+import android.graphics.drawable.InsetDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -20,6 +25,7 @@ import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.SearchResult
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.DotsLoader
+import vadiole.unicode.ui.common.FloatingSurfaceDrawable
 import vadiole.unicode.ui.common.IconButton
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_BODY
@@ -30,13 +36,13 @@ import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.frameParams
-import vadiole.unicode.ui.common.isLandscape
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.sp
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.table.TableController
 import vadiole.unicode.ui.table.search.SearchController
+import vadiole.unicode.ui.table.search.SearchHeaderCell
 import vadiole.unicode.ui.table.search.SearchHighlighter
 import vadiole.unicode.ui.table.search.SearchResultCell
 
@@ -48,7 +54,6 @@ class KeyboardSearchView(
     private val preview: KeyPreview,
     private val delegate: Delegate,
 ) : LinearLayout(context) {
-    private val isLandscape = resources.configuration.isLandscape
     private val matchHighlighter = SearchHighlighter(context.getColor(R.color.searchMatchHighlight))
     private var query = ""
     private var searchJob: Job? = null
@@ -62,7 +67,12 @@ class KeyboardSearchView(
     private var shownCount = -1
     private var shownFirst: CodePoint? = null
     private val resultsShift = RESULTS_SHIFT.dp(context).toFloat()
-    private val onMoreResults: () -> Unit = { adapter.notifyDataSetChanged() }
+    private val onMoreResults: (Int) -> Unit = { from ->
+        val added = searchController.resultCount - from
+        if (from < 0 || isShowingRecents) adapter.notifyDataSetChanged() else if (added > 0) adapter.notifyItemRangeInserted(from, added)
+    }
+    private val showsFallback: Boolean
+        get() = !isShowingRecents && searchController.resultCount == 0 && searchController.recentResult.isNotEmpty()
 
     private val cellDelegate = object : SearchResultCell.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
@@ -74,18 +84,27 @@ class KeyboardSearchView(
     }
 
     private val adapter = object : CollectionView.Adapter() {
-        override fun getItemCount(): Int = if (isShowingRecents) searchController.recentResult.size else searchController.resultCount
+        override fun getItemCount(): Int = when {
+            isShowingRecents -> searchController.recentResult.size
+            showsFallback -> 1 + searchController.recentResult.size
+            else -> searchController.resultCount
+        }
+
+        override fun getItemViewType(position: Int): Int = if (position == 0 && showsFallback) VIEW_TYPE_MESSAGE else VIEW_TYPE_RESULT
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
+            if (viewType == VIEW_TYPE_MESSAGE) return CollectionView.Cell(SearchHeaderCell(context).apply { text = noResults })
             val cell = SearchResultCell(context, cellDelegate, singleLine = true)
             cell.isLongClickable = false
             return CollectionView.Cell(cell)
         }
 
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
+            if (holder.itemViewType == VIEW_TYPE_MESSAGE) return
             val view = holder.itemView as SearchResultCell
-            if (isShowingRecents) {
-                view.bind(searchController.recentResult[position], tableController.abbreviations, null)
+            if (isShowingRecents || showsFallback) {
+                val index = if (isShowingRecents) position else position - 1
+                view.bind(searchController.recentResult[index], tableController.abbreviations, null)
             } else {
                 val result = searchController.result(position)
                 view.bind(result, tableController.abbreviations, searchController.queryTokens)
@@ -96,7 +115,7 @@ class KeyboardSearchView(
     }
 
     private val roll = KeyRoll()
-    private val queryView = KeyboardQueryView(context)
+    private val queryView = KeyboardQueryView(context) { text -> setQuery(text.take(MAX_QUERY)) }
     private val clearButton = IconButton(
         context,
         icon = context.getDrawable(R.drawable.ic_close)!!,
@@ -124,6 +143,9 @@ class KeyboardSearchView(
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
         visibility = GONE
     }
+    private val statusView = View(context).apply { accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE }
+    private val clearStatus = Runnable { statusView.contentDescription = null }
+    private val accessibility = context.getSystemService(AccessibilityManager::class.java)
     private val loader = DotsLoader(context).apply { visibility = GONE }
     private var isLoaderPending = false
     private val showLoader = Runnable {
@@ -136,28 +158,47 @@ class KeyboardSearchView(
     private val emptyHint = context.getString(R.string.keyboard_search_empty)
     private val noResults = context.getString(R.string.search_no_results)
 
+    private val fieldHeight = FIELD_HEIGHT.dp(context)
+    private val rowHeight = maxOf(RESULT_HEIGHT.dp(context), RESULT_PADDING.dp(context) + ((TEXT_SECONDARY + TEXT_CAPTION).sp(context) * LINE_HEIGHT).toInt())
+    private val sizing = KeyboardSearchSizing.fit(
+        budget = (resources.configuration.screenHeightDp * HEIGHT_SHARE).toInt().dp(context),
+        fixed = fieldHeight + LETTERS_PADDING.dp(context) + BOTTOM_ROW_HEIGHT.dp(context),
+        rowHeight = rowHeight,
+        keyRows = ROWS.size,
+        keyHeight = KEY_HEIGHT.dp(context),
+        minKeyHeight = MIN_KEY_HEIGHT.dp(context),
+    )
+
     init {
         orientation = VERTICAL
+        ViewCompat.setAccessibilityPaneTitle(this, context.getString(R.string.search_title))
+        val fieldInset = FIELD_INSET.dp(context)
         val field = LinearLayout(context).apply {
             orientation = HORIZONTAL
-            addView(queryView, linearParams(0, matchParent, weight = 1f))
-            addView(clearButton, linearParams(wrapContent, matchParent, marginRight = 4.dp(context)))
+            background = InsetDrawable(FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.pill()), fieldInset, fieldInset / 2, fieldInset, fieldInset / 2)
+            addView(queryView, linearParams(0, matchParent, weight = 1f, marginLeft = fieldInset))
+            addView(clearButton, linearParams(wrapContent, matchParent, marginRight = fieldInset))
         }
-        addView(field, linearParams(matchParent, 44.dp(context)))
+        addView(field, linearParams(matchParent, fieldHeight))
         val results = FrameLayout(context).apply {
             addView(resultsView, frameParams(matchParent, matchParent))
             addView(messageView, frameParams(matchParent, matchParent))
+            addView(statusView, frameParams(1, 1))
             addView(loader, frameParams(wrapContent, wrapContent, gravity = Gravity.CENTER))
         }
-        val textHeight = (TEXT_SECONDARY + TEXT_CAPTION).sp(context) * LINE_HEIGHT
-        val rowHeight = maxOf(RESULT_HEIGHT.dp(context), RESULT_PADDING.dp(context) + textHeight.toInt())
-        addView(results, linearParams(matchParent, rowHeight * if (isLandscape) 1 else 2))
+        addView(results, linearParams(matchParent, rowHeight * sizing.resultRows))
         addLetters()
         addBottomRow()
     }
 
+    private fun fitLabel(size: Float, keyHeight: Int): Float {
+        val px = size.sp(context)
+        val max = keyHeight * MAX_LABEL_SHARE
+        return if (px <= max) size else size * max / px
+    }
+
     private fun addLetters() {
-        val keyHeight = (if (isLandscape) 34 else 42).dp(context)
+        val keyHeight = sizing.keyHeight
         val inset = 3.dp(context)
         val edge = 4.dp(context)
         val letters = LinearLayout(context).apply { orientation = VERTICAL }
@@ -181,7 +222,7 @@ class KeyboardSearchView(
                     context,
                     label = char.toString(),
                     cornerRadius = 9f,
-                    labelSize = if (isDigit) TEXT_BODY else TEXT_TITLE,
+                    labelSize = fitLabel(if (isDigit) TEXT_BODY else TEXT_TITLE, keyHeight),
                     labelColor = if (isDigit) R.color.windowTextSecondary else R.color.windowTextPrimary,
                     flat = isDigit,
                     insets = Rect(if (isStart) inset + edge else inset, top, if (isEnd) inset + edge else inset, inset),
@@ -245,6 +286,7 @@ class KeyboardSearchView(
     override fun dispatchTouchEvent(event: MotionEvent): Boolean =
         (isInteractive || event.actionMasked == MotionEvent.ACTION_CANCEL) && super.dispatchTouchEvent(event)
 
+    @SuppressLint("AccessibilityFocus")
     fun open() {
         animatesResults = false
         shownCount = -1
@@ -254,19 +296,23 @@ class KeyboardSearchView(
         applyResults(1f)
         queryView.isActive = true
         setQuery("", force = true)
+        if (accessibility.isTouchExplorationEnabled) {
+            queryView.post { queryView.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
+        }
     }
 
     fun close() {
         queryView.isActive = false
         searchJob?.cancel()
-        searchController.cancel()
+        searchController.reset()
         query = ""
         queryView.query = ""
         clearButton.visibility = INVISIBLE
         isShowingRecents = true
-        searchController.recentResult = emptyArray()
         adapter.notifyDataSetChanged()
         messageView.visibility = GONE
+        removeCallbacks(clearStatus)
+        statusView.contentDescription = null
         hideLoader()
     }
 
@@ -279,6 +325,7 @@ class KeyboardSearchView(
 
     override fun onDetachedFromWindow() {
         removeCallbacks(showLoader)
+        removeCallbacks(clearStatus)
         super.onDetachedFromWindow()
     }
 
@@ -326,9 +373,9 @@ class KeyboardSearchView(
         adapter.notifyDataSetChanged()
         val count = adapter.itemCount
         val first = when {
-            count == 0 -> null
-            isShowingRecents -> searchController.recentResult[0].codePoint
-            else -> searchController.result(0).codePoint
+            isShowingRecents -> searchController.recentResult.firstOrNull()?.codePoint
+            searchController.resultCount > 0 -> searchController.result(0).codePoint
+            else -> null
         }
         val changed = count != shownCount || first != shownFirst || loader.visibility == VISIBLE
         shownCount = count
@@ -336,7 +383,14 @@ class KeyboardSearchView(
         hideLoader()
         messageView.text = if (isShowingRecents) emptyHint else noResults
         messageView.visibility = if (count == 0) VISIBLE else GONE
+        if (changed && showsFallback) announce(noResults)
         if (changed) settleResults()
+    }
+
+    private fun announce(text: String) {
+        removeCallbacks(clearStatus)
+        statusView.contentDescription = text
+        postDelayed(clearStatus, STATUS_HOLD)
     }
 
     private fun settleResults() {
@@ -374,6 +428,17 @@ class KeyboardSearchView(
     }
 
     private companion object {
+        const val VIEW_TYPE_RESULT = 0
+        const val VIEW_TYPE_MESSAGE = 1
+        const val HEIGHT_SHARE = 0.5f
+        const val FIELD_HEIGHT = 48
+        const val FIELD_INSET = 8
+        const val LETTERS_PADDING = 4
+        const val KEY_HEIGHT = 42
+        const val MIN_KEY_HEIGHT = 34
+        const val MAX_LABEL_SHARE = 0.45f
+        const val BOTTOM_ROW_HEIGHT = 60
+        const val STATUS_HOLD = 5000L
         const val RESULT_HEIGHT = 48
         const val RESULT_PADDING = 14
         const val LINE_HEIGHT = 1.25f
