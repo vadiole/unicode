@@ -1,8 +1,15 @@
 package vadiole.unicode.ui.keyboard
 
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.inputmethodservice.InputMethodService
 import android.os.Build
+import android.provider.Settings
 import android.text.InputType
+import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -89,5 +96,18 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         @Volatile
         var isShown = false
             private set
+
+        fun openSetup(context: Context) {
+            context.packageManager.setComponentEnabledSetting(
+                ComponentName(context, UnicodeKeyboardService::class.java),
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                PackageManager.DONT_KILL_APP,
+            )
+            try {
+                context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
+            } catch (e: ActivityNotFoundException) {
+                Log.e("Keyboard", "No input method settings", e)
+            }
+        }
     }
 }

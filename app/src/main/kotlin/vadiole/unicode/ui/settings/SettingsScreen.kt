@@ -26,6 +26,7 @@ import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.common.onClick
+import vadiole.unicode.ui.keyboard.UnicodeKeyboardService
 
 class SettingsScreen(
     context: Context,
@@ -130,6 +131,12 @@ class SettingsScreen(
                 clearRecentsCell.isEnabled = checked
             },
             clearRecentsCell,
+        )))
+        add(SettingsGroup(context, listOf(
+            ActionCell(context, context.getString(R.string.settings_keyboard)).apply {
+                setChevron()
+                onClick = { UnicodeKeyboardService.openSetup(context) }
+            },
         )))
         add(SettingsGroup(context, listOf(
             ToggleCell(context, context.getString(R.string.settings_crash_reports), !userConfig.crashReportDisabled) { checked ->
