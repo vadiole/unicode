@@ -283,6 +283,9 @@ class KeyboardView(
         enterKey.contentDescription = description
     }
 
+    val hasBackTarget: Boolean
+        get() = isSearchOpen || isBlocksOpen
+
     fun handleBack(): Boolean {
         when {
             isSearchOpen -> setSearchOpen(false)
@@ -317,6 +320,7 @@ class KeyboardView(
             blocksView.show(blockList, recentIcons(), recentsTitle, currentBlock(), content.height)
         }
         isBlocksOpen = open
+        delegate.onBackTargetChanged()
         blocksView.isInteractive = open
         blocksView.visibility = VISIBLE
         tableView.visibility = VISIBLE
@@ -361,6 +365,7 @@ class KeyboardView(
             searchView = it
         }
         isSearchOpen = open
+        delegate.onBackTargetChanged()
         if (open) tableGroup.cancelTouches()
         view.isInteractive = open
         if (open) {
@@ -477,6 +482,7 @@ class KeyboardView(
         fun onEnter()
         fun onPreviousKeyboard()
         fun onKeyboardPicker()
+        fun onBackTargetChanged()
     }
 
     private companion object {

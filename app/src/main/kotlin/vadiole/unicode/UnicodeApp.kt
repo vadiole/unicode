@@ -17,6 +17,7 @@ import vadiole.unicode.ui.table.TableController
 class UnicodeApp : Application() {
 
     override fun onCreate() {
+        isStarting = true
         super.onCreate()
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler(
@@ -30,23 +31,33 @@ class UnicodeApp : Application() {
             recentRepositoryInternal = RecentRepository(this, userConfig)
             Handler(Looper.getMainLooper()).postDelayed({ recentRepository.load() }, 1000)
         }
+        isStarting = false
     }
 
     private val activityCallbacks = object : ActivityLifecycleCallbacks {
-        override fun onActivityStarted(activity: Activity) {
-            startedActivities++
-        }
+        override fun onActivityPreCreated(activity: Activity, savedInstanceState: Bundle?) = enter(activity)
+        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = enter(activity)
+        override fun onActivityPreStarted(activity: Activity) = enter(activity)
+        override fun onActivityStarted(activity: Activity) = enter(activity)
 
         override fun onActivityStopped(activity: Activity) {
-            startedActivities--
+            if (Build.VERSION.SDK_INT < 29) leave(activity)
             recentRepositoryInternal?.flush()
         }
 
-        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+        override fun onActivityPostStopped(activity: Activity) = leave(activity)
+        override fun onActivityDestroyed(activity: Activity) = leave(activity)
         override fun onActivityResumed(activity: Activity) = Unit
         override fun onActivityPaused(activity: Activity) = Unit
         override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
-        override fun onActivityDestroyed(activity: Activity) = Unit
+    }
+
+    private fun enter(activity: Activity) {
+        if (visibleActivities.add(activity)) visibleCount = visibleActivities.size
+    }
+
+    private fun leave(activity: Activity) {
+        if (visibleActivities.remove(activity)) visibleCount = visibleActivities.size
     }
 
     private fun processName(): String = if (Build.VERSION.SDK_INT >= 28) {
@@ -56,10 +67,15 @@ class UnicodeApp : Application() {
     }
 
     companion object {
+        private val visibleActivities = HashSet<Activity>()
+
         @Volatile
-        private var startedActivities = 0
-        val isActivityStarted: Boolean
-            get() = startedActivities > 0
+        private var visibleCount = 0
+
+        @Volatile
+        private var isStarting = false
+        val isAppVisible: Boolean
+            get() = isStarting || visibleCount > 0
 
         private var unicodeStorageInternal: UnicodeStorage? = null
         val unicodeStorage: UnicodeStorage

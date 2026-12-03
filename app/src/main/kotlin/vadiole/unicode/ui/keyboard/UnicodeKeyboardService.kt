@@ -17,10 +17,11 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.updatePadding
-import vadiole.unicode.FRESH_CRASH_MS
 import vadiole.unicode.R
 import vadiole.unicode.UncaughtExceptionHandler
 import vadiole.unicode.UnicodeApp
@@ -37,6 +38,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private var needsShow = false
     private var fallbackShownAt = 0L
     private var isBackConsumed = false
+    private var backCallback: Any? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -45,6 +47,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
     override fun onCreateInputView(): View {
         keyboardView = null
+        setShowing(true)
         fallbackShownAt = 0L
         window.window?.let { window ->
             WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -83,7 +86,8 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        if (fallbackShownAt > 0 && SystemClock.elapsedRealtime() - fallbackShownAt > FRESH_CRASH_MS) setInputView(onCreateInputView())
+        isShowing = true
+        if (fallbackShownAt > 0 && SystemClock.elapsedRealtime() - fallbackShownAt > UncaughtExceptionHandler.FRESH_CRASH_MS) setInputView(onCreateInputView())
         val isIncognito = Build.VERSION.SDK_INT >= 26 && info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
         isPrivateField = isIncognito || isPassword(info.inputType)
         val view = keyboardView ?: return
@@ -92,21 +96,25 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             view.show(UnicodeApp.recentRepository.getRecents())
         }
         view.setEnterAction(enterDescription(info))
+        updateBackCallback()
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
+        setShowing(false)
         UnicodeApp.recentRepository.flush()
     }
 
     override fun onWindowHidden() {
         super.onWindowHidden()
+        setShowing(false)
         UnicodeApp.recentRepository.flush()
     }
 
     override fun onDestroy() {
         isAlive = false
         keyboardView = null
+        setShowing(false)
         UnicodeApp.recentRepository.flush()
         super.onDestroy()
     }
@@ -136,9 +144,29 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         return super.onKeyUp(keyCode, event)
     }
 
+    override fun onBackTargetChanged() = updateBackCallback()
+
+    private fun setShowing(showing: Boolean) {
+        isShowing = showing
+        updateBackCallback()
+    }
+
+    // API 35+: a predictive-back client swaps the IME's compat back callback for its hide animation, so onKeyDown may not see back
+    // https://cs.android.com/android/platform/superproject/main/+/main:frameworks/base/core/java/android/window/ImeOnBackInvokedDispatcher.java
+    private fun updateBackCallback() {
+        if (Build.VERSION.SDK_INT < 33) return
+        val dispatcher = window.onBackInvokedDispatcher
+        val callback = backCallback as OnBackInvokedCallback? ?: OnBackInvokedCallback { keyboardView?.handleBack() }.also { backCallback = it }
+        if (isShowing && keyboardView?.hasBackTarget == true) {
+            dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
+        } else {
+            dispatcher.unregisterOnBackInvokedCallback(callback)
+        }
+    }
+
     override fun onChar(codePoint: CodePoint) {
         if (codePoint.value == 0) return
-        if (isLineBreak(codePoint.value)) {
+        if (codePoint.value == 0x0A || codePoint.value == 0x0D) {
             onEnter()
             return
         }
@@ -161,7 +189,11 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             return
         }
         val before = connection.getTextBeforeCursor(2, 0)
-        val length = if (before == null) 0 else lastCodePointLength(before)
+        val length = when {
+            before.isNullOrEmpty() -> 0
+            before.length == 2 && before[0].isHighSurrogate() && before[1].isLowSurrogate() -> 2
+            else -> 1
+        }
         when {
             length == 0 -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
             Build.VERSION.SDK_INT >= 24 -> connection.deleteSurroundingTextInCodePoints(1, 0)
@@ -171,7 +203,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
     override fun onEnter() {
         val info = currentInputEditorInfo
-        val action = info?.let { enterAction(it.imeOptions, it.actionId, !it.actionLabel.isNullOrEmpty()) }
+        val action = info?.let { enterAction(it) }
         if (action == null) {
             sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
         } else {
@@ -180,7 +212,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     }
 
     private fun enterDescription(info: EditorInfo): CharSequence {
-        val action = enterAction(info.imeOptions, info.actionId, !info.actionLabel.isNullOrEmpty())
+        val action = enterAction(info)
         if (action != null && !info.actionLabel.isNullOrEmpty()) return info.actionLabel
         return getString(
             when (action) {
@@ -193,6 +225,13 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
                 else -> R.string.keyboard_enter
             },
         )
+    }
+
+    private fun enterAction(info: EditorInfo): Int? {
+        if (info.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) return null
+        if (!info.actionLabel.isNullOrEmpty() && info.actionId != EditorInfo.IME_ACTION_UNSPECIFIED) return info.actionId
+        val action = info.imeOptions and EditorInfo.IME_MASK_ACTION
+        return if (action == EditorInfo.IME_ACTION_NONE || action == EditorInfo.IME_ACTION_UNSPECIFIED) null else action
     }
 
     override fun onPreviousKeyboard() {
@@ -248,6 +287,10 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     companion object {
         @Volatile
         var isAlive = false
+            private set
+
+        @Volatile
+        var isShowing = false
             private set
 
         fun enable(context: Context) {

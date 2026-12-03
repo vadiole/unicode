@@ -15,15 +15,21 @@ class UncaughtExceptionHandler(
 ) : UncaughtExceptionHandler {
 
     override fun uncaughtException(t: Thread, e: Throwable) {
-        val kind = classifyCrash(UnicodeKeyboardService.isAlive, UnicodeApp.isActivityStarted)
+        val kind = when {
+            UnicodeApp.isAppVisible -> CrashKind.App
+            UnicodeKeyboardService.isAlive -> CrashKind.Keyboard
+            else -> CrashKind.Background
+        }
         val report = reportsEnabled()
+        if (kind == CrashKind.Keyboard || UnicodeKeyboardService.isShowing) {
+            runCatching {
+                stackTraceDir(context).mkdirs()
+                File(stackTraceDir(context), KEYBOARD_MARKER).writeText(System.currentTimeMillis().toString())
+            }
+        }
         when (kind) {
             CrashKind.Keyboard -> {
-                runCatching {
-                    stackTraceDir(context).mkdirs()
-                    File(stackTraceDir(context), KEYBOARD_MARKER).writeText(System.currentTimeMillis().toString())
-                    if (report) writeTrace(PENDING_TRACE, e, kind)
-                }
+                if (report) runCatching { writeTrace(PENDING_TRACE, e, kind) }
                 android.os.Process.killProcess(android.os.Process.myPid())
             }
 
@@ -57,6 +63,7 @@ class UncaughtExceptionHandler(
         private const val APP_TRACE = "stacktrace.log"
         private const val PENDING_TRACE = "pending.log"
         private const val KEYBOARD_MARKER = "keyboard.crash"
+        const val FRESH_CRASH_MS = 60_000L
 
         private fun stackTraceDir(context: Context) = File(context.cacheDir, "stacktrace")
 
@@ -65,7 +72,8 @@ class UncaughtExceptionHandler(
             if (!marker.exists()) return false
             val crashedAt = runCatching { marker.readText().trim().toLong() }.getOrDefault(0L)
             marker.delete()
-            return isFreshCrash(crashedAt, System.currentTimeMillis())
+            val age = System.currentTimeMillis() - crashedAt
+            return crashedAt > 0 && age in 0 until FRESH_CRASH_MS
         }
 
         fun reportPendingCrash(context: Context, reportsDisabled: Boolean) {
@@ -93,4 +101,6 @@ class UncaughtExceptionHandler(
                 "| Locales: ${ConfigurationCompat.getLocales(context.resources.configuration).toLanguageTags()}\n" +
                 "+------------------------------------------------------------+"
     }
+
+    private enum class CrashKind { App, Keyboard, Background }
 }
