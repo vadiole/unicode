@@ -28,7 +28,6 @@ class CharRow(
     private val delegate: Delegate,
 ) : View(context) {
     private var codePoints: CodePointArray = CodePointArray(0)
-    private var abbreviations: Map<CodePoint, String> = emptyMap()
     private val charPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         isSubpixelText = true
@@ -85,6 +84,8 @@ class CharRow(
     private val spriteSource = Rect()
     private val spriteTarget = RectF()
     private val isSprite = BooleanArray(count)
+    private val labels = arrayOfNulls<String>(count)
+    private val isAbbreviation = BooleanArray(count)
     private val spriteInk = IntArray(count * 4)
     private var hasEmojiCandidates = false
     private var spriteGeneration = 0
@@ -122,7 +123,12 @@ class CharRow(
 
     fun bind(codePoints: CodePointArray, abbreviations: Map<CodePoint, String>) {
         this.codePoints = codePoints
-        this.abbreviations = abbreviations
+        for (i in codePoints.storage.indices) {
+            val codePoint = CodePoint(codePoints.storage[i])
+            val abbreviation = abbreviations[codePoint]
+            isAbbreviation[i] = abbreviation != null
+            labels[i] = abbreviation ?: codePoint.char
+        }
         if (enlargeSmallChars) loadInk()
         updateInkTransforms()
         hasEmojiCandidates = false
@@ -145,7 +151,7 @@ class CharRow(
         val chars = arrayOfNulls<String>(count)
         val storage = codePoints.storage
         for (index in storage.indices) {
-            if (isSprite[index]) chars[index] = CodePoint(storage[index]).char
+            if (isSprite[index]) chars[index] = labels[index]
         }
         sharpener.render(chars, textSize) { strip, ink ->
             if (generation == spriteGeneration) {
@@ -187,7 +193,7 @@ class CharRow(
         for (index in storage.indices) {
             isSprite[index] = false
             val codePoint = CodePoint(storage[index])
-            if (!EmojiGlyphs.mayBeColored(codePoint.value) || abbreviations.containsKey(codePoint)) continue
+            if (!EmojiGlyphs.mayBeColored(codePoint.value) || isAbbreviation[index]) continue
             val target = strip ?: obtainSprites(EmojiGlyphs.cellSize(textSize)).also {
                 EmojiGlyphs.painter.begin(it, textSize)
                 strip = it
@@ -360,8 +366,7 @@ class CharRow(
     @SuppressLint("MissingSuperCall")
     override fun draw(canvas: Canvas) {
         ripple.draw(canvas)
-        for (index in 0 until codePoints.size) {
-            val codePoint = codePoints[index]
+        for (index in 0 until codePoints.storage.size) {
             val charCoordX = charCoordsX[index]
             if (charRipples[index]) {
                 canvas.drawCircle(charCoordX, charPivotY, rippleRadius, ripplePaint)
@@ -372,21 +377,20 @@ class CharRow(
             if (scale > 1f) {
                 val save = canvas.save()
                 canvas.scale(scale, scale, inkPivotsX[index], inkPivotsY[index])
-                drawChar(canvas, codePoint, charCoordX, charCoordY)
+                drawChar(canvas, index, charCoordX, charCoordY)
                 canvas.restoreToCount(save)
             } else {
-                drawChar(canvas, codePoint, charCoordX, charCoordY)
+                drawChar(canvas, index, charCoordX, charCoordY)
             }
         }
     }
 
     private fun loadInk() {
         for (index in 0 until codePoints.size) {
-            val codePoint = codePoints[index]
-            if (abbreviations.containsKey(codePoint)) {
+            if (isAbbreviation[index]) {
                 inkBoxes.fill(0f, index * 4, index * 4 + 4)
             } else {
-                GlyphInk.load(codePoint, inkBoxes, index * 4)
+                GlyphInk.load(codePoints[index], inkBoxes, index * 4)
             }
         }
     }
@@ -428,12 +432,11 @@ class CharRow(
         return if (space > 0f) start + (end - start) * before / space else (start + end) / 2f
     }
 
-    private fun drawChar(canvas: Canvas, codePoint: CodePoint, charCoordX: Float, charCoordY: Float) {
-        val abbreviation = abbreviations[codePoint]
-        if (abbreviation != null) {
-            canvas.drawText(abbreviation, charCoordX, abbreviationCoordY, abbreviationPaint)
+    private fun drawChar(canvas: Canvas, index: Int, charCoordX: Float, charCoordY: Float) {
+        if (isAbbreviation[index]) {
+            canvas.drawText(labels[index]!!, charCoordX, abbreviationCoordY, abbreviationPaint)
         } else {
-            canvas.drawText(codePoint.char, charCoordX, charCoordY, charPaint)
+            canvas.drawText(labels[index]!!, charCoordX, charCoordY, charPaint)
         }
     }
 
