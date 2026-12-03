@@ -14,6 +14,7 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.accessibility.AccessibilityNodeProvider
 import kotlin.math.floor
 import vadiole.unicode.R
 import vadiole.unicode.data.CodePoint
@@ -26,6 +27,7 @@ class CharRow(
     context: Context,
     private val count: Int,
     private val delegate: Delegate,
+    private val typing: Boolean = false,
 ) : View(context) {
     private var codePoints: CodePointArray = CodePointArray(0)
     private val charPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -40,7 +42,7 @@ class CharRow(
         override fun run() {
             val index = actionDownIndex
             if (index >= 0) {
-                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                if (typing) parent?.requestDisallowInterceptTouchEvent(true) else performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 delegate.onPressEnd(this@CharRow, committed = false)
                 val codePoint = codePoints[index]
                 delegate.onLongClick(codePoint)
@@ -57,6 +59,11 @@ class CharRow(
         override fun run() = clearHighlight()
     }
     private val longClickDuration: Long = ViewConfiguration.getLongPressTimeout().toLong()
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+    private var downX = 0f
+    private var downY = 0f
+    private var activePointer = MotionEvent.INVALID_POINTER_ID
+    private var accessibility: CharRowAccessibility? = null
     private val ripplePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val baseCharSize = 18f.dp(context)
     val charSize: Float
@@ -150,6 +157,7 @@ class CharRow(
         charRipples.fill(false)
         clearRipple()
         invalidate()
+        accessibility?.onContentChanged()
     }
 
     fun sharpenEmoji(textSize: Float, sharpener: EmojiSharpener, onDone: Runnable) {
@@ -260,33 +268,43 @@ class CharRow(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        val index = floor(event.x / width * count).toInt()
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                val index = indexAt(event.x)
                 if (index !in codePoints.indices) return false
-                startRipple(index, event.x, event.y)
-                postDelayed(longClickRunnable, longClickDuration)
-                isPressShown = false
-                postDelayed(pressRunnable, tapTimeout)
+                activePointer = event.getPointerId(0)
+                beginPress(index, event.x, event.y)
             }
 
-            MotionEvent.ACTION_UP -> {
-                val committed = actionDownIndex >= 0 && actionDownIndex == index
-                if (committed && !isPressShown) showPress()
-                delegate.onPressEnd(this, committed)
-                if (actionDownIndex >= 0) {
-                    if (actionDownIndex == index) {
-                        val codePoint = codePoints[index]
-                        val scale = inkScales[index]
-                        val centerX = inkPivotsX[index] + (charCoordsX[index] - inkPivotsX[index]) * scale
-                        val centerY = inkPivotsY[index] + (charPivotY - inkPivotsY[index]) * scale
-                        delegate.onClick(codePoint, this, centerX, centerY, charSize * scale)
-                    }
-                    releaseClick(actionDownIndex)
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                if (!typing) return true
+                if (actionDownIndex >= 0) commit()
+                val pointer = event.actionIndex
+                val x = event.getX(pointer)
+                val index = indexAt(x)
+                if (index in codePoints.indices) {
+                    activePointer = event.getPointerId(pointer)
+                    beginPress(index, x, event.getY(pointer))
+                } else {
+                    activePointer = MotionEvent.INVALID_POINTER_ID
                 }
             }
 
+            MotionEvent.ACTION_POINTER_UP -> {
+                if (typing && event.getPointerId(event.actionIndex) == activePointer) {
+                    if (actionDownIndex >= 0) commit()
+                    activePointer = MotionEvent.INVALID_POINTER_ID
+                }
+            }
+
+            MotionEvent.ACTION_UP -> {
+                val isActive = !typing || event.getPointerId(0) == activePointer
+                activePointer = MotionEvent.INVALID_POINTER_ID
+                if (isActive && actionDownIndex >= 0) commit() else delegate.onPressEnd(this, committed = false)
+            }
+
             MotionEvent.ACTION_CANCEL -> {
+                activePointer = MotionEvent.INVALID_POINTER_ID
                 delegate.onPressEnd(this, committed = false)
                 if (actionDownIndex >= 0) {
                     releaseClick(actionDownIndex)
@@ -295,17 +313,70 @@ class CharRow(
 
             MotionEvent.ACTION_MOVE -> {
                 if (actionDownIndex >= 0) {
-                    if (actionDownIndex != index) {
+                    val pointer = if (typing) event.findPointerIndex(activePointer) else 0
+                    if (pointer < 0) return true
+                    val x = event.getX(pointer)
+                    val y = event.getY(pointer)
+                    val dx = x - downX
+                    val dy = y - downY
+                    if (dx * dx + dy * dy > touchSlop * touchSlop) {
                         delegate.onPressEnd(this, committed = false)
                         releaseClick(actionDownIndex)
                         return false
                     }
-                    ripple.setHotspot(event.x, event.y)
+                    ripple.setHotspot(x, y)
                 }
             }
         }
         return true
     }
+
+    private fun beginPress(index: Int, x: Float, y: Float) {
+        downX = x
+        downY = y
+        startRipple(index, x, y)
+        postDelayed(longClickRunnable, longClickDuration)
+        isPressShown = false
+        postDelayed(pressRunnable, tapTimeout)
+    }
+
+    private fun commit() {
+        val index = actionDownIndex
+        if (!isPressShown) showPress()
+        delegate.onPressEnd(this, committed = true)
+        clickCell(index)
+        releaseClick(index)
+    }
+
+    internal fun indexAt(x: Float): Int = floor(x / width * count).toInt()
+
+    internal val cellCount: Int
+        get() = codePoints.size
+
+    internal val hasHoldAction: Boolean
+        get() = !typing
+
+    internal fun codePointAt(index: Int): CodePoint = codePoints[index]
+
+    internal fun cellBounds(index: Int, out: Rect) {
+        out.set(width * index / count, 0, width * (index + 1) / count, height)
+    }
+
+    internal fun clickCell(index: Int) {
+        val codePoint = codePoints[index]
+        val scale = inkScales[index]
+        val centerX = inkPivotsX[index] + (charCoordsX[index] - inkPivotsX[index]) * scale
+        val centerY = inkPivotsY[index] + (charPivotY - inkPivotsY[index]) * scale
+        delegate.onClick(codePoint, this, centerX, centerY, charSize * scale)
+    }
+
+    internal fun longClickCell(index: Int) = delegate.onLongClick(codePoints[index])
+
+    override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider =
+        accessibility ?: CharRowAccessibility(this).also { accessibility = it }
+
+    override fun dispatchHoverEvent(event: MotionEvent): Boolean =
+        (accessibilityNodeProvider as CharRowAccessibility).onHover(event) || super.dispatchHoverEvent(event)
 
     private fun releaseClick(index: Int) {
         if (actionDownIndex != index) return
