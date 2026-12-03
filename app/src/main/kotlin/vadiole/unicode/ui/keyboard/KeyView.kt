@@ -9,6 +9,7 @@ import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.InsetDrawable
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
@@ -26,16 +27,21 @@ class KeyView(
     icon: Drawable? = null,
     private val label: String? = null,
     private val repeats: Boolean = false,
+    cornerRadius: Float = 14f,
+    labelSize: Float = TEXT_SECONDARY,
+    labelColor: Int = R.color.windowTextSecondary,
+    flat: Boolean = false,
+    inset: Int = 0,
     private val onPress: () -> Unit,
     private val onHold: (() -> Unit)? = null,
 ) : View(context) {
-    private val radius = 14f.dp(context)
+    private val radius = cornerRadius.dp(context)
     private val iconSize = 24.dp(context)
     private val icon: Drawable? = icon?.mutate()?.apply { setTint(context.getColor(R.color.windowTextPrimary)) }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
-        textSize = TEXT_SECONDARY.sp(context)
-        color = context.getColor(R.color.windowTextSecondary)
+        textSize = labelSize.sp(context)
+        color = context.getColor(labelColor)
     }
     private val maskRect = RectF()
     private val maskPath = Path()
@@ -79,7 +85,8 @@ class KeyView(
     init {
         isClickable = true
         isFocusable = true
-        background = context.rippleDrawable(content = surface, mask = mask)
+        val ripple = context.rippleDrawable(content = if (flat) null else surface, mask = mask)
+        background = if (inset == 0) ripple else InsetDrawable(ripple, inset)
         if (label != null) contentDescription = label
     }
 

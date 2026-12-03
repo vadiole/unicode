@@ -1,0 +1,263 @@
+package vadiole.unicode.ui.keyboard
+
+import android.content.Context
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.HapticFeedbackConstants
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.recyclerview.widget.LinearLayoutManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import vadiole.unicode.R
+import vadiole.unicode.data.CodePoint
+import vadiole.unicode.data.SearchResult
+import vadiole.unicode.ui.common.CollectionView
+import vadiole.unicode.ui.common.IconButton
+import vadiole.unicode.ui.common.TEXT_BODY
+import vadiole.unicode.ui.common.TEXT_TITLE
+import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.fontRegular
+import vadiole.unicode.ui.common.frameParams
+import vadiole.unicode.ui.common.isLandscape
+import vadiole.unicode.ui.common.linearParams
+import vadiole.unicode.ui.common.matchParent
+import vadiole.unicode.ui.common.wrapContent
+import vadiole.unicode.ui.table.TableController
+import vadiole.unicode.ui.table.search.SearchController
+import vadiole.unicode.ui.table.search.SearchHighlighter
+import vadiole.unicode.ui.table.search.SearchResultCell
+
+class KeyboardSearchView(
+    context: Context,
+    private val searchController: SearchController,
+    private val tableController: TableController,
+    private val scope: CoroutineScope,
+    private val delegate: Delegate,
+) : LinearLayout(context) {
+    private val isLandscape = resources.configuration.isLandscape
+    private val matchHighlighter = SearchHighlighter(context.getColor(R.color.searchMatchHighlight))
+    private var query = ""
+    private var searchJob: Job? = null
+    private var isShowingRecents = true
+    private val onMoreResults: () -> Unit = { adapter.notifyDataSetChanged() }
+
+    private val cellDelegate = object : SearchResultCell.Delegate {
+        override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
+            source.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            delegate.onChar(codePoint)
+        }
+
+        override fun onLongClick(codePoint: CodePoint) = Unit
+    }
+
+    private val adapter = object : CollectionView.Adapter() {
+        override fun getItemCount(): Int = if (isShowingRecents) searchController.recentResult.size else searchController.resultCount
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
+            return CollectionView.Cell(SearchResultCell(context, cellDelegate))
+        }
+
+        override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
+            val view = holder.itemView as SearchResultCell
+            if (isShowingRecents) {
+                view.bind(searchController.recentResult[position], tableController.abbreviations, null)
+            } else {
+                val result = searchController.result(position)
+                view.bind(result, tableController.abbreviations, searchController.queryTokens)
+                bindMatch(view, result, position)
+                searchController.loadMore(position, onMoreResults)
+            }
+        }
+    }
+
+    private val queryView = KeyboardQueryView(context)
+    private val clearButton = IconButton(
+        context,
+        icon = context.getDrawable(R.drawable.ic_close)!!,
+        iconSize = 20.dp(context),
+        size = 44.dp(context),
+        iconColor = context.getColor(R.color.windowTextSecondary),
+        floating = false,
+    ).apply {
+        contentDescription = context.getString(R.string.keyboard_clear)
+        visibility = INVISIBLE
+        setOnClickListener { setQuery("") }
+    }
+    private val resultsView = CollectionView(context).apply {
+        layoutManager = LinearLayoutManager(context)
+        clipChildren = true
+        adapter = this@KeyboardSearchView.adapter
+    }
+    private val noResultsView = TextView(context).apply {
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_BODY)
+        typeface = fontRegular
+        setTextColor(context.getColor(R.color.windowTextSecondary))
+        gravity = Gravity.CENTER
+        text = context.getString(R.string.search_no_results)
+        visibility = GONE
+    }
+
+    init {
+        orientation = VERTICAL
+        val field = LinearLayout(context).apply {
+            orientation = HORIZONTAL
+            addView(queryView, linearParams(0, matchParent, weight = 1f))
+            addView(clearButton, linearParams(wrapContent, matchParent, marginRight = 4.dp(context)))
+        }
+        addView(field, linearParams(matchParent, 44.dp(context)))
+        val results = FrameLayout(context).apply {
+            addView(resultsView, frameParams(matchParent, matchParent))
+            addView(noResultsView, frameParams(matchParent, matchParent))
+        }
+        addView(results, linearParams(matchParent, (RESULT_HEIGHT * if (isLandscape) 1 else 2).dp(context)))
+        addLetters()
+        addBottomRow()
+    }
+
+    private fun addLetters() {
+        val keyHeight = (if (isLandscape) 34 else 42).dp(context)
+        val inset = 3.dp(context)
+        val letters = LinearLayout(context).apply {
+            orientation = VERTICAL
+            setPadding(4.dp(context), 4.dp(context), 4.dp(context), 0)
+        }
+        for ((index, keys) in ROWS.withIndex()) {
+            val row = LinearLayout(context).apply {
+                orientation = HORIZONTAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                weightSum = ROW_WEIGHT
+            }
+            val isLast = index == ROWS.lastIndex
+            if (isLast) row.addView(View(context), linearParams(0, keyHeight, weight = WIDE_WEIGHT))
+            for (char in keys) {
+                val isDigit = index == 0
+                val key = KeyView(
+                    context,
+                    label = char.toString(),
+                    cornerRadius = 9f,
+                    labelSize = if (isDigit) TEXT_BODY else TEXT_TITLE,
+                    labelColor = if (isDigit) R.color.windowTextSecondary else R.color.windowTextPrimary,
+                    flat = isDigit,
+                    inset = inset,
+                    onPress = { type(char) },
+                )
+                row.addView(key, linearParams(0, keyHeight, weight = 1f))
+            }
+            if (isLast) {
+                val delete = KeyView(
+                    context,
+                    icon = context.getDrawable(R.drawable.ic_backspace),
+                    repeats = true,
+                    cornerRadius = 9f,
+                    flat = true,
+                    inset = inset,
+                    onPress = { delete() },
+                ).apply { contentDescription = context.getString(R.string.keyboard_delete) }
+                row.addView(delete, linearParams(0, keyHeight, weight = WIDE_WEIGHT))
+            }
+            letters.addView(row, linearParams(matchParent, wrapContent))
+        }
+        addView(letters, linearParams(matchParent, wrapContent))
+    }
+
+    private fun addBottomRow() {
+        val gap = 6.dp(context)
+        val keyHeight = 46.dp(context)
+        val row = LinearLayout(context).apply {
+            orientation = HORIZONTAL
+            setPadding(8.dp(context), gap, 8.dp(context), 8.dp(context))
+            addView(
+                KeyView(context, icon = context.getDrawable(R.drawable.ic_table), onPress = { delegate.onCloseSearch() })
+                    .apply { contentDescription = context.getString(R.string.search_close) },
+                linearParams(52.dp(context), keyHeight),
+            )
+            addView(
+                KeyView(context, label = context.getString(R.string.keyboard_space), onPress = { type(' ') }),
+                linearParams(0, keyHeight, weight = 1f, marginLeft = gap),
+            )
+        }
+        addView(row, linearParams(matchParent, wrapContent))
+    }
+
+    fun open() {
+        queryView.isActive = true
+        setQuery("", force = true)
+    }
+
+    fun close() {
+        queryView.isActive = false
+        searchJob?.cancel()
+        searchController.cancel()
+    }
+
+    private fun type(char: Char) {
+        if (query.length >= MAX_QUERY) return
+        if (char == ' ' && (query.isEmpty() || query.endsWith(' '))) return
+        setQuery(query + char)
+    }
+
+    private fun delete() {
+        if (query.isNotEmpty()) setQuery(query.dropLast(1))
+    }
+
+    private fun setQuery(value: String, force: Boolean = false) {
+        if (value == query && !force) return
+        query = value
+        queryView.query = value
+        clearButton.visibility = if (value.isEmpty()) INVISIBLE else VISIBLE
+        searchJob?.cancel()
+        if (value.isEmpty()) {
+            searchController.cancel()
+            searchJob = scope.launch {
+                searchController.loadRecents()
+                isShowingRecents = true
+                showResults()
+            }
+        } else {
+            searchController.search(value) {
+                if (query == value) {
+                    isShowingRecents = false
+                    showResults()
+                }
+            }
+        }
+    }
+
+    private fun showResults() {
+        resultsView.stopScroll()
+        resultsView.scrollToPosition(0)
+        adapter.notifyDataSetChanged()
+        noResultsView.visibility = if (!isShowingRecents && searchController.resultCount == 0) VISIBLE else GONE
+    }
+
+    private fun bindMatch(view: SearchResultCell, result: SearchResult, index: Int) {
+        if (!searchController.hasMatch(index)) return
+        val match = searchController.match(index, matchHighlighter)
+        if (match != null) {
+            view.bindMatch(match.ifEmpty { null })
+            return
+        }
+        scope.launch {
+            val loaded = searchController.loadMatch(index, matchHighlighter)
+            if (view.result === result && loaded.isNotEmpty()) view.bindMatch(loaded)
+        }
+    }
+
+    interface Delegate {
+        fun onChar(codePoint: CodePoint)
+        fun onCloseSearch()
+    }
+
+    private companion object {
+        const val RESULT_HEIGHT = 48
+        const val MAX_QUERY = 48
+        const val ROW_WEIGHT = 10f
+        const val WIDE_WEIGHT = 1.5f
+        val ROWS = arrayOf("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm")
+    }
+}

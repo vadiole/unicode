@@ -33,7 +33,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars = !resources.configuration.isDarkMode
         }
         val controller = TableController(UnicodeApp.unicodeStorage, UnicodeApp.userConfig)
-        return KeyboardView(this, UnicodeApp.unicodeStorage, UnicodeApp.userConfig, controller, this).also { keyboardView = it }
+        return KeyboardView(this, UnicodeApp.unicodeStorage, UnicodeApp.userConfig, UnicodeApp.recentRepository, controller, this).also { keyboardView = it }
     }
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {

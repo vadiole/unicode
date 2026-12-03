@@ -70,4 +70,5 @@
     <string name="keyboard_space">space</string>
     <string name="keyboard_delete">Delete</string>
     <string name="keyboard_enter">Enter</string>
+    <string name="keyboard_clear">Clear</string>
 </resources>

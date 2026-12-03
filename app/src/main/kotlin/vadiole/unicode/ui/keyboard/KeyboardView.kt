@@ -21,9 +21,11 @@ import vadiole.unicode.data.BlockList
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.UnicodeStorage
+import vadiole.unicode.data.config.RecentRepository
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.DotsLoader
+import vadiole.unicode.ui.common.IconButton
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.isLandscape
@@ -34,11 +36,13 @@ import vadiole.unicode.ui.table.CharRow
 import vadiole.unicode.ui.table.TableAdapter
 import vadiole.unicode.ui.table.TableController
 import vadiole.unicode.ui.table.TableView
+import vadiole.unicode.ui.table.search.SearchController
 
 class KeyboardView(
     context: Context,
     private val unicodeStorage: UnicodeStorage,
     private val userConfig: UserConfig,
+    private val recentRepository: RecentRepository,
     private val tableController: TableController,
     private val delegate: Delegate,
 ) : FrameLayout(context), CoroutineScope {
@@ -131,6 +135,27 @@ class KeyboardView(
             super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), heightMeasureSpec)
         }
     }
+    private val searchButton = IconButton(
+        context,
+        icon = context.getDrawable(R.drawable.ic_search)!!,
+        size = 44.dp(context),
+        floating = false,
+    ).apply {
+        contentDescription = context.getString(R.string.search_title)
+        setOnClickListener { setSearchOpen(true) }
+    }
+    private val headerRow = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        addView(header, linearParams(0, matchParent, weight = 1f))
+        addView(searchButton, linearParams(wrapContent, matchParent, marginRight = 4.dp(context)))
+    }
+    private val tableGroup = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val searchDelegate = object : KeyboardSearchView.Delegate {
+        override fun onChar(codePoint: CodePoint) = delegate.onChar(codePoint)
+        override fun onCloseSearch() = setSearchOpen(false)
+    }
+    private var searchView: KeyboardSearchView? = null
+    private var isSearchOpen = false
     private val loader = DotsLoader(context)
     private var isBlocksOpen = false
     private val recentsTitle = context.getString(R.string.search_recents)
@@ -174,11 +199,12 @@ class KeyboardView(
         setBackgroundColor(context.getColor(R.color.layer0))
         tableView.setPadding(8.dp(context), 0, 8.dp(context), 0)
         column.orientation = LinearLayout.VERTICAL
-        column.addView(header, linearParams(matchParent, 44.dp(context)))
+        tableGroup.addView(headerRow, linearParams(matchParent, 44.dp(context)))
         content.addView(tableView, frameParams(matchParent, matchParent))
         content.addView(blocksView, frameParams(matchParent, matchParent))
-        column.addView(content, linearParams(matchParent, wrapContent))
-        column.addView(keys, linearParams(matchParent, wrapContent))
+        tableGroup.addView(content, linearParams(matchParent, wrapContent))
+        tableGroup.addView(keys, linearParams(matchParent, wrapContent))
+        column.addView(tableGroup, linearParams(matchParent, wrapContent))
         addView(column, frameParams(matchParent, wrapContent, gravity = Gravity.CENTER_HORIZONTAL))
         if (!tableController.loadCache()) {
             content.addView(loader, frameParams(wrapContent, wrapContent, gravity = Gravity.CENTER))
@@ -204,6 +230,7 @@ class KeyboardView(
         adapter.notifyDataSetChanged()
         tableView.scrollToPositionTop(0)
         setBlocksOpen(false, animate = false)
+        setSearchOpen(false, animate = false)
         header.title = if (recentRows > 0) recentsTitle else tableController.getBlock(0)?.name.orEmpty()
     }
 
@@ -243,6 +270,42 @@ class KeyboardView(
         }
     }
 
+    private fun setSearchOpen(open: Boolean, animate: Boolean = true) {
+        if (open == isSearchOpen) return
+        val view = searchView ?: KeyboardSearchView(
+            context,
+            SearchController(unicodeStorage, recentRepository),
+            tableController,
+            this,
+            searchDelegate,
+        ).also {
+            it.visibility = GONE
+            column.addView(it, linearParams(matchParent, wrapContent))
+            searchView = it
+        }
+        isSearchOpen = open
+        val shown = if (open) view else tableGroup
+        val hidden = if (open) tableGroup else view
+        if (open) {
+            tableView.stopScroll()
+            setBlocksOpen(false, animate = false)
+            unicodeStorage.search.ensure(resources.openRawResource(R.raw.annotations))
+            view.open()
+        } else {
+            view.close()
+        }
+        shown.animate().cancel()
+        hidden.animate().cancel()
+        hidden.visibility = GONE
+        shown.visibility = VISIBLE
+        if (animate) {
+            shown.alpha = 0f
+            shown.animate().alpha(1f).setDuration(FADE_DURATION).start()
+        } else {
+            shown.alpha = 1f
+        }
+    }
+
     private fun recentIcons(): IntArray {
         val abbreviations = tableController.abbreviations
         val icons = IntArray(BlockList.ICON_SLOTS)
@@ -269,6 +332,7 @@ class KeyboardView(
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
+        searchView?.close()
         cancel()
     }
 
