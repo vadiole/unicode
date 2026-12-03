@@ -82,7 +82,7 @@
     <string name="keyboard_setup_selected">Seçili</string>
     <string name="keyboard_setup_try">Denemek için buraya yazın</string>
     <string name="keyboard_setup_on">Açık</string>
-    <string name="keyboard_setup_note">Android bu uyarıyı her klavye için gösterir. Unicode yalnızca seçtiğiniz karakterleri ekler ve internete erişimi yoktur.</string>
+    <string name="keyboard_setup_note">Android bu uyarıyı her klavye için gösterir. Unicode yazdığınız alandaki metni okumaz ve internete erişimi yoktur.</string>
     <string name="keyboard_setup_tips">Bir karakterin adını ve kodunu görmek için karaktere dokunup basılı tutun. Başka bir blok seçmek için blok adına dokunun.</string>
     <string name="keyboard_setup_come_back">Unicode\'a dönmek için diğer klavyenizdeki klavye değiştirme tuşunu veya yukarıdaki “Klavyeyi değiştir” seçeneğini kullanın.</string>
     <string name="keyboard_setup_return">Her zamanki klavyenize dönmek için alt sıradaki klavye tuşuna dokunun.</string>

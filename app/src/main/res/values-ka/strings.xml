@@ -82,7 +82,7 @@
     <string name="keyboard_setup_selected">არჩეულია</string>
     <string name="keyboard_setup_try">გამოსაცდელად აკრიფეთ აქ</string>
     <string name="keyboard_setup_on">ჩართულია</string>
-    <string name="keyboard_setup_note">Android ამ გაფრთხილებას ყველა კლავიატურისთვის აჩვენებს. Unicode მხოლოდ თქვენ მიერ არჩეულ სიმბოლოებს სვამს და ინტერნეტზე წვდომა არ აქვს.</string>
+    <string name="keyboard_setup_note">Android ამ გაფრთხილებას ყველა კლავიატურისთვის აჩვენებს. Unicode არ კითხულობს იმ ველის ტექსტს, რომელშიც წერთ, და ინტერნეტზე წვდომა არ აქვს.</string>
     <string name="keyboard_setup_tips">ხანგრძლივად შეეხეთ სიმბოლოს მისი სახელისა და კოდის სანახავად. შეეხეთ ბლოკის სახელს სხვა ბლოკის ასარჩევად.</string>
     <string name="keyboard_setup_come_back">Unicode-ზე დასაბრუნებლად გამოიყენეთ კლავიატურის გადართვის ღილაკი სხვა კლავიატურაზე ან ზემოთ „კლავიატურის შეცვლა“.</string>
     <string name="keyboard_setup_return">ჩვეულ კლავიატურაზე დასაბრუნებლად შეეხეთ კლავიატურის ღილაკს ქვედა რიგში.</string>

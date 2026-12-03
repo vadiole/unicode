@@ -82,7 +82,7 @@
     <string name="keyboard_setup_selected">Valt</string>
     <string name="keyboard_setup_try">Skriv här för att prova det</string>
     <string name="keyboard_setup_on">På</string>
-    <string name="keyboard_setup_note">Android visar den här varningen för alla tangentbord. Unicode infogar bara de tecken du väljer och har ingen internetåtkomst.</string>
+    <string name="keyboard_setup_note">Android visar den här varningen för alla tangentbord. Unicode läser inte texten i fältet du skriver i och har ingen internetåtkomst.</string>
     <string name="keyboard_setup_tips">Tryck länge på ett tecken för att se namn och kod. Tryck på blocknamnet för att välja ett annat block.</string>
     <string name="keyboard_setup_come_back">Gå tillbaka till Unicode med tangenten för att byta tangentbord på ditt andra tangentbord eller med ”Byt tangentbord” ovan.</string>
     <string name="keyboard_setup_return">Tryck på tangentbordstangenten på nedersta raden för att gå tillbaka till ditt vanliga tangentbord.</string>

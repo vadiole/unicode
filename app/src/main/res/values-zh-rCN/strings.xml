@@ -82,7 +82,7 @@
     <string name="keyboard_setup_selected">已选择</string>
     <string name="keyboard_setup_try">在这里输入试试</string>
     <string name="keyboard_setup_on">已开启</string>
-    <string name="keyboard_setup_note">Android 会对所有键盘显示这条警告。Unicode 只会插入你选择的字符，并且无法联网。</string>
+    <string name="keyboard_setup_note">Android 会对所有键盘显示这条警告。Unicode 不会读取你正在输入的文本框中的内容，并且无法联网。</string>
     <string name="keyboard_setup_tips">长按字符可查看名称和编码。点按区块名称可选择其他区块。</string>
     <string name="keyboard_setup_come_back">要回到 Unicode，请使用其他键盘上的切换键，或上方的“切换键盘”。</string>
     <string name="keyboard_setup_return">要回到常用键盘，请点按最下面一行的键盘键。</string>

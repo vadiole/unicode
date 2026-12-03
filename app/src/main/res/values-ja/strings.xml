@@ -82,7 +82,7 @@
     <string name="keyboard_setup_selected">選択中</string>
     <string name="keyboard_setup_try">ここに入力して試す</string>
     <string name="keyboard_setup_on">オン</string>
-    <string name="keyboard_setup_note">Android は、どのキーボードにもこの警告を表示します。Unicode は選んだ文字を入力するだけで、インターネットにはアクセスできません。</string>
+    <string name="keyboard_setup_note">Android は、どのキーボードにもこの警告を表示します。Unicode は入力中の欄のテキストを読み取らず、インターネットにもアクセスできません。</string>
     <string name="keyboard_setup_tips">文字を長押しすると名前とコードが表示されます。ブロック名をタップすると別のブロックを選べます。</string>
     <string name="keyboard_setup_come_back">Unicode に戻るには、もう一方のキーボードの切り替えキーか、上の「キーボードを切り替える」を使います。</string>
     <string name="keyboard_setup_return">いつものキーボードに戻るには、最下段のキーボードキーをタップします。</string>

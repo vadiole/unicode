@@ -82,7 +82,7 @@
     <string name="keyboard_setup_selected">Izbrano</string>
     <string name="keyboard_setup_try">Tipkajte tukaj, da jo preizkusite</string>
     <string name="keyboard_setup_on">Vklopljeno</string>
-    <string name="keyboard_setup_note">Android to opozorilo prikaže za vsako tipkovnico. Unicode samo vstavlja znake, ki jih izberete, in nima dostopa do interneta.</string>
+    <string name="keyboard_setup_note">Android to opozorilo prikaže za vsako tipkovnico. Unicode ne bere besedila v polju, v katerega tipkate, in nima dostopa do interneta.</string>
     <string name="keyboard_setup_tips">Pridržite znak, da vidite njegovo ime in kodo. Tapnite ime bloka, da izberete drug blok.</string>
     <string name="keyboard_setup_come_back">Za vrnitev na Unicode uporabite tipko za menjavo tipkovnice na drugi tipkovnici ali »Zamenjaj tipkovnico« zgoraj.</string>
     <string name="keyboard_setup_return">Za vrnitev na običajno tipkovnico tapnite tipko tipkovnice v spodnji vrstici.</string>

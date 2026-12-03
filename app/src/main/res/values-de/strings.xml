@@ -82,7 +82,7 @@
     <string name="keyboard_setup_selected">Ausgewählt</string>
     <string name="keyboard_setup_try">Schreib hier, um sie auszuprobieren</string>
     <string name="keyboard_setup_on">An</string>
-    <string name="keyboard_setup_note">Android zeigt diese Warnung bei jeder Tastatur an. Unicode fügt nur die Zeichen ein, die du auswählst, und hat keinen Internetzugriff.</string>
+    <string name="keyboard_setup_note">Android zeigt diese Warnung bei jeder Tastatur an. Unicode liest den Text im Feld, in das du tippst, nicht und hat keinen Internetzugriff.</string>
     <string name="keyboard_setup_tips">Halte ein Zeichen gedrückt, um Name und Code zu sehen. Tippe auf den Blocknamen, um einen anderen Block auszuwählen.</string>
     <string name="keyboard_setup_come_back">Um zu Unicode zurückzukehren, nutze die Taste zum Tastaturwechsel auf deiner anderen Tastatur oder „Tastatur wechseln“ oben.</string>
     <string name="keyboard_setup_return">Um zu deiner gewohnten Tastatur zurückzukehren, tippe auf die Tastaturtaste in der unteren Reihe.</string>

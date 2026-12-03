@@ -82,7 +82,7 @@
     <string name="keyboard_setup_selected">Valgt</string>
     <string name="keyboard_setup_try">Skriv her for å prøve det</string>
     <string name="keyboard_setup_on">På</string>
-    <string name="keyboard_setup_note">Android viser denne advarselen for alle tastaturer. Unicode setter bare inn tegnene du velger, og har ikke tilgang til nettet.</string>
+    <string name="keyboard_setup_note">Android viser denne advarselen for alle tastaturer. Unicode leser ikke teksten i feltet du skriver i, og har ikke tilgang til nettet.</string>
     <string name="keyboard_setup_tips">Trykk og hold på et tegn for å se navnet og koden. Trykk på blokknavnet for å velge en annen blokk.</string>
     <string name="keyboard_setup_come_back">For å gå tilbake til Unicode bruker du tasten for å bytte tastatur på det andre tastaturet, eller «Bytt tastatur» ovenfor.</string>
     <string name="keyboard_setup_return">Trykk på tastaturtasten på nederste rad for å gå tilbake til det vanlige tastaturet ditt.</string>

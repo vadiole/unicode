@@ -82,7 +82,7 @@
     <string name="keyboard_setup_selected">Seleccionado</string>
     <string name="keyboard_setup_try">Escribe aquí para probarlo</string>
     <string name="keyboard_setup_on">Activado</string>
-    <string name="keyboard_setup_note">Android muestra este aviso con cualquier teclado. Unicode solo inserta los caracteres que eliges y no tiene acceso a internet.</string>
+    <string name="keyboard_setup_note">Android muestra este aviso con cualquier teclado. Unicode no lee el texto del campo en el que escribes y no tiene acceso a internet.</string>
     <string name="keyboard_setup_tips">Mantén pulsado un carácter para ver su nombre y su código. Toca el nombre del bloque para elegir otro.</string>
     <string name="keyboard_setup_come_back">Para volver a Unicode, usa la tecla para cambiar de teclado de tu otro teclado o «Cambiar de teclado» arriba.</string>
     <string name="keyboard_setup_return">Para volver a tu teclado habitual, toca la tecla del teclado en la fila inferior.</string>

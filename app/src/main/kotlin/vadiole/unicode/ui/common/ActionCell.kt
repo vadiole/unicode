@@ -34,8 +34,9 @@ open class ActionCell(
 
     var value: String? = null
         set(value) {
+            if (field == value) return
             field = value
-            ViewCompat.setStateDescription(this, value)
+            if (importantForAccessibility != IMPORTANT_FOR_ACCESSIBILITY_NO) ViewCompat.setStateDescription(this, value)
             val width = value?.let { valuePaint.measureText(it).toInt() } ?: 0
             if (width != valueWidth) {
                 valueWidth = width

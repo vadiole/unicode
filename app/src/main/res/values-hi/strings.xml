@@ -82,7 +82,7 @@
     <string name="keyboard_setup_selected">चुना गया</string>
     <string name="keyboard_setup_try">आज़माने के लिए यहाँ टाइप करें</string>
     <string name="keyboard_setup_on">चालू</string>
-    <string name="keyboard_setup_note">Android यह चेतावनी हर कीबोर्ड के लिए दिखाता है। Unicode सिर्फ़ आपके चुने हुए वर्ण डालता है और इसके पास इंटरनेट ऐक्सेस नहीं है।</string>
+    <string name="keyboard_setup_note">Android यह चेतावनी हर कीबोर्ड के लिए दिखाता है। Unicode उस फ़ील्ड का टेक्स्ट नहीं पढ़ता जिसमें आप टाइप कर रहे हैं, और इसके पास इंटरनेट ऐक्सेस नहीं है।</string>
     <string name="keyboard_setup_tips">किसी वर्ण का नाम और कोड देखने के लिए उसे दबाकर रखें। दूसरा ब्लॉक चुनने के लिए ब्लॉक के नाम पर टैप करें।</string>
     <string name="keyboard_setup_come_back">Unicode पर वापस आने के लिए अपने दूसरे कीबोर्ड पर कीबोर्ड बदलने वाला बटन या ऊपर “कीबोर्ड बदलें” इस्तेमाल करें।</string>
     <string name="keyboard_setup_return">अपने सामान्य कीबोर्ड पर लौटने के लिए सबसे नीचे की पंक्ति में कीबोर्ड बटन पर टैप करें।</string>

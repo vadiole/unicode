@@ -82,7 +82,7 @@
     <string name="keyboard_setup_selected">Вибрано</string>
     <string name="keyboard_setup_try">Введіть тут текст, щоб спробувати</string>
     <string name="keyboard_setup_on">Увімкнено</string>
-    <string name="keyboard_setup_note">Android показує це попередження для будь-якої клавіатури. Unicode лише вставляє вибрані вами символи й не має доступу до інтернету.</string>
+    <string name="keyboard_setup_note">Android показує це попередження для будь-якої клавіатури. Unicode не читає текст у полі, у якому ви друкуєте, і не має доступу до інтернету.</string>
     <string name="keyboard_setup_tips">Торкніться й утримуйте символ, щоб побачити його назву й код. Торкніться назви блоку, щоб вибрати інший.</string>
     <string name="keyboard_setup_come_back">Щоб повернутися до Unicode, скористайтеся клавішею зміни клавіатури на іншій клавіатурі або пунктом «Змінити клавіатуру» вище.</string>
     <string name="keyboard_setup_return">Щоб повернутися до звичної клавіатури, торкніться клавіші зі значком клавіатури в нижньому ряду.</string>

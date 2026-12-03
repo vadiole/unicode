@@ -92,7 +92,7 @@
     <!-- Value next to a row when the Unicode keyboard is turned on in Android settings -->
     <string name="keyboard_setup_on">On</string>
     <!-- Answers the warning Android shows when the user turns on any keyboard -->
-    <string name="keyboard_setup_note">Android shows this warning for every keyboard. Unicode only inserts the characters you choose, and it has no internet access.</string>
+    <string name="keyboard_setup_note">Android shows this warning for every keyboard. Unicode doesn\'t read the text in the field you\'re typing in, and it has no internet access.</string>
     <!-- The block name is the title at the top of the keyboard, tapping it opens the block list -->
     <string name="keyboard_setup_tips">Touch &amp; hold a character to see its name and code. Tap the block name to choose another block.</string>
     <!-- Switch keyboard is the label of keyboard_setup_switch, keep it identical -->
