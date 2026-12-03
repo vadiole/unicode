@@ -1,5 +1,6 @@
 package vadiole.unicode.ui.settings
 
+import android.content.ComponentName
 import android.content.Context
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
@@ -24,7 +25,7 @@ class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context
     }
     private val switchCell = ActionCell(context, context.getString(R.string.keyboard_setup_switch)).apply {
         setChevron()
-        onClick = { inputMethodManager.showInputMethodPicker() }
+        onClick = { if (isEnabled) inputMethodManager.showInputMethodPicker() }
     }
     private val list = SettingsList(context).apply {
         add(SettingsGroup(context, listOf(enableCell, switchCell)))
@@ -48,7 +49,14 @@ class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context
     }
 
     private fun updateState() {
-        val isOn = inputMethodManager.enabledInputMethodList.any { it.packageName == context.packageName }
+        val id = ComponentName(context, UnicodeKeyboardService::class.java).flattenToShortString()
+        val isOn = inputMethodManager.enabledInputMethodList.any { it.id == id }
         enableCell.value = if (isOn) context.getString(R.string.keyboard_setup_on) else null
+        switchCell.isEnabled = isOn
+        switchCell.alpha = if (isOn) 1f else DISABLED_ALPHA
+    }
+
+    private companion object {
+        const val DISABLED_ALPHA = 0.4f
     }
 }

@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.text.Spannable
 import android.text.SpannableStringBuilder
+import android.text.TextUtils
 import android.text.style.BackgroundColorSpan
 import android.util.TypedValue
 import android.view.Gravity
@@ -30,7 +31,7 @@ import vadiole.unicode.ui.common.onClick
 import vadiole.unicode.ui.common.onLongClick
 import java.util.Locale
 
-class SearchResultCell(context: Context, delegate: Delegate) : FrameLayout(context) {
+class SearchResultCell(context: Context, delegate: Delegate, singleLine: Boolean = false) : FrameLayout(context) {
 
     interface Delegate {
         fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float)
@@ -67,6 +68,12 @@ class SearchResultCell(context: Context, delegate: Delegate) : FrameLayout(conte
     }
 
     init {
+        if (singleLine) {
+            name.maxLines = 1
+            name.ellipsize = TextUtils.TruncateAt.END
+            matchView.maxLines = 1
+            matchView.ellipsize = TextUtils.TruncateAt.END
+        }
         charView.textColor = this.context.getColor(R.color.windowTextPrimary)
         name.setTextColor(this.context.getColor(R.color.windowTextPrimary))
         layoutParams = RecyclerView.LayoutParams(matchParent, wrapContent)

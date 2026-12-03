@@ -79,6 +79,11 @@ class KeyboardBlocksView(
         if (visibility != VISIBLE) cancelCurrent()
     }
 
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (visibility != VISIBLE) cancelCurrent()
+    }
+
     override fun onDetachedFromWindow() {
         cancelCurrent()
         super.onDetachedFromWindow()

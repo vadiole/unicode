@@ -109,6 +109,13 @@ class KeyView(
                 if (repeats || onHold != null) postDelayed(holdRunnable, holdTimeout)
             }
 
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                if (firesOnDown) {
+                    performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    onPress()
+                }
+            }
+
             MotionEvent.ACTION_MOVE -> {
                 if (isPressed && (event.x < 0f || event.y < 0f || event.x > width || event.y > height)) release()
             }

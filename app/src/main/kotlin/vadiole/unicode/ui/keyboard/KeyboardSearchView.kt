@@ -1,7 +1,6 @@
 package vadiole.unicode.ui.keyboard
 
 import android.content.Context
-import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -64,10 +63,8 @@ class KeyboardSearchView(
         override fun getItemCount(): Int = if (isShowingRecents) searchController.recentResult.size else searchController.resultCount
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
-            val cell = SearchResultCell(context, cellDelegate)
+            val cell = SearchResultCell(context, cellDelegate, singleLine = true)
             cell.isLongClickable = false
-            cell.name.maxLines = 1
-            cell.name.ellipsize = TextUtils.TruncateAt.END
             return CollectionView.Cell(cell)
         }
 
@@ -108,10 +105,13 @@ class KeyboardSearchView(
         setTextColor(context.getColor(R.color.windowTextSecondary))
         gravity = Gravity.CENTER
         setPadding(16.dp(context), 0, 16.dp(context), 0)
+        accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
         visibility = GONE
     }
     private val loader = DotsLoader(context).apply { visibility = GONE }
+    private var isLoaderPending = false
     private val showLoader = Runnable {
+        isLoaderPending = false
         resultsView.visibility = INVISIBLE
         messageView.visibility = GONE
         loader.visibility = VISIBLE
@@ -225,6 +225,7 @@ class KeyboardSearchView(
     }
 
     private fun hideLoader() {
+        isLoaderPending = false
         removeCallbacks(showLoader)
         loader.visibility = GONE
         resultsView.visibility = VISIBLE
@@ -251,7 +252,6 @@ class KeyboardSearchView(
         queryView.query = value
         clearButton.visibility = if (value.isEmpty()) INVISIBLE else VISIBLE
         searchJob?.cancel()
-        removeCallbacks(showLoader)
         if (value.isEmpty()) {
             hideLoader()
             searchController.cancel()
@@ -261,7 +261,10 @@ class KeyboardSearchView(
                 showResults()
             }
         } else {
-            if (loader.visibility != VISIBLE) postDelayed(showLoader, LOADER_DELAY)
+            if (loader.visibility != VISIBLE && !isLoaderPending) {
+                isLoaderPending = true
+                postDelayed(showLoader, LOADER_DELAY)
+            }
             searchController.search(value) {
                 if (query == value) {
                     isShowingRecents = false

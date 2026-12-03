@@ -338,7 +338,7 @@ class KeyboardView(
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
-        if (isSearchOpen) searchView?.close()
+        setSearchOpen(false, animate = false)
         cancel()
     }
 
