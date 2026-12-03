@@ -85,4 +85,5 @@
     <string name="keyboard_action_previous">上一个</string>
     <string name="keyboard_action_done">完成</string>
     <string name="keyboard_choose">选择键盘</string>
+    <string name="keyboard_suggested">推荐</string>
 </resources>

@@ -34,7 +34,6 @@ import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
-import vadiole.unicode.ui.common.isLandscape
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.navigationBars
@@ -57,7 +56,12 @@ class KeyboardView(
 
     private val maxWidth = MAX_WIDTH.dp(context)
     private val spanCount = (minOf(resources.displayMetrics.widthPixels, maxWidth) / MIN_CELL.dp(context)).coerceIn(MIN_SPAN, MAX_SPAN)
-    private val visibleRows = if (resources.configuration.isLandscape) 2 else 4
+    private val visibleRows = run {
+        val rowHeight = (minOf(resources.displayMetrics.widthPixels, maxWidth) - 2 * TABLE_PADDING.dp(context)) / spanCount
+        val available = resources.configuration.screenHeightDp.dp(context) * SCREEN_SHARE - CHROME_HEIGHT.dp(context)
+        if (rowHeight <= 0) MIN_ROWS else (available / rowHeight).toInt().coerceIn(MIN_ROWS, MAX_ROWS)
+    }
+    private val maxRecentRows = if (visibleRows <= 3) 1 else 2
     private var recents = CodePointArray(0)
     private var topChars = IntArray(0)
     private var hasRecents = false
@@ -203,6 +207,7 @@ class KeyboardView(
     private val loader = DotsLoader(context)
     private var isBlocksOpen = false
     private val recentsTitle = context.getString(R.string.search_recents)
+    private val suggestedTitle = context.getString(R.string.keyboard_suggested)
     private var peekJob: Job? = null
     private var isTouching = false
 
@@ -330,10 +335,10 @@ class KeyboardView(
         val table = if (userConfig.showUnsupportedChars || !tableController.isCurrent()) null else tableController.tableChars.storage
         val abbreviations = tableController.abbreviations
         val isAbbreviation = { codePoint: Int -> abbreviations.containsKey(CodePoint(codePoint)) }
-        val limit = spanCount * MAX_RECENT_ROWS
+        val limit = spanCount * maxRecentRows
         val shownRecents = filterShown(recents.storage, table, isAbbreviation, limit)
         hasRecents = shownRecents.isNotEmpty()
-        val shown = shownRecents
+        val shown = if (hasRecents || !userConfig.recentsEnabled) shownRecents else filterShown(STARTER_CHARS, table, isAbbreviation, limit)
         topChars = shown
         recentRows = (shown.size + spanCount - 1) / spanCount
         recentRowChars = Array(recentRows) { row ->
@@ -357,7 +362,7 @@ class KeyboardView(
         return if (count == out.size) out else out.copyOf(count)
     }
 
-    private fun recentsLabel() = recentsTitle
+    private fun recentsLabel() = if (hasRecents) recentsTitle else suggestedTitle
 
     private fun updateTitle() {
         val row = tableView.firstVisibleRow
@@ -553,7 +558,10 @@ class KeyboardView(
 
     private companion object {
         const val TABLE_PADDING = 8
-        const val MAX_RECENT_ROWS = 2
+        const val CHROME_HEIGHT = 104
+        const val SCREEN_SHARE = 0.35f
+        const val MIN_ROWS = 2
+        const val MAX_ROWS = 5
         const val SEARCH_STIFFNESS = 700f
         const val BLOCKS_STIFFNESS = 900f
         const val BLOCKS_SHIFT = 12
@@ -563,5 +571,10 @@ class KeyboardView(
         const val MIN_CELL = 45
         const val MIN_SPAN = 8
         const val MAX_SPAN = 16
+        val STARTER_CHARS = intArrayOf(
+            0x2014, 0x2013, 0x2026, 0x00AB, 0x00BB, 0x201C, 0x201D, 0x00A0,
+            0x2192, 0x2190, 0x00D7, 0x00B1, 0x2260, 0x2248, 0x00B0, 0x2022,
+            0x2713, 0x2605, 0x00F7, 0x2264, 0x2265, 0x202F, 0x200B,
+        )
     }
 }

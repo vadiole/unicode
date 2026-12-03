@@ -85,4 +85,5 @@
     <string name="keyboard_action_previous">Forrige</string>
     <string name="keyboard_action_done">Udført</string>
     <string name="keyboard_choose">Vælg tastatur</string>
+    <string name="keyboard_suggested">Forslag</string>
 </resources>

@@ -85,4 +85,5 @@
     <string name="keyboard_action_previous">Geri</string>
     <string name="keyboard_action_done">Bitti</string>
     <string name="keyboard_choose">Klavye seç</string>
+    <string name="keyboard_suggested">Önerilenler</string>
 </resources>

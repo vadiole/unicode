@@ -85,4 +85,5 @@
     <string name="keyboard_action_previous">Προηγούμενο</string>
     <string name="keyboard_action_done">Τέλος</string>
     <string name="keyboard_choose">Επιλογή πληκτρολογίου</string>
+    <string name="keyboard_suggested">Προτεινόμενα</string>
 </resources>

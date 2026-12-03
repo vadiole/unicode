@@ -85,4 +85,5 @@
     <string name="keyboard_action_previous">पिछला</string>
     <string name="keyboard_action_done">हो गया</string>
     <string name="keyboard_choose">कीबोर्ड चुनें</string>
+    <string name="keyboard_suggested">सुझाए गए</string>
 </resources>

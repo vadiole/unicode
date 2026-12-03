@@ -85,4 +85,5 @@
     <string name="keyboard_action_previous">წინა</string>
     <string name="keyboard_action_done">მზადაა</string>
     <string name="keyboard_choose">კლავიატურის არჩევა</string>
+    <string name="keyboard_suggested">შემოთავაზებული</string>
 </resources>

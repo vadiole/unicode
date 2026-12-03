@@ -85,4 +85,5 @@
     <string name="keyboard_action_previous">Vorige</string>
     <string name="keyboard_action_done">Klaar</string>
     <string name="keyboard_choose">Toetsenbord kiezen</string>
+    <string name="keyboard_suggested">Suggesties</string>
 </resources>

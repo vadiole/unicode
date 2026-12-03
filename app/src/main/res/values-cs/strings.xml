@@ -85,4 +85,5 @@
     <string name="keyboard_action_previous">Předchozí</string>
     <string name="keyboard_action_done">Hotovo</string>
     <string name="keyboard_choose">Vybrat klávesnici</string>
+    <string name="keyboard_suggested">Navrhované</string>
 </resources>

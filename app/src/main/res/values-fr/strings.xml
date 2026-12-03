@@ -85,4 +85,5 @@
     <string name="keyboard_action_previous">Précédent</string>
     <string name="keyboard_action_done">Terminé</string>
     <string name="keyboard_choose">Choisir le clavier</string>
+    <string name="keyboard_suggested">Suggestions</string>
 </resources>

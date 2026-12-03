@@ -85,4 +85,5 @@
     <string name="keyboard_action_previous">Nazaj</string>
     <string name="keyboard_action_done">Končano</string>
     <string name="keyboard_choose">Izberi tipkovnico</string>
+    <string name="keyboard_suggested">Predlagano</string>
 </resources>

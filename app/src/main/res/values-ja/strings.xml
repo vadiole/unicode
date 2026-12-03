@@ -85,4 +85,5 @@
     <string name="keyboard_action_previous">前へ</string>
     <string name="keyboard_action_done">完了</string>
     <string name="keyboard_choose">キーボードを選択</string>
+    <string name="keyboard_suggested">おすすめ</string>
 </resources>

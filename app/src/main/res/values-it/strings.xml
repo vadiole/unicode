@@ -85,4 +85,5 @@
     <string name="keyboard_action_previous">Indietro</string>
     <string name="keyboard_action_done">Fine</string>
     <string name="keyboard_choose">Scegli tastiera</string>
+    <string name="keyboard_suggested">Suggeriti</string>
 </resources>
