@@ -374,6 +374,7 @@ class KeyboardView(
             if (!isSearchEnsured) {
                 isSearchEnsured = true
                 unicodeStorage.search.ensure(resources.openRawResource(R.raw.annotations))
+                unicodeStorage.search.start()
             }
             view.open()
         } else {
