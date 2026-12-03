@@ -1,0 +1,93 @@
+package vadiole.unicode.ui.keyboard
+
+import android.inputmethodservice.InputMethodService
+import android.os.Build
+import android.text.InputType
+import android.view.KeyEvent
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import vadiole.unicode.R
+import vadiole.unicode.UnicodeApp
+import vadiole.unicode.data.CodePoint
+import vadiole.unicode.ui.table.TableController
+
+class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
+    private var keyboardView: KeyboardView? = null
+    private var isPrivateField = false
+
+    override fun onCreateInputView(): View {
+        @Suppress("DEPRECATION")
+        window.window?.navigationBarColor = getColor(R.color.layer0)
+        val controller = TableController(UnicodeApp.unicodeStorage, UnicodeApp.userConfig)
+        return KeyboardView(this, controller, this).also { keyboardView = it }
+    }
+
+    override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
+        super.onStartInputView(info, restarting)
+        isPrivateField = isPassword(info.inputType)
+        isShown = true
+        if (!restarting) keyboardView?.show(UnicodeApp.recentRepository.getRecents())
+    }
+
+    override fun onFinishInputView(finishingInput: Boolean) {
+        isShown = false
+        super.onFinishInputView(finishingInput)
+    }
+
+    override fun onDestroy() {
+        isShown = false
+        keyboardView = null
+        super.onDestroy()
+    }
+
+    override fun onEvaluateFullscreenMode() = false
+
+    override fun onChar(codePoint: CodePoint) {
+        currentInputConnection?.commitText(codePoint.char, 1)
+        if (!isPrivateField) UnicodeApp.recentRepository.record(codePoint)
+    }
+
+    override fun onSpace() {
+        currentInputConnection?.commitText(" ", 1)
+    }
+
+    override fun onDelete() = sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+
+    override fun onEnter() {
+        if (!sendDefaultEditorAction(true)) sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
+    }
+
+    override fun onPreviousKeyboard() {
+        val switched = if (Build.VERSION.SDK_INT >= 28) {
+            switchToPreviousInputMethod()
+        } else {
+            val token = window.window?.attributes?.token
+            @Suppress("DEPRECATION")
+            token != null && getSystemService(InputMethodManager::class.java).switchToLastInputMethod(token)
+        }
+        if (!switched) onKeyboardPicker()
+    }
+
+    override fun onKeyboardPicker() {
+        getSystemService(InputMethodManager::class.java).showInputMethodPicker()
+    }
+
+    private fun isPassword(inputType: Int): Boolean {
+        val variation = inputType and InputType.TYPE_MASK_VARIATION
+        return when (inputType and InputType.TYPE_MASK_CLASS) {
+            InputType.TYPE_CLASS_TEXT -> variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
+                variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
+                variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
+
+            InputType.TYPE_CLASS_NUMBER -> variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            else -> false
+        }
+    }
+
+    companion object {
+        @Volatile
+        var isShown = false
+            private set
+    }
+}

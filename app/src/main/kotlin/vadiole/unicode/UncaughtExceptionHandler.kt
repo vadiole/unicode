@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.core.os.ConfigurationCompat
 import vadiole.unicode.ui.SendCrashActivity
+import vadiole.unicode.ui.keyboard.UnicodeKeyboardService
 import java.io.File
 import java.lang.Thread.UncaughtExceptionHandler
 
@@ -30,6 +31,10 @@ class UncaughtExceptionHandler(private val context: Context) : UncaughtException
         val stackTraceFile = File(stackTraceDir, "stacktrace.log").apply {
             createNewFile()
             writeText(outputText)
+        }
+        if (UnicodeKeyboardService.isShown) {
+            android.os.Process.killProcess(android.os.Process.myPid())
+            return
         }
         val intent = Intent(context, SendCrashActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_TASK_ON_HOME)

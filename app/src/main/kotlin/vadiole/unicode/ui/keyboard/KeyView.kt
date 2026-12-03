@@ -1,0 +1,136 @@
+package vadiole.unicode.ui.keyboard
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PixelFormat
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.drawable.Drawable
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewConfiguration
+import vadiole.unicode.R
+import vadiole.unicode.ui.common.FloatingSurfaceDrawable
+import vadiole.unicode.ui.common.TEXT_SECONDARY
+import vadiole.unicode.ui.common.addSquircle
+import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.rippleDrawable
+
+class KeyView(
+    context: Context,
+    icon: Drawable? = null,
+    private val label: String? = null,
+    private val repeats: Boolean = false,
+    private val onPress: () -> Unit,
+    private val onHold: (() -> Unit)? = null,
+) : View(context) {
+    private val radius = 14f.dp(context)
+    private val iconSize = 24.dp(context)
+    private val icon: Drawable? = icon?.mutate()?.apply { setTint(context.getColor(R.color.windowTextPrimary)) }
+    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        textSize = TEXT_SECONDARY.dp(context)
+        color = context.getColor(R.color.windowTextSecondary)
+    }
+    private val maskRect = RectF()
+    private val maskPath = Path()
+    private val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val mask = object : Drawable() {
+        override fun onBoundsChange(bounds: Rect) {
+            maskRect.set(bounds)
+            maskPath.rewind()
+            maskPath.addSquircle(maskRect, radius)
+        }
+
+        override fun draw(canvas: Canvas) = canvas.drawPath(maskPath, maskPaint)
+        override fun setAlpha(alpha: Int) = Unit
+        override fun setColorFilter(colorFilter: ColorFilter?) = Unit
+
+        @Deprecated("Deprecated in Java")
+        override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+    }
+    private val surfaceRect = RectF()
+    private val surface = FloatingSurfaceDrawable(context, { bounds, borderInset, surfacePath, borderPath ->
+        surfaceRect.set(bounds)
+        surfacePath.addSquircle(surfaceRect, radius)
+        surfaceRect.inset(borderInset, borderInset)
+        borderPath.addSquircle(surfaceRect, radius - borderInset)
+    })
+    private val holdTimeout = ViewConfiguration.getLongPressTimeout().toLong()
+    private var isHeld = false
+    private val holdRunnable = object : Runnable {
+        override fun run() {
+            if (repeats) {
+                onPress()
+                postDelayed(this, REPEAT_INTERVAL)
+            } else {
+                isHeld = true
+                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                onHold?.invoke()
+            }
+        }
+    }
+
+    init {
+        isClickable = true
+        isFocusable = true
+        background = context.rippleDrawable(content = surface, mask = mask)
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        val left = (w - iconSize) / 2
+        val top = (h - iconSize) / 2
+        icon?.setBounds(left, top, left + iconSize, top + iconSize)
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                isPressed = true
+                isHeld = false
+                background.setHotspot(event.x, event.y)
+                performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                if (repeats) onPress()
+                if (repeats || onHold != null) postDelayed(holdRunnable, holdTimeout)
+            }
+
+            MotionEvent.ACTION_MOVE -> {
+                if (isPressed && (event.x < 0f || event.y < 0f || event.x > width || event.y > height)) release()
+            }
+
+            MotionEvent.ACTION_UP -> {
+                val fire = isPressed && !repeats && !isHeld
+                release()
+                if (fire) onPress()
+            }
+
+            MotionEvent.ACTION_CANCEL -> release()
+        }
+        return true
+    }
+
+    private fun release() {
+        isPressed = false
+        removeCallbacks(holdRunnable)
+    }
+
+    override fun onDetachedFromWindow() {
+        release()
+        super.onDetachedFromWindow()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        icon?.draw(canvas)
+        if (label != null) {
+            canvas.drawText(label, width / 2f, (height - labelPaint.descent() - labelPaint.ascent()) / 2f, labelPaint)
+        }
+    }
+
+    private companion object {
+        const val REPEAT_INTERVAL = 60L
+    }
+}
