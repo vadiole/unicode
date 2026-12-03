@@ -66,8 +66,10 @@
     <string name="crash_no_email_clients">Nenhum app de e-mail instalado</string>
 
     <string name="settings_keyboard">Teclado Unicode</string>
-    <string name="keyboard_previous">Teclado anterior</string>
+    <string name="keyboard_previous">Trocar de teclado</string>
+    <string name="keyboard_choose">Escolher teclado</string>
     <string name="keyboard_space">espaço</string>
+    <string name="keyboard_space_description">Espaço</string>
     <string name="keyboard_delete">Apagar</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Limpar</string>
@@ -84,6 +86,5 @@
     <string name="keyboard_action_next">Próximo</string>
     <string name="keyboard_action_previous">Anterior</string>
     <string name="keyboard_action_done">Concluído</string>
-    <string name="keyboard_choose">Escolher teclado</string>
     <string name="keyboard_suggested">Sugeridos</string>
 </resources>

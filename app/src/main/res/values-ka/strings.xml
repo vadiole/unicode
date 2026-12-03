@@ -66,8 +66,10 @@
     <string name="crash_no_email_clients">ელფოსტის აპი არ არის დაინსტალირებული</string>
 
     <string name="settings_keyboard">Unicode კლავიატურა</string>
-    <string name="keyboard_previous">წინა კლავიატურა</string>
+    <string name="keyboard_previous">კლავიატურის შეცვლა</string>
+    <string name="keyboard_choose">კლავიატურის არჩევა</string>
     <string name="keyboard_space">ჰარი</string>
+    <string name="keyboard_space_description">ჰარი</string>
     <string name="keyboard_delete">წაშლა</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">გასუფთავება</string>
@@ -84,6 +86,5 @@
     <string name="keyboard_action_next">შემდეგი</string>
     <string name="keyboard_action_previous">წინა</string>
     <string name="keyboard_action_done">მზადაა</string>
-    <string name="keyboard_choose">კლავიატურის არჩევა</string>
     <string name="keyboard_suggested">შემოთავაზებული</string>
 </resources>

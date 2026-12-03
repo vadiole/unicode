@@ -66,8 +66,10 @@
     <string name="crash_no_email_clients">Ni nameščenih e-poštnih aplikacij</string>
 
     <string name="settings_keyboard">Tipkovnica Unicode</string>
-    <string name="keyboard_previous">Prejšnja tipkovnica</string>
+    <string name="keyboard_previous">Zamenjaj tipkovnico</string>
+    <string name="keyboard_choose">Izberi tipkovnico</string>
     <string name="keyboard_space">presledek</string>
+    <string name="keyboard_space_description">Presledek</string>
     <string name="keyboard_delete">Izbriši</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Počisti</string>
@@ -84,6 +86,5 @@
     <string name="keyboard_action_next">Naprej</string>
     <string name="keyboard_action_previous">Nazaj</string>
     <string name="keyboard_action_done">Končano</string>
-    <string name="keyboard_choose">Izberi tipkovnico</string>
     <string name="keyboard_suggested">Predlagano</string>
 </resources>

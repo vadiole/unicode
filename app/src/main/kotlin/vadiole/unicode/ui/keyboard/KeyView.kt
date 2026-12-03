@@ -9,7 +9,6 @@ import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
-import android.graphics.drawable.InsetDrawable
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
@@ -33,8 +32,10 @@ class KeyView(
     labelSize: Float = TEXT_SECONDARY,
     @ColorRes labelColor: Int = R.color.windowTextSecondary,
     flat: Boolean = false,
-    inset: Int = 0,
-    private val firesOnDown: Boolean = false,
+    private val insets: Rect = Rect(),
+    private val extendLeft: Float = 0f,
+    private val extendRight: Float = 0f,
+    private val roll: KeyRoll? = null,
     private val preview: KeyPreview? = null,
     private val onPress: () -> Unit,
     private val onHold: (() -> Unit)? = null,
@@ -71,19 +72,27 @@ class KeyView(
         surfaceRect.inset(borderInset, borderInset)
         borderPath.addSquircle(surfaceRect, radius - borderInset)
     })
+    private val key = context.rippleDrawable(content = if (flat) null else surface, mask = mask).apply {
+        callback = this@KeyView
+    }
+    private val keyBounds = Rect()
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val pressInset = PRESS_INSET.dp(context)
     private val pressSpring = SpringAnimator(PRESS_STIFFNESS, minVisibleChange = 0.002f, value = 0f, onUpdate = { applyPress(it) })
     private val holdTimeout = ViewConfiguration.getLongPressTimeout().toLong()
     private var isHeld = false
+    private var isPending = false
+    private var isRepeating = false
+    private var repeatTick = 0
     private val holdRunnable = object : Runnable {
         override fun run() {
             if (repeats) {
-                onPress()
-                postDelayed(this, REPEAT_INTERVAL)
+                isRepeating = true
+                repeat(KeyRepeat.count(repeatTick++)) { onPress() }
+                postDelayed(this, KeyRepeat.INTERVAL)
             } else {
                 isHeld = true
-                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                onHold?.invoke()
+                performLongClick()
             }
         }
     }
@@ -91,43 +100,67 @@ class KeyView(
     init {
         isClickable = true
         isFocusable = true
-        val ripple = context.rippleDrawable(content = if (flat) null else surface, mask = mask)
-        background = if (inset == 0) ripple else InsetDrawable(ripple, inset)
         if (label != null) contentDescription = label
+        if (onHold != null) {
+            setOnLongClickListener {
+                onHold.invoke()
+                true
+            }
+        }
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        val left = (w - iconSize) / 2
-        val top = (h - iconSize) / 2
+        val unit = (w - (layoutParams?.width ?: 0).coerceAtLeast(0)) / (1f + extendLeft + extendRight)
+        keyBounds.set(
+            (unit * extendLeft).toInt() + insets.left,
+            insets.top,
+            w - (unit * extendRight).toInt() - insets.right,
+            h - insets.bottom,
+        )
+        key.bounds = keyBounds
+        pivotX = keyBounds.exactCenterX()
+        pivotY = keyBounds.exactCenterY()
+        val left = keyBounds.centerX() - iconSize / 2
+        val top = keyBounds.centerY() - iconSize / 2
         icon?.setBounds(left, top, left + iconSize, top + iconSize)
+        applyPress(pressSpring.value)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                roll?.press(this)
                 isPressed = true
                 animatePress(true)
                 isHeld = false
-                background.setHotspot(event.x, event.y)
+                isRepeating = false
+                isPending = !repeats
+                key.setHotspot(event.x, event.y)
                 performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                if (repeats || firesOnDown) onPress()
-                if (label != null) preview?.show(this, label, isAbbreviation = false, isLetter = true, width / 2f, 0f)
-                if (repeats || onHold != null) postDelayed(holdRunnable, holdTimeout)
+                if (repeats) onPress()
+                if (label != null) preview?.show(this, label, isAbbreviation = false, isLetter = true, keyBounds.exactCenterX(), keyBounds.top.toFloat())
+                if (repeats) {
+                    repeatTick = 0
+                    postDelayed(holdRunnable, KeyRepeat.START)
+                } else if (onHold != null) {
+                    postDelayed(holdRunnable, holdTimeout)
+                }
             }
 
             MotionEvent.ACTION_POINTER_DOWN -> {
-                if (firesOnDown) {
+                if (roll != null && isPressed && !repeats) {
                     performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                    onPress()
+                    flush()
+                    isPending = true
                 }
             }
 
             MotionEvent.ACTION_MOVE -> {
-                if (isPressed && (event.x < 0f || event.y < 0f || event.x > width || event.y > height)) release()
+                if (isPressed && !isRepeating && isOutside(event.x, event.y)) release()
             }
 
             MotionEvent.ACTION_UP -> {
-                val fire = isPressed && !repeats && !firesOnDown && !isHeld
+                val fire = isPressed && isPending && !isHeld
                 preview?.hide(this, delayed = true)
                 release(hidePreview = false)
                 if (fire) performClick()
@@ -144,21 +177,47 @@ class KeyView(
         return true
     }
 
+    internal fun flush() {
+        if (!isPending) return
+        isPending = false
+        performClick()
+    }
+
+    private fun isOutside(x: Float, y: Float): Boolean =
+        x < -touchSlop || y < -touchSlop || x > width + touchSlop || y > height + touchSlop
+
     private fun animatePress(pressed: Boolean) {
         pressSpring.stiffness = if (pressed) PRESS_STIFFNESS else RELEASE_STIFFNESS
         pressSpring.animateTo(if (pressed) 1f else 0f)
     }
 
     private fun applyPress(progress: Float) {
-        if (width > 0) scaleX = 1f - progress * 2f * pressInset / width
-        if (height > 0) scaleY = 1f - progress * 2f * pressInset / height
+        val keyWidth = keyBounds.width()
+        val keyHeight = keyBounds.height()
+        scaleX = if (keyWidth > 0) 1f - progress * 2f * pressInset / keyWidth else 1f
+        scaleY = if (keyHeight > 0) 1f - progress * 2f * pressInset / keyHeight else 1f
     }
 
     private fun release(hidePreview: Boolean = true) {
         if (hidePreview) preview?.hide(this)
         if (isPressed) animatePress(false)
         isPressed = false
+        isPending = false
+        isRepeating = false
+        roll?.release(this)
         removeCallbacks(holdRunnable)
+    }
+
+    override fun drawableStateChanged() {
+        super.drawableStateChanged()
+        if (key.isStateful && key.setState(drawableState)) invalidate()
+    }
+
+    override fun verifyDrawable(who: Drawable): Boolean = who === key || super.verifyDrawable(who)
+
+    override fun jumpDrawablesToCurrentState() {
+        super.jumpDrawablesToCurrentState()
+        key.jumpToCurrentState()
     }
 
     override fun onWindowVisibilityChanged(visibility: Int) {
@@ -175,16 +234,39 @@ class KeyView(
     }
 
     override fun onDraw(canvas: Canvas) {
+        key.draw(canvas)
         icon?.draw(canvas)
         if (label != null) {
-            canvas.drawText(label, width / 2f, (height - labelPaint.descent() - labelPaint.ascent()) / 2f, labelPaint)
+            val baseline = keyBounds.exactCenterY() - (labelPaint.descent() + labelPaint.ascent()) / 2f
+            canvas.drawText(label, keyBounds.exactCenterX(), baseline, labelPaint)
         }
     }
 
     private companion object {
-        const val REPEAT_INTERVAL = 60L
         const val PRESS_INSET = 1.5f
         const val PRESS_STIFFNESS = 3000f
         const val RELEASE_STIFFNESS = 800f
     }
+}
+
+class KeyRoll {
+    private var held: KeyView? = null
+
+    fun press(key: KeyView) {
+        val previous = held
+        held = key
+        if (previous !== key) previous?.flush()
+    }
+
+    fun release(key: KeyView) {
+        if (held === key) held = null
+    }
+}
+
+internal object KeyRepeat {
+    const val START = 400L
+    const val INTERVAL = 50L
+    private const val FAST_AFTER = 20
+
+    fun count(tick: Int): Int = if (tick < FAST_AFTER) 1 else 2
 }

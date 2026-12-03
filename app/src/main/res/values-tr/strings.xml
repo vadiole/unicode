@@ -66,8 +66,10 @@
     <string name="crash_no_email_clients">E-posta uygulaması yüklü değil</string>
 
     <string name="settings_keyboard">Unicode klavyesi</string>
-    <string name="keyboard_previous">Önceki klavye</string>
+    <string name="keyboard_previous">Klavyeyi değiştir</string>
+    <string name="keyboard_choose">Klavye seç</string>
     <string name="keyboard_space">boşluk</string>
+    <string name="keyboard_space_description">Boşluk</string>
     <string name="keyboard_delete">Sil</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Temizle</string>
@@ -84,6 +86,5 @@
     <string name="keyboard_action_next">İleri</string>
     <string name="keyboard_action_previous">Geri</string>
     <string name="keyboard_action_done">Bitti</string>
-    <string name="keyboard_choose">Klavye seç</string>
     <string name="keyboard_suggested">Önerilenler</string>
 </resources>

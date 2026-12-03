@@ -1,6 +1,7 @@
 package vadiole.unicode.ui.keyboard
 
 import android.content.Context
+import android.graphics.Rect
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -94,6 +95,7 @@ class KeyboardSearchView(
         }
     }
 
+    private val roll = KeyRoll()
     private val queryView = KeyboardQueryView(context)
     private val clearButton = IconButton(
         context,
@@ -157,20 +159,24 @@ class KeyboardSearchView(
     private fun addLetters() {
         val keyHeight = (if (isLandscape) 34 else 42).dp(context)
         val inset = 3.dp(context)
-        val letters = LinearLayout(context).apply {
-            orientation = VERTICAL
-            setPadding(4.dp(context), 4.dp(context), 4.dp(context), 0)
-        }
+        val edge = 4.dp(context)
+        val letters = LinearLayout(context).apply { orientation = VERTICAL }
         for ((index, keys) in ROWS.withIndex()) {
             val row = LinearLayout(context).apply {
                 orientation = HORIZONTAL
-                gravity = Gravity.CENTER_HORIZONTAL
                 weightSum = ROW_WEIGHT
             }
+            val isFirst = index == 0
             val isLast = index == ROWS.lastIndex
-            if (isLast) row.addView(View(context), linearParams(0, keyHeight, weight = WIDE_WEIGHT))
-            for (char in keys) {
-                val isDigit = index == 0
+            val isShort = keys.length < ROWS[0].length && !isLast
+            val top = if (isFirst) inset + edge else inset
+            val height = keyHeight + top - inset
+            if (isLast) row.addView(View(context), linearParams(edge, height, weight = WIDE_WEIGHT))
+            for ((position, char) in keys.withIndex()) {
+                val isDigit = isFirst
+                val isStart = position == 0 && !isLast
+                val isEnd = position == keys.lastIndex && !isLast
+                val extend = if (isShort) (ROW_WEIGHT - keys.length) / 2f else 0f
                 val key = KeyView(
                     context,
                     label = char.toString(),
@@ -178,12 +184,15 @@ class KeyboardSearchView(
                     labelSize = if (isDigit) TEXT_BODY else TEXT_TITLE,
                     labelColor = if (isDigit) R.color.windowTextSecondary else R.color.windowTextPrimary,
                     flat = isDigit,
-                    inset = inset,
-                    firesOnDown = true,
+                    insets = Rect(if (isStart) inset + edge else inset, top, if (isEnd) inset + edge else inset, inset),
+                    extendLeft = if (isStart) extend else 0f,
+                    extendRight = if (isEnd) extend else 0f,
+                    roll = roll,
                     preview = preview,
                     onPress = { type(char) },
                 )
-                row.addView(key, linearParams(0, keyHeight, weight = 1f))
+                val weight = 1f + (if (isStart || isEnd) extend else 0f)
+                row.addView(key, linearParams(if (isStart || isEnd) edge else 0, height, weight = weight))
             }
             if (isLast) {
                 val delete = KeyView(
@@ -192,10 +201,11 @@ class KeyboardSearchView(
                     repeats = true,
                     cornerRadius = 9f,
                     flat = true,
-                    inset = inset,
+                    insets = Rect(inset, inset, inset + edge, inset),
+                    roll = roll,
                     onPress = { delete() },
                 ).apply { contentDescription = context.getString(R.string.keyboard_delete) }
-                row.addView(delete, linearParams(0, keyHeight, weight = WIDE_WEIGHT))
+                row.addView(delete, linearParams(edge, height, weight = WIDE_WEIGHT))
             }
             letters.addView(row, linearParams(matchParent, wrapContent))
         }
@@ -203,19 +213,30 @@ class KeyboardSearchView(
     }
 
     private fun addBottomRow() {
-        val gap = 6.dp(context)
-        val keyHeight = 46.dp(context)
+        val half = 3.dp(context)
+        val edge = 8.dp(context)
+        val top = 6.dp(context)
+        val keyHeight = 46.dp(context) + top + edge
         val row = LinearLayout(context).apply {
             orientation = HORIZONTAL
-            setPadding(8.dp(context), gap, 8.dp(context), 8.dp(context))
             addView(
-                KeyView(context, icon = context.getDrawable(R.drawable.ic_table), onPress = { delegate.onCloseSearch() })
-                    .apply { contentDescription = context.getString(R.string.search_close) },
-                linearParams(52.dp(context), keyHeight),
+                KeyView(
+                    context,
+                    icon = context.getDrawable(R.drawable.ic_table),
+                    insets = Rect(edge, top, half, edge),
+                    onPress = { delegate.onCloseSearch() },
+                ).apply { contentDescription = context.getString(R.string.search_close) },
+                linearParams(52.dp(context) + edge + half, keyHeight),
             )
             addView(
-                KeyView(context, label = context.getString(R.string.keyboard_space), onPress = { type(' ') }),
-                linearParams(0, keyHeight, weight = 1f, marginLeft = gap),
+                KeyView(
+                    context,
+                    label = context.getString(R.string.keyboard_space),
+                    insets = Rect(half, top, edge, edge),
+                    roll = roll,
+                    onPress = { type(' ') },
+                ).apply { contentDescription = context.getString(R.string.keyboard_space_description) },
+                linearParams(0, keyHeight, weight = 1f),
             )
         }
         addView(row, linearParams(matchParent, wrapContent))

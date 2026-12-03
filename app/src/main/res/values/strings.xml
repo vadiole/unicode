@@ -66,8 +66,10 @@
     <string name="crash_no_email_clients">No email clients installed</string>
 
     <string name="settings_keyboard">Unicode keyboard</string>
-    <string name="keyboard_previous">Previous keyboard</string>
+    <string name="keyboard_previous">Switch keyboard</string>
+    <string name="keyboard_choose">Choose keyboard</string>
     <string name="keyboard_space">space</string>
+    <string name="keyboard_space_description">Space</string>
     <string name="keyboard_delete">Delete</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Clear</string>
@@ -85,5 +87,4 @@
     <string name="keyboard_action_next">Next</string>
     <string name="keyboard_action_previous">Previous</string>
     <string name="keyboard_action_done">Done</string>
-    <string name="keyboard_choose">Choose keyboard</string>
 </resources>

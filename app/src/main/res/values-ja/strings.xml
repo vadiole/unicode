@@ -66,8 +66,10 @@
     <string name="crash_no_email_clients">メールアプリがインストールされていません</string>
 
     <string name="settings_keyboard">Unicode キーボード</string>
-    <string name="keyboard_previous">前のキーボード</string>
+    <string name="keyboard_previous">キーボードを切り替える</string>
+    <string name="keyboard_choose">キーボードを選択</string>
     <string name="keyboard_space">空白</string>
+    <string name="keyboard_space_description">スペース</string>
     <string name="keyboard_delete">削除</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">消去</string>
@@ -84,6 +86,5 @@
     <string name="keyboard_action_next">次へ</string>
     <string name="keyboard_action_previous">前へ</string>
     <string name="keyboard_action_done">完了</string>
-    <string name="keyboard_choose">キーボードを選択</string>
     <string name="keyboard_suggested">おすすめ</string>
 </resources>

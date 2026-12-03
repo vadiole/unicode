@@ -66,8 +66,10 @@
     <string name="crash_no_email_clients">Nejsou nainstalovány žádné e-mailové aplikace</string>
 
     <string name="settings_keyboard">Klávesnice Unicode</string>
-    <string name="keyboard_previous">Předchozí klávesnice</string>
+    <string name="keyboard_previous">Přepnout klávesnici</string>
+    <string name="keyboard_choose">Vybrat klávesnici</string>
     <string name="keyboard_space">mezera</string>
+    <string name="keyboard_space_description">Mezera</string>
     <string name="keyboard_delete">Smazat</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Vymazat</string>
@@ -84,6 +86,5 @@
     <string name="keyboard_action_next">Další</string>
     <string name="keyboard_action_previous">Předchozí</string>
     <string name="keyboard_action_done">Hotovo</string>
-    <string name="keyboard_choose">Vybrat klávesnici</string>
     <string name="keyboard_suggested">Navrhované</string>
 </resources>

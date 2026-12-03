@@ -66,8 +66,10 @@
     <string name="crash_no_email_clients">未安装邮件应用</string>
 
     <string name="settings_keyboard">Unicode 键盘</string>
-    <string name="keyboard_previous">上一个键盘</string>
+    <string name="keyboard_previous">切换键盘</string>
+    <string name="keyboard_choose">选择键盘</string>
     <string name="keyboard_space">空格</string>
+    <string name="keyboard_space_description">空格</string>
     <string name="keyboard_delete">删除</string>
     <string name="keyboard_enter">回车</string>
     <string name="keyboard_clear">清除</string>
@@ -84,6 +86,5 @@
     <string name="keyboard_action_next">下一个</string>
     <string name="keyboard_action_previous">上一个</string>
     <string name="keyboard_action_done">完成</string>
-    <string name="keyboard_choose">选择键盘</string>
     <string name="keyboard_suggested">推荐</string>
 </resources>

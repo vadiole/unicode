@@ -66,8 +66,10 @@
     <string name="crash_no_email_clients">कोई ईमेल ऐप इंस्टॉल नहीं है</string>
 
     <string name="settings_keyboard">Unicode कीबोर्ड</string>
-    <string name="keyboard_previous">पिछला कीबोर्ड</string>
+    <string name="keyboard_previous">कीबोर्ड बदलें</string>
+    <string name="keyboard_choose">कीबोर्ड चुनें</string>
     <string name="keyboard_space">स्पेस</string>
+    <string name="keyboard_space_description">स्पेस</string>
     <string name="keyboard_delete">मिटाएँ</string>
     <string name="keyboard_enter">एंटर</string>
     <string name="keyboard_clear">साफ़ करें</string>
@@ -84,6 +86,5 @@
     <string name="keyboard_action_next">अगला</string>
     <string name="keyboard_action_previous">पिछला</string>
     <string name="keyboard_action_done">हो गया</string>
-    <string name="keyboard_choose">कीबोर्ड चुनें</string>
     <string name="keyboard_suggested">सुझाए गए</string>
 </resources>

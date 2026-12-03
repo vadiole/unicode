@@ -3,6 +3,7 @@ package vadiole.unicode.ui.keyboard
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Rect
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -11,6 +12,8 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.core.view.ViewCompat
+import androidx.core.view.ViewCompat.replaceAccessibilityAction
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.CoroutineScope
@@ -89,7 +92,10 @@ class KeyboardView(
             peekJob?.cancel()
             peekJob = launch {
                 val char = unicodeStorage.getCharObj(codePoint) ?: return@launch
-                if (isTouching) header.peek(char)
+                if (isTouching) {
+                    header.peek(char)
+                    header.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                }
             }
         }
     }
@@ -103,7 +109,7 @@ class KeyboardView(
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
-            return CollectionView.Cell(CharRow(context, spanCount, rowDelegate))
+            return CollectionView.Cell(CharRow(context, spanCount, rowDelegate, typing = true))
         }
 
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
@@ -213,34 +219,56 @@ class KeyboardView(
 
     private val tableView: TableView = TableView(context, adapter, spanCount, tableDelegate)
 
-    private val enterKey = KeyView(context, icon = context.getDrawable(R.drawable.ic_enter), onPress = { delegate.onEnter() })
-        .apply { contentDescription = context.getString(R.string.keyboard_enter) }
+    private lateinit var enterKey: KeyView
 
     private val keys = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
-        val gap = 6.dp(context)
-        val keyHeight = 46.dp(context)
+        val half = 3.dp(context)
+        val edge = 8.dp(context)
+        val top = 6.dp(context)
+        val keyHeight = 46.dp(context) + top + edge
         val squareWidth = 52.dp(context)
-        setPadding(8.dp(context), gap, 8.dp(context), 8.dp(context))
         addView(
             KeyView(
                 context,
                 icon = context.getDrawable(R.drawable.ic_keyboard),
+                insets = Rect(edge, top, half, edge),
                 onPress = { delegate.onPreviousKeyboard() },
                 onHold = { delegate.onKeyboardPicker() },
-            ).apply { contentDescription = context.getString(R.string.keyboard_previous) },
-            linearParams(squareWidth, keyHeight),
+            ).apply {
+                contentDescription = context.getString(R.string.keyboard_previous)
+                replaceAccessibilityAction(this, ACTION_LONG_CLICK, context.getString(R.string.keyboard_choose), null)
+            },
+            linearParams(squareWidth + edge + half, keyHeight),
         )
         addView(
-            KeyView(context, label = context.getString(R.string.keyboard_space), onPress = { delegate.onSpace() }),
-            linearParams(0, keyHeight, weight = 1f, marginLeft = gap, marginRight = gap),
+            KeyView(
+                context,
+                label = context.getString(R.string.keyboard_space),
+                insets = Rect(half, top, half, edge),
+                onPress = { delegate.onSpace() },
+            ).apply { contentDescription = context.getString(R.string.keyboard_space_description) },
+            linearParams(0, keyHeight, weight = 1f),
         )
         addView(
-            KeyView(context, icon = context.getDrawable(R.drawable.ic_backspace), repeats = true, onPress = { delegate.onDelete() })
-                .apply { contentDescription = context.getString(R.string.keyboard_delete) },
-            linearParams(squareWidth, keyHeight, marginRight = gap),
+            KeyView(
+                context,
+                icon = context.getDrawable(R.drawable.ic_backspace),
+                repeats = true,
+                insets = Rect(half, top, half, edge),
+                onPress = { delegate.onDelete() },
+            ).apply { contentDescription = context.getString(R.string.keyboard_delete) },
+            linearParams(squareWidth + half * 2, keyHeight),
         )
-        addView(enterKey, linearParams(squareWidth, keyHeight))
+        addView(
+            KeyView(
+                context,
+                icon = context.getDrawable(R.drawable.ic_enter),
+                insets = Rect(half, top, edge, edge),
+                onPress = { delegate.onEnter() },
+            ).apply { contentDescription = context.getString(R.string.keyboard_enter) }.also { enterKey = it },
+            linearParams(squareWidth + half + edge, keyHeight),
+        )
     }
 
     init {

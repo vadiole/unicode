@@ -66,8 +66,10 @@
     <string name="crash_no_email_clients">Почтовые приложения не установлены</string>
 
     <string name="settings_keyboard">Клавиатура Unicode</string>
-    <string name="keyboard_previous">Предыдущая клавиатура</string>
+    <string name="keyboard_previous">Сменить клавиатуру</string>
+    <string name="keyboard_choose">Выбрать клавиатуру</string>
     <string name="keyboard_space">пробел</string>
+    <string name="keyboard_space_description">Пробел</string>
     <string name="keyboard_delete">Удалить</string>
     <string name="keyboard_enter">Ввод</string>
     <string name="keyboard_clear">Очистить</string>
@@ -84,6 +86,5 @@
     <string name="keyboard_action_next">Далее</string>
     <string name="keyboard_action_previous">Назад</string>
     <string name="keyboard_action_done">Готово</string>
-    <string name="keyboard_choose">Выбрать клавиатуру</string>
     <string name="keyboard_suggested">Рекомендуемые</string>
 </resources>

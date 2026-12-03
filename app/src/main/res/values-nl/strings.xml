@@ -66,8 +66,10 @@
     <string name="crash_no_email_clients">Geen e-mailapps geïnstalleerd</string>
 
     <string name="settings_keyboard">Unicode-toetsenbord</string>
-    <string name="keyboard_previous">Vorig toetsenbord</string>
+    <string name="keyboard_previous">Toetsenbord wisselen</string>
+    <string name="keyboard_choose">Toetsenbord kiezen</string>
     <string name="keyboard_space">spatie</string>
+    <string name="keyboard_space_description">Spatie</string>
     <string name="keyboard_delete">Verwijderen</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Wissen</string>
@@ -84,6 +86,5 @@
     <string name="keyboard_action_next">Volgende</string>
     <string name="keyboard_action_previous">Vorige</string>
     <string name="keyboard_action_done">Klaar</string>
-    <string name="keyboard_choose">Toetsenbord kiezen</string>
     <string name="keyboard_suggested">Suggesties</string>
 </resources>
