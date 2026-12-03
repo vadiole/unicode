@@ -260,9 +260,11 @@ class CharRow(
                 if (index !in codePoints.indices) return false
                 startRipple(index, event.x, event.y)
                 postDelayed(longClickRunnable, longClickDuration)
+                delegate.onPress(this, labels[index]!!, isAbbreviation[index], charCoordsX[index])
             }
 
             MotionEvent.ACTION_UP -> {
+                delegate.onPressEnd(this, actionDownIndex >= 0 && actionDownIndex == index)
                 if (actionDownIndex >= 0) {
                     if (actionDownIndex == index) {
                         val codePoint = codePoints[index]
@@ -276,6 +278,7 @@ class CharRow(
             }
 
             MotionEvent.ACTION_CANCEL -> {
+                delegate.onPressEnd(this, committed = false)
                 if (actionDownIndex >= 0) {
                     releaseClick(actionDownIndex)
                 }
@@ -284,6 +287,7 @@ class CharRow(
             MotionEvent.ACTION_MOVE -> {
                 if (actionDownIndex >= 0) {
                     if (actionDownIndex != index) {
+                        delegate.onPressEnd(this, committed = false)
                         releaseClick(actionDownIndex)
                         return false
                     }
@@ -445,6 +449,8 @@ class CharRow(
     interface Delegate {
         fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float)
         fun onLongClick(codePoint: CodePoint)
+        fun onPress(source: View, label: String, isAbbreviation: Boolean, centerX: Float) = Unit
+        fun onPressEnd(source: View, committed: Boolean) = Unit
     }
 
     private companion object {

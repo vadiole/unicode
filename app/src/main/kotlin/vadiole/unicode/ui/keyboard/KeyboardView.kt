@@ -60,11 +60,19 @@ class KeyboardView(
     private var characterScale = 1f
     private var enlargeSmallChars = false
 
+    private val keyPreview = KeyPreview(this)
+
     private val rowDelegate = object : CharRow.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
             source.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             delegate.onChar(codePoint)
         }
+
+        override fun onPress(source: View, label: String, isAbbreviation: Boolean, centerX: Float) {
+            keyPreview.show(source, label, isAbbreviation, isLetter = false, centerX, 0f)
+        }
+
+        override fun onPressEnd(source: View, committed: Boolean) = keyPreview.hide(source, delayed = committed)
 
         override fun onLongClick(codePoint: CodePoint) {
             peekJob?.cancel()
@@ -287,6 +295,7 @@ class KeyboardView(
             SearchController(unicodeStorage, recentRepository),
             tableController,
             this,
+            keyPreview,
             searchDelegate,
         ).also {
             it.visibility = GONE
@@ -336,6 +345,7 @@ class KeyboardView(
             MotionEvent.ACTION_DOWN -> isTouching = true
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 isTouching = false
+                keyPreview.hide(delayed = event.actionMasked == MotionEvent.ACTION_UP)
                 peekJob?.cancel()
                 header.endPeek()
             }
@@ -348,7 +358,13 @@ class KeyboardView(
         requestApplyInsets()
     }
 
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (visibility != VISIBLE) keyPreview.dismiss()
+    }
+
     override fun onDetachedFromWindow() {
+        keyPreview.dismiss()
         super.onDetachedFromWindow()
         setSearchOpen(false, animate = false)
         cancel()

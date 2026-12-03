@@ -41,6 +41,7 @@ class KeyboardSearchView(
     private val searchController: SearchController,
     private val tableController: TableController,
     private val scope: CoroutineScope,
+    private val preview: KeyPreview,
     private val delegate: Delegate,
 ) : LinearLayout(context) {
     private val isLandscape = resources.configuration.isLandscape
@@ -165,6 +166,7 @@ class KeyboardSearchView(
                     flat = isDigit,
                     inset = inset,
                     firesOnDown = true,
+                    preview = preview,
                     onPress = { type(char) },
                 )
                 row.addView(key, linearParams(0, keyHeight, weight = 1f))

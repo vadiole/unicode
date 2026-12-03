@@ -34,6 +34,7 @@ class KeyView(
     flat: Boolean = false,
     inset: Int = 0,
     private val firesOnDown: Boolean = false,
+    private val preview: KeyPreview? = null,
     private val onPress: () -> Unit,
     private val onHold: (() -> Unit)? = null,
 ) : View(context) {
@@ -106,6 +107,7 @@ class KeyView(
                 background.setHotspot(event.x, event.y)
                 performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                 if (repeats || firesOnDown) onPress()
+                if (label != null) preview?.show(this, label, isAbbreviation = false, isLetter = true, width / 2f, 0f)
                 if (repeats || onHold != null) postDelayed(holdRunnable, holdTimeout)
             }
 
@@ -122,7 +124,8 @@ class KeyView(
 
             MotionEvent.ACTION_UP -> {
                 val fire = isPressed && !repeats && !firesOnDown && !isHeld
-                release()
+                preview?.hide(this, delayed = true)
+                release(hidePreview = false)
                 if (fire) performClick()
             }
 
@@ -137,7 +140,8 @@ class KeyView(
         return true
     }
 
-    private fun release() {
+    private fun release(hidePreview: Boolean = true) {
+        if (hidePreview) preview?.hide(this)
         isPressed = false
         removeCallbacks(holdRunnable)
     }
