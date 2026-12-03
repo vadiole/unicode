@@ -73,6 +73,7 @@
     <string name="keyboard_clear">Limpar</string>
     <string name="keyboard_setup_enable">Ativar nas configurações do Android</string>
     <string name="keyboard_setup_switch">Trocar de teclado</string>
+    <string name="keyboard_setup_try">Experimente aqui</string>
     <string name="keyboard_setup_on">Ativado</string>
     <string name="keyboard_setup_note">O Android avisa que qualquer teclado pode coletar o que você digita. O Unicode não pode usar a internet, então o que você digita fica no seu celular.</string>
     <string name="keyboard_setup_return">Para voltar ao seu teclado habitual, toque na tecla de teclado na fileira de baixo.</string>

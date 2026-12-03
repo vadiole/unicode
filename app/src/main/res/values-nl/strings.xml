@@ -73,6 +73,7 @@
     <string name="keyboard_clear">Wissen</string>
     <string name="keyboard_setup_enable">Inschakelen in de Android-instellingen</string>
     <string name="keyboard_setup_switch">Toetsenbord wisselen</string>
+    <string name="keyboard_setup_try">Probeer het hier</string>
     <string name="keyboard_setup_on">Aan</string>
     <string name="keyboard_setup_note">Android waarschuwt dat elk toetsenbord kan verzamelen wat je typt. Unicode kan geen internet gebruiken, dus wat je typt blijft op je telefoon.</string>
     <string name="keyboard_setup_return">Tik op de toetsenbordtoets in de onderste rij om terug te gaan naar je gewone toetsenbord.</string>

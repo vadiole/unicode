@@ -25,10 +25,18 @@ class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context
     }
     private val switchCell = ActionCell(context, context.getString(R.string.keyboard_setup_switch)).apply {
         setChevron()
-        onClick = { if (isEnabled) inputMethodManager.showInputMethodPicker() }
+        onClick = {
+            if (isEnabled) {
+                tryField.requestFocus()
+                inputMethodManager.showSoftInput(tryField, 0)
+                inputMethodManager.showInputMethodPicker()
+            }
+        }
     }
+    private val tryField = KeyboardTryField(context)
     private val list = SettingsList(context).apply {
         add(SettingsGroup(context, listOf(enableCell, switchCell)))
+        add(tryField)
         addFootnote(context.getString(R.string.keyboard_setup_note))
         addFootnote(context.getString(R.string.keyboard_setup_return))
     }
@@ -46,6 +54,11 @@ class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
         if (hasWindowFocus) updateState()
+    }
+
+    override fun onDetachedFromWindow() {
+        inputMethodManager.hideSoftInputFromWindow(windowToken, 0)
+        super.onDetachedFromWindow()
     }
 
     private fun updateState() {

@@ -73,6 +73,7 @@
     <string name="keyboard_clear">Tøm</string>
     <string name="keyboard_setup_enable">Slå på i Android-innstillingene</string>
     <string name="keyboard_setup_switch">Bytt tastatur</string>
+    <string name="keyboard_setup_try">Prøv her</string>
     <string name="keyboard_setup_on">På</string>
     <string name="keyboard_setup_note">Android advarer om at alle tastaturer kan samle inn det du skriver. Unicode kan ikke bruke nettet, så det du skriver, blir på telefonen din.</string>
     <string name="keyboard_setup_return">Trykk på tastaturtasten på nederste rad for å gå tilbake til det vanlige tastaturet ditt.</string>

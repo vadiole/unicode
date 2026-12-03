@@ -73,6 +73,7 @@
     <string name="keyboard_clear">გასუფთავება</string>
     <string name="keyboard_setup_enable">ჩართვა Android-ის პარამეტრებში</string>
     <string name="keyboard_setup_switch">კლავიატურის შეცვლა</string>
+    <string name="keyboard_setup_try">სცადეთ აქ</string>
     <string name="keyboard_setup_on">ჩართულია</string>
     <string name="keyboard_setup_note">Android გაფრთხილებთ, რომ ნებისმიერ კლავიატურას შეუძლია აკრეფილი ტექსტის შეგროვება. Unicode ვერ იყენებს ინტერნეტს, ამიტომ ყველაფერი, რასაც კრეფთ, თქვენს ტელეფონში რჩება.</string>
     <string name="keyboard_setup_return">ჩვეულ კლავიატურაზე დასაბრუნებლად შეეხეთ კლავიატურის ღილაკს ქვედა რიგში.</string>

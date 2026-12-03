@@ -73,6 +73,7 @@
     <string name="keyboard_clear">Vymazat</string>
     <string name="keyboard_setup_enable">Zapnout v nastavení Androidu</string>
     <string name="keyboard_setup_switch">Přepnout klávesnici</string>
+    <string name="keyboard_setup_try">Vyzkoušej tady</string>
     <string name="keyboard_setup_on">Zapnuto</string>
     <string name="keyboard_setup_note">Android upozorňuje, že každá klávesnice může shromažďovat, co píšeš. Unicode nemůže používat internet, takže to, co píšeš, zůstává v telefonu.</string>
     <string name="keyboard_setup_return">K obvyklé klávesnici se vrátíš klepnutím na klávesu s ikonou klávesnice ve spodní řadě.</string>

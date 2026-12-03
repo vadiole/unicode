@@ -1,6 +1,7 @@
 package vadiole.unicode.ui.common
 
 import android.content.Context
+import android.graphics.Rect
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
@@ -22,6 +23,13 @@ class SettingsList(context: Context) : ScrollView(context) {
         orientation = LinearLayout.VERTICAL
     }
     private val bottomPadding = 24.dp(context)
+    private val focusedRect = Rect()
+    private var imeBottom = 0
+    private val revealFocused = Runnable {
+        val focused = findFocus() ?: return@Runnable
+        focusedRect.set(0, 0, focused.width, focused.height + bottomPadding)
+        focused.requestRectangleOnScreen(focusedRect)
+    }
 
     init {
         isFillViewport = true
@@ -30,7 +38,12 @@ class SettingsList(context: Context) : ScrollView(context) {
         setOnApplyWindowInsetsListener(this) { _, insets ->
             sideInset = maxOf(insets.systemBarsAndCutout.left, insets.systemBarsAndCutout.right)
             content.requestLayout()
-            content.updatePadding(bottom = bottomPadding + insets.navigationBars.bottom)
+            content.updatePadding(bottom = bottomPadding + maxOf(insets.navigationBars.bottom, insets.ime.bottom))
+            if (insets.ime.bottom > imeBottom) {
+                removeCallbacks(revealFocused)
+                post(revealFocused)
+            }
+            imeBottom = insets.ime.bottom
             insets
         }
     }

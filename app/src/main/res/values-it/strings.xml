@@ -73,6 +73,7 @@
     <string name="keyboard_clear">Cancella tutto</string>
     <string name="keyboard_setup_enable">Attiva nelle impostazioni di Android</string>
     <string name="keyboard_setup_switch">Cambia tastiera</string>
+    <string name="keyboard_setup_try">Prova qui</string>
     <string name="keyboard_setup_on">Attiva</string>
     <string name="keyboard_setup_note">Android avvisa che qualsiasi tastiera può raccogliere ciò che scrivi. Unicode non può usare internet, quindi ciò che scrivi resta sul tuo telefono.</string>
     <string name="keyboard_setup_return">Per tornare alla tua tastiera abituale, tocca il tasto tastiera nella riga in basso.</string>

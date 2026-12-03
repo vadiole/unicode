@@ -73,6 +73,7 @@
     <string name="keyboard_clear">Effacer</string>
     <string name="keyboard_setup_enable">Activer dans les paramètres Android</string>
     <string name="keyboard_setup_switch">Changer de clavier</string>
+    <string name="keyboard_setup_try">Essayez ici</string>
     <string name="keyboard_setup_on">Activé</string>
     <string name="keyboard_setup_note">Android avertit que tout clavier peut collecter ce que vous saisissez. Unicode ne peut pas utiliser Internet\u00A0: ce que vous saisissez reste sur votre téléphone.</string>
     <string name="keyboard_setup_return">Pour revenir à votre clavier habituel, appuyez sur la touche clavier de la rangée du bas.</string>
