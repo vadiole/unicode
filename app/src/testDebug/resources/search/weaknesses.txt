@@ -14,3 +14,12 @@ top:5 2713 tick
 top:3 00F7 divide
 # U+01B7 has the Unicode 1.0 name LATIN CAPITAL LETTER YOGH and a lower code point
 top:1 021C yogh
+# HTML entity names are not aliases in the data
+top:1 2013 ndash
+top:1 2014 mdash
+# U+2062 INVISIBLE TIMES and other names have the whole word, U+00D7 has it only as a keyword
+top:3 00D7 times
+# programmer shorthand that no name, alias or keyword has
+top:1 221A sqrt
+# U+2022 has no alias or keyword with the word point
+top:1 2022 bullet point

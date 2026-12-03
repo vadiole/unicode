@@ -1442,3 +1442,34 @@ generated han
 generated ideograph 4e2d
 generated hangul ga
 generated hangul a
+
+# what people insert from a keyboard
+keyboard en dash
+keyboard+improve ndash
+keyboard+improve mdash
+keyboard nnbsp
+keyboard narrow no-break space
+keyboard non breaking space
+keyboard thin space
+keyboard en space
+keyboard figure space
+keyboard U+2014
+keyboard 2014
+keyboard macron below
+keyboard+improve times
+keyboard plus minus
+keyboard approx
+keyboard less than or equal
+keyboard section
+keyboard paragraph
+keyboard yen
+keyboard left double quote
+keyboard quote
+keyboard+improve sqrt
+keyboard prime
+keyboard dagger
+keyboard inverted question
+keyboard+improve bullet point
+keyboard multiply
+keyboard backtick
+keyboard caret
