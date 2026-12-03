@@ -1,6 +1,7 @@
 package vadiole.unicode.ui.keyboard
 
 import android.content.Context
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import vadiole.unicode.data.Block
@@ -21,6 +22,18 @@ class KeyboardBlocksView(
         val position = getChildAdapterPosition(cell)
         if (position in list.blocks.indices) onSelected(list.blocks[position])
     }
+
+    private var currentPosition = -1
+    private var pressedCell: BlockSelectorCell? = null
+    private val pressCurrent = Runnable {
+        releasePressed()
+        val cell = blocksLayoutManager.findViewByPosition(currentPosition) as? BlockSelectorCell ?: return@Runnable
+        cell.background.setHotspot(cell.iconCenterX, cell.height / 2f)
+        cell.isPressed = true
+        pressedCell = cell
+        post(releaseCurrent)
+    }
+    private val releaseCurrent = Runnable { releasePressed() }
 
     private val blocksAdapter = object : Adapter() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Cell {
@@ -45,6 +58,30 @@ class KeyboardBlocksView(
         blocksAdapter.notifyDataSetChanged()
         val index = if (current == null) 0 else list.blocks.indexOf(current)
         if (index >= 0) blocksLayoutManager.scrollToPositionWithOffset(index, maxOf(0, (viewportHeight - rowHeight) / 2))
+        cancelCurrent()
+        currentPosition = index
+        if (index >= 0) postDelayed(pressCurrent, CURRENT_RIPPLE_DELAY)
+    }
+
+    private fun releasePressed() {
+        pressedCell?.isPressed = false
+        pressedCell = null
+    }
+
+    private fun cancelCurrent() {
+        removeCallbacks(pressCurrent)
+        removeCallbacks(releaseCurrent)
+        releasePressed()
+    }
+
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        if (visibility != VISIBLE) cancelCurrent()
+    }
+
+    override fun onDetachedFromWindow() {
+        cancelCurrent()
+        super.onDetachedFromWindow()
     }
 
     private fun withRecents(blockList: BlockList, recentIcons: IntArray, title: String): BlockList {
@@ -74,5 +111,6 @@ class KeyboardBlocksView(
 
     companion object {
         const val RECENTS_ID = -1
+        private const val CURRENT_RIPPLE_DELAY = 200L
     }
 }
