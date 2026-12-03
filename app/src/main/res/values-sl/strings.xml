@@ -73,6 +73,7 @@
     <string name="keyboard_delete">Izbriši</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Počisti iskanje</string>
+    <string name="keyboard_header">%1$s. Izberi blok Unicode</string>
     <string name="keyboard_setup_enable">Vklopi v nastavitvah Androida</string>
     <string name="keyboard_setup_switch">Zamenjaj tipkovnico</string>
     <string name="keyboard_setup_try">Preizkusite tukaj</string>

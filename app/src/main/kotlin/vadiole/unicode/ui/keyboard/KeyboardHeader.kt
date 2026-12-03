@@ -2,41 +2,59 @@ package vadiole.unicode.ui.keyboard
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
+import android.graphics.ColorFilter
 import android.graphics.Paint
-import android.graphics.drawable.ColorDrawable
+import android.graphics.Path
+import android.graphics.PixelFormat
+import android.graphics.RectF
+import android.graphics.drawable.Drawable
+import android.os.Bundle
 import android.text.TextPaint
 import android.text.TextUtils
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import vadiole.unicode.R
+import vadiole.unicode.data.BlockList
 import vadiole.unicode.data.CharObj
+import vadiole.unicode.data.isMark
 import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.TEXT_TITLE
+import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontSemibold
 import vadiole.unicode.ui.common.rippleDrawable
 import vadiole.unicode.ui.common.sp
 
 class KeyboardHeader(context: Context) : View(context) {
+    private val titleSize = TEXT_TITLE.sp(context)
+    private val nameSize = TEXT_BODY.sp(context)
+    private val codeSize = TEXT_SECONDARY.sp(context)
     private val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = TEXT_TITLE.sp(context)
+        textSize = titleSize
         typeface = fontSemibold
         color = context.getColor(R.color.windowTextPrimary)
     }
+    private val glyphSize = 22f.dp(context)
+    private val glyphColor = context.getColor(R.color.windowTextPrimary)
+    private val abbreviationColor = context.getColor(R.color.characterAbbreviation)
     private val glyphPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
-        textSize = 22f.dp(context)
-        color = context.getColor(R.color.windowTextPrimary)
+        textSize = glyphSize
+        color = glyphColor
     }
     private val namePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = TEXT_BODY.sp(context)
+        textSize = nameSize
         typeface = fontSemibold
         color = context.getColor(R.color.windowTextPrimary)
     }
     private val codePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.RIGHT
-        textSize = TEXT_SECONDARY.sp(context)
+        textSize = codeSize
         fontFeatureSettings = "tnum"
         color = context.getColor(R.color.windowTextSecondary)
     }
@@ -55,6 +73,21 @@ class KeyboardHeader(context: Context) : View(context) {
         setTint(context.getColor(R.color.windowTextSecondary))
     }
     private var titleWidth = 0f
+    private val chooseBlock = context.getString(R.string.table_choose_block)
+    private val maskInsetX = 8f.dp(context)
+    private val maskInsetY = 4f.dp(context)
+    private val maskRadius = 12f.dp(context)
+    private val maskRect = RectF()
+    private val maskPath = Path()
+    private val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val mask = object : Drawable() {
+        override fun draw(canvas: Canvas) = canvas.drawPath(maskPath, maskPaint)
+        override fun setAlpha(alpha: Int) = Unit
+        override fun setColorFilter(colorFilter: ColorFilter?) = Unit
+
+        @Deprecated("Deprecated in Java")
+        override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+    }
 
     var openProgress = 0f
         set(value) {
@@ -63,33 +96,79 @@ class KeyboardHeader(context: Context) : View(context) {
             invalidate()
         }
 
+    var isExpanded = false
+        set(value) {
+            if (field == value) return
+            field = value
+            updateDescription()
+        }
+
     var title: String = ""
         set(value) {
             if (field == value) return
             field = value
             fit()
+            updateDescription()
         }
 
     init {
-        background = context.rippleDrawable(mask = ColorDrawable(Color.WHITE))
-        contentDescription = context.getString(R.string.table_choose_block)
+        background = context.rippleDrawable(mask = mask)
+        contentDescription = chooseBlock
+        ViewCompat.setAccessibilityDelegate(this, object : AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                if (isPeeking) return
+                info.addAction(if (isExpanded) AccessibilityActionCompat.ACTION_COLLAPSE else AccessibilityActionCompat.ACTION_EXPAND)
+            }
+
+            override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
+                val toggles = (action == AccessibilityNodeInfo.ACTION_EXPAND && !isExpanded) ||
+                    (action == AccessibilityNodeInfo.ACTION_COLLAPSE && isExpanded)
+                if (toggles && !isPeeking) return performClick()
+                return super.performAccessibilityAction(host, action, args)
+            }
+        })
     }
 
-    fun peek(char: CharObj) {
-        glyph = char.char
+    fun peek(char: CharObj, abbreviation: String?) {
+        glyph = when {
+            abbreviation != null -> abbreviation
+            isMark(char.codePointRaw) -> BlockList.MARK_BASE + char.char
+            else -> char.char
+        }
+        glyphPaint.color = if (abbreviation != null) abbreviationColor else glyphColor
+        val size = if (abbreviation != null) glyphSize * ABBREVIATION_SCALE else glyphSize
+        glyphPaint.textSize = size
+        val width = glyphPaint.measureText(glyph)
+        if (width > glyphWidth) glyphPaint.textSize = size * glyphWidth / width
         name = char.name
         code = char.infoValues[0]
         isPeeking = true
         fit()
+        accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
+        contentDescription = "$name, $code"
     }
 
     fun endPeek() {
         if (!isPeeking) return
         isPeeking = false
+        accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_NONE
+        updateDescription()
         invalidate()
     }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = fit()
+    private fun updateDescription() {
+        if (isPeeking) return
+        contentDescription = if (title.isEmpty()) chooseBlock else context.getString(R.string.keyboard_header, title)
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        val maxText = h * MAX_TEXT_SHARE
+        titlePaint.textSize = minOf(titleSize, maxText)
+        namePaint.textSize = minOf(nameSize, maxText)
+        codePaint.textSize = minOf(codeSize, maxText)
+        fit()
+    }
 
     private fun fit() {
         val content = width - sidePadding * 2
@@ -98,6 +177,10 @@ class KeyboardHeader(context: Context) : View(context) {
             titleWidth = titlePaint.measureText(fittedTitle, 0, fittedTitle.length)
             val nameWidth = content - glyphWidth - gap * 2 - codePaint.measureText(code)
             fittedName = TextUtils.ellipsize(name, namePaint, maxOf(0f, nameWidth), TextUtils.TruncateAt.END)
+            maskRect.set(sidePadding - maskInsetX, maskInsetY, sidePadding + titleWidth + chevronSize + maskInsetX / 2f, height - maskInsetY)
+            maskPath.rewind()
+            maskPath.addSquircle(maskRect, maskRadius)
+            mask.invalidateSelf()
         }
         invalidate()
     }
@@ -120,4 +203,9 @@ class KeyboardHeader(context: Context) : View(context) {
     }
 
     private fun baseline(paint: Paint) = (height - paint.descent() - paint.ascent()) / 2f
+
+    private companion object {
+        const val ABBREVIATION_SCALE = 0.5f
+        const val MAX_TEXT_SHARE = 0.45f
+    }
 }

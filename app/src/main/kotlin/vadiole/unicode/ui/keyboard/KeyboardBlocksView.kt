@@ -4,9 +4,12 @@ import android.content.Context
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.LinearLayoutManager
+import vadiole.unicode.R
 import vadiole.unicode.data.Block
 import vadiole.unicode.data.BlockList
+import vadiole.unicode.data.isMark
 import vadiole.unicode.ui.common.CollectionItemDecoration
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.cancelTouches
@@ -58,6 +61,7 @@ class KeyboardBlocksView(
         layoutManager = blocksLayoutManager
         adapter = blocksAdapter
         addItemDecoration(CollectionItemDecoration(leftPadding = BlockSelectorCell.textStart(context).toFloat()))
+        ViewCompat.setAccessibilityPaneTitle(this, context.getString(R.string.table_choose_block))
     }
 
     fun show(blockList: BlockList, recents: Recents?, current: Block?, viewportHeight: Int) {
@@ -119,11 +123,6 @@ class KeyboardBlocksView(
         blockList.labels.copyInto(labels, 1)
         val blocks = arrayOf(Block(RECENTS_ID, -1, -1, recents.title)) + blockList.blocks
         return BlockList(blocks, icons, iconFlags, types, labels)
-    }
-
-    private fun isMark(codePoint: Int) = when (Character.getType(codePoint).toByte()) {
-        Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK -> true
-        else -> false
     }
 
     class Recents(val title: String, val icons: IntArray, val label: String?)

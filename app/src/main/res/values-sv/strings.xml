@@ -73,6 +73,7 @@
     <string name="keyboard_delete">Radera</string>
     <string name="keyboard_enter">Retur</string>
     <string name="keyboard_clear">Rensa sökning</string>
+    <string name="keyboard_header">%1$s. Välj Unicode-block</string>
     <string name="keyboard_setup_enable">Aktivera i Android-inställningarna</string>
     <string name="keyboard_setup_switch">Byt tangentbord</string>
     <string name="keyboard_setup_try">Prova här</string>

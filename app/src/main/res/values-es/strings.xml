@@ -73,6 +73,7 @@
     <string name="keyboard_delete">Borrar</string>
     <string name="keyboard_enter">Intro</string>
     <string name="keyboard_clear">Borrar búsqueda</string>
+    <string name="keyboard_header">%1$s. Elegir bloque Unicode</string>
     <string name="keyboard_setup_enable">Activar en los ajustes de Android</string>
     <string name="keyboard_setup_switch">Cambiar de teclado</string>
     <string name="keyboard_setup_try">Prueba aquí</string>

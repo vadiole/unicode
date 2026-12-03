@@ -73,6 +73,7 @@
     <string name="keyboard_delete">Διαγραφή</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Απαλοιφή αναζήτησης</string>
+    <string name="keyboard_header">%1$s. Επιλογή μπλοκ Unicode</string>
     <string name="keyboard_setup_enable">Ενεργοποίηση στις ρυθμίσεις Android</string>
     <string name="keyboard_setup_switch">Αλλαγή πληκτρολογίου</string>
     <string name="keyboard_setup_try">Δοκιμάστε εδώ</string>

@@ -73,6 +73,7 @@
     <string name="keyboard_delete">मिटाएँ</string>
     <string name="keyboard_enter">एंटर</string>
     <string name="keyboard_clear">खोज साफ़ करें</string>
+    <string name="keyboard_header">%1$s. Unicode ब्लॉक चुनें</string>
     <string name="keyboard_setup_enable">Android सेटिंग में चालू करें</string>
     <string name="keyboard_setup_switch">कीबोर्ड बदलें</string>
     <string name="keyboard_setup_try">यहाँ आज़माएँ</string>

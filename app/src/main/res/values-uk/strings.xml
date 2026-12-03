@@ -73,6 +73,7 @@
     <string name="keyboard_delete">Видалити</string>
     <string name="keyboard_enter">Ввід</string>
     <string name="keyboard_clear">Очистити пошук</string>
+    <string name="keyboard_header">%1$s. Вибрати блок Unicode</string>
     <string name="keyboard_setup_enable">Увімкнути в налаштуваннях Android</string>
     <string name="keyboard_setup_switch">Змінити клавіатуру</string>
     <string name="keyboard_setup_try">Спробуйте тут</string>

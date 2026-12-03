@@ -93,7 +93,7 @@ class KeyboardView(
             peekJob = launch {
                 val char = unicodeStorage.getCharObj(codePoint) ?: return@launch
                 if (isTouching) {
-                    header.peek(char)
+                    header.peek(char, tableController.abbreviations[codePoint])
                     header.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 }
             }
@@ -419,6 +419,7 @@ class KeyboardView(
         }
         isBlocksOpen = open
         delegate.onBackTargetChanged()
+        header.isExpanded = open
         blocksView.isInteractive = open
         blocksView.visibility = VISIBLE
         tableView.visibility = VISIBLE

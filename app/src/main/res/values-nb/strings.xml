@@ -73,6 +73,7 @@
     <string name="keyboard_delete">Slett</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Tøm søk</string>
+    <string name="keyboard_header">%1$s. Velg Unicode-blokk</string>
     <string name="keyboard_setup_enable">Slå på i Android-innstillingene</string>
     <string name="keyboard_setup_switch">Bytt tastatur</string>
     <string name="keyboard_setup_try">Prøv her</string>
