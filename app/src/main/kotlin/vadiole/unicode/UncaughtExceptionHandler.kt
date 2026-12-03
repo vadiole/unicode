@@ -52,9 +52,12 @@ class UncaughtExceptionHandler(private val context: Context) : UncaughtException
 
         private const val FRESH_CRASH_MS = 60_000L
 
-        fun hasFreshKeyboardCrash(context: Context): Boolean {
-            val modified = File(context.cacheDir, "stacktrace/$KEYBOARD_TRACE").lastModified()
-            return modified > 0 && System.currentTimeMillis() - modified < FRESH_CRASH_MS
+        fun takeFreshKeyboardCrash(context: Context): Boolean {
+            val trace = File(context.cacheDir, "stacktrace/$KEYBOARD_TRACE")
+            val modified = trace.lastModified()
+            val isFresh = modified > 0 && System.currentTimeMillis() - modified < FRESH_CRASH_MS
+            if (isFresh) trace.setLastModified(1)
+            return isFresh
         }
 
         fun isKeyboardCrash() = UnicodeKeyboardService.isShown && !UnicodeActivity.isForeground

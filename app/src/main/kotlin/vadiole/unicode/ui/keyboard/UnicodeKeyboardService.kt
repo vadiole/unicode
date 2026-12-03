@@ -27,7 +27,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private var isPrivateField = false
 
     override fun onCreateInputView(): View {
-        if (UncaughtExceptionHandler.hasFreshKeyboardCrash(this) && switchAway()) return View(this)
+        if (UncaughtExceptionHandler.takeFreshKeyboardCrash(this) && switchAway()) return View(this)
         isShown = true
         window.window?.let { window ->
             @Suppress("DEPRECATION")

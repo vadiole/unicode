@@ -27,6 +27,7 @@ import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.details.DetailsSheet
 import androidx.core.view.isVisible
+import vadiole.unicode.ui.keyboard.UnicodeKeyboardService
 import vadiole.unicode.ui.settings.AboutScreen
 import vadiole.unicode.ui.settings.KeyboardSetupScreen
 import vadiole.unicode.ui.settings.SettingsScreen
@@ -123,6 +124,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
         }
 
         override fun onKeyboard() {
+            UnicodeKeyboardService.enable(context)
             val screen = KeyboardSetupScreen(context) { hideSettings() }
             nav.push(screen)
             screen.requestApplyInsets()
