@@ -22,7 +22,8 @@ class UnicodeStorage(private val context: Context) {
     }.asCoroutineDispatcher()
     private val lock = Any()
     @Volatile
-    private var loadedData: UnicodeData? = null
+    var loadedData: UnicodeData? = null
+        private set
     private var loadedMeanings: TaggedTexts? = null
     private var blockIcons: SparseArray<BlockIconSource>? = null
     val cacheDir: File get() = File(context.filesDir, cacheDirName)

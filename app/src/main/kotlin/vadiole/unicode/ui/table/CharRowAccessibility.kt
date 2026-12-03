@@ -10,6 +10,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
 import android.view.accessibility.AccessibilityNodeProvider
 import java.util.Locale
+import vadiole.unicode.UnicodeApp
 
 class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider() {
     private val manager = row.context.getSystemService(AccessibilityManager::class.java)
@@ -155,6 +156,6 @@ class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider
     }
 }
 
-internal fun spokenName(codePoint: Int): String =
-    Character.getName(codePoint)?.lowercase(Locale.ROOT)
+private fun spokenName(codePoint: Int): String =
+    UnicodeApp.unicodeStorage.loadedData?.name(codePoint)?.lowercase(Locale.ROOT)
         ?: "U+" + Integer.toHexString(codePoint).uppercase(Locale.ROOT).padStart(4, '0')

@@ -60,8 +60,6 @@ class CharRow(
     }
     private val longClickDuration: Long = ViewConfiguration.getLongPressTimeout().toLong()
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
-    private var downX = 0f
-    private var downY = 0f
     private var activePointer = MotionEvent.INVALID_POINTER_ID
     private var accessibility: CharRowAccessibility? = null
     private val ripplePaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -300,7 +298,12 @@ class CharRow(
             MotionEvent.ACTION_UP -> {
                 val isActive = !typing || event.getPointerId(0) == activePointer
                 activePointer = MotionEvent.INVALID_POINTER_ID
-                if (isActive && actionDownIndex >= 0) commit() else delegate.onPressEnd(this, committed = false)
+                if (isActive && actionDownIndex >= 0 && isInCell(actionDownIndex, event.x, event.y)) {
+                    commit()
+                } else {
+                    delegate.onPressEnd(this, committed = false)
+                    if (actionDownIndex >= 0) releaseClick(actionDownIndex)
+                }
             }
 
             MotionEvent.ACTION_CANCEL -> {
@@ -317,9 +320,7 @@ class CharRow(
                     if (pointer < 0) return true
                     val x = event.getX(pointer)
                     val y = event.getY(pointer)
-                    val dx = x - downX
-                    val dy = y - downY
-                    if (dx * dx + dy * dy > touchSlop * touchSlop) {
+                    if (!isInCell(actionDownIndex, x, y)) {
                         delegate.onPressEnd(this, committed = false)
                         releaseClick(actionDownIndex)
                         return false
@@ -331,9 +332,11 @@ class CharRow(
         return true
     }
 
+    private fun isInCell(index: Int, x: Float, y: Float): Boolean =
+        x >= width * index / count - touchSlop && x < width * (index + 1) / count + touchSlop &&
+            y >= -touchSlop && y < height + touchSlop
+
     private fun beginPress(index: Int, x: Float, y: Float) {
-        downX = x
-        downY = y
         startRipple(index, x, y)
         postDelayed(longClickRunnable, longClickDuration)
         isPressShown = false
