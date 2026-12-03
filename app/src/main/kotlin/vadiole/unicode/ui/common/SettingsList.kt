@@ -25,10 +25,12 @@ class SettingsList(context: Context) : ScrollView(context) {
     private val bottomPadding = 24.dp(context)
     private val focusedRect = Rect()
     private var imeBottom = 0
-    private val revealFocused = Runnable {
+    private val revealFocusedRunnable = Runnable {
         val focused = findFocus() ?: return@Runnable
-        focusedRect.set(0, 0, focused.width, focused.height + bottomPadding)
-        focused.requestRectangleOnScreen(focusedRect)
+        focusedRect.set(0, 0, focused.width, focused.height)
+        offsetDescendantRectToMyCoords(focused, focusedRect)
+        val delta = focusedRect.bottom + bottomPadding - (scrollY + height - imeBottom)
+        if (delta > 0) smoothScrollBy(0, delta)
     }
 
     init {
@@ -39,11 +41,9 @@ class SettingsList(context: Context) : ScrollView(context) {
             sideInset = maxOf(insets.systemBarsAndCutout.left, insets.systemBarsAndCutout.right)
             content.requestLayout()
             content.updatePadding(bottom = bottomPadding + maxOf(insets.navigationBars.bottom, insets.ime.bottom))
-            if (insets.ime.bottom > imeBottom) {
-                removeCallbacks(revealFocused)
-                post(revealFocused)
-            }
+            val grew = insets.ime.bottom > imeBottom
             imeBottom = insets.ime.bottom
+            if (grew) revealFocused()
             insets
         }
     }
@@ -51,6 +51,12 @@ class SettingsList(context: Context) : ScrollView(context) {
     fun add(view: View, marginTop: Int = 16.dp(context), gravity: Int = Gravity.NO_GRAVITY, width: Int = matchParent, height: Int = wrapContent, marginBottom: Int = 0) {
         val margin = 16.dp(context)
         content.addView(view, linearParams(width, height, gravity, marginLeft = margin, marginTop = marginTop, marginRight = margin, marginBottom = marginBottom))
+    }
+
+    fun revealFocused() {
+        if (imeBottom == 0) return
+        removeCallbacks(revealFocusedRunnable)
+        post(revealFocusedRunnable)
     }
 
     fun addFootnote(text: String) {

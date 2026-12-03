@@ -1,9 +1,12 @@
 package vadiole.unicode.ui.settings
 
+import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.ActionCell
 import vadiole.unicode.ui.common.Screen
@@ -11,6 +14,7 @@ import vadiole.unicode.ui.common.SettingsGroup
 import vadiole.unicode.ui.common.SettingsList
 import vadiole.unicode.ui.common.SettingsTopBar
 import vadiole.unicode.ui.common.frameParams
+import vadiole.unicode.ui.common.hideKeyboard
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.onClick
@@ -28,13 +32,17 @@ class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context
         onClick = {
             if (isEnabled) {
                 tryField.requestFocus()
-                inputMethodManager.showSoftInput(tryField, 0)
+                showKeyboard()
                 inputMethodManager.showInputMethodPicker()
             }
         }
     }
-    private val tryField = KeyboardTryField(context)
-    private val list = SettingsList(context).apply {
+    private val tryField = KeyboardTryField(context).apply {
+        addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top > oldBottom - oldTop) list.revealFocused()
+        }
+    }
+    private val list: SettingsList = SettingsList(context).apply {
         add(SettingsGroup(context, listOf(enableCell, switchCell)))
         add(tryField)
         addFootnote(context.getString(R.string.keyboard_setup_note))
@@ -45,7 +53,10 @@ class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context
         setBackgroundColor(context.getColor(R.color.layer0))
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            addView(SettingsTopBar(context, context.getString(R.string.settings_keyboard), onBack), linearParams(matchParent, wrapContent))
+            addView(SettingsTopBar(context, context.getString(R.string.settings_keyboard)) {
+                tryField.hideKeyboard()
+                onBack()
+            }, linearParams(matchParent, wrapContent))
             addView(list, linearParams(matchParent, 0, weight = 1f))
         }, frameParams(matchParent, matchParent))
         updateState()
@@ -56,9 +67,13 @@ class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context
         if (hasWindowFocus) updateState()
     }
 
-    override fun onDetachedFromWindow() {
-        inputMethodManager.hideSoftInputFromWindow(windowToken, 0)
-        super.onDetachedFromWindow()
+    private fun showKeyboard() {
+        val activity = context as? Activity
+        if (activity != null) {
+            WindowCompat.getInsetsController(activity.window, tryField).show(WindowInsetsCompat.Type.ime())
+        } else {
+            inputMethodManager.showSoftInput(tryField, 0)
+        }
     }
 
     private fun updateState() {
