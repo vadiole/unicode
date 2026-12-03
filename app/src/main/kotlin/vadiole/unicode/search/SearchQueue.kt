@@ -39,7 +39,7 @@ class SearchQueue {
         active.remove(session)
     }
 
-    fun take(): Request? = pending.removeFirstOrNull()
+    fun take(): Request? = pending.removeLastOrNull()
 
     fun requeueActive() {
         for (session in active) enqueue(requireNotNull(session.active))

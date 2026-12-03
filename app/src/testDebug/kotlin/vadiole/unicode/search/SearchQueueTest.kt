@@ -18,8 +18,8 @@ class SearchQueueTest {
         queue.submit(app, "arrow", 64, ignore)
         queue.submit(keyboard, "star", 64, ignore)
 
-        assertEquals("arrow", queue.take()?.query)
         assertEquals("star", queue.take()?.query)
+        assertEquals("arrow", queue.take()?.query)
         assertNull(queue.take())
     }
 
@@ -30,8 +30,8 @@ class SearchQueueTest {
         queue.submit(app, "arrow", 64, ignore)
 
         assertFalse(queue.isCurrent(old))
-        assertEquals("star", queue.take()?.query)
         assertEquals("arrow", queue.take()?.query)
+        assertEquals("star", queue.take()?.query)
         assertFalse(queue.hasPending)
     }
 
@@ -45,6 +45,16 @@ class SearchQueueTest {
         queue.submit(keyboard, "s", 64, ignore)
 
         assertSame(page, taken)
+        assertTrue(queue.isCurrent(page))
+    }
+
+    @Test
+    fun `a keystroke runs before the other session's queued page load`() {
+        val page = queue.submit(app, "arrow", 0, ignore)
+        val keystroke = queue.submit(keyboard, "s", 64, ignore)
+
+        assertSame(keystroke, queue.take())
+        assertSame(page, queue.take())
         assertTrue(queue.isCurrent(page))
     }
 
@@ -72,8 +82,8 @@ class SearchQueueTest {
 
         queue.requeueActive()
 
-        assertSame(appRequest, queue.take())
         assertSame(keyboardRequest, queue.take())
+        assertSame(appRequest, queue.take())
         assertNull(queue.take())
         assertTrue(queue.isCurrent(appRequest))
         assertTrue(queue.isCurrent(keyboardRequest))
