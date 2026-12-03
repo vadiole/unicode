@@ -1,6 +1,7 @@
 package vadiole.unicode.ui.keyboard
 
 import android.content.Context
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
@@ -17,8 +18,11 @@ import vadiole.unicode.R
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.SearchResult
 import vadiole.unicode.ui.common.CollectionView
+import vadiole.unicode.ui.common.DotsLoader
 import vadiole.unicode.ui.common.IconButton
 import vadiole.unicode.ui.common.TEXT_BODY
+import vadiole.unicode.ui.common.TEXT_CAPTION
+import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.TEXT_TITLE
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
@@ -26,6 +30,7 @@ import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.isLandscape
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
+import vadiole.unicode.ui.common.sp
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.table.TableController
 import vadiole.unicode.ui.table.search.SearchController
@@ -59,7 +64,11 @@ class KeyboardSearchView(
         override fun getItemCount(): Int = if (isShowingRecents) searchController.recentResult.size else searchController.resultCount
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
-            return CollectionView.Cell(SearchResultCell(context, cellDelegate))
+            val cell = SearchResultCell(context, cellDelegate)
+            cell.isLongClickable = false
+            cell.name.maxLines = 1
+            cell.name.ellipsize = TextUtils.TruncateAt.END
+            return CollectionView.Cell(cell)
         }
 
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
@@ -93,14 +102,22 @@ class KeyboardSearchView(
         clipChildren = true
         adapter = this@KeyboardSearchView.adapter
     }
-    private val noResultsView = TextView(context).apply {
+    private val messageView = TextView(context).apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_BODY)
         typeface = fontRegular
         setTextColor(context.getColor(R.color.windowTextSecondary))
         gravity = Gravity.CENTER
-        text = context.getString(R.string.search_no_results)
+        setPadding(16.dp(context), 0, 16.dp(context), 0)
         visibility = GONE
     }
+    private val loader = DotsLoader(context).apply { visibility = GONE }
+    private val showLoader = Runnable {
+        resultsView.visibility = INVISIBLE
+        messageView.visibility = GONE
+        loader.visibility = VISIBLE
+    }
+    private val emptyHint = context.getString(R.string.keyboard_search_empty)
+    private val noResults = context.getString(R.string.search_no_results)
 
     init {
         orientation = VERTICAL
@@ -112,9 +129,12 @@ class KeyboardSearchView(
         addView(field, linearParams(matchParent, 44.dp(context)))
         val results = FrameLayout(context).apply {
             addView(resultsView, frameParams(matchParent, matchParent))
-            addView(noResultsView, frameParams(matchParent, matchParent))
+            addView(messageView, frameParams(matchParent, matchParent))
+            addView(loader, frameParams(wrapContent, wrapContent, gravity = Gravity.CENTER))
         }
-        addView(results, linearParams(matchParent, (RESULT_HEIGHT * if (isLandscape) 1 else 2).dp(context)))
+        val textHeight = (TEXT_SECONDARY + TEXT_CAPTION).sp(context) * LINE_HEIGHT
+        val rowHeight = maxOf(RESULT_HEIGHT.dp(context), RESULT_PADDING.dp(context) + textHeight.toInt())
+        addView(results, linearParams(matchParent, rowHeight * if (isLandscape) 1 else 2))
         addLetters()
         addBottomRow()
     }
@@ -144,6 +164,7 @@ class KeyboardSearchView(
                     labelColor = if (isDigit) R.color.windowTextSecondary else R.color.windowTextPrimary,
                     flat = isDigit,
                     inset = inset,
+                    firesOnDown = true,
                     onPress = { type(char) },
                 )
                 row.addView(key, linearParams(0, keyHeight, weight = 1f))
@@ -193,6 +214,25 @@ class KeyboardSearchView(
         queryView.isActive = false
         searchJob?.cancel()
         searchController.cancel()
+        query = ""
+        queryView.query = ""
+        clearButton.visibility = INVISIBLE
+        isShowingRecents = true
+        searchController.recentResult = emptyArray()
+        adapter.notifyDataSetChanged()
+        messageView.visibility = GONE
+        hideLoader()
+    }
+
+    private fun hideLoader() {
+        removeCallbacks(showLoader)
+        loader.visibility = GONE
+        resultsView.visibility = VISIBLE
+    }
+
+    override fun onDetachedFromWindow() {
+        removeCallbacks(showLoader)
+        super.onDetachedFromWindow()
     }
 
     private fun type(char: Char) {
@@ -211,7 +251,9 @@ class KeyboardSearchView(
         queryView.query = value
         clearButton.visibility = if (value.isEmpty()) INVISIBLE else VISIBLE
         searchJob?.cancel()
+        removeCallbacks(showLoader)
         if (value.isEmpty()) {
+            hideLoader()
             searchController.cancel()
             searchJob = scope.launch {
                 searchController.loadRecents()
@@ -219,6 +261,7 @@ class KeyboardSearchView(
                 showResults()
             }
         } else {
+            if (loader.visibility != VISIBLE) postDelayed(showLoader, LOADER_DELAY)
             searchController.search(value) {
                 if (query == value) {
                     isShowingRecents = false
@@ -232,7 +275,9 @@ class KeyboardSearchView(
         resultsView.stopScroll()
         resultsView.scrollToPosition(0)
         adapter.notifyDataSetChanged()
-        noResultsView.visibility = if (!isShowingRecents && searchController.resultCount == 0) VISIBLE else GONE
+        hideLoader()
+        messageView.text = if (isShowingRecents) emptyHint else noResults
+        messageView.visibility = if (adapter.itemCount == 0) VISIBLE else GONE
     }
 
     private fun bindMatch(view: SearchResultCell, result: SearchResult, index: Int) {
@@ -255,6 +300,9 @@ class KeyboardSearchView(
 
     private companion object {
         const val RESULT_HEIGHT = 48
+        const val RESULT_PADDING = 14
+        const val LINE_HEIGHT = 1.25f
+        const val LOADER_DELAY = 300L
         const val MAX_QUERY = 48
         const val ROW_WEIGHT = 10f
         const val WIDE_WEIGHT = 1.5f

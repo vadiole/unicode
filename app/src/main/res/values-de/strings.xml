@@ -76,4 +76,5 @@
     <string name="keyboard_setup_on">An</string>
     <string name="keyboard_setup_note">Android warnt, dass jede Tastatur erfassen kann, was du eingibst. Unicode kann das Internet nicht nutzen, also bleibt alles, was du eingibst, auf deinem Gerät.</string>
     <string name="keyboard_setup_return">Um zu deiner gewohnten Tastatur zurückzukehren, tippe auf die Tastaturtaste in der unteren Reihe.</string>
+    <string name="keyboard_search_empty">Namen oder Code eingeben</string>
 </resources>

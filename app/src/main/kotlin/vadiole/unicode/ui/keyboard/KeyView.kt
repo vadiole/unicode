@@ -14,6 +14,7 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import androidx.annotation.ColorRes
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.FloatingSurfaceDrawable
 import vadiole.unicode.ui.common.TEXT_SECONDARY
@@ -29,9 +30,10 @@ class KeyView(
     private val repeats: Boolean = false,
     cornerRadius: Float = 14f,
     labelSize: Float = TEXT_SECONDARY,
-    labelColor: Int = R.color.windowTextSecondary,
+    @ColorRes labelColor: Int = R.color.windowTextSecondary,
     flat: Boolean = false,
     inset: Int = 0,
+    private val firesOnDown: Boolean = false,
     private val onPress: () -> Unit,
     private val onHold: (() -> Unit)? = null,
 ) : View(context) {
@@ -103,7 +105,7 @@ class KeyView(
                 isHeld = false
                 background.setHotspot(event.x, event.y)
                 performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                if (repeats) onPress()
+                if (repeats || firesOnDown) onPress()
                 if (repeats || onHold != null) postDelayed(holdRunnable, holdTimeout)
             }
 
@@ -112,7 +114,7 @@ class KeyView(
             }
 
             MotionEvent.ACTION_UP -> {
-                val fire = isPressed && !repeats && !isHeld
+                val fire = isPressed && !repeats && !firesOnDown && !isHeld
                 release()
                 if (fire) performClick()
             }
@@ -131,6 +133,11 @@ class KeyView(
     private fun release() {
         isPressed = false
         removeCallbacks(holdRunnable)
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (visibility != VISIBLE) release()
     }
 
     override fun onDetachedFromWindow() {

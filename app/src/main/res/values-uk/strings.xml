@@ -76,4 +76,5 @@
     <string name="keyboard_setup_on">Увімкнено</string>
     <string name="keyboard_setup_note">Android попереджає, що будь-яка клавіатура може збирати введений текст. Unicode не може користуватися інтернетом, тому все, що ви вводите, залишається на телефоні.</string>
     <string name="keyboard_setup_return">Щоб повернутися до звичної клавіатури, торкніться клавіші клавіатури в нижньому ряду.</string>
+    <string name="keyboard_search_empty">Введіть назву або код</string>
 </resources>

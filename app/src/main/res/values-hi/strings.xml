@@ -76,4 +76,5 @@
     <string name="keyboard_setup_on">चालू</string>
     <string name="keyboard_setup_note">Android चेतावनी देता है कि कोई भी कीबोर्ड आपका टाइप किया हुआ टेक्स्ट इकट्ठा कर सकता है। Unicode इंटरनेट का इस्तेमाल नहीं कर सकता, इसलिए आप जो टाइप करते हैं वह आपके फ़ोन पर ही रहता है।</string>
     <string name="keyboard_setup_return">अपने सामान्य कीबोर्ड पर लौटने के लिए सबसे नीचे की पंक्ति में कीबोर्ड बटन पर टैप करें।</string>
+    <string name="keyboard_search_empty">नाम या कोड टाइप करें</string>
 </resources>

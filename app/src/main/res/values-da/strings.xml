@@ -76,4 +76,5 @@
     <string name="keyboard_setup_on">Til</string>
     <string name="keyboard_setup_note">Android advarer om, at ethvert tastatur kan indsamle det, du skriver. Unicode kan ikke bruge internettet, så det, du skriver, bliver på din telefon.</string>
     <string name="keyboard_setup_return">Tryk på tastaturtasten i nederste række for at gå tilbage til dit sædvanlige tastatur.</string>
+    <string name="keyboard_search_empty">Skriv et navn eller en kode</string>
 </resources>

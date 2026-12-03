@@ -156,6 +156,7 @@ class KeyboardView(
     }
     private var searchView: KeyboardSearchView? = null
     private var isSearchOpen = false
+    private var isSearchEnsured = false
     private val loader = DotsLoader(context)
     private var isBlocksOpen = false
     private val recentsTitle = context.getString(R.string.search_recents)
@@ -231,6 +232,8 @@ class KeyboardView(
         tableView.scrollToPositionTop(0)
         setBlocksOpen(false, animate = false)
         setSearchOpen(false, animate = false)
+        tableGroup.animate().cancel()
+        tableGroup.alpha = 1f
         header.title = if (recentRows > 0) recentsTitle else tableController.getBlock(0)?.name.orEmpty()
     }
 
@@ -289,7 +292,10 @@ class KeyboardView(
         if (open) {
             tableView.stopScroll()
             setBlocksOpen(false, animate = false)
-            unicodeStorage.search.ensure(resources.openRawResource(R.raw.annotations))
+            if (!isSearchEnsured) {
+                isSearchEnsured = true
+                unicodeStorage.search.ensure(resources.openRawResource(R.raw.annotations))
+            }
             view.open()
         } else {
             view.close()
@@ -332,7 +338,7 @@ class KeyboardView(
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
-        searchView?.close()
+        if (isSearchOpen) searchView?.close()
         cancel()
     }
 

@@ -76,4 +76,5 @@
     <string name="keyboard_setup_on">Aan</string>
     <string name="keyboard_setup_note">Android waarschuwt dat elk toetsenbord kan verzamelen wat je typt. Unicode kan geen internet gebruiken, dus wat je typt blijft op je telefoon.</string>
     <string name="keyboard_setup_return">Tik op de toetsenbordtoets in de onderste rij om terug te gaan naar je gewone toetsenbord.</string>
+    <string name="keyboard_search_empty">Typ een naam of een code</string>
 </resources>

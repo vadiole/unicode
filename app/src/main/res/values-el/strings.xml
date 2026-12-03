@@ -76,4 +76,5 @@
     <string name="keyboard_setup_on">Ενεργό</string>
     <string name="keyboard_setup_note">Το Android προειδοποιεί ότι κάθε πληκτρολόγιο μπορεί να συλλέγει ό,τι πληκτρολογείς. Το Unicode δεν μπορεί να χρησιμοποιήσει το διαδίκτυο, οπότε ό,τι πληκτρολογείς μένει στο τηλέφωνό σου.</string>
     <string name="keyboard_setup_return">Για να επιστρέψεις στο συνηθισμένο σου πληκτρολόγιο, πάτησε το πλήκτρο πληκτρολογίου στην κάτω σειρά.</string>
+    <string name="keyboard_search_empty">Πληκτρολόγησε όνομα ή κωδικό</string>
 </resources>

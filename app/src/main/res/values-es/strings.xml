@@ -76,4 +76,5 @@
     <string name="keyboard_setup_on">Activado</string>
     <string name="keyboard_setup_note">Android avisa de que cualquier teclado puede recopilar lo que escribes. Unicode no puede usar internet, así que lo que escribes se queda en tu teléfono.</string>
     <string name="keyboard_setup_return">Para volver a tu teclado habitual, toca la tecla del teclado en la fila inferior.</string>
+    <string name="keyboard_search_empty">Escribe un nombre o un código</string>
 </resources>

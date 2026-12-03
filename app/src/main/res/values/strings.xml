@@ -71,6 +71,7 @@
     <string name="keyboard_delete">Delete</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Clear</string>
+    <string name="keyboard_search_empty">Type a name or a code</string>
     <string name="keyboard_setup_enable">Turn on in Android settings</string>
     <string name="keyboard_setup_switch">Switch keyboard</string>
     <string name="keyboard_setup_on">On</string>
