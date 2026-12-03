@@ -17,6 +17,7 @@ import vadiole.unicode.data.UnicodeData
 import vadiole.unicode.data.UnicodeStorage
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.data.binarySearch
+import vadiole.unicode.data.lowerBound
 import vadiole.unicode.data.worker
 
 class TableController(
@@ -72,7 +73,7 @@ class TableController(
         var end = unicodeStorage.previewEnd(untilCodePoint, PREVIEW_SIZE)
         var codePoints = unicodeStorage.getCodePoints(0, end, background = false, accept).storage
         val data = unicodeStorage.data()
-        while (end < data.size && codePoints.size - codePoints.binarySearch(untilCodePoint).let { if (it < 0) -it - 1 else it } < PREVIEW_SIZE) {
+        while (end < data.size && codePoints.size - codePoints.lowerBound(untilCodePoint) < PREVIEW_SIZE) {
             val next = unicodeStorage.previewEnd(data.codePointAt(end), PREVIEW_SIZE)
             codePoints += unicodeStorage.getCodePoints(end, next, background = false, accept).storage
             end = next
@@ -169,7 +170,7 @@ class TableController(
             if (source.type == BlockList.TYPE_NOTHING) return
         }
         val markFlag = if (source?.type == BlockList.TYPE_MARKS) BlockList.FLAG_MARK.toByte() else 0
-        var index = chars.binarySearch(block.start).let { if (it < 0) -it - 1 else it }
+        var index = chars.lowerBound(block.start)
         while (size < BlockList.ICON_SLOTS && index < chars.size && chars[index] <= block.end) {
             val codePoint = chars[index++]
             val dataIndex = data.indexOf(codePoint)
@@ -241,35 +242,9 @@ class TableController(
     }
 
     fun getPosition(block: Block, tableChars: CodePointArray = this.tableChars): Int {
-        if (tableChars.isEmpty()) return 0
-        if (block.start == 0) return 0
-
-        var low = 0
-        var high = tableChars.size - 1
-        var position = 0
-
-        while (low <= high) {
-            val mid = (low + high).ushr(1) // safe from overflows
-            val midVal = tableChars[mid]
-
-            val cmp = block.contains(midVal)
-            when {
-                cmp > 0 -> {
-                    low = mid + 1
-                }
-
-                cmp < 0 -> {
-                    high = mid - 1
-                }
-
-                else -> {
-                    position = mid
-                    high = mid - 1
-                }
-            }
-        }
-
-        return position
+        if (tableChars.isEmpty() || block.start == 0) return 0
+        val i = tableChars.storage.lowerBound(block.start)
+        return if (i < tableChars.size && tableChars.storage[i] <= block.end) i else 0
     }
 
     fun getChars(position: Int, spanCount: Int): CodePointArray {

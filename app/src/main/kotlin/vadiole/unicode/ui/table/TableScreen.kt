@@ -36,6 +36,7 @@ import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.SearchResult
 import vadiole.unicode.data.binarySearch
+import vadiole.unicode.data.lowerBound
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SearchBar
@@ -504,8 +505,7 @@ class TableScreen(
 
     private fun scrollToCodePoint(codePoint: Int, offset: Int) {
         if (codePoint <= 0) return
-        val index = tableController.tableChars.binarySearch(CodePoint(codePoint))
-        val position = if (index >= 0) index else -(index + 1)
+        val position = tableController.tableChars.storage.lowerBound(codePoint)
         tableView.scrollToPositionTop(position / spanCount, offset)
     }
 

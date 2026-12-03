@@ -21,6 +21,8 @@ fun <T> Array<T>.binarySearch(fromIndex: Int = 0, toIndex: Int = size, compariso
     return -(low + 1)  // key not found
 }
 
+fun IntArray.lowerBound(value: Int): Int = java.util.Arrays.binarySearch(this, value).let { if (it < 0) -it - 1 else it }
+
 private fun rangeCheck(size: Int, fromIndex: Int, toIndex: Int) {
     when {
         fromIndex > toIndex -> throw IllegalArgumentException("fromIndex ($fromIndex) is greater than toIndex ($toIndex).")
