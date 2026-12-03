@@ -27,12 +27,13 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         @Suppress("DEPRECATION")
         window.window?.navigationBarColor = getColor(R.color.layer0)
         val controller = TableController(UnicodeApp.unicodeStorage, UnicodeApp.userConfig)
-        return KeyboardView(this, controller, this).also { keyboardView = it }
+        return KeyboardView(this, UnicodeApp.unicodeStorage, controller, this).also { keyboardView = it }
     }
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        isPrivateField = isPassword(info.inputType)
+        val isIncognito = Build.VERSION.SDK_INT >= 26 && info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
+        isPrivateField = isIncognito || isPassword(info.inputType)
         isShown = true
         if (!restarting) keyboardView?.show(UnicodeApp.recentRepository.getRecents())
     }
