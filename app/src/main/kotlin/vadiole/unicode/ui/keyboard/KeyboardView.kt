@@ -17,7 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
 import vadiole.unicode.R
 import vadiole.unicode.data.Block
@@ -59,10 +59,13 @@ class KeyboardView(
     private val spanCount = (minOf(resources.displayMetrics.widthPixels, maxWidth) / MIN_CELL.dp(context)).coerceIn(MIN_SPAN, MAX_SPAN)
     private val visibleRows = if (resources.configuration.isLandscape) 2 else 4
     private var recents = CodePointArray(0)
+    private var topChars = IntArray(0)
+    private var hasRecents = false
     private var recentRowChars = emptyArray<CodePointArray>()
     private var recentRows = 0
-    private var characterScale = 1f
-    private var enlargeSmallChars = false
+    private var characterScale = userConfig.tableCharacterScale
+    private var enlargeSmallChars = userConfig.enlargeSmallChars
+    private var loadJob: Job? = null
 
     private val keyPreview = KeyPreview(this)
 
@@ -237,7 +240,7 @@ class KeyboardView(
 
     init {
         setWillNotDraw(false)
-        tableView.setPadding(8.dp(context), 0, 8.dp(context), 0)
+        tableView.setPadding(TABLE_PADDING.dp(context), 0, TABLE_PADDING.dp(context), 0)
         column.orientation = LinearLayout.VERTICAL
         tableGroup.addView(headerRow, linearParams(matchParent, 44.dp(context)))
         content.addView(tableView, frameParams(matchParent, matchParent))
@@ -251,32 +254,28 @@ class KeyboardView(
             updatePadding(bottom = insets.navigationBars.bottom)
             insets
         }
-        if (!tableController.loadCache()) {
-            content.addView(loader, frameParams(wrapContent, wrapContent, gravity = Gravity.CENTER))
-            launch {
-                tableController.loadChars()
-                content.removeView(loader)
-                adapter.notifyDataSetChanged()
-                tableController.loadBlocks()
-                updateTitle()
-            }
-        }
+        ensureTable()
     }
 
     fun show(recents: CodePointArray) {
-        val shown = minOf(recents.size, spanCount * MAX_RECENT_ROWS)
-        this.recents = CodePointArray(recents.storage.copyOf(shown))
-        recentRows = (shown + spanCount - 1) / spanCount
-        recentRowChars = Array(recentRows) { row ->
-            CodePointArray(recents.storage.copyOfRange(row * spanCount, minOf(shown, (row + 1) * spanCount)))
+        reset()
+        val scale = userConfig.tableCharacterScale
+        val enlarge = userConfig.enlargeSmallChars
+        val isStyleChanged = scale != characterScale || enlarge != enlargeSmallChars
+        characterScale = scale
+        enlargeSmallChars = enlarge
+        this.recents = recents
+        val isTableChanged = ensureTable()
+        if (isStyleChanged || isTableChanged) {
+            updateRecents(notify = false)
+            adapter.notifyDataSetChanged()
+        } else {
+            updateRecents(notify = true)
         }
-        characterScale = userConfig.tableCharacterScale
-        enlargeSmallChars = userConfig.enlargeSmallChars
-        adapter.notifyDataSetChanged()
         tableView.scrollToPositionTop(0)
         setBlocksOpen(false, animate = false)
         setSearchOpen(false, animate = false)
-        header.title = if (recentRows > 0) recentsTitle else tableController.getBlock(0)?.name.orEmpty()
+        header.title = if (recentRows > 0) recentsLabel() else tableController.getBlock(0)?.name.orEmpty()
     }
 
     fun setEnterAction(description: CharSequence) {
@@ -295,10 +294,75 @@ class KeyboardView(
         return true
     }
 
+    fun reset() {
+        peekJob?.cancel()
+        isTouching = false
+        header.endPeek()
+    }
+
+    private fun ensureTable(): Boolean {
+        if (tableController.isCurrent() || loadJob?.isActive == true) return false
+        if (tableController.loadCache()) {
+            content.removeView(loader)
+            return true
+        }
+        val showAll = userConfig.showUnsupportedChars
+        if (tableController.totalChars == 0 && loader.parent == null) {
+            content.addView(loader, frameParams(wrapContent, wrapContent, gravity = Gravity.CENTER))
+        }
+        loadJob = launch {
+            tableController.loadPreview(0)
+            adapter.notifyDataSetChanged()
+            content.removeView(loader)
+            tableController.loadChars()
+            if (showAll != userConfig.showUnsupportedChars) return@launch
+            adapter.notifyDataSetChanged()
+            tableController.loadBlocks()
+            updateRecents(notify = true)
+            updateTitle()
+        }
+        return false
+    }
+
+    private fun updateRecents(notify: Boolean) {
+        val oldRows = recentRows
+        val oldChars = recentRowChars
+        val table = if (userConfig.showUnsupportedChars || !tableController.isCurrent()) null else tableController.tableChars.storage
+        val abbreviations = tableController.abbreviations
+        val isAbbreviation = { codePoint: Int -> abbreviations.containsKey(CodePoint(codePoint)) }
+        val limit = spanCount * MAX_RECENT_ROWS
+        val shownRecents = filterShown(recents.storage, table, isAbbreviation, limit)
+        hasRecents = shownRecents.isNotEmpty()
+        val shown = shownRecents
+        topChars = shown
+        recentRows = (shown.size + spanCount - 1) / spanCount
+        recentRowChars = Array(recentRows) { row ->
+            CodePointArray(shown.copyOfRange(row * spanCount, minOf(shown.size, (row + 1) * spanCount)))
+        }
+        if (!notify) return
+        for (row in 0 until minOf(oldRows, recentRows)) {
+            if (!oldChars[row].storage.contentEquals(recentRowChars[row].storage)) adapter.notifyItemChanged(row)
+        }
+        if (recentRows > oldRows) adapter.notifyItemRangeInserted(oldRows, recentRows - oldRows)
+        if (recentRows < oldRows) adapter.notifyItemRangeRemoved(recentRows, oldRows - recentRows)
+    }
+
+    private fun filterShown(codePoints: IntArray, table: IntArray?, isAbbreviation: (Int) -> Boolean, limit: Int): IntArray {
+        val out = IntArray(minOf(codePoints.size, limit))
+        var count = 0
+        for (codePoint in codePoints) {
+            if (count == out.size) break
+            if (table == null || table.binarySearch(codePoint) >= 0 || isAbbreviation(codePoint)) out[count++] = codePoint
+        }
+        return if (count == out.size) out else out.copyOf(count)
+    }
+
+    private fun recentsLabel() = recentsTitle
+
     private fun updateTitle() {
         val row = tableView.firstVisibleRow
         if (row < 0) return
-        header.title = if (row < recentRows) recentsTitle else currentBlock()?.name ?: return
+        header.title = if (row < recentRows) recentsLabel() else currentBlock()?.name ?: return
     }
 
     private fun currentBlock(): Block? {
@@ -317,7 +381,8 @@ class KeyboardView(
             val blockList = tableController.blockList
             if (blockList.blocks.isEmpty()) return
             tableView.stopScroll()
-            blocksView.show(blockList, recentIcons(), recentsTitle, currentBlock(), content.height)
+            val recentsEntry = if (recentRows > 0) KeyboardBlocksView.Recents(recentsLabel(), recentIcons(), recentAbbreviation()) else null
+            blocksView.show(blockList, recentsEntry, currentBlock(), content.height)
         }
         isBlocksOpen = open
         delegate.onBackTargetChanged()
@@ -438,22 +503,22 @@ class KeyboardView(
         val abbreviations = tableController.abbreviations
         val icons = IntArray(BlockList.ICON_SLOTS)
         var count = 0
-        for (codePoint in recents) {
-            if (abbreviations.containsKey(codePoint)) continue
-            icons[count++] = codePoint.value
+        for (codePoint in topChars) {
+            if (abbreviations.containsKey(CodePoint(codePoint))) continue
+            icons[count++] = codePoint
             if (count == icons.size) break
         }
         return icons.copyOf(count)
     }
 
+    private fun recentAbbreviation(): String? = topChars.firstOrNull()?.let { tableController.abbreviations[CodePoint(it)] }
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> isTouching = true
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                isTouching = false
                 keyPreview.hide(delayed = event.actionMasked == MotionEvent.ACTION_UP)
-                peekJob?.cancel()
-                header.endPeek()
+                reset()
             }
         }
         return super.dispatchTouchEvent(event)
@@ -473,7 +538,7 @@ class KeyboardView(
         keyPreview.dismiss()
         super.onDetachedFromWindow()
         setSearchOpen(false, animate = false)
-        cancel()
+        coroutineContext.cancelChildren()
     }
 
     interface Delegate {
@@ -487,6 +552,7 @@ class KeyboardView(
     }
 
     private companion object {
+        const val TABLE_PADDING = 8
         const val MAX_RECENT_ROWS = 2
         const val SEARCH_STIFFNESS = 700f
         const val BLOCKS_STIFFNESS = 900f

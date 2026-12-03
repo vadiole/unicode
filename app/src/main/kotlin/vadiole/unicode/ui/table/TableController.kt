@@ -41,12 +41,16 @@ class TableController(
     private var previewShowAll = false
     private var lastBlock: Block? = null
     private var lastBlockIndex = -1
+    @Volatile
+    private var loadedShowAll: Boolean? = null
 
     suspend fun awaitSearch() = suspendCancellableCoroutine { continuation ->
         unicodeStorage.search.whenReady { if (continuation.isActive) continuation.resume(Unit) }
     }
 
     fun needsRevalidation() = !isRevalidated
+
+    fun isCurrent() = loadedShowAll == userConfig.showUnsupportedChars
 
     fun loadCache(): Boolean {
         val showAll = userConfig.showUnsupportedChars
@@ -64,6 +68,7 @@ class TableController(
             blockList = cache.blockList
             scrollScale = cache.scrollScale
         }
+        loadedShowAll = showAll
         updateShown()
         return true
     }
@@ -139,6 +144,7 @@ class TableController(
             blockList = list
             scrollScale = scale
             snapshot = Snapshot(showAll) { cache }
+            loadedShowAll = showAll
         }
         isRevalidated = true
         val file = cacheFile(unicodeStorage)

@@ -34,6 +34,7 @@ import vadiole.unicode.ui.table.TableController
 
 class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private var keyboardView: KeyboardView? = null
+    private val tableController = TableController(UnicodeApp.unicodeStorage, UnicodeApp.userConfig)
     private var isPrivateField = false
     private var needsShow = false
     private var fallbackShownAt = 0L
@@ -63,8 +64,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             return fallbackView()
         }
         needsShow = true
-        val controller = TableController(UnicodeApp.unicodeStorage, UnicodeApp.userConfig)
-        return KeyboardView(this, UnicodeApp.unicodeStorage, UnicodeApp.userConfig, UnicodeApp.recentRepository, controller, this).also { keyboardView = it }
+        return KeyboardView(this, UnicodeApp.unicodeStorage, UnicodeApp.userConfig, UnicodeApp.recentRepository, tableController, this).also { keyboardView = it }
     }
 
     private fun fallbackView(): View = FrameLayout(this).apply {
@@ -106,6 +106,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     }
 
     override fun onWindowHidden() {
+        keyboardView?.reset()
         super.onWindowHidden()
         setShowing(false)
         UnicodeApp.recentRepository.flush()

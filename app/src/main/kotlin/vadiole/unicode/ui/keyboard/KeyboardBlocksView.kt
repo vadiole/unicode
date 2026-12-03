@@ -60,8 +60,8 @@ class KeyboardBlocksView(
         addItemDecoration(CollectionItemDecoration(leftPadding = BlockSelectorCell.textStart(context).toFloat()))
     }
 
-    fun show(blockList: BlockList, recentIcons: IntArray, recentsTitle: String, current: Block?, viewportHeight: Int) {
-        list = if (recentIcons.isEmpty()) blockList else withRecents(blockList, recentIcons, recentsTitle)
+    fun show(blockList: BlockList, recents: Recents?, current: Block?, viewportHeight: Int) {
+        list = if (recents == null) blockList else withRecents(blockList, recents)
         blocksAdapter.notifyDataSetChanged()
         val index = if (current == null) 0 else list.blocks.indexOf(current)
         if (index >= 0) blocksLayoutManager.scrollToPositionWithOffset(index, maxOf(0, (viewportHeight - rowHeight) / 2))
@@ -99,9 +99,10 @@ class KeyboardBlocksView(
         super.onDetachedFromWindow()
     }
 
-    private fun withRecents(blockList: BlockList, recentIcons: IntArray, title: String): BlockList {
+    private fun withRecents(blockList: BlockList, recents: Recents): BlockList {
+        val recentIcons = recents.icons
         val slots = BlockList.ICON_SLOTS
-        val shown = if (recentIcons.size >= slots) slots else 1
+        val shown = if (recentIcons.size >= slots) slots else minOf(1, recentIcons.size)
         val icons = IntArray(slots + blockList.icons.size)
         val iconFlags = ByteArray(slots + blockList.iconFlags.size)
         for (index in 0 until shown) {
@@ -114,8 +115,9 @@ class KeyboardBlocksView(
         types[0] = BlockList.TYPE_SYMBOL.toByte()
         blockList.types.copyInto(types, 1)
         val labels = arrayOfNulls<String>(1 + blockList.labels.size)
+        labels[0] = recents.label
         blockList.labels.copyInto(labels, 1)
-        val blocks = arrayOf(Block(RECENTS_ID, -1, -1, title)) + blockList.blocks
+        val blocks = arrayOf(Block(RECENTS_ID, -1, -1, recents.title)) + blockList.blocks
         return BlockList(blocks, icons, iconFlags, types, labels)
     }
 
@@ -123,6 +125,8 @@ class KeyboardBlocksView(
         Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK -> true
         else -> false
     }
+
+    class Recents(val title: String, val icons: IntArray, val label: String?)
 
     companion object {
         const val RECENTS_ID = -1
