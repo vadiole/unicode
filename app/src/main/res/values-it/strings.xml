@@ -78,4 +78,5 @@
     <string name="keyboard_setup_note">Android avvisa che qualsiasi tastiera può raccogliere ciò che scrivi. Unicode non può usare internet, quindi ciò che scrivi resta sul tuo telefono.</string>
     <string name="keyboard_setup_return">Per tornare alla tua tastiera abituale, tocca il tasto tastiera nella riga in basso.</string>
     <string name="keyboard_search_empty">Scrivi un nome o un codice</string>
+    <string name="keyboard_choose">Scegli tastiera</string>
 </resources>

@@ -51,7 +51,7 @@ class UnicodeActivity : Activity() {
         navigationView.doOnPreDraw { it.post { unicodeStorage.search.start() } }
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (savedInstanceState == null && !fromHistory) onNewIntent(intent)
-        if (savedInstanceState == null) UncaughtExceptionHandler.reportKeyboardCrash(this, userConfig.crashReportDisabled)
+        if (savedInstanceState == null) UncaughtExceptionHandler.reportPendingCrash(this, userConfig.crashReportDisabled)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val callback = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -142,13 +142,11 @@ class UnicodeActivity : Activity() {
     override fun onResume() {
         super.onResume()
         isResumed = true
-        isForeground = true
     }
 
     override fun onPause() {
         super.onPause()
         isResumed = false
-        isForeground = false
     }
 
     override fun onStop() {
@@ -161,11 +159,5 @@ class UnicodeActivity : Activity() {
         super.onDestroy()
         navigationViewNullable = null
         coroutineScope.cancel()
-    }
-
-    companion object {
-        @Volatile
-        var isForeground = false
-            private set
     }
 }

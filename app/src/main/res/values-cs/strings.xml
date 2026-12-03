@@ -78,4 +78,5 @@
     <string name="keyboard_setup_note">Android upozorňuje, že každá klávesnice může shromažďovat, co píšeš. Unicode nemůže používat internet, takže to, co píšeš, zůstává v telefonu.</string>
     <string name="keyboard_setup_return">K obvyklé klávesnici se vrátíš klepnutím na klávesu s ikonou klávesnice ve spodní řadě.</string>
     <string name="keyboard_search_empty">Napiš název nebo kód</string>
+    <string name="keyboard_choose">Vybrat klávesnici</string>
 </resources>

@@ -7,56 +7,79 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.inputmethodservice.InputMethodService
 import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
 import android.text.InputType
 import android.util.Log
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.widget.FrameLayout
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.updatePadding
+import vadiole.unicode.FRESH_CRASH_MS
 import vadiole.unicode.R
 import vadiole.unicode.UncaughtExceptionHandler
 import vadiole.unicode.UnicodeApp
 import vadiole.unicode.data.CodePoint
+import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.isDarkMode
+import vadiole.unicode.ui.common.navigationBars
 import vadiole.unicode.ui.table.TableController
 
 class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private var keyboardView: KeyboardView? = null
     private var isPrivateField = false
+    private var fallbackShownAt = 0L
+
+    override fun onCreate() {
+        super.onCreate()
+        isAlive = true
+    }
 
     override fun onCreateInputView(): View {
-        if (UncaughtExceptionHandler.takeFreshKeyboardCrash(this) && switchAway()) return View(this)
-        isShown = true
+        keyboardView = null
+        fallbackShownAt = 0L
         window.window?.let { window ->
             @Suppress("DEPRECATION")
             window.navigationBarColor = getColor(R.color.layer0)
             WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars = !resources.configuration.isDarkMode
         }
+        if (UncaughtExceptionHandler.takeFreshKeyboardCrash(this)) {
+            if (switchAway()) return View(this)
+            fallbackShownAt = SystemClock.elapsedRealtime()
+            return fallbackView()
+        }
         val controller = TableController(UnicodeApp.unicodeStorage, UnicodeApp.userConfig)
         return KeyboardView(this, UnicodeApp.unicodeStorage, UnicodeApp.userConfig, UnicodeApp.recentRepository, controller, this).also { keyboardView = it }
     }
 
+    private fun fallbackView(): View = FrameLayout(this).apply {
+        setBackgroundColor(getColor(R.color.layer0))
+        val key = KeyView(context, icon = getDrawable(R.drawable.ic_keyboard), onPress = { chooseKeyboard() })
+        key.contentDescription = getString(R.string.keyboard_choose)
+        val gap = 8.dp(context)
+        addView(key, frameParams(52.dp(context), 46.dp(context), Gravity.START or Gravity.BOTTOM, gap, gap, gap, gap))
+        ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
+            view.updatePadding(bottom = insets.navigationBars.bottom)
+            insets
+        }
+    }
+
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        if (fallbackShownAt > 0 && SystemClock.elapsedRealtime() - fallbackShownAt > FRESH_CRASH_MS) setInputView(onCreateInputView())
         val isIncognito = Build.VERSION.SDK_INT >= 26 && info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
         isPrivateField = isIncognito || isPassword(info.inputType)
         if (!restarting) keyboardView?.show(UnicodeApp.recentRepository.getRecents())
     }
 
-    override fun onWindowShown() {
-        isShown = true
-        super.onWindowShown()
-    }
-
-    override fun onWindowHidden() {
-        isShown = false
-        super.onWindowHidden()
-    }
-
     override fun onDestroy() {
-        isShown = false
+        isAlive = false
         keyboardView = null
         super.onDestroy()
     }
@@ -95,11 +118,26 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     }
 
     override fun onPreviousKeyboard() {
-        if (!switchToPrevious()) onKeyboardPicker()
+        if (!switchToPrevious()) chooseKeyboard()
     }
 
     override fun onKeyboardPicker() {
         getSystemService(InputMethodManager::class.java).showInputMethodPicker()
+    }
+
+    private fun chooseKeyboard() {
+        val others = getSystemService(InputMethodManager::class.java).enabledInputMethodList.any { it.packageName != packageName }
+        if (others) {
+            onKeyboardPicker()
+            return
+        }
+        requestHideSelf(0)
+        try {
+            startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: ActivityNotFoundException) {
+            Log.e("Keyboard", "No input method settings", e)
+            onKeyboardPicker()
+        }
     }
 
     private fun switchToPrevious(): Boolean {
@@ -131,7 +169,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
     companion object {
         @Volatile
-        var isShown = false
+        var isAlive = false
             private set
 
         fun enable(context: Context) {

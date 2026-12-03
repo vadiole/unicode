@@ -1,8 +1,10 @@
 package vadiole.unicode
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.app.Application
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import java.io.File
@@ -17,7 +19,10 @@ class UnicodeApp : Application() {
     override fun onCreate() {
         super.onCreate()
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler(UncaughtExceptionHandler(this))
+        Thread.setDefaultUncaughtExceptionHandler(
+            UncaughtExceptionHandler(this, defaultHandler) { userConfigInternal?.crashReportDisabled == false },
+        )
+        registerActivityLifecycleCallbacks(activityCallbacks)
         userConfigInternal = UserConfig(this)
         if (!processName().contains(':')) {
             unicodeStorageInternal = UnicodeStorage(this)
@@ -25,15 +30,23 @@ class UnicodeApp : Application() {
             recentRepositoryInternal = RecentRepository(this, userConfig)
             Handler(Looper.getMainLooper()).postDelayed({ recentRepository.load() }, 1000)
         }
-        if (userConfig.crashReportDisabled) {
-            Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-                if (UncaughtExceptionHandler.isKeyboardCrash()) {
-                    android.os.Process.killProcess(android.os.Process.myPid())
-                } else {
-                    defaultHandler?.uncaughtException(thread, error)
-                }
-            }
+    }
+
+    private val activityCallbacks = object : ActivityLifecycleCallbacks {
+        override fun onActivityStarted(activity: Activity) {
+            startedActivities++
         }
+
+        override fun onActivityStopped(activity: Activity) {
+            startedActivities--
+            recentRepositoryInternal?.flush()
+        }
+
+        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+        override fun onActivityResumed(activity: Activity) = Unit
+        override fun onActivityPaused(activity: Activity) = Unit
+        override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+        override fun onActivityDestroyed(activity: Activity) = Unit
     }
 
     private fun processName(): String = if (Build.VERSION.SDK_INT >= 28) {
@@ -43,6 +56,11 @@ class UnicodeApp : Application() {
     }
 
     companion object {
+        @Volatile
+        private var startedActivities = 0
+        val isActivityStarted: Boolean
+            get() = startedActivities > 0
+
         private var unicodeStorageInternal: UnicodeStorage? = null
         val unicodeStorage: UnicodeStorage
             get() = requireNotNull(unicodeStorageInternal)

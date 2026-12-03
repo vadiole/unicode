@@ -78,4 +78,5 @@
     <string name="keyboard_setup_note">Android varnar för att alla tangentbord kan samla in det du skriver. Unicode kan inte använda internet, så det du skriver stannar på din telefon.</string>
     <string name="keyboard_setup_return">Tryck på tangentbordstangenten på nedersta raden för att gå tillbaka till ditt vanliga tangentbord.</string>
     <string name="keyboard_search_empty">Skriv ett namn eller en kod</string>
+    <string name="keyboard_choose">Välj tangentbord</string>
 </resources>

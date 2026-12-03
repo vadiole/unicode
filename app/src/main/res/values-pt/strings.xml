@@ -78,4 +78,5 @@
     <string name="keyboard_setup_note">O Android avisa que qualquer teclado pode recolher o que escreve. O Unicode não pode usar a internet, por isso o que escreve fica no seu telemóvel.</string>
     <string name="keyboard_setup_return">Para voltar ao seu teclado habitual, toque na tecla do teclado na fila de baixo.</string>
     <string name="keyboard_search_empty">Escreva um nome ou um código</string>
+    <string name="keyboard_choose">Escolher teclado</string>
 </resources>
