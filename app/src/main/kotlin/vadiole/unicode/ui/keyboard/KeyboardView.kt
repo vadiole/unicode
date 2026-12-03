@@ -68,8 +68,8 @@ class KeyboardView(
             delegate.onChar(codePoint)
         }
 
-        override fun onPress(source: View, label: String, isAbbreviation: Boolean, centerX: Float) {
-            keyPreview.show(source, label, isAbbreviation, isLetter = false, centerX, 0f)
+        override fun onPress(source: View, label: String, isAbbreviation: Boolean, centerX: Float, charSize: Float, inkScale: Float) {
+            keyPreview.show(source, label, isAbbreviation, isLetter = false, centerX, 0f, charSize, inkScale)
         }
 
         override fun onPressEnd(source: View, committed: Boolean) = keyPreview.hide(source, delayed = committed)

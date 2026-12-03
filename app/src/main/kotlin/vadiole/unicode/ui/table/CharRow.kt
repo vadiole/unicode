@@ -41,12 +41,18 @@ class CharRow(
             val index = actionDownIndex
             if (index >= 0) {
                 performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                delegate.onPressEnd(this@CharRow, committed = false)
                 val codePoint = codePoints[index]
                 delegate.onLongClick(codePoint)
                 releaseClick(index)
             }
         }
     }
+    private val pressRunnable = object : Runnable {
+        override fun run() = showPress()
+    }
+    private val tapTimeout: Long = ViewConfiguration.getTapTimeout().toLong()
+    private var isPressShown = false
     private val clearHighlightRunnable = object : Runnable {
         override fun run() = clearHighlight()
     }
@@ -260,11 +266,14 @@ class CharRow(
                 if (index !in codePoints.indices) return false
                 startRipple(index, event.x, event.y)
                 postDelayed(longClickRunnable, longClickDuration)
-                delegate.onPress(this, labels[index]!!, isAbbreviation[index], charCoordsX[index])
+                isPressShown = false
+                postDelayed(pressRunnable, tapTimeout)
             }
 
             MotionEvent.ACTION_UP -> {
-                delegate.onPressEnd(this, actionDownIndex >= 0 && actionDownIndex == index)
+                val committed = actionDownIndex >= 0 && actionDownIndex == index
+                if (committed && !isPressShown) showPress()
+                delegate.onPressEnd(this, committed)
                 if (actionDownIndex >= 0) {
                     if (actionDownIndex == index) {
                         val codePoint = codePoints[index]
@@ -302,7 +311,15 @@ class CharRow(
         if (actionDownIndex != index) return
         actionDownIndex = -1
         removeCallbacks(longClickRunnable)
+        removeCallbacks(pressRunnable)
         ripple.state = EMPTY_STATE
+    }
+
+    private fun showPress() {
+        val index = actionDownIndex
+        if (index !in codePoints.indices) return
+        isPressShown = true
+        delegate.onPress(this, labels[index]!!, isAbbreviation[index], charCoordsX[index], charSize, inkScales[index])
     }
 
     private fun startRipple(index: Int, x: Float, y: Float) {
@@ -324,6 +341,7 @@ class CharRow(
         ripple.jumpToCurrentState()
         actionDownIndex = -1
         removeCallbacks(longClickRunnable)
+        removeCallbacks(pressRunnable)
         invalidate()
     }
 
@@ -449,7 +467,7 @@ class CharRow(
     interface Delegate {
         fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float)
         fun onLongClick(codePoint: CodePoint)
-        fun onPress(source: View, label: String, isAbbreviation: Boolean, centerX: Float) = Unit
+        fun onPress(source: View, label: String, isAbbreviation: Boolean, centerX: Float, charSize: Float, inkScale: Float) = Unit
         fun onPressEnd(source: View, committed: Boolean) = Unit
     }
 
