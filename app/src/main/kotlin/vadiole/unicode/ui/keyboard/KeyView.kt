@@ -80,6 +80,7 @@ class KeyView(
         isClickable = true
         isFocusable = true
         background = context.rippleDrawable(content = surface, mask = mask)
+        if (label != null) contentDescription = label
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {

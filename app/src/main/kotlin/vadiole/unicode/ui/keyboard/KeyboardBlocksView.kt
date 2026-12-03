@@ -5,7 +5,6 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import vadiole.unicode.data.Block
 import vadiole.unicode.data.BlockList
-import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.ui.common.CollectionItemDecoration
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.dp
@@ -18,15 +17,18 @@ class KeyboardBlocksView(
     private var list = BlockList.EMPTY
     private val rowHeight = 48.dp(context)
     private val blocksLayoutManager = LinearLayoutManager(context)
+    private val clickListener = OnClickListener { cell ->
+        val position = getChildAdapterPosition(cell)
+        if (position in list.blocks.indices) onSelected(list.blocks[position])
+    }
 
     private val blocksAdapter = object : Adapter() {
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = Cell(BlockSelectorCell(context))
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Cell {
+            return Cell(BlockSelectorCell(context).apply { setOnClickListener(clickListener) })
+        }
 
         override fun onBindViewHolder(holder: Cell, position: Int) {
-            val block = list.blocks[position]
-            val cell = holder.itemView as BlockSelectorCell
-            cell.bind(block.name, list, position)
-            cell.setOnClickListener { onSelected(block) }
+            (holder.itemView as BlockSelectorCell).bind(list.blocks[position].name, list, position)
         }
 
         override fun getItemCount() = list.blocks.size
@@ -38,20 +40,23 @@ class KeyboardBlocksView(
         addItemDecoration(CollectionItemDecoration(leftPadding = BlockSelectorCell.textStart(context).toFloat()))
     }
 
-    fun show(blockList: BlockList, recents: CodePointArray, recentsTitle: String, current: Block?, viewportHeight: Int) {
-        list = if (recents.isEmpty()) blockList else withRecents(blockList, recents, recentsTitle)
+    fun show(blockList: BlockList, recentIcons: IntArray, recentsTitle: String, current: Block?, viewportHeight: Int) {
+        list = if (recentIcons.isEmpty()) blockList else withRecents(blockList, recentIcons, recentsTitle)
         blocksAdapter.notifyDataSetChanged()
         val index = if (current == null) 0 else list.blocks.indexOf(current)
         if (index >= 0) blocksLayoutManager.scrollToPositionWithOffset(index, maxOf(0, (viewportHeight - rowHeight) / 2))
     }
 
-    private fun withRecents(blockList: BlockList, recents: CodePointArray, title: String): BlockList {
+    private fun withRecents(blockList: BlockList, recentIcons: IntArray, title: String): BlockList {
         val slots = BlockList.ICON_SLOTS
+        val shown = if (recentIcons.size >= slots) slots else 1
         val icons = IntArray(slots + blockList.icons.size)
-        val shown = if (recents.size >= slots) slots else 1
-        recents.storage.copyInto(icons, 0, 0, shown)
-        blockList.icons.copyInto(icons, slots)
         val iconFlags = ByteArray(slots + blockList.iconFlags.size)
+        for (index in 0 until shown) {
+            icons[index] = recentIcons[index]
+            if (isMark(recentIcons[index])) iconFlags[index] = BlockList.FLAG_MARK.toByte()
+        }
+        blockList.icons.copyInto(icons, slots)
         blockList.iconFlags.copyInto(iconFlags, slots)
         val types = ByteArray(1 + blockList.types.size)
         types[0] = BlockList.TYPE_SYMBOL.toByte()
@@ -60,6 +65,11 @@ class KeyboardBlocksView(
         blockList.labels.copyInto(labels, 1)
         val blocks = arrayOf(Block(RECENTS_ID, -1, -1, title)) + blockList.blocks
         return BlockList(blocks, icons, iconFlags, types, labels)
+    }
+
+    private fun isMark(codePoint: Int) = when (Character.getType(codePoint).toByte()) {
+        Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK -> true
+        else -> false
     }
 
     companion object {

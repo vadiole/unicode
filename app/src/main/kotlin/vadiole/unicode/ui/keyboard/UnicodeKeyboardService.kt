@@ -25,12 +25,8 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private var keyboardView: KeyboardView? = null
     private var isPrivateField = false
 
-    override fun onCreate() {
-        isAlive = true
-        super.onCreate()
-    }
-
     override fun onCreateInputView(): View {
+        isShown = true
         window.window?.let { window ->
             @Suppress("DEPRECATION")
             window.navigationBarColor = getColor(R.color.layer0)
@@ -47,8 +43,18 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         if (!restarting) keyboardView?.show(UnicodeApp.recentRepository.getRecents())
     }
 
+    override fun onWindowShown() {
+        isShown = true
+        super.onWindowShown()
+    }
+
+    override fun onWindowHidden() {
+        isShown = false
+        super.onWindowHidden()
+    }
+
     override fun onDestroy() {
-        isAlive = false
+        isShown = false
         keyboardView = null
         super.onDestroy()
     }
@@ -108,7 +114,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
     companion object {
         @Volatile
-        var isAlive = false
+        var isShown = false
             private set
 
         fun openSetup(context: Context) {

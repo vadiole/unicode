@@ -48,7 +48,8 @@ class KeyboardHeader(context: Context) : View(context) {
     private var glyph = ""
     private var code = ""
     private var name = ""
-    private var isPeeking = false
+    var isPeeking = false
+        private set
     private val chevronSize = 24.dp(context)
     private val chevron = context.getDrawable(R.drawable.ic_chevron_down)!!.mutate().apply {
         setTint(context.getColor(R.color.windowTextSecondary))

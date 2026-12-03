@@ -50,7 +50,7 @@ class UncaughtExceptionHandler(private val context: Context) : UncaughtException
         private const val APP_TRACE = "stacktrace.log"
         private const val KEYBOARD_TRACE = "keyboard.log"
 
-        fun isKeyboardCrash() = UnicodeKeyboardService.isAlive && !UnicodeActivity.isForeground
+        fun isKeyboardCrash() = UnicodeKeyboardService.isShown && !UnicodeActivity.isForeground
 
         fun reportKeyboardCrash(context: Context, reportsDisabled: Boolean) {
             val pending = File(context.cacheDir, "stacktrace/$KEYBOARD_TRACE")

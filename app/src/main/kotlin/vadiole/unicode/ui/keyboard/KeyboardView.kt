@@ -15,7 +15,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import vadiole.unicode.R
+import androidx.recyclerview.widget.RecyclerView
 import vadiole.unicode.data.Block
+import vadiole.unicode.data.BlockList
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.UnicodeStorage
@@ -99,18 +101,20 @@ class KeyboardView(
 
     private val tableDelegate = object : TableView.Delegate {
         override fun onBlockChanged(name: String?) = Unit
-        override fun onScrollProgressChanged(progress: Float) = updateTitle()
+        override fun onScrollProgressChanged(progress: Float) {
+            if (tableView.scrollState != RecyclerView.SCROLL_STATE_IDLE) updateTitle()
+        }
     }
 
     private val header = KeyboardHeader(context).apply {
-        setOnClickListener { setBlocksOpen(!isBlocksOpen) }
+        setOnClickListener { if (!isPeeking) setBlocksOpen(!isBlocksOpen) }
     }
     private val blocksView = KeyboardBlocksView(context) { block ->
         tableView.stopScroll()
         val row = if (block.id == KeyboardBlocksView.RECENTS_ID) 0 else recentRows + tableController.getPosition(block) / spanCount
         tableView.scrollToPositionTop(row)
         setBlocksOpen(false)
-        updateTitle()
+        header.title = block.name
     }.apply {
         visibility = INVISIBLE
         alpha = 0f
@@ -133,7 +137,7 @@ class KeyboardView(
     private var peekJob: Job? = null
     private var isTouching = false
 
-    private val tableView = TableView(context, adapter, spanCount, tableDelegate)
+    private val tableView: TableView = TableView(context, adapter, spanCount, tableDelegate)
 
     private val keys = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
@@ -204,7 +208,9 @@ class KeyboardView(
     }
 
     private fun updateTitle() {
-        header.title = if (tableView.firstVisibleRow < recentRows) recentsTitle else currentBlock()?.name ?: return
+        val row = tableView.firstVisibleRow
+        if (row < 0) return
+        header.title = if (row < recentRows) recentsTitle else currentBlock()?.name ?: return
     }
 
     private fun currentBlock(): Block? {
@@ -220,23 +226,33 @@ class KeyboardView(
             val blockList = tableController.blockList
             if (blockList.blocks.isEmpty()) return
             tableView.stopScroll()
-            blocksView.show(blockList, recents, recentsTitle, currentBlock(), content.height)
+            blocksView.show(blockList, recentIcons(), recentsTitle, currentBlock(), content.height)
         }
         isBlocksOpen = open
         header.isOpen = open
         val shown = if (open) blocksView else tableView
         val hidden = if (open) tableView else blocksView
         shown.animate().cancel()
-        hidden.animate().cancel()
+        hidden.visibility = INVISIBLE
+        hidden.alpha = 0f
         shown.visibility = VISIBLE
         if (animate) {
-            shown.animate().alpha(1f).setDuration(FADE_DURATION).withEndAction(null).start()
-            hidden.animate().alpha(0f).setDuration(FADE_DURATION).withEndAction { hidden.visibility = INVISIBLE }.start()
+            shown.animate().alpha(1f).setDuration(FADE_DURATION).start()
         } else {
             shown.alpha = 1f
-            hidden.alpha = 0f
-            hidden.visibility = INVISIBLE
         }
+    }
+
+    private fun recentIcons(): IntArray {
+        val abbreviations = tableController.abbreviations
+        val icons = IntArray(BlockList.ICON_SLOTS)
+        var count = 0
+        for (codePoint in recents) {
+            if (abbreviations.containsKey(codePoint)) continue
+            icons[count++] = codePoint.value
+            if (count == icons.size) break
+        }
+        return icons.copyOf(count)
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
