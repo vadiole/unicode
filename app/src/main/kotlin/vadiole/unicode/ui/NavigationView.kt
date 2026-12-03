@@ -123,13 +123,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
             updateBackEnabled()
         }
 
-        override fun onKeyboard() {
-            UnicodeKeyboardService.enable(context)
-            val screen = KeyboardSetupScreen(context) { hideSettings() }
-            nav.push(screen)
-            screen.requestApplyInsets()
-            updateBackEnabled()
-        }
+        override fun onKeyboard() = showKeyboardSetup()
     }
     private val dimView = View(context).apply {
         layoutParams = frameParams(matchParent, matchParent)
@@ -224,6 +218,16 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
     private fun showSettings() {
         if (nav.current() is SettingsScreen) return
         val screen = SettingsScreen(context, userConfig, settingsDelegate)
+        nav.push(screen)
+        screen.requestApplyInsets()
+        updateBackEnabled()
+    }
+
+    fun showKeyboardSetup() {
+        if (nav.current() is KeyboardSetupScreen) return
+        hideDetailsBottomSheet()
+        UnicodeKeyboardService.enable(context)
+        val screen = KeyboardSetupScreen(context) { hideSettings() }
         nav.push(screen)
         screen.requestApplyInsets()
         updateBackEnabled()

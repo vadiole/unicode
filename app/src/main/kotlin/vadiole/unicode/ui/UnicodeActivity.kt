@@ -85,8 +85,10 @@ class UnicodeActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         val navigationView = navigationViewNullable ?: return
         val codePointValue = intent.data?.getQueryParameter("c")?.toIntOrNull()
+        val isKeyboardSettings = intent.component?.className == KEYBOARD_SETTINGS
         intent.data = null
         navigationView.post {
+            if (isKeyboardSettings) navigationView.showKeyboardSetup()
             if (codePointValue != null && codePointValue in 1..917999) {
                 val codePoint = CodePoint(codePointValue)
                 navigationView.showDetailsBottomSheet(codePoint, skipAnimation = true)
@@ -159,5 +161,9 @@ class UnicodeActivity : Activity() {
         super.onDestroy()
         navigationViewNullable = null
         coroutineScope.cancel()
+    }
+
+    private companion object {
+        const val KEYBOARD_SETTINGS = "vadiole.unicode.ui.KeyboardSettingsActivity"
     }
 }

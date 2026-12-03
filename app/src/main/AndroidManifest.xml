@@ -49,6 +49,11 @@
 
         </activity>
 
+        <activity-alias
+            android:name=".ui.KeyboardSettingsActivity"
+            android:exported="true"
+            android:targetActivity="vadiole.unicode.ui.UnicodeActivity" />
+
         <activity
             android:name=".ui.SendCrashActivity"
             android:autoRemoveFromRecents="true"
