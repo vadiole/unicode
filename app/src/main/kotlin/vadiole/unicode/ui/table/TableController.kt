@@ -36,6 +36,7 @@ class TableController(
     var scrollScale: ScrollScale? = null
         private set
     private val blocksLock = Any()
+    private val loadGeneration = AtomicInteger()
     private val glyphPaint = Paint()
     private var previewEnd = 0
     private var previewShowAll = false
@@ -115,6 +116,7 @@ class TableController(
 
     suspend fun loadBlocks() = worker {
         val generation = blocksGeneration.incrementAndGet()
+        val localGeneration = loadGeneration.incrementAndGet()
         val chars = tableChars
         val showAll = userConfig.showUnsupportedChars
         val allBlocks = unicodeStorage.getBlocks()
@@ -138,14 +140,17 @@ class TableController(
         val list = BlockList(filteredBlocks, icons, iconFlags, types, labels)
         val cache = TableCache(chars.storage, abbreviations.ifEmpty { unicodeStorage.getAbbreviations() }, list, scale)
         synchronized(blocksLock) {
-            if (generation != blocksGeneration.get()) return@worker
+            if (localGeneration != loadGeneration.get()) return@worker
             lastBlock = null
             lastBlockIndex = -1
             blockList = list
             scrollScale = scale
-            snapshot = Snapshot(showAll) { cache }
             loadedShowAll = showAll
         }
+        val isLatest = synchronized(writeLock) {
+            (generation == blocksGeneration.get()).also { if (it) snapshot = Snapshot(showAll) { cache } }
+        }
+        if (!isLatest) return@worker
         isRevalidated = true
         val file = cacheFile(unicodeStorage)
         file.parentFile?.mkdirs()
