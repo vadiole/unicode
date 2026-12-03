@@ -64,4 +64,16 @@
     <string name="crash_email_subject">Unicode-app</string>
     <string name="crash_send_via_email">Send via e-mail</string>
     <string name="crash_no_email_clients">Ingen e-mailklienter installeret</string>
+
+    <string name="settings_keyboard">Unicode-tastatur</string>
+    <string name="keyboard_previous">Forrige tastatur</string>
+    <string name="keyboard_space">mellemrum</string>
+    <string name="keyboard_delete">Slet</string>
+    <string name="keyboard_enter">Enter</string>
+    <string name="keyboard_clear">Ryd</string>
+    <string name="keyboard_setup_enable">Slå til i Android-indstillingerne</string>
+    <string name="keyboard_setup_switch">Skift tastatur</string>
+    <string name="keyboard_setup_on">Til</string>
+    <string name="keyboard_setup_note">Android advarer om, at ethvert tastatur kan indsamle det, du skriver. Unicode kan ikke bruge internettet, så det, du skriver, bliver på din telefon.</string>
+    <string name="keyboard_setup_return">Tryk på tastaturtasten i nederste række for at gå tilbage til dit sædvanlige tastatur.</string>
 </resources>

@@ -64,4 +64,16 @@
     <string name="crash_email_subject">Unicode 应用</string>
     <string name="crash_send_via_email">通过邮件发送</string>
     <string name="crash_no_email_clients">未安装邮件应用</string>
+
+    <string name="settings_keyboard">Unicode 键盘</string>
+    <string name="keyboard_previous">上一个键盘</string>
+    <string name="keyboard_space">空格</string>
+    <string name="keyboard_delete">删除</string>
+    <string name="keyboard_enter">回车</string>
+    <string name="keyboard_clear">清除</string>
+    <string name="keyboard_setup_enable">在 Android 设置中开启</string>
+    <string name="keyboard_setup_switch">切换键盘</string>
+    <string name="keyboard_setup_on">已开启</string>
+    <string name="keyboard_setup_note">Android 会提醒：任何键盘都可能收集你输入的内容。Unicode 无法联网，所以你输入的内容只会留在手机上。</string>
+    <string name="keyboard_setup_return">要回到常用键盘，请点按最下面一行的键盘键。</string>
 </resources>

@@ -64,4 +64,16 @@
     <string name="crash_email_subject">App Unicode</string>
     <string name="crash_send_via_email">Enviar por email</string>
     <string name="crash_no_email_clients">Nenhum cliente de email instalado</string>
+
+    <string name="settings_keyboard">Teclado Unicode</string>
+    <string name="keyboard_previous">Teclado anterior</string>
+    <string name="keyboard_space">espaço</string>
+    <string name="keyboard_delete">Apagar</string>
+    <string name="keyboard_enter">Enter</string>
+    <string name="keyboard_clear">Limpar</string>
+    <string name="keyboard_setup_enable">Ativar nas definições do Android</string>
+    <string name="keyboard_setup_switch">Mudar de teclado</string>
+    <string name="keyboard_setup_on">Ativado</string>
+    <string name="keyboard_setup_note">O Android avisa que qualquer teclado pode recolher o que escreves. O Unicode não pode usar a internet, por isso o que escreves fica no teu telemóvel.</string>
+    <string name="keyboard_setup_return">Para voltar ao teu teclado habitual, toca na tecla do teclado na fila de baixo.</string>
 </resources>

@@ -64,4 +64,16 @@
     <string name="crash_email_subject">Aplikace Unicode</string>
     <string name="crash_send_via_email">Odeslat e-mailem</string>
     <string name="crash_no_email_clients">Nejsou nainstalovány žádné e-mailové aplikace</string>
+
+    <string name="settings_keyboard">Klávesnice Unicode</string>
+    <string name="keyboard_previous">Předchozí klávesnice</string>
+    <string name="keyboard_space">mezera</string>
+    <string name="keyboard_delete">Smazat</string>
+    <string name="keyboard_enter">Enter</string>
+    <string name="keyboard_clear">Vymazat</string>
+    <string name="keyboard_setup_enable">Zapnout v nastavení Androidu</string>
+    <string name="keyboard_setup_switch">Přepnout klávesnici</string>
+    <string name="keyboard_setup_on">Zapnuto</string>
+    <string name="keyboard_setup_note">Android upozorňuje, že každá klávesnice může shromažďovat, co píšeš. Unicode nemůže používat internet, takže to, co píšeš, zůstává v telefonu.</string>
+    <string name="keyboard_setup_return">K obvyklé klávesnici se vrátíš klepnutím na klávesu klávesnice ve spodní řadě.</string>
 </resources>

@@ -64,4 +64,16 @@
     <string name="crash_email_subject">Aplikacja Unicode</string>
     <string name="crash_send_via_email">Wyślij e-mailem</string>
     <string name="crash_no_email_clients">Brak zainstalowanych aplikacji pocztowych</string>
+
+    <string name="settings_keyboard">Klawiatura Unicode</string>
+    <string name="keyboard_previous">Poprzednia klawiatura</string>
+    <string name="keyboard_space">spacja</string>
+    <string name="keyboard_delete">Usuń</string>
+    <string name="keyboard_enter">Enter</string>
+    <string name="keyboard_clear">Wyczyść</string>
+    <string name="keyboard_setup_enable">Włącz w ustawieniach Androida</string>
+    <string name="keyboard_setup_switch">Zmień klawiaturę</string>
+    <string name="keyboard_setup_on">Włączona</string>
+    <string name="keyboard_setup_note">Android ostrzega, że każda klawiatura może zbierać wpisywany tekst. Unicode nie może korzystać z internetu, więc to, co piszesz, zostaje na telefonie.</string>
+    <string name="keyboard_setup_return">Aby wrócić do zwykłej klawiatury, dotknij klawisza klawiatury w dolnym rzędzie.</string>
 </resources>

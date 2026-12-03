@@ -64,4 +64,16 @@
     <string name="crash_email_subject">Unicode uygulaması</string>
     <string name="crash_send_via_email">E-postayla gönder</string>
     <string name="crash_no_email_clients">E-posta uygulaması yüklü değil</string>
+
+    <string name="settings_keyboard">Unicode klavyesi</string>
+    <string name="keyboard_previous">Önceki klavye</string>
+    <string name="keyboard_space">boşluk</string>
+    <string name="keyboard_delete">Sil</string>
+    <string name="keyboard_enter">Enter</string>
+    <string name="keyboard_clear">Temizle</string>
+    <string name="keyboard_setup_enable">Android ayarlarında aç</string>
+    <string name="keyboard_setup_switch">Klavyeyi değiştir</string>
+    <string name="keyboard_setup_on">Açık</string>
+    <string name="keyboard_setup_note">Android, her klavyenin yazdıklarını toplayabileceği konusunda uyarır. Unicode interneti kullanamaz, bu yüzden yazdıkların telefonunda kalır.</string>
+    <string name="keyboard_setup_return">Her zamanki klavyene dönmek için alt sıradaki klavye tuşuna dokun.</string>
 </resources>

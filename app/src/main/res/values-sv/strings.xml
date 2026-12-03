@@ -64,4 +64,16 @@
     <string name="crash_email_subject">Unicode-appen</string>
     <string name="crash_send_via_email">Skicka via e-post</string>
     <string name="crash_no_email_clients">Inga e-postklienter installerade</string>
+
+    <string name="settings_keyboard">Unicode-tangentbord</string>
+    <string name="keyboard_previous">Föregående tangentbord</string>
+    <string name="keyboard_space">mellanslag</string>
+    <string name="keyboard_delete">Radera</string>
+    <string name="keyboard_enter">Retur</string>
+    <string name="keyboard_clear">Rensa</string>
+    <string name="keyboard_setup_enable">Aktivera i Android-inställningarna</string>
+    <string name="keyboard_setup_switch">Byt tangentbord</string>
+    <string name="keyboard_setup_on">På</string>
+    <string name="keyboard_setup_note">Android varnar för att alla tangentbord kan samla in det du skriver. Unicode kan inte använda internet, så det du skriver stannar på din telefon.</string>
+    <string name="keyboard_setup_return">Tryck på tangentbordstangenten på nedersta raden för att gå tillbaka till ditt vanliga tangentbord.</string>
 </resources>

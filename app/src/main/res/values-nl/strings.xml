@@ -64,4 +64,16 @@
     <string name="crash_email_subject">Unicode-app</string>
     <string name="crash_send_via_email">Versturen via e-mail</string>
     <string name="crash_no_email_clients">Geen e-mailapps geïnstalleerd</string>
+
+    <string name="settings_keyboard">Unicode-toetsenbord</string>
+    <string name="keyboard_previous">Vorig toetsenbord</string>
+    <string name="keyboard_space">spatie</string>
+    <string name="keyboard_delete">Verwijderen</string>
+    <string name="keyboard_enter">Enter</string>
+    <string name="keyboard_clear">Wissen</string>
+    <string name="keyboard_setup_enable">Inschakelen in Android-instellingen</string>
+    <string name="keyboard_setup_switch">Toetsenbord wisselen</string>
+    <string name="keyboard_setup_on">Aan</string>
+    <string name="keyboard_setup_note">Android waarschuwt dat elk toetsenbord kan verzamelen wat je typt. Unicode kan geen internet gebruiken, dus wat je typt blijft op je telefoon.</string>
+    <string name="keyboard_setup_return">Tik op de toetsenbordtoets in de onderste rij om terug te gaan naar je gewone toetsenbord.</string>
 </resources>

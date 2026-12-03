@@ -64,4 +64,16 @@
     <string name="crash_email_subject">აპი Unicode</string>
     <string name="crash_send_via_email">ელფოსტით გაგზავნა</string>
     <string name="crash_no_email_clients">ელფოსტის აპი არ არის დაინსტალირებული</string>
+
+    <string name="settings_keyboard">Unicode კლავიატურა</string>
+    <string name="keyboard_previous">წინა კლავიატურა</string>
+    <string name="keyboard_space">ჰარი</string>
+    <string name="keyboard_delete">წაშლა</string>
+    <string name="keyboard_enter">Enter</string>
+    <string name="keyboard_clear">გასუფთავება</string>
+    <string name="keyboard_setup_enable">ჩართვა Android-ის პარამეტრებში</string>
+    <string name="keyboard_setup_switch">კლავიატურის შეცვლა</string>
+    <string name="keyboard_setup_on">ჩართულია</string>
+    <string name="keyboard_setup_note">Android გაფრთხილებთ, რომ ნებისმიერ კლავიატურას შეუძლია აკრეფილი ტექსტის შეგროვება. Unicode ვერ იყენებს ინტერნეტს, ამიტომ ყველაფერი, რასაც კრეფთ, თქვენს ტელეფონში რჩება.</string>
+    <string name="keyboard_setup_return">ჩვეულ კლავიატურაზე დასაბრუნებლად შეეხეთ კლავიატურის ღილაკს ქვედა რიგში.</string>
 </resources>

@@ -64,4 +64,16 @@
     <string name="crash_email_subject">Unicode ऐप</string>
     <string name="crash_send_via_email">ईमेल से भेजें</string>
     <string name="crash_no_email_clients">कोई ईमेल ऐप इंस्टॉल नहीं है</string>
+
+    <string name="settings_keyboard">Unicode कीबोर्ड</string>
+    <string name="keyboard_previous">पिछला कीबोर्ड</string>
+    <string name="keyboard_space">स्पेस</string>
+    <string name="keyboard_delete">मिटाएँ</string>
+    <string name="keyboard_enter">एंटर</string>
+    <string name="keyboard_clear">साफ़ करें</string>
+    <string name="keyboard_setup_enable">Android सेटिंग में चालू करें</string>
+    <string name="keyboard_setup_switch">कीबोर्ड बदलें</string>
+    <string name="keyboard_setup_on">चालू</string>
+    <string name="keyboard_setup_note">Android चेतावनी देता है कि कोई भी कीबोर्ड आपका टाइप किया हुआ टेक्स्ट इकट्ठा कर सकता है। Unicode इंटरनेट का इस्तेमाल नहीं कर सकता, इसलिए आप जो टाइप करते हैं वह आपके फ़ोन पर ही रहता है।</string>
+    <string name="keyboard_setup_return">अपने सामान्य कीबोर्ड पर लौटने के लिए सबसे नीचे की पंक्ति में कीबोर्ड बटन पर टैप करें।</string>
 </resources>

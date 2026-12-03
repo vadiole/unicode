@@ -64,4 +64,16 @@
     <string name="crash_email_subject">Εφαρμογή Unicode</string>
     <string name="crash_send_via_email">Αποστολή μέσω email</string>
     <string name="crash_no_email_clients">Δεν υπάρχουν εφαρμογές email</string>
+
+    <string name="settings_keyboard">Πληκτρολόγιο Unicode</string>
+    <string name="keyboard_previous">Προηγούμενο πληκτρολόγιο</string>
+    <string name="keyboard_space">διάστημα</string>
+    <string name="keyboard_delete">Διαγραφή</string>
+    <string name="keyboard_enter">Enter</string>
+    <string name="keyboard_clear">Απαλοιφή</string>
+    <string name="keyboard_setup_enable">Ενεργοποίηση στις ρυθμίσεις Android</string>
+    <string name="keyboard_setup_switch">Αλλαγή πληκτρολογίου</string>
+    <string name="keyboard_setup_on">Ενεργό</string>
+    <string name="keyboard_setup_note">Το Android προειδοποιεί ότι κάθε πληκτρολόγιο μπορεί να συλλέγει ό,τι πληκτρολογείς. Το Unicode δεν μπορεί να χρησιμοποιήσει το διαδίκτυο, οπότε ό,τι πληκτρολογείς μένει στο τηλέφωνό σου.</string>
+    <string name="keyboard_setup_return">Για να επιστρέψεις στο συνηθισμένο σου πληκτρολόγιο, πάτησε το πλήκτρο πληκτρολογίου στην κάτω σειρά.</string>
 </resources>

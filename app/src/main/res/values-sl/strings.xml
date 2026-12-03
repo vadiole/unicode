@@ -64,4 +64,16 @@
     <string name="crash_email_subject">Aplikacija Unicode</string>
     <string name="crash_send_via_email">Pošlji po e-pošti</string>
     <string name="crash_no_email_clients">Ni nameščenih e-poštnih aplikacij</string>
+
+    <string name="settings_keyboard">Tipkovnica Unicode</string>
+    <string name="keyboard_previous">Prejšnja tipkovnica</string>
+    <string name="keyboard_space">presledek</string>
+    <string name="keyboard_delete">Izbriši</string>
+    <string name="keyboard_enter">Enter</string>
+    <string name="keyboard_clear">Počisti</string>
+    <string name="keyboard_setup_enable">Vklopi v nastavitvah Androida</string>
+    <string name="keyboard_setup_switch">Zamenjaj tipkovnico</string>
+    <string name="keyboard_setup_on">Vklopljeno</string>
+    <string name="keyboard_setup_note">Android opozarja, da lahko vsaka tipkovnica zbira, kar vneseš. Unicode ne more uporabljati interneta, zato to, kar vneseš, ostane v telefonu.</string>
+    <string name="keyboard_setup_return">Za vrnitev na običajno tipkovnico se dotakni tipke tipkovnice v spodnji vrstici.</string>
 </resources>
