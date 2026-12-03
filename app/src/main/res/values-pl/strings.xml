@@ -75,6 +75,6 @@
     <string name="keyboard_setup_switch">Zmień klawiaturę</string>
     <string name="keyboard_setup_on">Włączona</string>
     <string name="keyboard_setup_note">Android ostrzega, że każda klawiatura może zbierać wpisywany tekst. Unicode nie może korzystać z internetu, więc to, co piszesz, zostaje na telefonie.</string>
-    <string name="keyboard_setup_return">Aby wrócić do zwykłej klawiatury, dotknij klawisza klawiatury w dolnym rzędzie.</string>
+    <string name="keyboard_setup_return">Aby wrócić do zwykłej klawiatury, dotknij klawisza z ikoną klawiatury w dolnym rzędzie.</string>
     <string name="keyboard_search_empty">Wpisz nazwę lub kod</string>
 </resources>

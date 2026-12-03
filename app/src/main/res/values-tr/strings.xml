@@ -74,7 +74,7 @@
     <string name="keyboard_setup_enable">Android ayarlarında aç</string>
     <string name="keyboard_setup_switch">Klavyeyi değiştir</string>
     <string name="keyboard_setup_on">Açık</string>
-    <string name="keyboard_setup_note">Android, her klavyenin yazdıklarını toplayabileceği konusunda uyarır. Unicode interneti kullanamaz, bu yüzden yazdıkların telefonunda kalır.</string>
-    <string name="keyboard_setup_return">Her zamanki klavyene dönmek için alt sıradaki klavye tuşuna dokun.</string>
-    <string name="keyboard_search_empty">Bir ad veya kod yaz</string>
+    <string name="keyboard_setup_note">Android, her klavyenin yazdıklarınızı toplayabileceği konusunda uyarır. Unicode interneti kullanamaz, bu yüzden yazdıklarınız telefonunuzda kalır.</string>
+    <string name="keyboard_setup_return">Her zamanki klavyenize dönmek için alt sıradaki klavye tuşuna dokunun.</string>
+    <string name="keyboard_search_empty">Bir ad veya kod yazın</string>
 </resources>

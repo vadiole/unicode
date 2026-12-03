@@ -71,7 +71,7 @@
     <string name="keyboard_delete">Verwijderen</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Wissen</string>
-    <string name="keyboard_setup_enable">Inschakelen in Android-instellingen</string>
+    <string name="keyboard_setup_enable">Inschakelen in de Android-instellingen</string>
     <string name="keyboard_setup_switch">Toetsenbord wisselen</string>
     <string name="keyboard_setup_on">Aan</string>
     <string name="keyboard_setup_note">Android waarschuwt dat elk toetsenbord kan verzamelen wat je typt. Unicode kan geen internet gebruiken, dus wat je typt blijft op je telefoon.</string>
