@@ -78,5 +78,11 @@
     <string name="keyboard_setup_note">Android ostrzega, że każda klawiatura może zbierać wpisywany tekst. Unicode nie może korzystać z internetu, więc to, co piszesz, zostaje na telefonie.</string>
     <string name="keyboard_setup_return">Aby wrócić do zwykłej klawiatury, dotknij klawisza z ikoną klawiatury w dolnym rzędzie.</string>
     <string name="keyboard_search_empty">Wpisz nazwę lub kod</string>
+    <string name="keyboard_action_search">Szukaj</string>
+    <string name="keyboard_action_send">Wyślij</string>
+    <string name="keyboard_action_go">Przejdź</string>
+    <string name="keyboard_action_next">Dalej</string>
+    <string name="keyboard_action_previous">Wstecz</string>
+    <string name="keyboard_action_done">Gotowe</string>
     <string name="keyboard_choose">Wybierz klawiaturę</string>
 </resources>

@@ -78,5 +78,11 @@
     <string name="keyboard_setup_note">Android opozarja, da lahko vsaka tipkovnica zbira, kar vnesete. Unicode ne more uporabljati interneta, zato to, kar vnesete, ostane v telefonu.</string>
     <string name="keyboard_setup_return">Za vrnitev na običajno tipkovnico tapnite tipko tipkovnice v spodnji vrstici.</string>
     <string name="keyboard_search_empty">Vnesite ime ali kodo</string>
+    <string name="keyboard_action_search">Iskanje</string>
+    <string name="keyboard_action_send">Pošlji</string>
+    <string name="keyboard_action_go">Pojdi</string>
+    <string name="keyboard_action_next">Naprej</string>
+    <string name="keyboard_action_previous">Nazaj</string>
+    <string name="keyboard_action_done">Končano</string>
     <string name="keyboard_choose">Izberi tipkovnico</string>
 </resources>

@@ -78,5 +78,11 @@
     <string name="keyboard_setup_note">Android は、どのキーボードも入力内容を収集できると警告します。Unicode はインターネットを使用できないため、入力した内容はスマートフォンの外に出ません。</string>
     <string name="keyboard_setup_return">いつものキーボードに戻るには、最下段のキーボードキーをタップします。</string>
     <string name="keyboard_search_empty">名前またはコードを入力</string>
+    <string name="keyboard_action_search">検索</string>
+    <string name="keyboard_action_send">送信</string>
+    <string name="keyboard_action_go">移動</string>
+    <string name="keyboard_action_next">次へ</string>
+    <string name="keyboard_action_previous">前へ</string>
+    <string name="keyboard_action_done">完了</string>
     <string name="keyboard_choose">キーボードを選択</string>
 </resources>

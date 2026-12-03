@@ -78,5 +78,11 @@
     <string name="keyboard_setup_on">On</string>
     <string name="keyboard_setup_note">Android warns that any keyboard can collect what you type. Unicode can\'t use the internet, so what you type stays on your phone.</string>
     <string name="keyboard_setup_return">To return to your usual keyboard, tap the keyboard icon in the bottom row.</string>
+    <string name="keyboard_action_search">Search</string>
+    <string name="keyboard_action_send">Send</string>
+    <string name="keyboard_action_go">Go</string>
+    <string name="keyboard_action_next">Next</string>
+    <string name="keyboard_action_previous">Previous</string>
+    <string name="keyboard_action_done">Done</string>
     <string name="keyboard_choose">Choose keyboard</string>
 </resources>

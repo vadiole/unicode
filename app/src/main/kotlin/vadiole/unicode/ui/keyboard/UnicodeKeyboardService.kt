@@ -35,6 +35,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private var keyboardView: KeyboardView? = null
     private var isPrivateField = false
     private var fallbackShownAt = 0L
+    private var isBackConsumed = false
 
     override fun onCreate() {
         super.onCreate()
@@ -75,7 +76,9 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         if (fallbackShownAt > 0 && SystemClock.elapsedRealtime() - fallbackShownAt > FRESH_CRASH_MS) setInputView(onCreateInputView())
         val isIncognito = Build.VERSION.SDK_INT >= 26 && info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
         isPrivateField = isIncognito || isPassword(info.inputType)
-        if (!restarting) keyboardView?.show(UnicodeApp.recentRepository.getRecents())
+        val view = keyboardView ?: return
+        if (!restarting) view.show(UnicodeApp.recentRepository.getRecents())
+        view.setEnterAction(enterDescription(info))
     }
 
     override fun onDestroy() {
@@ -93,28 +96,79 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         outInsets.visibleTopInsets += offset
     }
 
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_BACK && event.repeatCount == 0 && isInputViewShown && keyboardView?.handleBack() == true) {
+            isBackConsumed = true
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_BACK && isBackConsumed) {
+            isBackConsumed = false
+            return true
+        }
+        return super.onKeyUp(keyCode, event)
+    }
+
     override fun onChar(codePoint: CodePoint) {
         if (codePoint.value == 0) return
-        currentInputConnection?.commitText(codePoint.char, 1)
-        if (!isPrivateField) UnicodeApp.recentRepository.record(codePoint)
+        if (isLineBreak(codePoint.value)) {
+            onEnter()
+            return
+        }
+        val isCommitted = currentInputConnection?.commitText(codePoint.char, 1) == true
+        if (isCommitted && !isPrivateField) UnicodeApp.recentRepository.record(codePoint)
     }
 
     override fun onSpace() {
         currentInputConnection?.commitText(" ", 1)
     }
 
-    override fun onDelete() = sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+    override fun onDelete() {
+        val connection = currentInputConnection ?: return
+        if (currentInputEditorInfo?.inputType == InputType.TYPE_NULL) {
+            sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+            return
+        }
+        if (!connection.getSelectedText(0).isNullOrEmpty()) {
+            connection.commitText("", 1)
+            return
+        }
+        val before = connection.getTextBeforeCursor(2, 0)
+        val length = if (before == null) 0 else lastCodePointLength(before)
+        when {
+            length == 0 -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+            Build.VERSION.SDK_INT >= 24 -> connection.deleteSurroundingTextInCodePoints(1, 0)
+            else -> connection.deleteSurroundingText(length, 0)
+        }
+    }
 
     override fun onEnter() {
-        val options = currentInputEditorInfo?.imeOptions ?: 0
-        val action = options and EditorInfo.IME_MASK_ACTION
-        val isNewline = options and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0 ||
-            action == EditorInfo.IME_ACTION_NONE || action == EditorInfo.IME_ACTION_UNSPECIFIED
-        if (isNewline) {
+        val info = currentInputEditorInfo
+        val action = info?.let { enterAction(it.imeOptions, it.actionId, !it.actionLabel.isNullOrEmpty()) }
+        if (action == null) {
             sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
         } else {
             currentInputConnection?.performEditorAction(action)
         }
+    }
+
+    private fun enterDescription(info: EditorInfo): CharSequence {
+        val action = enterAction(info.imeOptions, info.actionId, !info.actionLabel.isNullOrEmpty())
+        if (action != null && !info.actionLabel.isNullOrEmpty()) return info.actionLabel
+        return getString(
+            when (action) {
+                EditorInfo.IME_ACTION_SEARCH -> R.string.keyboard_action_search
+                EditorInfo.IME_ACTION_SEND -> R.string.keyboard_action_send
+                EditorInfo.IME_ACTION_GO -> R.string.keyboard_action_go
+                EditorInfo.IME_ACTION_NEXT -> R.string.keyboard_action_next
+                EditorInfo.IME_ACTION_PREVIOUS -> R.string.keyboard_action_previous
+                EditorInfo.IME_ACTION_DONE -> R.string.keyboard_action_done
+                else -> R.string.keyboard_enter
+            },
+        )
     }
 
     override fun onPreviousKeyboard() {

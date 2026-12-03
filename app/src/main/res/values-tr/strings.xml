@@ -78,5 +78,11 @@
     <string name="keyboard_setup_note">Android, her klavyenin yazdıklarınızı toplayabileceği konusunda uyarır. Unicode interneti kullanamaz, bu yüzden yazdıklarınız telefonunuzda kalır.</string>
     <string name="keyboard_setup_return">Her zamanki klavyenize dönmek için alt sıradaki klavye tuşuna dokunun.</string>
     <string name="keyboard_search_empty">Bir ad veya kod yazın</string>
+    <string name="keyboard_action_search">Ara</string>
+    <string name="keyboard_action_send">Gönder</string>
+    <string name="keyboard_action_go">Git</string>
+    <string name="keyboard_action_next">İleri</string>
+    <string name="keyboard_action_previous">Geri</string>
+    <string name="keyboard_action_done">Bitti</string>
     <string name="keyboard_choose">Klavye seç</string>
 </resources>

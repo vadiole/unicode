@@ -205,6 +205,9 @@ class KeyboardView(
 
     private val tableView: TableView = TableView(context, adapter, spanCount, tableDelegate)
 
+    private val enterKey = KeyView(context, icon = context.getDrawable(R.drawable.ic_enter), onPress = { delegate.onEnter() })
+        .apply { contentDescription = context.getString(R.string.keyboard_enter) }
+
     private val keys = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         val gap = 6.dp(context)
@@ -229,11 +232,7 @@ class KeyboardView(
                 .apply { contentDescription = context.getString(R.string.keyboard_delete) },
             linearParams(squareWidth, keyHeight, marginRight = gap),
         )
-        addView(
-            KeyView(context, icon = context.getDrawable(R.drawable.ic_enter), onPress = { delegate.onEnter() })
-                .apply { contentDescription = context.getString(R.string.keyboard_enter) },
-            linearParams(squareWidth, keyHeight),
-        )
+        addView(enterKey, linearParams(squareWidth, keyHeight))
     }
 
     init {
@@ -278,6 +277,19 @@ class KeyboardView(
         setBlocksOpen(false, animate = false)
         setSearchOpen(false, animate = false)
         header.title = if (recentRows > 0) recentsTitle else tableController.getBlock(0)?.name.orEmpty()
+    }
+
+    fun setEnterAction(description: CharSequence) {
+        enterKey.contentDescription = description
+    }
+
+    fun handleBack(): Boolean {
+        when {
+            isSearchOpen -> setSearchOpen(false)
+            isBlocksOpen -> setBlocksOpen(false)
+            else -> return false
+        }
+        return true
     }
 
     private fun updateTitle() {

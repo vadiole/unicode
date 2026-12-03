@@ -78,5 +78,11 @@
     <string name="keyboard_setup_note">O Android avisa que qualquer teclado pode coletar o que você digita. O Unicode não pode usar a internet, então o que você digita fica no seu celular.</string>
     <string name="keyboard_setup_return">Para voltar ao seu teclado habitual, toque na tecla de teclado na fileira de baixo.</string>
     <string name="keyboard_search_empty">Digite um nome ou um código</string>
+    <string name="keyboard_action_search">Pesquisar</string>
+    <string name="keyboard_action_send">Enviar</string>
+    <string name="keyboard_action_go">Ir</string>
+    <string name="keyboard_action_next">Próximo</string>
+    <string name="keyboard_action_previous">Anterior</string>
+    <string name="keyboard_action_done">Concluído</string>
     <string name="keyboard_choose">Escolher teclado</string>
 </resources>

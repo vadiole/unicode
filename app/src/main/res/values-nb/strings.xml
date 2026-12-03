@@ -78,5 +78,11 @@
     <string name="keyboard_setup_note">Android advarer om at alle tastaturer kan samle inn det du skriver. Unicode kan ikke bruke nettet, så det du skriver, blir på telefonen din.</string>
     <string name="keyboard_setup_return">Trykk på tastaturtasten på nederste rad for å gå tilbake til det vanlige tastaturet ditt.</string>
     <string name="keyboard_search_empty">Skriv et navn eller en kode</string>
+    <string name="keyboard_action_search">Søk</string>
+    <string name="keyboard_action_send">Send</string>
+    <string name="keyboard_action_go">Gå</string>
+    <string name="keyboard_action_next">Neste</string>
+    <string name="keyboard_action_previous">Forrige</string>
+    <string name="keyboard_action_done">Ferdig</string>
     <string name="keyboard_choose">Velg tastatur</string>
 </resources>

@@ -78,5 +78,11 @@
     <string name="keyboard_setup_note">Android გაფრთხილებთ, რომ ნებისმიერ კლავიატურას შეუძლია აკრეფილი ტექსტის შეგროვება. Unicode ვერ იყენებს ინტერნეტს, ამიტომ ყველაფერი, რასაც კრეფთ, თქვენს ტელეფონში რჩება.</string>
     <string name="keyboard_setup_return">ჩვეულ კლავიატურაზე დასაბრუნებლად შეეხეთ კლავიატურის ღილაკს ქვედა რიგში.</string>
     <string name="keyboard_search_empty">შეიყვანეთ სახელი ან კოდი</string>
+    <string name="keyboard_action_search">ძიება</string>
+    <string name="keyboard_action_send">გაგზავნა</string>
+    <string name="keyboard_action_go">გადასვლა</string>
+    <string name="keyboard_action_next">შემდეგი</string>
+    <string name="keyboard_action_previous">წინა</string>
+    <string name="keyboard_action_done">მზადაა</string>
     <string name="keyboard_choose">კლავიატურის არჩევა</string>
 </resources>

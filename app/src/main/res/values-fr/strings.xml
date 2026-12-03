@@ -78,5 +78,11 @@
     <string name="keyboard_setup_note">Android avertit que tout clavier peut collecter ce que vous saisissez. Unicode ne peut pas utiliser Internet\u00A0: ce que vous saisissez reste sur votre téléphone.</string>
     <string name="keyboard_setup_return">Pour revenir à votre clavier habituel, appuyez sur la touche clavier de la rangée du bas.</string>
     <string name="keyboard_search_empty">Saisissez un nom ou un code</string>
+    <string name="keyboard_action_search">Rechercher</string>
+    <string name="keyboard_action_send">Envoyer</string>
+    <string name="keyboard_action_go">OK</string>
+    <string name="keyboard_action_next">Suivant</string>
+    <string name="keyboard_action_previous">Précédent</string>
+    <string name="keyboard_action_done">Terminé</string>
     <string name="keyboard_choose">Choisir le clavier</string>
 </resources>
