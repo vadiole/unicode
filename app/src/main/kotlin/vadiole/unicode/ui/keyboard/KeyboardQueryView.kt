@@ -23,6 +23,9 @@ class KeyboardQueryView(context: Context, private val onTextSet: (String) -> Uni
     private val hintPaint = Paint(textPaint).apply {
         color = context.getColor(R.color.windowTextSecondary)
     }
+    private val statusPaint = Paint(hintPaint).apply {
+        textAlign = Paint.Align.RIGHT
+    }
     private val caretPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.getColor(R.color.searchFieldCursor)
     }
@@ -36,6 +39,8 @@ class KeyboardQueryView(context: Context, private val onTextSet: (String) -> Uni
     private val caretWidth = 2f.dp(context)
     private val caretHeight = 20f.dp(context)
     private val caretGap = 1f.dp(context)
+    private val statusGap = 12f.dp(context)
+    private var statusWidth = 0f
     private var textWidth = 0f
     private var isCaretOn = true
     private val blink = object : Runnable {
@@ -56,6 +61,14 @@ class KeyboardQueryView(context: Context, private val onTextSet: (String) -> Uni
             textWidth = textPaint.measureText(value)
             restartBlink()
             sendTextChanged(before, value)
+        }
+
+    var status: String = ""
+        set(value) {
+            if (field == value) return
+            field = value
+            statusWidth = statusPaint.measureText(value)
+            invalidate()
         }
 
     var isActive = false
@@ -153,6 +166,9 @@ class KeyboardQueryView(context: Context, private val onTextSet: (String) -> Uni
             canvas.drawRoundRect(left, top, left + caretWidth, top + caretHeight, caretWidth / 2f, caretWidth / 2f, caretPaint)
         }
         canvas.restoreToCount(save)
+        if (status.isNotEmpty() && textLeft + textWidth + caretGap + caretWidth + statusGap + statusWidth <= width) {
+            canvas.drawText(status, width.toFloat(), baseline, statusPaint)
+        }
     }
 
     private companion object {

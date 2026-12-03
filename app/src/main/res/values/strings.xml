@@ -75,6 +75,9 @@
     <string name="keyboard_clear">Clear search</string>
     <!-- Spoken by TalkBack on the keyboard's title, which opens the block list. %1$s is the current block name -->
     <string name="keyboard_header">%1$s. Choose Unicode block</string>
+    <!-- Spoken by TalkBack after the keyboard's title while the block list is open or closed -->
+    <string name="keyboard_header_expanded">Expanded</string>
+    <string name="keyboard_header_collapsed">Collapsed</string>
     <string name="keyboard_search_empty">Search by name or code</string>
     <string name="keyboard_suggested">Suggested</string>
     <string name="keyboard_setup_enable">Turn on in Android settings</string>

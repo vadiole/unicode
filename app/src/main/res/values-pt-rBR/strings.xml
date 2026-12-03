@@ -74,6 +74,8 @@
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Limpar pesquisa</string>
     <string name="keyboard_header">%1$s. Selecionar bloco Unicode</string>
+    <string name="keyboard_header_expanded">Expandido</string>
+    <string name="keyboard_header_collapsed">Recolhido</string>
     <string name="keyboard_setup_enable">Ativar nas configurações do Android</string>
     <string name="keyboard_setup_switch">Trocar de teclado</string>
     <string name="keyboard_setup_try">Experimente aqui</string>

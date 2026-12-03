@@ -74,6 +74,8 @@ class KeyboardHeader(context: Context) : View(context) {
     }
     private var titleWidth = 0f
     private val chooseBlock = context.getString(R.string.table_choose_block)
+    private val expandedState = context.getString(R.string.keyboard_header_expanded)
+    private val collapsedState = context.getString(R.string.keyboard_header_collapsed)
     private val maskInsetX = 8f.dp(context)
     private val maskInsetY = 4f.dp(context)
     private val maskRadius = 12f.dp(context)
@@ -113,7 +115,6 @@ class KeyboardHeader(context: Context) : View(context) {
 
     init {
         background = context.rippleDrawable(mask = mask)
-        contentDescription = chooseBlock
         ViewCompat.setAccessibilityDelegate(this, object : AccessibilityDelegateCompat() {
             override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
                 super.onInitializeAccessibilityNodeInfo(host, info)
@@ -128,6 +129,7 @@ class KeyboardHeader(context: Context) : View(context) {
                 return super.performAccessibilityAction(host, action, args)
             }
         })
+        updateDescription()
     }
 
     fun peek(char: CharObj, abbreviation: String?) {
@@ -146,6 +148,7 @@ class KeyboardHeader(context: Context) : View(context) {
         isPeeking = true
         fit()
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
+        ViewCompat.setStateDescription(this, null)
         contentDescription = "$name, $code"
     }
 
@@ -160,6 +163,7 @@ class KeyboardHeader(context: Context) : View(context) {
     private fun updateDescription() {
         if (isPeeking) return
         contentDescription = if (title.isEmpty()) chooseBlock else context.getString(R.string.keyboard_header, title)
+        ViewCompat.setStateDescription(this, if (isExpanded) expandedState else collapsedState)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {

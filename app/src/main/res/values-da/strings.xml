@@ -74,6 +74,8 @@
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Ryd søgning</string>
     <string name="keyboard_header">%1$s. Vælg Unicode-blok</string>
+    <string name="keyboard_header_expanded">Udvidet</string>
+    <string name="keyboard_header_collapsed">Skjult</string>
     <string name="keyboard_setup_enable">Slå til i Android-indstillingerne</string>
     <string name="keyboard_setup_switch">Skift tastatur</string>
     <string name="keyboard_setup_try">Prøv her</string>

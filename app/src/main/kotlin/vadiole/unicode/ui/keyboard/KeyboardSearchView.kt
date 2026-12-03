@@ -42,7 +42,6 @@ import vadiole.unicode.ui.common.sp
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.table.TableController
 import vadiole.unicode.ui.table.search.SearchController
-import vadiole.unicode.ui.table.search.SearchHeaderCell
 import vadiole.unicode.ui.table.search.SearchHighlighter
 import vadiole.unicode.ui.table.search.SearchResultCell
 
@@ -84,27 +83,19 @@ class KeyboardSearchView(
     }
 
     private val adapter = object : CollectionView.Adapter() {
-        override fun getItemCount(): Int = when {
-            isShowingRecents -> searchController.recentResult.size
-            showsFallback -> 1 + searchController.recentResult.size
-            else -> searchController.resultCount
-        }
-
-        override fun getItemViewType(position: Int): Int = if (position == 0 && showsFallback) VIEW_TYPE_MESSAGE else VIEW_TYPE_RESULT
+        override fun getItemCount(): Int =
+            if (isShowingRecents || showsFallback) searchController.recentResult.size else searchController.resultCount
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
-            if (viewType == VIEW_TYPE_MESSAGE) return CollectionView.Cell(SearchHeaderCell(context).apply { text = noResults })
             val cell = SearchResultCell(context, cellDelegate, singleLine = true)
             cell.isLongClickable = false
             return CollectionView.Cell(cell)
         }
 
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
-            if (holder.itemViewType == VIEW_TYPE_MESSAGE) return
             val view = holder.itemView as SearchResultCell
             if (isShowingRecents || showsFallback) {
-                val index = if (isShowingRecents) position else position - 1
-                view.bind(searchController.recentResult[index], tableController.abbreviations, null)
+                view.bind(searchController.recentResult[position], tableController.abbreviations, null)
             } else {
                 val result = searchController.result(position)
                 view.bind(result, tableController.abbreviations, searchController.queryTokens)
@@ -175,7 +166,7 @@ class KeyboardSearchView(
         val fieldInset = FIELD_INSET.dp(context)
         val field = LinearLayout(context).apply {
             orientation = HORIZONTAL
-            background = InsetDrawable(FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.pill()), fieldInset, fieldInset / 2, fieldInset, fieldInset / 2)
+            background = InsetDrawable(FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.pill()), fieldInset, PILL_INSET.dp(context), fieldInset, PILL_INSET.dp(context))
             addView(queryView, linearParams(0, matchParent, weight = 1f, marginLeft = fieldInset))
             addView(clearButton, linearParams(wrapContent, matchParent, marginRight = fieldInset))
         }
@@ -311,6 +302,7 @@ class KeyboardSearchView(
         isShowingRecents = true
         adapter.notifyDataSetChanged()
         messageView.visibility = GONE
+        queryView.status = ""
         removeCallbacks(clearStatus)
         statusView.contentDescription = null
         hideLoader()
@@ -383,6 +375,7 @@ class KeyboardSearchView(
         hideLoader()
         messageView.text = if (isShowingRecents) emptyHint else noResults
         messageView.visibility = if (count == 0) VISIBLE else GONE
+        queryView.status = if (showsFallback) noResults else ""
         if (changed && showsFallback) announce(noResults)
         if (changed) settleResults()
     }
@@ -428,11 +421,10 @@ class KeyboardSearchView(
     }
 
     private companion object {
-        const val VIEW_TYPE_RESULT = 0
-        const val VIEW_TYPE_MESSAGE = 1
         const val HEIGHT_SHARE = 0.5f
-        const val FIELD_HEIGHT = 48
+        const val FIELD_HEIGHT = 44
         const val FIELD_INSET = 8
+        const val PILL_INSET = 2
         const val LETTERS_PADDING = 4
         const val KEY_HEIGHT = 42
         const val MIN_KEY_HEIGHT = 34

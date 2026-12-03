@@ -74,6 +74,8 @@
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">検索をクリア</string>
     <string name="keyboard_header">%1$s。Unicode ブロックを選択</string>
+    <string name="keyboard_header_expanded">展開</string>
+    <string name="keyboard_header_collapsed">折りたたみ</string>
     <string name="keyboard_setup_enable">Android の設定でオンにする</string>
     <string name="keyboard_setup_switch">キーボードを切り替える</string>
     <string name="keyboard_setup_try">ここで試す</string>
