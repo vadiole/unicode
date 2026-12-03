@@ -16,6 +16,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.core.view.WindowCompat
 import vadiole.unicode.R
+import vadiole.unicode.UncaughtExceptionHandler
 import vadiole.unicode.UnicodeApp
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.ui.common.isDarkMode
@@ -26,6 +27,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private var isPrivateField = false
 
     override fun onCreateInputView(): View {
+        if (UncaughtExceptionHandler.hasFreshKeyboardCrash(this) && switchAway()) return View(this)
         isShown = true
         window.window?.let { window ->
             @Suppress("DEPRECATION")
@@ -86,18 +88,26 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     }
 
     override fun onPreviousKeyboard() {
-        val switched = if (Build.VERSION.SDK_INT >= 28) {
-            switchToPreviousInputMethod()
-        } else {
-            val token = window.window?.attributes?.token
-            @Suppress("DEPRECATION")
-            token != null && getSystemService(InputMethodManager::class.java).switchToLastInputMethod(token)
-        }
-        if (!switched) onKeyboardPicker()
+        if (!switchToPrevious()) onKeyboardPicker()
     }
 
     override fun onKeyboardPicker() {
         getSystemService(InputMethodManager::class.java).showInputMethodPicker()
+    }
+
+    private fun switchToPrevious(): Boolean {
+        if (Build.VERSION.SDK_INT >= 28) return switchToPreviousInputMethod()
+        val token = window.window?.attributes?.token ?: return false
+        @Suppress("DEPRECATION")
+        return getSystemService(InputMethodManager::class.java).switchToLastInputMethod(token)
+    }
+
+    private fun switchAway(): Boolean {
+        if (switchToPrevious()) return true
+        if (Build.VERSION.SDK_INT >= 28) return switchToNextInputMethod(false)
+        val token = window.window?.attributes?.token ?: return false
+        @Suppress("DEPRECATION")
+        return getSystemService(InputMethodManager::class.java).switchToNextInputMethod(token, false)
     }
 
     private fun isPassword(inputType: Int): Boolean {
@@ -117,12 +127,16 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         var isShown = false
             private set
 
-        fun openSetup(context: Context) {
+        fun enable(context: Context) {
             context.packageManager.setComponentEnabledSetting(
                 ComponentName(context, UnicodeKeyboardService::class.java),
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
                 PackageManager.DONT_KILL_APP,
             )
+        }
+
+        fun openSetup(context: Context) {
+            enable(context)
             try {
                 context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
             } catch (e: ActivityNotFoundException) {

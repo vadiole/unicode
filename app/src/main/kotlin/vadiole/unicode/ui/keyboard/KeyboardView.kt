@@ -15,6 +15,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import vadiole.unicode.R
+import androidx.core.view.ViewCompat
+import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
 import vadiole.unicode.data.Block
 import vadiole.unicode.data.BlockList
@@ -31,6 +33,7 @@ import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.isLandscape
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
+import vadiole.unicode.ui.common.navigationBars
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.table.CharRow
 import vadiole.unicode.ui.table.TableAdapter
@@ -207,6 +210,10 @@ class KeyboardView(
         tableGroup.addView(keys, linearParams(matchParent, wrapContent))
         column.addView(tableGroup, linearParams(matchParent, wrapContent))
         addView(column, frameParams(matchParent, wrapContent, gravity = Gravity.CENTER_HORIZONTAL))
+        ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
+            updatePadding(bottom = insets.navigationBars.bottom)
+            insets
+        }
         if (!tableController.loadCache()) {
             content.addView(loader, frameParams(wrapContent, wrapContent, gravity = Gravity.CENTER))
             launch {

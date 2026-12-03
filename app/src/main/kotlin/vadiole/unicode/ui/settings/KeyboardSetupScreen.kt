@@ -59,6 +59,7 @@ class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context
             }, linearParams(matchParent, wrapContent))
             addView(list, linearParams(matchParent, 0, weight = 1f))
         }, frameParams(matchParent, matchParent))
+        UnicodeKeyboardService.enable(context)
         updateState()
     }
 

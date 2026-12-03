@@ -50,6 +50,13 @@ class UncaughtExceptionHandler(private val context: Context) : UncaughtException
         private const val APP_TRACE = "stacktrace.log"
         private const val KEYBOARD_TRACE = "keyboard.log"
 
+        private const val FRESH_CRASH_MS = 60_000L
+
+        fun hasFreshKeyboardCrash(context: Context): Boolean {
+            val modified = File(context.cacheDir, "stacktrace/$KEYBOARD_TRACE").lastModified()
+            return modified > 0 && System.currentTimeMillis() - modified < FRESH_CRASH_MS
+        }
+
         fun isKeyboardCrash() = UnicodeKeyboardService.isShown && !UnicodeActivity.isForeground
 
         fun reportKeyboardCrash(context: Context, reportsDisabled: Boolean) {
