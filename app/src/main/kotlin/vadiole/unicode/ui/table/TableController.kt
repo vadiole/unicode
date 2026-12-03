@@ -199,46 +199,20 @@ class TableController(
         if (position >= tableChars.size) return null
         val codePoint = tableChars[position]
         val last = lastBlock?.takeIf { lastBlockIndex < blocks.size && blocks[lastBlockIndex] === it }
-        if (last == null) {
-            val index = blocks.binarySearch { block ->
-                block.contains(codePoint)
-            }
-            if (index < 0 || index >= blocks.size) {
-                Log.e("TableController", "Code point $codePoint with index $index was not found in blocks (size: ${blocks.size})")
-                return null
-            }
-            val block = blocks[index]
-            lastBlockIndex = index
-            lastBlock = block
-            return block
+        val index = when {
+            last == null -> blocks.binarySearch { block -> block.contains(codePoint) }
+            codePoint.value < last.start -> blocks.binarySearch(toIndex = lastBlockIndex) { block -> block.contains(codePoint) }
+            codePoint.value > last.end -> blocks.binarySearch(fromIndex = lastBlockIndex) { block -> block.contains(codePoint) }
+            else -> return last
         }
-        when {
-            codePoint.value < last.start -> {
-                val index = blocks.binarySearch(toIndex = lastBlockIndex) { block ->
-                    block.contains(codePoint)
-                }
-                if (index < 0 || index >= blocks.size) return null
-                val block = blocks[index]
-                lastBlockIndex = index
-                lastBlock = block
-                return block
-            }
-
-            codePoint.value > last.end -> {
-                val index = blocks.binarySearch(fromIndex = lastBlockIndex) { block ->
-                    block.contains(codePoint)
-                }
-                if (index < 0 || index >= blocks.size) return null
-                val block = blocks[index]
-                lastBlockIndex = index
-                lastBlock = block
-                return block
-            }
-
-            else -> {
-                return last
-            }
+        if (index < 0 || index >= blocks.size) {
+            if (last == null) Log.e("TableController", "Code point $codePoint with index $index was not found in blocks (size: ${blocks.size})")
+            return null
         }
+        val block = blocks[index]
+        lastBlockIndex = index
+        lastBlock = block
+        return block
     }
 
     fun getPosition(block: Block, tableChars: CodePointArray = this.tableChars): Int {
