@@ -56,6 +56,7 @@ class TableController(
         } else {
             TableCache.read(cacheFile(unicodeStorage), cacheKey(unicodeStorage, showAll))?.also { cache -> Companion.snapshot = Snapshot(showAll) { cache } }
         } ?: return false
+        if (cache.abbreviations.isEmpty()) return false
         tableChars = CodePointArray(cache.chars)
         totalChars = cache.chars.size
         abbreviations = cache.abbreviations
@@ -87,6 +88,7 @@ class TableController(
 
     suspend fun loadChars(background: Boolean = false): Boolean {
         val showAll = userConfig.showUnsupportedChars
+        if (abbreviations.isEmpty()) abbreviations = unicodeStorage.getAbbreviations()
         val paint = if (background) Paint() else glyphPaint
         val prefix = tableChars.takeIf { previewEnd > 0 && previewShowAll == showAll }
         val from = if (prefix != null) previewEnd else 0
@@ -129,7 +131,7 @@ class TableController(
         }
         val scale = ScrollScale.create(chars.storage, filteredBlocks, data)
         val list = BlockList(filteredBlocks, icons, iconFlags, types, labels)
-        val cache = TableCache(chars.storage, abbreviations, list, scale)
+        val cache = TableCache(chars.storage, abbreviations.ifEmpty { unicodeStorage.getAbbreviations() }, list, scale)
         synchronized(blocksLock) {
             if (generation != blocksGeneration.get()) return@worker
             lastBlock = null
