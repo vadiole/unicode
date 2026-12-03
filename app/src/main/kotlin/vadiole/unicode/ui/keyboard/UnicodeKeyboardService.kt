@@ -34,6 +34,7 @@ import vadiole.unicode.ui.table.TableController
 class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private var keyboardView: KeyboardView? = null
     private var isPrivateField = false
+    private var needsShow = false
     private var fallbackShownAt = 0L
     private var isBackConsumed = false
 
@@ -46,8 +47,11 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         keyboardView = null
         fallbackShownAt = 0L
         window.window?.let { window ->
-            @Suppress("DEPRECATION")
-            window.navigationBarColor = getColor(R.color.layer0)
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+            if (Build.VERSION.SDK_INT < 35) {
+                @Suppress("DEPRECATION")
+                window.navigationBarColor = getColor(R.color.layer0)
+            }
             WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars = !resources.configuration.isDarkMode
         }
         if (UncaughtExceptionHandler.takeFreshKeyboardCrash(this)) {
@@ -55,6 +59,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             fallbackShownAt = SystemClock.elapsedRealtime()
             return fallbackView()
         }
+        needsShow = true
         val controller = TableController(UnicodeApp.unicodeStorage, UnicodeApp.userConfig)
         return KeyboardView(this, UnicodeApp.unicodeStorage, UnicodeApp.userConfig, UnicodeApp.recentRepository, controller, this).also { keyboardView = it }
     }
@@ -71,19 +76,38 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         }
     }
 
+    override fun onEvaluateInputViewShown(): Boolean {
+        super.onEvaluateInputViewShown()
+        return true
+    }
+
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         if (fallbackShownAt > 0 && SystemClock.elapsedRealtime() - fallbackShownAt > FRESH_CRASH_MS) setInputView(onCreateInputView())
         val isIncognito = Build.VERSION.SDK_INT >= 26 && info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
         isPrivateField = isIncognito || isPassword(info.inputType)
         val view = keyboardView ?: return
-        if (!restarting) view.show(UnicodeApp.recentRepository.getRecents())
+        if (!restarting || needsShow) {
+            needsShow = false
+            view.show(UnicodeApp.recentRepository.getRecents())
+        }
         view.setEnterAction(enterDescription(info))
+    }
+
+    override fun onFinishInputView(finishingInput: Boolean) {
+        super.onFinishInputView(finishingInput)
+        UnicodeApp.recentRepository.flush()
+    }
+
+    override fun onWindowHidden() {
+        super.onWindowHidden()
+        UnicodeApp.recentRepository.flush()
     }
 
     override fun onDestroy() {
         isAlive = false
         keyboardView = null
+        UnicodeApp.recentRepository.flush()
         super.onDestroy()
     }
 
@@ -235,7 +259,6 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         }
 
         fun openSetup(context: Context) {
-            enable(context)
             try {
                 context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
             } catch (e: ActivityNotFoundException) {
