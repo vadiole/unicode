@@ -77,10 +77,14 @@
     <string name="keyboard_header_expanded">Rozwinięte</string>
     <string name="keyboard_header_collapsed">Zwinięte</string>
     <string name="keyboard_setup_enable">Włącz w ustawieniach Androida</string>
+    <string name="keyboard_setup_manage">Ustawienia klawiatury Androida</string>
     <string name="keyboard_setup_switch">Zmień klawiaturę</string>
-    <string name="keyboard_setup_try">Wypróbuj tutaj</string>
+    <string name="keyboard_setup_selected">Wybrana</string>
+    <string name="keyboard_setup_try">Wpisz coś tutaj, aby ją wypróbować</string>
     <string name="keyboard_setup_on">Włączona</string>
-    <string name="keyboard_setup_note">Android ostrzega, że każda klawiatura może zbierać wpisywany tekst. Unicode nie może korzystać z internetu, więc to, co piszesz, zostaje na telefonie.</string>
+    <string name="keyboard_setup_note">Android pokazuje to ostrzeżenie przy każdej klawiaturze. Unicode wstawia tylko wybrane znaki i nie ma dostępu do internetu.</string>
+    <string name="keyboard_setup_tips">Przytrzymaj znak, aby zobaczyć jego nazwę i kod. Dotknij nazwy bloku, aby wybrać inny blok.</string>
+    <string name="keyboard_setup_come_back">Aby wrócić do Unicode, użyj klawisza zmiany klawiatury na drugiej klawiaturze lub opcji „Zmień klawiaturę” powyżej.</string>
     <string name="keyboard_setup_return">Aby wrócić do zwykłej klawiatury, dotknij klawisza z ikoną klawiatury w dolnym rzędzie.</string>
     <string name="keyboard_search_empty">Szukaj po nazwie lub kodzie</string>
     <string name="keyboard_action_search">Szukaj</string>

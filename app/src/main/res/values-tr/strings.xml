@@ -77,10 +77,14 @@
     <string name="keyboard_header_expanded">Genişletildi</string>
     <string name="keyboard_header_collapsed">Daraltıldı</string>
     <string name="keyboard_setup_enable">Android ayarlarında aç</string>
+    <string name="keyboard_setup_manage">Android klavye ayarları</string>
     <string name="keyboard_setup_switch">Klavyeyi değiştir</string>
-    <string name="keyboard_setup_try">Burada deneyin</string>
+    <string name="keyboard_setup_selected">Seçili</string>
+    <string name="keyboard_setup_try">Denemek için buraya yazın</string>
     <string name="keyboard_setup_on">Açık</string>
-    <string name="keyboard_setup_note">Android, her klavyenin yazdıklarınızı toplayabileceği konusunda uyarır. Unicode interneti kullanamaz, bu yüzden yazdıklarınız telefonunuzda kalır.</string>
+    <string name="keyboard_setup_note">Android bu uyarıyı her klavye için gösterir. Unicode yalnızca seçtiğiniz karakterleri ekler ve internete erişimi yoktur.</string>
+    <string name="keyboard_setup_tips">Bir karakterin adını ve kodunu görmek için karaktere dokunup basılı tutun. Başka bir blok seçmek için blok adına dokunun.</string>
+    <string name="keyboard_setup_come_back">Unicode\'a dönmek için diğer klavyenizdeki klavye değiştirme tuşunu veya yukarıdaki “Klavyeyi değiştir” seçeneğini kullanın.</string>
     <string name="keyboard_setup_return">Her zamanki klavyenize dönmek için alt sıradaki klavye tuşuna dokunun.</string>
     <string name="keyboard_search_empty">Ada veya koda göre ara</string>
     <string name="keyboard_action_search">Ara</string>

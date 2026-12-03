@@ -77,10 +77,14 @@
     <string name="keyboard_header_expanded">विस्तृत</string>
     <string name="keyboard_header_collapsed">संक्षिप्त</string>
     <string name="keyboard_setup_enable">Android सेटिंग में चालू करें</string>
+    <string name="keyboard_setup_manage">Android कीबोर्ड सेटिंग</string>
     <string name="keyboard_setup_switch">कीबोर्ड बदलें</string>
-    <string name="keyboard_setup_try">यहाँ आज़माएँ</string>
+    <string name="keyboard_setup_selected">चुना गया</string>
+    <string name="keyboard_setup_try">आज़माने के लिए यहाँ टाइप करें</string>
     <string name="keyboard_setup_on">चालू</string>
-    <string name="keyboard_setup_note">Android चेतावनी देता है कि कोई भी कीबोर्ड आपका टाइप किया हुआ टेक्स्ट इकट्ठा कर सकता है। Unicode इंटरनेट का इस्तेमाल नहीं कर सकता, इसलिए आप जो टाइप करते हैं वह आपके फ़ोन पर ही रहता है।</string>
+    <string name="keyboard_setup_note">Android यह चेतावनी हर कीबोर्ड के लिए दिखाता है। Unicode सिर्फ़ आपके चुने हुए वर्ण डालता है और इसके पास इंटरनेट ऐक्सेस नहीं है।</string>
+    <string name="keyboard_setup_tips">किसी वर्ण का नाम और कोड देखने के लिए उसे दबाकर रखें। दूसरा ब्लॉक चुनने के लिए ब्लॉक के नाम पर टैप करें।</string>
+    <string name="keyboard_setup_come_back">Unicode पर वापस आने के लिए अपने दूसरे कीबोर्ड पर कीबोर्ड बदलने वाला बटन या ऊपर “कीबोर्ड बदलें” इस्तेमाल करें।</string>
     <string name="keyboard_setup_return">अपने सामान्य कीबोर्ड पर लौटने के लिए सबसे नीचे की पंक्ति में कीबोर्ड बटन पर टैप करें।</string>
     <string name="keyboard_search_empty">नाम या कोड से खोजें</string>
     <string name="keyboard_action_search">खोजें</string>

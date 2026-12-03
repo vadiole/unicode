@@ -77,10 +77,14 @@
     <string name="keyboard_header_expanded">Rozbaleno</string>
     <string name="keyboard_header_collapsed">Sbaleno</string>
     <string name="keyboard_setup_enable">Zapnout v nastavení Androidu</string>
+    <string name="keyboard_setup_manage">Nastavení klávesnic v Androidu</string>
     <string name="keyboard_setup_switch">Přepnout klávesnici</string>
-    <string name="keyboard_setup_try">Vyzkoušej tady</string>
+    <string name="keyboard_setup_selected">Vybráno</string>
+    <string name="keyboard_setup_try">Napiš sem něco na zkoušku</string>
     <string name="keyboard_setup_on">Zapnuto</string>
-    <string name="keyboard_setup_note">Android upozorňuje, že každá klávesnice může shromažďovat, co píšeš. Unicode nemůže používat internet, takže to, co píšeš, zůstává v telefonu.</string>
+    <string name="keyboard_setup_note">Android toto upozornění zobrazuje u každé klávesnice. Unicode jen vkládá znaky, které vybereš, a nemá přístup k internetu.</string>
+    <string name="keyboard_setup_tips">Podržením znaku zobrazíš jeho název a kód. Klepnutím na název bloku vybereš jiný blok.</string>
+    <string name="keyboard_setup_come_back">Zpět na Unicode se dostaneš klávesou pro přepnutí klávesnice na druhé klávesnici nebo přes „Přepnout klávesnici“ výše.</string>
     <string name="keyboard_setup_return">K obvyklé klávesnici se vrátíš klepnutím na klávesu s ikonou klávesnice ve spodní řadě.</string>
     <string name="keyboard_search_empty">Hledej podle názvu nebo kódu</string>
     <string name="keyboard_action_search">Hledat</string>

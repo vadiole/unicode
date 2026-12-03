@@ -77,10 +77,14 @@
     <string name="keyboard_header_expanded">Αναπτυγμένο</string>
     <string name="keyboard_header_collapsed">Συμπτυγμένο</string>
     <string name="keyboard_setup_enable">Ενεργοποίηση στις ρυθμίσεις Android</string>
+    <string name="keyboard_setup_manage">Ρυθμίσεις πληκτρολογίου Android</string>
     <string name="keyboard_setup_switch">Αλλαγή πληκτρολογίου</string>
-    <string name="keyboard_setup_try">Δοκιμάστε εδώ</string>
+    <string name="keyboard_setup_selected">Επιλεγμένο</string>
+    <string name="keyboard_setup_try">Πληκτρολογήστε εδώ για να το δοκιμάσετε</string>
     <string name="keyboard_setup_on">Ενεργό</string>
-    <string name="keyboard_setup_note">Το Android προειδοποιεί ότι κάθε πληκτρολόγιο μπορεί να συλλέγει ό,τι πληκτρολογείτε. Το Unicode δεν μπορεί να χρησιμοποιήσει το διαδίκτυο, οπότε ό,τι πληκτρολογείτε μένει στο τηλέφωνό σας.</string>
+    <string name="keyboard_setup_note">Το Android εμφανίζει αυτήν την προειδοποίηση για κάθε πληκτρολόγιο. Το Unicode εισάγει μόνο τους χαρακτήρες που επιλέγετε και δεν έχει πρόσβαση στο διαδίκτυο.</string>
+    <string name="keyboard_setup_tips">Πατήστε παρατεταμένα έναν χαρακτήρα για να δείτε το όνομα και τον κωδικό του. Πατήστε το όνομα του μπλοκ για να επιλέξετε άλλο μπλοκ.</string>
+    <string name="keyboard_setup_come_back">Για να επιστρέψετε στο Unicode, χρησιμοποιήστε το πλήκτρο αλλαγής πληκτρολογίου στο άλλο πληκτρολόγιό σας ή την «Αλλαγή πληκτρολογίου» παραπάνω.</string>
     <string name="keyboard_setup_return">Για να επιστρέψετε στο συνηθισμένο σας πληκτρολόγιο, πατήστε το πλήκτρο πληκτρολογίου στην κάτω σειρά.</string>
     <string name="keyboard_search_empty">Αναζήτηση με όνομα ή κωδικό</string>
     <string name="keyboard_action_search">Αναζήτηση</string>

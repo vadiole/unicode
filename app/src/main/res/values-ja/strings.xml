@@ -77,10 +77,14 @@
     <string name="keyboard_header_expanded">展開</string>
     <string name="keyboard_header_collapsed">折りたたみ</string>
     <string name="keyboard_setup_enable">Android の設定でオンにする</string>
+    <string name="keyboard_setup_manage">Android のキーボード設定</string>
     <string name="keyboard_setup_switch">キーボードを切り替える</string>
-    <string name="keyboard_setup_try">ここで試す</string>
+    <string name="keyboard_setup_selected">選択中</string>
+    <string name="keyboard_setup_try">ここに入力して試す</string>
     <string name="keyboard_setup_on">オン</string>
-    <string name="keyboard_setup_note">Android は、どのキーボードも入力内容を収集できると警告します。Unicode はインターネットを使用できないため、入力した内容はスマートフォンの外に出ません。</string>
+    <string name="keyboard_setup_note">Android は、どのキーボードにもこの警告を表示します。Unicode は選んだ文字を入力するだけで、インターネットにはアクセスできません。</string>
+    <string name="keyboard_setup_tips">文字を長押しすると名前とコードが表示されます。ブロック名をタップすると別のブロックを選べます。</string>
+    <string name="keyboard_setup_come_back">Unicode に戻るには、もう一方のキーボードの切り替えキーか、上の「キーボードを切り替える」を使います。</string>
     <string name="keyboard_setup_return">いつものキーボードに戻るには、最下段のキーボードキーをタップします。</string>
     <string name="keyboard_search_empty">名前またはコードで検索</string>
     <string name="keyboard_action_search">検索</string>

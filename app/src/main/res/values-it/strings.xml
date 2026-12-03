@@ -77,10 +77,14 @@
     <string name="keyboard_header_expanded">Espanso</string>
     <string name="keyboard_header_collapsed">Compresso</string>
     <string name="keyboard_setup_enable">Attiva nelle impostazioni di Android</string>
+    <string name="keyboard_setup_manage">Impostazioni tastiera di Android</string>
     <string name="keyboard_setup_switch">Cambia tastiera</string>
-    <string name="keyboard_setup_try">Prova qui</string>
+    <string name="keyboard_setup_selected">Selezionata</string>
+    <string name="keyboard_setup_try">Scrivi qui per provarla</string>
     <string name="keyboard_setup_on">Attiva</string>
-    <string name="keyboard_setup_note">Android avvisa che qualsiasi tastiera può raccogliere ciò che scrivi. Unicode non può usare internet, quindi ciò che scrivi resta sul tuo telefono.</string>
+    <string name="keyboard_setup_note">Android mostra questo avviso per ogni tastiera. Unicode inserisce solo i caratteri che scegli e non ha accesso a internet.</string>
+    <string name="keyboard_setup_tips">Tieni premuto un carattere per vederne nome e codice. Tocca il nome del blocco per sceglierne un altro.</string>
+    <string name="keyboard_setup_come_back">Per tornare a Unicode, usa il tasto per cambiare tastiera sull\'altra tastiera o «Cambia tastiera» qui sopra.</string>
     <string name="keyboard_setup_return">Per tornare alla tua tastiera abituale, tocca il tasto tastiera nella riga in basso.</string>
     <string name="keyboard_search_empty">Cerca per nome o codice</string>
     <string name="keyboard_action_search">Cerca</string>

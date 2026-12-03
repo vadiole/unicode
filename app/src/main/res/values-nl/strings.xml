@@ -77,10 +77,14 @@
     <string name="keyboard_header_expanded">Uitgevouwen</string>
     <string name="keyboard_header_collapsed">Samengevouwen</string>
     <string name="keyboard_setup_enable">Inschakelen in de Android-instellingen</string>
+    <string name="keyboard_setup_manage">Android-toetsenbordinstellingen</string>
     <string name="keyboard_setup_switch">Toetsenbord wisselen</string>
-    <string name="keyboard_setup_try">Probeer het hier</string>
+    <string name="keyboard_setup_selected">Geselecteerd</string>
+    <string name="keyboard_setup_try">Typ hier om het te proberen</string>
     <string name="keyboard_setup_on">Aan</string>
-    <string name="keyboard_setup_note">Android waarschuwt dat elk toetsenbord kan verzamelen wat je typt. Unicode kan geen internet gebruiken, dus wat je typt blijft op je telefoon.</string>
+    <string name="keyboard_setup_note">Android toont deze waarschuwing bij elk toetsenbord. Unicode voegt alleen de tekens in die je kiest en heeft geen internettoegang.</string>
+    <string name="keyboard_setup_tips">Houd een teken ingedrukt om de naam en code te zien. Tik op de bloknaam om een ander blok te kiezen.</string>
+    <string name="keyboard_setup_come_back">Ga terug naar Unicode met de toets om van toetsenbord te wisselen op je andere toetsenbord of met ‘Toetsenbord wisselen’ hierboven.</string>
     <string name="keyboard_setup_return">Tik op de toetsenbordtoets in de onderste rij om terug te gaan naar je gewone toetsenbord.</string>
     <string name="keyboard_search_empty">Zoek op naam of code</string>
     <string name="keyboard_action_search">Zoeken</string>

@@ -77,10 +77,14 @@
     <string name="keyboard_header_expanded">Erweitert</string>
     <string name="keyboard_header_collapsed">Minimiert</string>
     <string name="keyboard_setup_enable">In den Android-Einstellungen aktivieren</string>
+    <string name="keyboard_setup_manage">Android-Tastatureinstellungen</string>
     <string name="keyboard_setup_switch">Tastatur wechseln</string>
-    <string name="keyboard_setup_try">Hier ausprobieren</string>
+    <string name="keyboard_setup_selected">Ausgewählt</string>
+    <string name="keyboard_setup_try">Schreib hier, um sie auszuprobieren</string>
     <string name="keyboard_setup_on">An</string>
-    <string name="keyboard_setup_note">Android warnt, dass jede Tastatur erfassen kann, was du eingibst. Unicode kann das Internet nicht nutzen, also bleibt alles, was du eingibst, auf deinem Gerät.</string>
+    <string name="keyboard_setup_note">Android zeigt diese Warnung bei jeder Tastatur an. Unicode fügt nur die Zeichen ein, die du auswählst, und hat keinen Internetzugriff.</string>
+    <string name="keyboard_setup_tips">Halte ein Zeichen gedrückt, um Name und Code zu sehen. Tippe auf den Blocknamen, um einen anderen Block auszuwählen.</string>
+    <string name="keyboard_setup_come_back">Um zu Unicode zurückzukehren, nutze die Taste zum Tastaturwechsel auf deiner anderen Tastatur oder „Tastatur wechseln“ oben.</string>
     <string name="keyboard_setup_return">Um zu deiner gewohnten Tastatur zurückzukehren, tippe auf die Tastaturtaste in der unteren Reihe.</string>
     <string name="keyboard_search_empty">Nach Name oder Code suchen</string>
     <string name="keyboard_action_search">Suchen</string>

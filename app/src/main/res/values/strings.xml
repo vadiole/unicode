@@ -65,6 +65,7 @@
     <string name="crash_send_via_email">Send via email</string>
     <string name="crash_no_email_clients">No email clients installed</string>
 
+    <!-- Keyboard -->
     <string name="settings_keyboard">Unicode keyboard</string>
     <string name="keyboard_previous">Switch keyboard</string>
     <string name="keyboard_choose">Choose keyboard</string>
@@ -81,11 +82,22 @@
     <string name="keyboard_search_empty">Search by name or code</string>
     <string name="keyboard_suggested">Suggested</string>
     <string name="keyboard_setup_enable">Turn on in Android settings</string>
+    <!-- Replaces keyboard_setup_enable once the keyboard is turned on and opens the same Android screen -->
+    <string name="keyboard_setup_manage">Android keyboard settings</string>
     <string name="keyboard_setup_switch">Switch keyboard</string>
-    <string name="keyboard_setup_try">Try it here</string>
+    <!-- Value next to Switch keyboard when Unicode is the current keyboard -->
+    <string name="keyboard_setup_selected">Selected</string>
+    <!-- Hint in the empty text field on the keyboard setup screen -->
+    <string name="keyboard_setup_try">Type here to try it</string>
+    <!-- Value next to a row when the Unicode keyboard is turned on in Android settings -->
     <string name="keyboard_setup_on">On</string>
-    <string name="keyboard_setup_note">Android warns that any keyboard can collect what you type. Unicode can\'t use the internet, so what you type stays on your phone.</string>
-    <string name="keyboard_setup_return">To return to your usual keyboard, tap the keyboard icon in the bottom row.</string>
+    <!-- Answers the warning Android shows when the user turns on any keyboard -->
+    <string name="keyboard_setup_note">Android shows this warning for every keyboard. Unicode only inserts the characters you choose, and it has no internet access.</string>
+    <!-- The block name is the title at the top of the keyboard, tapping it opens the block list -->
+    <string name="keyboard_setup_tips">Touch &amp; hold a character to see its name and code. Tap the block name to choose another block.</string>
+    <!-- Switch keyboard is the label of keyboard_setup_switch, keep it identical -->
+    <string name="keyboard_setup_come_back">To come back to Unicode, use the switch key on your other keyboard or Switch keyboard above.</string>
+    <string name="keyboard_setup_return">To return to your usual keyboard, tap the keyboard key in the bottom row.</string>
     <string name="keyboard_action_search">Search</string>
     <string name="keyboard_action_send">Send</string>
     <string name="keyboard_action_go">Go</string>

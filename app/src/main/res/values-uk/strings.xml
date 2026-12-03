@@ -77,10 +77,14 @@
     <string name="keyboard_header_expanded">Розгорнуто</string>
     <string name="keyboard_header_collapsed">Згорнуто</string>
     <string name="keyboard_setup_enable">Увімкнути в налаштуваннях Android</string>
+    <string name="keyboard_setup_manage">Налаштування клавіатури Android</string>
     <string name="keyboard_setup_switch">Змінити клавіатуру</string>
-    <string name="keyboard_setup_try">Спробуйте тут</string>
+    <string name="keyboard_setup_selected">Вибрано</string>
+    <string name="keyboard_setup_try">Введіть тут текст, щоб спробувати</string>
     <string name="keyboard_setup_on">Увімкнено</string>
-    <string name="keyboard_setup_note">Android попереджає, що будь-яка клавіатура може збирати введений текст. Unicode не може користуватися інтернетом, тому все, що ви вводите, залишається на телефоні.</string>
+    <string name="keyboard_setup_note">Android показує це попередження для будь-якої клавіатури. Unicode лише вставляє вибрані вами символи й не має доступу до інтернету.</string>
+    <string name="keyboard_setup_tips">Торкніться й утримуйте символ, щоб побачити його назву й код. Торкніться назви блоку, щоб вибрати інший.</string>
+    <string name="keyboard_setup_come_back">Щоб повернутися до Unicode, скористайтеся клавішею зміни клавіатури на іншій клавіатурі або пунктом «Змінити клавіатуру» вище.</string>
     <string name="keyboard_setup_return">Щоб повернутися до звичної клавіатури, торкніться клавіші зі значком клавіатури в нижньому ряду.</string>
     <string name="keyboard_search_empty">Пошук за назвою або кодом</string>
     <string name="keyboard_action_search">Знайти</string>

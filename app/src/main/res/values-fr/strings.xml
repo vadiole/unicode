@@ -77,10 +77,14 @@
     <string name="keyboard_header_expanded">Développé</string>
     <string name="keyboard_header_collapsed">Réduit</string>
     <string name="keyboard_setup_enable">Activer dans les paramètres Android</string>
+    <string name="keyboard_setup_manage">Paramètres de clavier Android</string>
     <string name="keyboard_setup_switch">Changer de clavier</string>
-    <string name="keyboard_setup_try">Essayez ici</string>
+    <string name="keyboard_setup_selected">Sélectionné</string>
+    <string name="keyboard_setup_try">Tapez ici pour l\'essayer</string>
     <string name="keyboard_setup_on">Activé</string>
-    <string name="keyboard_setup_note">Android avertit que tout clavier peut collecter ce que vous saisissez. Unicode ne peut pas utiliser Internet\u00A0: ce que vous saisissez reste sur votre téléphone.</string>
+    <string name="keyboard_setup_note">Android affiche cet avertissement pour tous les claviers. Unicode insère uniquement les caractères que vous choisissez et n\'a pas accès à Internet.</string>
+    <string name="keyboard_setup_tips">Appuyez de manière prolongée sur un caractère pour voir son nom et son code. Touchez le nom du bloc pour en choisir un autre.</string>
+    <string name="keyboard_setup_come_back">Pour revenir à Unicode, utilisez la touche de changement de clavier de votre autre clavier ou «\u00A0Changer de clavier\u00A0» ci-dessus.</string>
     <string name="keyboard_setup_return">Pour revenir à votre clavier habituel, appuyez sur la touche clavier de la rangée du bas.</string>
     <string name="keyboard_search_empty">Rechercher par nom ou code</string>
     <string name="keyboard_action_search">Rechercher</string>

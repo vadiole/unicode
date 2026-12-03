@@ -1,13 +1,22 @@
 package vadiole.unicode.ui.settings
 
 import android.app.Activity
-import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import vadiole.unicode.R
+import vadiole.unicode.ui.UnicodeActivity
 import vadiole.unicode.ui.common.ActionCell
 import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SettingsGroup
@@ -23,9 +32,14 @@ import vadiole.unicode.ui.keyboard.UnicodeKeyboardService
 
 class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context) {
     private val inputMethodManager = context.getSystemService(InputMethodManager::class.java)
+    private var enableWatch: Job? = null
     private val enableCell = ActionCell(context, context.getString(R.string.keyboard_setup_enable)).apply {
         setChevron()
-        onClick = { UnicodeKeyboardService.openSetup(context) }
+        onClick = {
+            val wasEnabled = KeyboardStatus.isEnabled(context)
+            UnicodeKeyboardService.openSetup(context)
+            if (!wasEnabled) returnWhenEnabled()
+        }
     }
     private val switchCell = ActionCell(context, context.getString(R.string.keyboard_setup_switch)).apply {
         setChevron()
@@ -44,9 +58,14 @@ class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context
     }
     private val list: SettingsList = SettingsList(context).apply {
         add(SettingsGroup(context, listOf(enableCell, switchCell)))
-        add(tryField)
         addFootnote(context.getString(R.string.keyboard_setup_note))
+        add(tryField)
+        addFootnote(context.getString(R.string.keyboard_setup_tips))
         addFootnote(context.getString(R.string.keyboard_setup_return))
+        addFootnote(context.getString(R.string.keyboard_setup_come_back))
+    }
+    private val selectionObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) = updateState()
     }
 
     init {
@@ -62,9 +81,38 @@ class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context
         updateState()
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        val uri = Settings.Secure.getUriFor(Settings.Secure.DEFAULT_INPUT_METHOD)
+        context.contentResolver.registerContentObserver(uri, false, selectionObserver)
+        updateState()
+    }
+
+    override fun onDetachedFromWindow() {
+        context.contentResolver.unregisterContentObserver(selectionObserver)
+        super.onDetachedFromWindow()
+    }
+
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
-        if (hasWindowFocus) updateState()
+        if (hasWindowFocus) {
+            enableWatch?.cancel()
+            updateState()
+        }
+    }
+
+    private fun returnWhenEnabled() {
+        enableWatch?.cancel()
+        enableWatch = launch {
+            val enabled = withTimeoutOrNull(ENABLE_WATCH_TIMEOUT) {
+                while (!KeyboardStatus.isEnabled(context)) delay(ENABLE_POLL_INTERVAL)
+            }
+            if (enabled == null || hasWindowFocus()) return@launch
+            updateState()
+            val intent = Intent(context, UnicodeActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            context.startActivity(intent)
+        }
     }
 
     private fun showKeyboard() {
@@ -77,14 +125,18 @@ class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context
     }
 
     private fun updateState() {
-        val id = ComponentName(context, UnicodeKeyboardService::class.java).flattenToShortString()
-        val isOn = inputMethodManager.enabledInputMethodList.any { it.id == id }
+        val isOn = KeyboardStatus.isEnabled(context)
+        val isSelected = isOn && KeyboardStatus.isSelected(context)
+        enableCell.text = context.getString(if (isOn) R.string.keyboard_setup_manage else R.string.keyboard_setup_enable)
         enableCell.value = if (isOn) context.getString(R.string.keyboard_setup_on) else null
+        switchCell.value = if (isSelected) context.getString(R.string.keyboard_setup_selected) else null
         switchCell.isEnabled = isOn
         switchCell.alpha = if (isOn) 1f else DISABLED_ALPHA
     }
 
     private companion object {
         const val DISABLED_ALPHA = 0.4f
+        const val ENABLE_POLL_INTERVAL = 200L
+        const val ENABLE_WATCH_TIMEOUT = 180_000L
     }
 }

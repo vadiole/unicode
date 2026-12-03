@@ -77,10 +77,14 @@
     <string name="keyboard_header_expanded">Utökad</string>
     <string name="keyboard_header_collapsed">Komprimerad</string>
     <string name="keyboard_setup_enable">Aktivera i Android-inställningarna</string>
+    <string name="keyboard_setup_manage">Tangentbordsinställningar i Android</string>
     <string name="keyboard_setup_switch">Byt tangentbord</string>
-    <string name="keyboard_setup_try">Prova här</string>
+    <string name="keyboard_setup_selected">Valt</string>
+    <string name="keyboard_setup_try">Skriv här för att prova det</string>
     <string name="keyboard_setup_on">På</string>
-    <string name="keyboard_setup_note">Android varnar för att alla tangentbord kan samla in det du skriver. Unicode kan inte använda internet, så det du skriver stannar på din telefon.</string>
+    <string name="keyboard_setup_note">Android visar den här varningen för alla tangentbord. Unicode infogar bara de tecken du väljer och har ingen internetåtkomst.</string>
+    <string name="keyboard_setup_tips">Tryck länge på ett tecken för att se namn och kod. Tryck på blocknamnet för att välja ett annat block.</string>
+    <string name="keyboard_setup_come_back">Gå tillbaka till Unicode med tangenten för att byta tangentbord på ditt andra tangentbord eller med ”Byt tangentbord” ovan.</string>
     <string name="keyboard_setup_return">Tryck på tangentbordstangenten på nedersta raden för att gå tillbaka till ditt vanliga tangentbord.</string>
     <string name="keyboard_search_empty">Sök på namn eller kod</string>
     <string name="keyboard_action_search">Sök</string>

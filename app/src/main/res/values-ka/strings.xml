@@ -77,10 +77,14 @@
     <string name="keyboard_header_expanded">გაშლილი</string>
     <string name="keyboard_header_collapsed">ჩაკეცილი</string>
     <string name="keyboard_setup_enable">ჩართვა Android-ის პარამეტრებში</string>
+    <string name="keyboard_setup_manage">Android-ის კლავიატურის პარამეტრები</string>
     <string name="keyboard_setup_switch">კლავიატურის შეცვლა</string>
-    <string name="keyboard_setup_try">სცადეთ აქ</string>
+    <string name="keyboard_setup_selected">არჩეულია</string>
+    <string name="keyboard_setup_try">გამოსაცდელად აკრიფეთ აქ</string>
     <string name="keyboard_setup_on">ჩართულია</string>
-    <string name="keyboard_setup_note">Android გაფრთხილებთ, რომ ნებისმიერ კლავიატურას შეუძლია აკრეფილი ტექსტის შეგროვება. Unicode ვერ იყენებს ინტერნეტს, ამიტომ ყველაფერი, რასაც კრეფთ, თქვენს ტელეფონში რჩება.</string>
+    <string name="keyboard_setup_note">Android ამ გაფრთხილებას ყველა კლავიატურისთვის აჩვენებს. Unicode მხოლოდ თქვენ მიერ არჩეულ სიმბოლოებს სვამს და ინტერნეტზე წვდომა არ აქვს.</string>
+    <string name="keyboard_setup_tips">ხანგრძლივად შეეხეთ სიმბოლოს მისი სახელისა და კოდის სანახავად. შეეხეთ ბლოკის სახელს სხვა ბლოკის ასარჩევად.</string>
+    <string name="keyboard_setup_come_back">Unicode-ზე დასაბრუნებლად გამოიყენეთ კლავიატურის გადართვის ღილაკი სხვა კლავიატურაზე ან ზემოთ „კლავიატურის შეცვლა“.</string>
     <string name="keyboard_setup_return">ჩვეულ კლავიატურაზე დასაბრუნებლად შეეხეთ კლავიატურის ღილაკს ქვედა რიგში.</string>
     <string name="keyboard_search_empty">მოძებნეთ სახელით ან კოდით</string>
     <string name="keyboard_action_search">ძიება</string>

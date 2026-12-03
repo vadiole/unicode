@@ -77,10 +77,14 @@
     <string name="keyboard_header_expanded">Razširjeno</string>
     <string name="keyboard_header_collapsed">Strnjeno</string>
     <string name="keyboard_setup_enable">Vklopi v nastavitvah Androida</string>
+    <string name="keyboard_setup_manage">Nastavitve tipkovnice v Androidu</string>
     <string name="keyboard_setup_switch">Zamenjaj tipkovnico</string>
-    <string name="keyboard_setup_try">Preizkusite tukaj</string>
+    <string name="keyboard_setup_selected">Izbrano</string>
+    <string name="keyboard_setup_try">Tipkajte tukaj, da jo preizkusite</string>
     <string name="keyboard_setup_on">Vklopljeno</string>
-    <string name="keyboard_setup_note">Android opozarja, da lahko vsaka tipkovnica zbira, kar vnesete. Unicode ne more uporabljati interneta, zato to, kar vnesete, ostane v telefonu.</string>
+    <string name="keyboard_setup_note">Android to opozorilo prikaže za vsako tipkovnico. Unicode samo vstavlja znake, ki jih izberete, in nima dostopa do interneta.</string>
+    <string name="keyboard_setup_tips">Pridržite znak, da vidite njegovo ime in kodo. Tapnite ime bloka, da izberete drug blok.</string>
+    <string name="keyboard_setup_come_back">Za vrnitev na Unicode uporabite tipko za menjavo tipkovnice na drugi tipkovnici ali »Zamenjaj tipkovnico« zgoraj.</string>
     <string name="keyboard_setup_return">Za vrnitev na običajno tipkovnico tapnite tipko tipkovnice v spodnji vrstici.</string>
     <string name="keyboard_search_empty">Iščite po imenu ali kodi</string>
     <string name="keyboard_action_search">Iskanje</string>
