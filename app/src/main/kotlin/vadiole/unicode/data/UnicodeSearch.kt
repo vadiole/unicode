@@ -12,6 +12,7 @@ import vadiole.unicode.BuildConfig
 import vadiole.unicode.search.AnnotationSource
 import vadiole.unicode.search.CharSearch
 import vadiole.unicode.search.SearchIndex
+import vadiole.unicode.search.SearchQueue
 import vadiole.unicode.search.SearchResults
 import vadiole.unicode.search.SearchSource
 import vadiole.unicode.search.UnicodeDataSource
@@ -20,13 +21,7 @@ class UnicodeSearch(private val storage: UnicodeStorage) {
     private val lock = Object()
     private val buildLock = Any()
     private val mainHandler = Handler(Looper.getMainLooper())
-    private var pendingQuery: String? = null
-    private var pendingLimit = 0
-    private var pendingCallback: ((SearchResults) -> Unit)? = null
-    private var activeQuery: String? = null
-    private var activeLimit = 0
-    private var activeCallback: ((SearchResults) -> Unit)? = null
-    private var generation = 0
+    private val queue = SearchQueue()
     private var shownChanged = false
     private var unsaved: (() -> Unit)? = null
     private var readyCallbacks: ArrayList<() -> Unit>? = ArrayList()
@@ -107,11 +102,7 @@ class UnicodeSearch(private val storage: UnicodeStorage) {
                 if (id != request) return
                 this.annotations = annotations
                 this.engine = engine
-                if (activeQuery != null) {
-                    pendingQuery = activeQuery
-                    pendingLimit = activeLimit
-                    pendingCallback = activeCallback
-                }
+                queue.requeueActive()
                 lock.notifyAll()
                 readyCallbacks.also { readyCallbacks = null }
             }
@@ -140,27 +131,17 @@ class UnicodeSearch(private val storage: UnicodeStorage) {
         return shown.binarySearch(codePoint) >= 0
     }
 
-    fun search(query: String, limit: Int, callback: (SearchResults) -> Unit) {
+    fun session(): SearchQueue.Session = synchronized(lock) { queue.session() }
+
+    fun search(session: SearchQueue.Session, query: String, limit: Int, callback: (SearchResults) -> Unit) {
         start()
         synchronized(lock) {
-            generation++
-            pendingQuery = query
-            pendingLimit = limit
-            pendingCallback = callback
-            activeQuery = query
-            activeLimit = limit
-            activeCallback = callback
+            queue.submit(session, query, limit, callback)
             lock.notifyAll()
         }
     }
 
-    fun cancel() = synchronized(lock) {
-        generation++
-        pendingQuery = null
-        pendingCallback = null
-        activeQuery = null
-        activeCallback = null
-    }
+    fun cancel(session: SearchQueue.Session) = synchronized(lock) { queue.cancel(session) }
 
     fun hasIndex(data: UnicodeData): Boolean {
         val file = File(storage.cacheDir, INDEX_NAME)
@@ -215,21 +196,13 @@ class UnicodeSearch(private val storage: UnicodeStorage) {
         var bits: LongArray? = null
         var warmUp = 0
         while (true) {
-            var query: String? = null
-            var limit = 0
-            var callback: ((SearchResults) -> Unit)? = null
-            var current = 0
+            var request: SearchQueue.Request? = null
             var codePoints: IntArray? = null
             var update = false
             val search = synchronized(lock) {
-                while (this.engine == null || (pendingQuery == null && warmUp == WARM_UP.size && this.engine === engine)) lock.wait()
-                if (pendingQuery != null) {
-                    query = pendingQuery
-                    limit = pendingLimit
-                    callback = pendingCallback
-                    current = generation
-                    pendingQuery = null
-                    pendingCallback = null
+                while (this.engine == null || (!queue.hasPending && warmUp == WARM_UP.size && this.engine === engine)) lock.wait()
+                request = queue.take()
+                if (request != null) {
                     update = shownChanged
                     shownChanged = false
                     codePoints = shown
@@ -240,8 +213,8 @@ class UnicodeSearch(private val storage: UnicodeStorage) {
                 engine = search
                 warmUp = 0
             }
-            val text = query
-            if (text == null) {
+            val next = request
+            if (next == null) {
                 search.search(WARM_UP[warmUp++], PAGE_SIZE)
                 continue
             }
@@ -257,13 +230,12 @@ class UnicodeSearch(private val storage: UnicodeStorage) {
             }
             search.shown = bits
             val start = SystemClock.elapsedRealtimeNanos()
-            val results = search.search(text, limit)
+            val results = search.search(next.query, next.limit)
             if (BuildConfig.DEBUG) {
-                Log.d(TAG, "search \"$text\" limit $limit: ${(SystemClock.elapsedRealtimeNanos() - start) / 1000}us, ${results.total} results")
+                Log.d(TAG, "search \"${next.query}\" limit ${next.limit}: ${(SystemClock.elapsedRealtimeNanos() - start) / 1000}us, ${results.total} results")
             }
-            val deliver = callback
             mainHandler.post {
-                if (synchronized(lock) { current == generation }) deliver?.invoke(results)
+                if (synchronized(lock) { queue.isCurrent(next) }) next.callback(results)
             }
         }
     }

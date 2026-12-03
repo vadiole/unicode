@@ -14,6 +14,7 @@ class SearchController(
     private val recentRepository: RecentRepository,
 ) {
     private val search = unicodeStorage.search
+    private val session = search.session()
     private var results = SearchResults.EMPTY
     var recentResult: Array<SearchResult> = emptyArray()
     val queryTokens: Array<String>
@@ -36,7 +37,7 @@ class SearchController(
     }
 
     fun search(query: String, onResults: () -> Unit) {
-        search.search(query, UnicodeSearch.PAGE_SIZE) {
+        search.search(session, query, UnicodeSearch.PAGE_SIZE) {
             isLoadingMore = false
             show(it)
             onResults()
@@ -46,14 +47,14 @@ class SearchController(
     fun loadMore(position: Int, onResults: () -> Unit) {
         if (isLoadingMore || results.codePoints.size == results.total || position < results.codePoints.size - LOAD_MORE_DISTANCE) return
         isLoadingMore = true
-        search.search(results.query, 0) {
+        search.search(session, results.query, 0) {
             show(it)
             onResults()
         }
     }
 
     fun cancel() {
-        search.cancel()
+        search.cancel(session)
         isLoadingMore = false
     }
 
