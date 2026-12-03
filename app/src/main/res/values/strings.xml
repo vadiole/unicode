@@ -71,4 +71,9 @@
     <string name="keyboard_delete">Delete</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Clear</string>
+    <string name="keyboard_setup_enable">Turn on in Android settings</string>
+    <string name="keyboard_setup_switch">Switch keyboard</string>
+    <string name="keyboard_setup_on">On</string>
+    <string name="keyboard_setup_note">Android warns that any keyboard can collect what you type. Unicode can\'t use the internet, so what you type stays on your phone.</string>
+    <string name="keyboard_setup_return">To return to your usual keyboard, tap the keyboard key in the bottom row.</string>
 </resources>

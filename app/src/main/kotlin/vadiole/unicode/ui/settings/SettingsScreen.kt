@@ -26,7 +26,6 @@ import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.common.onClick
-import vadiole.unicode.ui.keyboard.UnicodeKeyboardService
 
 class SettingsScreen(
     context: Context,
@@ -43,6 +42,7 @@ class SettingsScreen(
         fun onTableRevealStarted(onCancel: () -> Unit)
         fun onTableRevealEnded()
         fun onAbout()
+        fun onKeyboard()
     }
 
     private val revealLayout = PathRevealLayout(context).apply {
@@ -135,7 +135,7 @@ class SettingsScreen(
         add(SettingsGroup(context, listOf(
             ActionCell(context, context.getString(R.string.settings_keyboard)).apply {
                 setChevron()
-                onClick = { UnicodeKeyboardService.openSetup(context) }
+                onClick = { delegate.onKeyboard() }
             },
         )))
         add(SettingsGroup(context, listOf(

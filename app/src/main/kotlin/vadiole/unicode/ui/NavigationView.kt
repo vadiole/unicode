@@ -28,6 +28,7 @@ import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.details.DetailsSheet
 import androidx.core.view.isVisible
 import vadiole.unicode.ui.settings.AboutScreen
+import vadiole.unicode.ui.settings.KeyboardSetupScreen
 import vadiole.unicode.ui.settings.SettingsScreen
 import vadiole.unicode.ui.table.TableController
 import vadiole.unicode.ui.table.TableScreen
@@ -116,6 +117,13 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
         override fun onTableRevealEnded() = nav.endPeek()
         override fun onAbout() {
             val screen = AboutScreen(context) { hideSettings() }
+            nav.push(screen)
+            screen.requestApplyInsets()
+            updateBackEnabled()
+        }
+
+        override fun onKeyboard() {
+            val screen = KeyboardSetupScreen(context) { hideSettings() }
             nav.push(screen)
             screen.requestApplyInsets()
             updateBackEnabled()
