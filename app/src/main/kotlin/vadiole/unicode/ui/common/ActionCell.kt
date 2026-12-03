@@ -11,6 +11,7 @@ import android.text.TextPaint
 import android.view.Gravity
 import android.widget.TextView
 import androidx.annotation.DrawableRes
+import androidx.core.view.ViewCompat
 import kotlin.math.ceil
 import vadiole.unicode.R
 
@@ -34,6 +35,7 @@ open class ActionCell(
     var value: String? = null
         set(value) {
             field = value
+            ViewCompat.setStateDescription(this, value)
             val width = value?.let { valuePaint.measureText(it).toInt() } ?: 0
             if (width != valueWidth) {
                 valueWidth = width

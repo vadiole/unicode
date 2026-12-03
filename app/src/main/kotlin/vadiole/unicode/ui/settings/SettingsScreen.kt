@@ -5,6 +5,7 @@ import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.os.SystemClock
+import android.view.View
 import android.widget.LinearLayout
 import android.widget.Toast
 import vadiole.unicode.R
@@ -107,6 +108,11 @@ class SettingsScreen(
         isEnabled = userConfig.recentsEnabled
     }
 
+    private val keyboardCell = ActionCell(context, context.getString(R.string.settings_keyboard)).apply {
+        setChevron()
+        onClick = { delegate.onKeyboard() }
+    }
+
     private val list = SettingsList(context).apply {
         add(SettingsGroup(context, buildList {
             add(ToggleCell(context, context.getString(R.string.settings_dock), userConfig.dockEnabled) { checked ->
@@ -132,12 +138,7 @@ class SettingsScreen(
             },
             clearRecentsCell,
         )))
-        add(SettingsGroup(context, listOf(
-            ActionCell(context, context.getString(R.string.settings_keyboard)).apply {
-                setChevron()
-                onClick = { delegate.onKeyboard() }
-            },
-        )))
+        add(SettingsGroup(context, listOf(keyboardCell)))
         add(SettingsGroup(context, listOf(
             ToggleCell(context, context.getString(R.string.settings_crash_reports), !userConfig.crashReportDisabled) { checked ->
                 userConfig.crashReportDisabled = !checked
@@ -187,6 +188,25 @@ class SettingsScreen(
             addSquircle(RectF(bounds), 13f.dp(context))
         }
         revealLayout.reveal(path)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        updateKeyboardState()
+    }
+
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        if (visibility == VISIBLE && isAttachedToWindow) updateKeyboardState()
+    }
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (hasWindowFocus) updateKeyboardState()
+    }
+
+    private fun updateKeyboardState() {
+        keyboardCell.value = if (KeyboardStatus.isEnabled(context)) context.getString(R.string.keyboard_setup_on) else null
     }
 
     override fun onDetachedFromWindow() {
