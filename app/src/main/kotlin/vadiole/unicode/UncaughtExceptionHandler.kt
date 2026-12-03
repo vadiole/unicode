@@ -27,12 +27,13 @@ class UncaughtExceptionHandler(private val context: Context) : UncaughtException
     }
 
     private fun handleException(e: Throwable) {
-        val outputText = e.stackTraceToString() + "\n\n\n" + getDebugInfo()
-        val stackTraceFile = File(stackTraceDir, "stacktrace.log").apply {
+        val isKeyboard = UnicodeKeyboardService.isShown
+        val outputText = e.stackTraceToString() + "\n\n\n" + getDebugInfo(isKeyboard)
+        val stackTraceFile = File(stackTraceDir, if (isKeyboard) KEYBOARD_TRACE else APP_TRACE).apply {
             createNewFile()
             writeText(outputText)
         }
-        if (UnicodeKeyboardService.isShown) {
+        if (isKeyboard) {
             android.os.Process.killProcess(android.os.Process.myPid())
             return
         }
@@ -44,10 +45,30 @@ class UncaughtExceptionHandler(private val context: Context) : UncaughtException
         context.startActivity(intent)
     }
 
-    private fun getDebugInfo(): String {
+    companion object {
+        private const val APP_TRACE = "stacktrace.log"
+        private const val KEYBOARD_TRACE = "keyboard.log"
+
+        fun reportKeyboardCrash(context: Context, reportsDisabled: Boolean) {
+            val pending = File(context.cacheDir, "stacktrace/$KEYBOARD_TRACE")
+            if (!pending.exists()) return
+            val stackTraceFile = File(pending.parentFile, APP_TRACE)
+            if (reportsDisabled || !pending.renameTo(stackTraceFile)) {
+                pending.delete()
+                return
+            }
+            val intent = Intent(context, SendCrashActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS or Intent.FLAG_ACTIVITY_NO_HISTORY)
+                .putExtra(SendCrashActivity.STACKTRACE_FILE_PATH, stackTraceFile.canonicalPath)
+            context.startActivity(intent)
+        }
+    }
+
+    private fun getDebugInfo(isKeyboard: Boolean): String {
         return "+------------------------------------------------------------+\n" +
                 "| Timestamp: ${System.currentTimeMillis()}\n" +
                 "| Version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n" +
+                "| Keyboard: $isKeyboard\n" +
                 "| Device: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} (${android.os.Build.PRODUCT})\n" +
                 "| Android: ${android.os.Build.VERSION.RELEASE} (${android.os.Build.VERSION.SDK_INT})\n" +
                 "| Locales: ${ConfigurationCompat.getLocales(context.resources.configuration).toLanguageTags()}\n" +

@@ -21,7 +21,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import vadiole.unicode.R
+import vadiole.unicode.UncaughtExceptionHandler
 import vadiole.unicode.UnicodeApp.Companion.unicodeStorage
+import vadiole.unicode.UnicodeApp.Companion.userConfig
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.ui.common.isDarkMode
 
@@ -49,6 +51,7 @@ class UnicodeActivity : Activity() {
         navigationView.doOnPreDraw { it.post { unicodeStorage.search.start() } }
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (savedInstanceState == null && !fromHistory) onNewIntent(intent)
+        if (savedInstanceState == null) UncaughtExceptionHandler.reportKeyboardCrash(this, userConfig.crashReportDisabled)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val callback = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
