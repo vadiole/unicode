@@ -1,6 +1,8 @@
 package vadiole.unicode.ui.keyboard
 
 import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -28,6 +30,7 @@ import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.DotsLoader
 import vadiole.unicode.ui.common.IconButton
+import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.isLandscape
@@ -134,6 +137,13 @@ class KeyboardView(
         visibility = INVISIBLE
         alpha = 0f
     }
+    private val blocksShift = BLOCKS_SHIFT.dp(context).toFloat()
+    private val blocksSpring = SpringAnimator(
+        BLOCKS_STIFFNESS,
+        minVisibleChange = 0.002f,
+        onUpdate = { applyBlocks(it) },
+        onEnd = { canceled -> if (!canceled) settleBlocks() },
+    )
     private val content = object : FrameLayout(context) {
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val rowHeight = (MeasureSpec.getSize(widthMeasureSpec) - tableView.paddingLeft - tableView.paddingRight) / spanCount
@@ -160,7 +170,24 @@ class KeyboardView(
         addView(header, linearParams(0, matchParent, weight = 1f))
         addView(searchButton, linearParams(wrapContent, matchParent, marginRight = 4.dp(context)))
     }
-    private val tableGroup = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val tableGroup = object : LinearLayout(context) {
+        override fun dispatchTouchEvent(event: MotionEvent) = !isSearchOpen && super.dispatchTouchEvent(event)
+    }.apply { orientation = LinearLayout.VERTICAL }
+    private val stage = object : FrameLayout(context) {
+        override fun dispatchDraw(canvas: Canvas) {
+            val save = canvas.save()
+            canvas.clipRect(0, height - revealHeight(), width, height)
+            super.dispatchDraw(canvas)
+            canvas.restoreToCount(save)
+        }
+    }
+    private val backgroundPaint = Paint().apply { color = context.getColor(R.color.layer0) }
+    private val searchSpring = SpringAnimator(
+        SEARCH_STIFFNESS,
+        minVisibleChange = 0.001f,
+        onUpdate = { applySearch(it) },
+        onEnd = { canceled -> if (!canceled) settleSearch() },
+    )
     private val searchDelegate = object : KeyboardSearchView.Delegate {
         override fun onChar(codePoint: CodePoint) = delegate.onChar(codePoint)
         override fun onCloseSearch() = setSearchOpen(false)
@@ -208,7 +235,7 @@ class KeyboardView(
     }
 
     init {
-        setBackgroundColor(context.getColor(R.color.layer0))
+        setWillNotDraw(false)
         tableView.setPadding(8.dp(context), 0, 8.dp(context), 0)
         column.orientation = LinearLayout.VERTICAL
         tableGroup.addView(headerRow, linearParams(matchParent, 44.dp(context)))
@@ -216,7 +243,8 @@ class KeyboardView(
         content.addView(blocksView, frameParams(matchParent, matchParent))
         tableGroup.addView(content, linearParams(matchParent, wrapContent))
         tableGroup.addView(keys, linearParams(matchParent, wrapContent))
-        column.addView(tableGroup, linearParams(matchParent, wrapContent))
+        stage.addView(tableGroup, frameParams(matchParent, wrapContent, gravity = Gravity.BOTTOM))
+        column.addView(stage, linearParams(matchParent, wrapContent))
         addView(column, frameParams(matchParent, wrapContent, gravity = Gravity.CENTER_HORIZONTAL))
         ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
             updatePadding(bottom = insets.navigationBars.bottom)
@@ -247,8 +275,6 @@ class KeyboardView(
         tableView.scrollToPositionTop(0)
         setBlocksOpen(false, animate = false)
         setSearchOpen(false, animate = false)
-        tableGroup.animate().cancel()
-        tableGroup.alpha = 1f
         header.title = if (recentRows > 0) recentsTitle else tableController.getBlock(0)?.name.orEmpty()
     }
 
@@ -266,7 +292,10 @@ class KeyboardView(
     }
 
     private fun setBlocksOpen(open: Boolean, animate: Boolean = true) {
-        if (open == isBlocksOpen) return
+        if (open == isBlocksOpen) {
+            if (!animate) snap(blocksSpring, if (open) 1f else 0f, ::applyBlocks, ::settleBlocks)
+            return
+        }
         if (open) {
             val blockList = tableController.blockList
             if (blockList.blocks.isEmpty()) return
@@ -274,22 +303,30 @@ class KeyboardView(
             blocksView.show(blockList, recentIcons(), recentsTitle, currentBlock(), content.height)
         }
         isBlocksOpen = open
-        header.isOpen = open
-        val shown = if (open) blocksView else tableView
-        val hidden = if (open) tableView else blocksView
-        shown.animate().cancel()
-        hidden.visibility = INVISIBLE
-        hidden.alpha = 0f
-        shown.visibility = VISIBLE
-        if (animate) {
-            shown.animate().alpha(1f).setDuration(FADE_DURATION).start()
-        } else {
-            shown.alpha = 1f
-        }
+        blocksView.isInteractive = open
+        blocksView.visibility = VISIBLE
+        tableView.visibility = VISIBLE
+        val target = if (open) 1f else 0f
+        if (animate) blocksSpring.animateTo(target) else snap(blocksSpring, target, ::applyBlocks, ::settleBlocks)
+    }
+
+    private fun applyBlocks(progress: Float) {
+        blocksView.alpha = progress
+        blocksView.translationY = (progress - 1f) * blocksShift
+        tableView.alpha = 1f - progress
+        header.openProgress = progress
+    }
+
+    private fun settleBlocks() {
+        blocksView.visibility = if (isBlocksOpen) VISIBLE else INVISIBLE
+        tableView.visibility = if (isBlocksOpen) INVISIBLE else VISIBLE
     }
 
     private fun setSearchOpen(open: Boolean, animate: Boolean = true) {
-        if (open == isSearchOpen) return
+        if (open == isSearchOpen) {
+            if (!animate) snap(searchSpring, if (open) 1f else 0f, ::applySearch, ::settleSearch)
+            return
+        }
         val view = searchView ?: KeyboardSearchView(
             context,
             SearchController(unicodeStorage, recentRepository),
@@ -299,12 +336,12 @@ class KeyboardView(
             searchDelegate,
         ).also {
             it.visibility = GONE
-            column.addView(it, linearParams(matchParent, wrapContent))
+            it.alpha = 0f
+            stage.addView(it, frameParams(matchParent, wrapContent, gravity = Gravity.BOTTOM))
             searchView = it
         }
         isSearchOpen = open
-        val shown = if (open) view else tableGroup
-        val hidden = if (open) tableGroup else view
+        view.isInteractive = open
         if (open) {
             tableView.stopScroll()
             setBlocksOpen(false, animate = false)
@@ -316,16 +353,48 @@ class KeyboardView(
         } else {
             view.close()
         }
-        shown.animate().cancel()
-        hidden.animate().cancel()
-        hidden.visibility = GONE
-        shown.visibility = VISIBLE
-        if (animate) {
-            shown.alpha = 0f
-            shown.animate().alpha(1f).setDuration(FADE_DURATION).start()
-        } else {
-            shown.alpha = 1f
-        }
+        view.visibility = VISIBLE
+        tableGroup.visibility = VISIBLE
+        val target = if (open) 1f else 0f
+        if (animate) searchSpring.animateTo(target) else snap(searchSpring, target, ::applySearch, ::settleSearch)
+    }
+
+    private fun applySearch(progress: Float) {
+        tableGroup.alpha = ((CROSSFADE_END - progress) / (CROSSFADE_END - CROSSFADE_START)).coerceIn(0f, 1f)
+        searchView?.alpha = ((progress - CROSSFADE_START) / (CROSSFADE_END - CROSSFADE_START)).coerceIn(0f, 1f)
+        stage.invalidate()
+        invalidate()
+    }
+
+    private fun settleSearch() {
+        searchView?.visibility = if (isSearchOpen) VISIBLE else GONE
+        tableGroup.visibility = if (isSearchOpen) GONE else VISIBLE
+    }
+
+    private fun snap(spring: SpringAnimator, target: Float, apply: (Float) -> Unit, settle: () -> Unit) {
+        spring.cancel()
+        spring.value = target
+        spring.target = target
+        apply(target)
+        settle()
+    }
+
+    private fun revealHeight(): Int {
+        val search = searchView ?: return stage.height
+        if (search.visibility == GONE || tableGroup.visibility == GONE) return stage.height
+        val progress = searchSpring.value
+        return (tableGroup.height + (search.height - tableGroup.height) * progress).toInt().coerceIn(0, stage.height)
+    }
+
+    fun restingInsetOffset(): Int {
+        val search = searchView ?: return 0
+        if (search.visibility == GONE || tableGroup.visibility == GONE) return 0
+        return stage.height - (if (isSearchOpen) search.height else tableGroup.height)
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val top = column.top + stage.top + stage.height - revealHeight()
+        canvas.drawRect(0f, top.toFloat(), width.toFloat(), height.toFloat(), backgroundPaint)
     }
 
     private fun recentIcons(): IntArray {
@@ -381,7 +450,11 @@ class KeyboardView(
 
     private companion object {
         const val MAX_RECENT_ROWS = 2
-        const val FADE_DURATION = 120L
+        const val SEARCH_STIFFNESS = 700f
+        const val BLOCKS_STIFFNESS = 900f
+        const val BLOCKS_SHIFT = 12
+        const val CROSSFADE_START = 0.25f
+        const val CROSSFADE_END = 0.75f
         const val MAX_WIDTH = 800
         const val MIN_CELL = 45
         const val MIN_SPAN = 8

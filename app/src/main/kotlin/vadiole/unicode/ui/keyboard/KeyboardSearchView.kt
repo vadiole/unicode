@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -19,6 +20,7 @@ import vadiole.unicode.data.SearchResult
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.DotsLoader
 import vadiole.unicode.ui.common.IconButton
+import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.TEXT_CAPTION
 import vadiole.unicode.ui.common.TEXT_SECONDARY
@@ -49,6 +51,9 @@ class KeyboardSearchView(
     private var query = ""
     private var searchJob: Job? = null
     private var isShowingRecents = true
+    var isInteractive = false
+    private var animatesResults = false
+    private val resultsShift = RESULTS_SHIFT.dp(context).toFloat()
     private val onMoreResults: () -> Unit = { adapter.notifyDataSetChanged() }
 
     private val cellDelegate = object : SearchResultCell.Delegate {
@@ -100,6 +105,7 @@ class KeyboardSearchView(
         clipChildren = true
         adapter = this@KeyboardSearchView.adapter
     }
+    private val resultsSpring = SpringAnimator(RESULTS_STIFFNESS, minVisibleChange = 0.002f, value = 1f, onUpdate = { applyResults(it) })
     private val messageView = TextView(context).apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_BODY)
         typeface = fontRegular
@@ -207,7 +213,13 @@ class KeyboardSearchView(
         addView(row, linearParams(matchParent, wrapContent))
     }
 
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean = isInteractive && super.dispatchTouchEvent(event)
+
     fun open() {
+        animatesResults = false
+        resultsSpring.cancel()
+        resultsSpring.value = 1f
+        applyResults(1f)
         queryView.isActive = true
         setQuery("", force = true)
     }
@@ -280,9 +292,19 @@ class KeyboardSearchView(
         resultsView.stopScroll()
         resultsView.scrollToPosition(0)
         adapter.notifyDataSetChanged()
+        if (animatesResults) {
+            resultsSpring.value = minOf(resultsSpring.value, RESULTS_DIP)
+            resultsSpring.animateTo(1f)
+        }
+        animatesResults = true
         hideLoader()
         messageView.text = if (isShowingRecents) emptyHint else noResults
         messageView.visibility = if (adapter.itemCount == 0) VISIBLE else GONE
+    }
+
+    private fun applyResults(progress: Float) {
+        resultsView.alpha = progress
+        resultsView.translationY = (1f - progress) / (1f - RESULTS_DIP) * resultsShift
     }
 
     private fun bindMatch(view: SearchResultCell, result: SearchResult, index: Int) {
@@ -309,6 +331,9 @@ class KeyboardSearchView(
         const val LINE_HEIGHT = 1.25f
         const val LOADER_DELAY = 300L
         const val MAX_QUERY = 48
+        const val RESULTS_STIFFNESS = 900f
+        const val RESULTS_DIP = 0.5f
+        const val RESULTS_SHIFT = 6
         const val ROW_WEIGHT = 10f
         const val WIDE_WEIGHT = 1.5f
         val ROWS = arrayOf("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm")

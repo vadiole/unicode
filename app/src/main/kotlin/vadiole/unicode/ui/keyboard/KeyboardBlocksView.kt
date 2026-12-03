@@ -1,6 +1,7 @@
 package vadiole.unicode.ui.keyboard
 
 import android.content.Context
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -23,6 +24,7 @@ class KeyboardBlocksView(
         if (position in list.blocks.indices) onSelected(list.blocks[position])
     }
 
+    var isInteractive = false
     private var currentPosition = -1
     private var pressedCell: BlockSelectorCell? = null
     private val pressCurrent = Runnable {
@@ -62,6 +64,8 @@ class KeyboardBlocksView(
         currentPosition = index
         if (index >= 0) postDelayed(pressCurrent, CURRENT_RIPPLE_DELAY)
     }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean = isInteractive && super.dispatchTouchEvent(event)
 
     private fun releasePressed() {
         pressedCell?.isPressed = false

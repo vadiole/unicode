@@ -63,6 +63,13 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
     override fun onEvaluateFullscreenMode() = false
 
+    override fun onComputeInsets(outInsets: Insets) {
+        super.onComputeInsets(outInsets)
+        val offset = keyboardView?.takeIf { isInputViewShown }?.restingInsetOffset() ?: return
+        outInsets.contentTopInsets += offset
+        outInsets.visibleTopInsets += offset
+    }
+
     override fun onChar(codePoint: CodePoint) {
         if (codePoint.value == 0) return
         currentInputConnection?.commitText(codePoint.char, 1)

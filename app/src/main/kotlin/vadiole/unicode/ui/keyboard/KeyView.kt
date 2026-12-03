@@ -17,6 +17,7 @@ import android.view.ViewConfiguration
 import androidx.annotation.ColorRes
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.FloatingSurfaceDrawable
+import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.dp
@@ -70,6 +71,10 @@ class KeyView(
         surfaceRect.inset(borderInset, borderInset)
         borderPath.addSquircle(surfaceRect, radius - borderInset)
     })
+    private val pressSpring = SpringAnimator(PRESS_STIFFNESS, minVisibleChange = 0.002f, value = 1f, onUpdate = {
+        scaleX = it
+        scaleY = it
+    })
     private val holdTimeout = ViewConfiguration.getLongPressTimeout().toLong()
     private var isHeld = false
     private val holdRunnable = object : Runnable {
@@ -103,6 +108,7 @@ class KeyView(
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 isPressed = true
+                animatePress(true)
                 isHeld = false
                 background.setHotspot(event.x, event.y)
                 performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
@@ -140,8 +146,14 @@ class KeyView(
         return true
     }
 
+    private fun animatePress(pressed: Boolean) {
+        pressSpring.stiffness = if (pressed) PRESS_STIFFNESS else RELEASE_STIFFNESS
+        pressSpring.animateTo(if (pressed) PRESSED_SCALE else 1f)
+    }
+
     private fun release(hidePreview: Boolean = true) {
         if (hidePreview) preview?.hide(this)
+        if (isPressed) animatePress(false)
         isPressed = false
         removeCallbacks(holdRunnable)
     }
@@ -153,6 +165,10 @@ class KeyView(
 
     override fun onDetachedFromWindow() {
         release()
+        pressSpring.cancel()
+        pressSpring.value = 1f
+        scaleX = 1f
+        scaleY = 1f
         super.onDetachedFromWindow()
     }
 
@@ -165,5 +181,8 @@ class KeyView(
 
     private companion object {
         const val REPEAT_INTERVAL = 60L
+        const val PRESSED_SCALE = 0.94f
+        const val PRESS_STIFFNESS = 3000f
+        const val RELEASE_STIFFNESS = 800f
     }
 }

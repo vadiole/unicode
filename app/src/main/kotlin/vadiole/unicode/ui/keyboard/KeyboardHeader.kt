@@ -56,7 +56,7 @@ class KeyboardHeader(context: Context) : View(context) {
     }
     private var titleWidth = 0f
 
-    var isOpen = false
+    var openProgress = 0f
         set(value) {
             if (field == value) return
             field = value
@@ -109,7 +109,7 @@ class KeyboardHeader(context: Context) : View(context) {
             val top = (height - chevronSize) / 2
             chevron.setBounds(left, top, left + chevronSize, top + chevronSize)
             val save = canvas.save()
-            if (isOpen) canvas.rotate(180f, left + chevronSize / 2f, height / 2f)
+            canvas.rotate(180f * openProgress, left + chevronSize / 2f, height / 2f)
             chevron.draw(canvas)
             canvas.restoreToCount(save)
             return
