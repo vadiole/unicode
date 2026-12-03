@@ -27,7 +27,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         @Suppress("DEPRECATION")
         window.window?.navigationBarColor = getColor(R.color.layer0)
         val controller = TableController(UnicodeApp.unicodeStorage, UnicodeApp.userConfig)
-        return KeyboardView(this, UnicodeApp.unicodeStorage, controller, this).also { keyboardView = it }
+        return KeyboardView(this, UnicodeApp.unicodeStorage, UnicodeApp.userConfig, controller, this).also { keyboardView = it }
     }
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {

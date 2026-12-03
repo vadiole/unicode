@@ -17,6 +17,7 @@ import vadiole.unicode.data.Block
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.UnicodeStorage
+import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.isLandscape
@@ -31,6 +32,7 @@ import vadiole.unicode.ui.table.TableView
 class KeyboardView(
     context: Context,
     private val unicodeStorage: UnicodeStorage,
+    private val userConfig: UserConfig,
     private val tableController: TableController,
     private val delegate: Delegate,
 ) : LinearLayout(context), CoroutineScope {
@@ -41,6 +43,8 @@ class KeyboardView(
     private val visibleRows = if (isLandscape) 2 else 4
     private var recents = CodePointArray(0)
     private var recentRows = 0
+    private var characterScale = 1f
+    private var enlargeSmallChars = false
 
     private val rowDelegate = object : CharRow.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
@@ -71,6 +75,8 @@ class KeyboardView(
 
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
             val row = holder.itemView as CharRow
+            row.characterScale = characterScale
+            row.enlargeSmallChars = enlargeSmallChars
             if (position < recentRows) {
                 val from = position * spanCount
                 val to = minOf(recents.size, from + spanCount)
@@ -145,6 +151,8 @@ class KeyboardView(
         val shown = minOf(recents.size, spanCount * MAX_RECENT_ROWS)
         this.recents = CodePointArray(recents.storage.copyOf(shown))
         recentRows = (shown + spanCount - 1) / spanCount
+        characterScale = userConfig.tableCharacterScale
+        enlargeSmallChars = userConfig.enlargeSmallChars
         adapter.notifyDataSetChanged()
         tableView.scrollToPositionTop(0)
         header.title = if (recentRows > 0) recentsTitle else tableController.getBlock(0)?.name.orEmpty()
