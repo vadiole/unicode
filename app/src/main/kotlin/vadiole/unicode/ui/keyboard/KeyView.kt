@@ -71,10 +71,8 @@ class KeyView(
         surfaceRect.inset(borderInset, borderInset)
         borderPath.addSquircle(surfaceRect, radius - borderInset)
     })
-    private val pressSpring = SpringAnimator(PRESS_STIFFNESS, minVisibleChange = 0.002f, value = 1f, onUpdate = {
-        scaleX = it
-        scaleY = it
-    })
+    private val pressInset = PRESS_INSET.dp(context)
+    private val pressSpring = SpringAnimator(PRESS_STIFFNESS, minVisibleChange = 0.002f, value = 0f, onUpdate = { applyPress(it) })
     private val holdTimeout = ViewConfiguration.getLongPressTimeout().toLong()
     private var isHeld = false
     private val holdRunnable = object : Runnable {
@@ -148,7 +146,12 @@ class KeyView(
 
     private fun animatePress(pressed: Boolean) {
         pressSpring.stiffness = if (pressed) PRESS_STIFFNESS else RELEASE_STIFFNESS
-        pressSpring.animateTo(if (pressed) PRESSED_SCALE else 1f)
+        pressSpring.animateTo(if (pressed) 1f else 0f)
+    }
+
+    private fun applyPress(progress: Float) {
+        if (width > 0) scaleX = 1f - progress * 2f * pressInset / width
+        if (height > 0) scaleY = 1f - progress * 2f * pressInset / height
     }
 
     private fun release(hidePreview: Boolean = true) {
@@ -166,9 +169,8 @@ class KeyView(
     override fun onDetachedFromWindow() {
         release()
         pressSpring.cancel()
-        pressSpring.value = 1f
-        scaleX = 1f
-        scaleY = 1f
+        pressSpring.value = 0f
+        applyPress(0f)
         super.onDetachedFromWindow()
     }
 
@@ -181,7 +183,7 @@ class KeyView(
 
     private companion object {
         const val REPEAT_INTERVAL = 60L
-        const val PRESSED_SCALE = 0.94f
+        const val PRESS_INSET = 1.5f
         const val PRESS_STIFFNESS = 3000f
         const val RELEASE_STIFFNESS = 800f
     }

@@ -25,6 +25,7 @@ import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.TEXT_CAPTION
 import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.TEXT_TITLE
+import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.frameParams
@@ -52,7 +53,13 @@ class KeyboardSearchView(
     private var searchJob: Job? = null
     private var isShowingRecents = true
     var isInteractive = false
+        set(value) {
+            if (field && !value) cancelTouches()
+            field = value
+        }
     private var animatesResults = false
+    private var shownCount = -1
+    private var shownFirst: CodePoint? = null
     private val resultsShift = RESULTS_SHIFT.dp(context).toFloat()
     private val onMoreResults: () -> Unit = { adapter.notifyDataSetChanged() }
 
@@ -122,6 +129,7 @@ class KeyboardSearchView(
         resultsView.visibility = INVISIBLE
         messageView.visibility = GONE
         loader.visibility = VISIBLE
+        settleResults()
     }
     private val emptyHint = context.getString(R.string.keyboard_search_empty)
     private val noResults = context.getString(R.string.search_no_results)
@@ -213,10 +221,13 @@ class KeyboardSearchView(
         addView(row, linearParams(matchParent, wrapContent))
     }
 
-    override fun dispatchTouchEvent(event: MotionEvent): Boolean = isInteractive && super.dispatchTouchEvent(event)
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean =
+        (isInteractive || event.actionMasked == MotionEvent.ACTION_CANCEL) && super.dispatchTouchEvent(event)
 
     fun open() {
         animatesResults = false
+        shownCount = -1
+        shownFirst = null
         resultsSpring.cancel()
         resultsSpring.value = 1f
         applyResults(1f)
@@ -292,19 +303,35 @@ class KeyboardSearchView(
         resultsView.stopScroll()
         resultsView.scrollToPosition(0)
         adapter.notifyDataSetChanged()
+        val count = adapter.itemCount
+        val first = when {
+            count == 0 -> null
+            isShowingRecents -> searchController.recentResult[0].codePoint
+            else -> searchController.result(0).codePoint
+        }
+        val changed = count != shownCount || first != shownFirst || loader.visibility == VISIBLE
+        shownCount = count
+        shownFirst = first
+        hideLoader()
+        messageView.text = if (isShowingRecents) emptyHint else noResults
+        messageView.visibility = if (count == 0) VISIBLE else GONE
+        if (changed) settleResults()
+    }
+
+    private fun settleResults() {
         if (animatesResults) {
             resultsSpring.value = minOf(resultsSpring.value, RESULTS_DIP)
             resultsSpring.animateTo(1f)
         }
         animatesResults = true
-        hideLoader()
-        messageView.text = if (isShowingRecents) emptyHint else noResults
-        messageView.visibility = if (adapter.itemCount == 0) VISIBLE else GONE
     }
 
     private fun applyResults(progress: Float) {
-        resultsView.alpha = progress
-        resultsView.translationY = (1f - progress) / (1f - RESULTS_DIP) * resultsShift
+        val shift = (1f - progress) / (1f - RESULTS_DIP) * resultsShift
+        for (view in arrayOf<View>(resultsView, messageView, loader)) {
+            view.alpha = progress
+            view.translationY = shift
+        }
     }
 
     private fun bindMatch(view: SearchResultCell, result: SearchResult, index: Int) {
@@ -332,8 +359,8 @@ class KeyboardSearchView(
         const val LOADER_DELAY = 300L
         const val MAX_QUERY = 48
         const val RESULTS_STIFFNESS = 900f
-        const val RESULTS_DIP = 0.5f
-        const val RESULTS_SHIFT = 6
+        const val RESULTS_DIP = 0.8f
+        const val RESULTS_SHIFT = 4
         const val ROW_WEIGHT = 10f
         const val WIDE_WEIGHT = 1.5f
         val ROWS = arrayOf("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm")

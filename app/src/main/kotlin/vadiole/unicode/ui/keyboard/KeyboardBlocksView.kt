@@ -9,6 +9,7 @@ import vadiole.unicode.data.Block
 import vadiole.unicode.data.BlockList
 import vadiole.unicode.ui.common.CollectionItemDecoration
 import vadiole.unicode.ui.common.CollectionView
+import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.table.selector.BlockSelectorCell
 
@@ -25,6 +26,10 @@ class KeyboardBlocksView(
     }
 
     var isInteractive = false
+        set(value) {
+            if (field && !value) cancelTouches()
+            field = value
+        }
     private var currentPosition = -1
     private var pressedCell: BlockSelectorCell? = null
     private val pressCurrent = Runnable {
@@ -65,7 +70,8 @@ class KeyboardBlocksView(
         if (index >= 0) postDelayed(pressCurrent, CURRENT_RIPPLE_DELAY)
     }
 
-    override fun dispatchTouchEvent(event: MotionEvent): Boolean = isInteractive && super.dispatchTouchEvent(event)
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean =
+        (isInteractive || event.actionMasked == MotionEvent.ACTION_CANCEL) && super.dispatchTouchEvent(event)
 
     private fun releasePressed() {
         pressedCell?.isPressed = false

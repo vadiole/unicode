@@ -31,6 +31,7 @@ import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.DotsLoader
 import vadiole.unicode.ui.common.IconButton
 import vadiole.unicode.ui.common.SpringAnimator
+import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.isLandscape
@@ -171,7 +172,8 @@ class KeyboardView(
         addView(searchButton, linearParams(wrapContent, matchParent, marginRight = 4.dp(context)))
     }
     private val tableGroup = object : LinearLayout(context) {
-        override fun dispatchTouchEvent(event: MotionEvent) = !isSearchOpen && super.dispatchTouchEvent(event)
+        override fun dispatchTouchEvent(event: MotionEvent) =
+            (!isSearchOpen || event.actionMasked == MotionEvent.ACTION_CANCEL) && super.dispatchTouchEvent(event)
     }.apply { orientation = LinearLayout.VERTICAL }
     private val stage = object : FrameLayout(context) {
         override fun dispatchDraw(canvas: Canvas) {
@@ -307,7 +309,12 @@ class KeyboardView(
         blocksView.visibility = VISIBLE
         tableView.visibility = VISIBLE
         val target = if (open) 1f else 0f
-        if (animate) blocksSpring.animateTo(target) else snap(blocksSpring, target, ::applyBlocks, ::settleBlocks)
+        if (animate) {
+            setFadeLayer(LAYER_TYPE_HARDWARE, blocksView, tableView)
+            blocksSpring.animateTo(target)
+        } else {
+            snap(blocksSpring, target, ::applyBlocks, ::settleBlocks)
+        }
     }
 
     private fun applyBlocks(progress: Float) {
@@ -320,6 +327,7 @@ class KeyboardView(
     private fun settleBlocks() {
         blocksView.visibility = if (isBlocksOpen) VISIBLE else INVISIBLE
         tableView.visibility = if (isBlocksOpen) INVISIBLE else VISIBLE
+        setFadeLayer(LAYER_TYPE_NONE, blocksView, tableView)
     }
 
     private fun setSearchOpen(open: Boolean, animate: Boolean = true) {
@@ -341,6 +349,7 @@ class KeyboardView(
             searchView = it
         }
         isSearchOpen = open
+        if (open) tableGroup.cancelTouches()
         view.isInteractive = open
         if (open) {
             tableView.stopScroll()
@@ -356,7 +365,12 @@ class KeyboardView(
         view.visibility = VISIBLE
         tableGroup.visibility = VISIBLE
         val target = if (open) 1f else 0f
-        if (animate) searchSpring.animateTo(target) else snap(searchSpring, target, ::applySearch, ::settleSearch)
+        if (animate) {
+            setFadeLayer(LAYER_TYPE_HARDWARE, view, tableGroup)
+            searchSpring.animateTo(target)
+        } else {
+            snap(searchSpring, target, ::applySearch, ::settleSearch)
+        }
     }
 
     private fun applySearch(progress: Float) {
@@ -369,6 +383,11 @@ class KeyboardView(
     private fun settleSearch() {
         searchView?.visibility = if (isSearchOpen) VISIBLE else GONE
         tableGroup.visibility = if (isSearchOpen) GONE else VISIBLE
+        setFadeLayer(LAYER_TYPE_NONE, searchView, tableGroup)
+    }
+
+    private fun setFadeLayer(type: Int, vararg views: View?) {
+        for (view in views) if (view != null && view.layerType != type) view.setLayerType(type, null)
     }
 
     private fun snap(spring: SpringAnimator, target: Float, apply: (Float) -> Unit, settle: () -> Unit) {
