@@ -17,6 +17,7 @@ import kotlin.math.atan
 import kotlin.math.hypot
 import kotlinx.coroutines.flow.MutableStateFlow
 import vadiole.unicode.R
+import vadiole.unicode.UnicodeApp.Companion.favoriteRepository
 import vadiole.unicode.UnicodeApp.Companion.recentRepository
 import vadiole.unicode.UnicodeApp.Companion.unicodeStorage
 import vadiole.unicode.UnicodeApp.Companion.userConfig
@@ -84,7 +85,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
     private var pendingCodePoint = CodePoint(-1)
     private var pendingCharSkipAnimation = false
     private val tableController = TableController(unicodeStorage, userConfig)
-    private val searchController = SearchController(unicodeStorage, recentRepository)
+    private val searchController = SearchController(unicodeStorage, recentRepository, favoriteRepository)
     private val dockController = DockController(userConfig)
     private val tableDelegate = object : TableScreen.Delegate {
         override fun onShowDetails(codePoint: CodePoint) {

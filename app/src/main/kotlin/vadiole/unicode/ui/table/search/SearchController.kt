@@ -4,6 +4,7 @@ import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.SearchResult
 import vadiole.unicode.data.UnicodeSearch
 import vadiole.unicode.data.UnicodeStorage
+import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.RecentRepository
 import vadiole.unicode.search.SearchKind
 import vadiole.unicode.search.SearchResults
@@ -12,11 +13,18 @@ import vadiole.unicode.data.worker
 class SearchController(
     private val unicodeStorage: UnicodeStorage,
     private val recentRepository: RecentRepository,
+    private val favoriteRepository: FavoriteRepository? = null,
 ) {
+    class EmptySearch(val favorites: IntArray, val recents: Array<SearchResult>) {
+        companion object {
+            val EMPTY = EmptySearch(IntArray(0), emptyArray())
+        }
+    }
+
     private val search = unicodeStorage.search
     private val session = search.session()
     private var results = SearchResults.EMPTY
-    var recentResult: Array<SearchResult> = emptyArray()
+    var emptySearch = EmptySearch.EMPTY
         private set
     val queryTokens: Array<String>
         get() = results.tokens
@@ -27,13 +35,23 @@ class SearchController(
 
     suspend fun loadRecents() {
         val codePoints = recentRepository.getRecents()
-        recentResult = worker {
+        val favorites = favoriteRepository?.codePoints() ?: EmptySearch.EMPTY.favorites
+        val sortedFavorites = favoriteRepository?.sortedCodePoints() ?: EmptySearch.EMPTY.favorites
+        emptySearch = worker {
             val data = unicodeStorage.data()
+            val shownFavorites = IntArray(favorites.size)
+            var shownCount = 0
+            for (codePoint in favorites) {
+                if (search.isShown(codePoint)) shownFavorites[shownCount++] = codePoint
+            }
             val found = ArrayList<SearchResult>(codePoints.size)
             for (codePoint in codePoints) {
-                if (search.isShown(codePoint.value)) found.add(SearchResult(codePoint, data.name(codePoint.value).orEmpty()))
+                val value = codePoint.value
+                if (sortedFavorites.binarySearch(value) < 0 && search.isShown(value)) {
+                    found.add(SearchResult(codePoint, data.name(value).orEmpty()))
+                }
             }
-            found.toTypedArray()
+            EmptySearch(shownFavorites.copyOf(shownCount), found.toTypedArray())
         }
     }
 
@@ -63,7 +81,7 @@ class SearchController(
 
     fun reset() {
         cancel()
-        recentResult = emptyArray()
+        emptySearch = EmptySearch.EMPTY
         results = SearchResults.EMPTY
         matches = arrayOfNulls(0)
     }

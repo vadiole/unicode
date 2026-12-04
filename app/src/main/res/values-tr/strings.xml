@@ -94,4 +94,9 @@
     <string name="keyboard_action_previous">Geri</string>
     <string name="keyboard_action_done">Bitti</string>
     <string name="keyboard_suggested">Önerilenler</string>
+    <string name="favorites_title">Favoriler</string>
+    <string name="favorite">Favori</string>
+    <string name="favorites_first_added">Favoriler aramada ve Unicode klavyesinde en başta görünür.</string>
+    <string name="favorites_first_added_search">Favoriler aramada en başta görünür.</string>
+    <string name="favorites_full_hint">Favoriler dolu. Yenisini eklemek için birini kaldırın.</string>
 </resources>

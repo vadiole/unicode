@@ -5,7 +5,8 @@
 
 ## General
 
-- Application-scoped singletons `unicodeStorage`, `userConfig`, `recentRepository` provided via the `UnicodeApp` companion object.
+- Application-scoped singletons `unicodeStorage`, `userConfig`, `recentRepository`, `favoriteRepository` provided via the `UnicodeApp` companion object.
+- `favoriteRepository` is main-thread only and notifies listeners synchronously; a view adds its listener in `onAttachedToWindow` and removes it in `onDetachedFromWindow`, never as other state changes, so the singleton never holds a dead Activity.
 - Data comes from one flat file, `assets/u18.bin`, written by `vadiole/generator` (`build.sh`) and read into memory once per process by `UnicodeStorage` (`data/UnicodeData.kt`); CJK meanings are read on demand.
 - Search is an in-memory word index (`search/`, plain Kotlin) built on the device, cached in `filesDir/cache/search` and queried on its own thread by `unicodeStorage.search`; see `docs/search.md`.
 - Startup: `TableController.preload` reads the table snapshot (`filesDir/cache/table`: shown chars, abbreviations, blocks, scroll scale) from `UnicodeApp`, so the first frame binds rows without decoding `u18.bin`; without a snapshot the table shows `DotsLoader` until a preview of rows around the saved position is ready; `UnicodeActivity` starts search after the first frame.

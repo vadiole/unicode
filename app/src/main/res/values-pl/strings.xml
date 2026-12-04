@@ -94,4 +94,9 @@
     <string name="keyboard_action_previous">Wstecz</string>
     <string name="keyboard_action_done">Gotowe</string>
     <string name="keyboard_suggested">Sugerowane</string>
+    <string name="favorites_title">Ulubione</string>
+    <string name="favorite">Ulubione</string>
+    <string name="favorites_first_added">Ulubione są wyświetlane jako pierwsze w wyszukiwaniu i na klawiaturze Unicode.</string>
+    <string name="favorites_first_added_search">Ulubione są wyświetlane jako pierwsze w wyszukiwaniu.</string>
+    <string name="favorites_full_hint">Lista ulubionych jest pełna. Usuń jeden znak, aby dodać kolejny.</string>
 </resources>

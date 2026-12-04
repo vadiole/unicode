@@ -94,4 +94,9 @@
     <string name="keyboard_action_previous">Nazaj</string>
     <string name="keyboard_action_done">Končano</string>
     <string name="keyboard_suggested">Predlagano</string>
+    <string name="favorites_title">Priljubljene</string>
+    <string name="favorite">Priljubljeno</string>
+    <string name="favorites_first_added">Priljubljeni znaki so prikazani prvi pri iskanju in na tipkovnici Unicode.</string>
+    <string name="favorites_first_added_search">Priljubljeni znaki so prikazani prvi pri iskanju.</string>
+    <string name="favorites_full_hint">Priljubljene so polne. Odstranite enega, da dodate drugega.</string>
 </resources>

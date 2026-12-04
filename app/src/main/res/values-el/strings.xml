@@ -94,4 +94,9 @@
     <string name="keyboard_action_previous">Προηγούμενο</string>
     <string name="keyboard_action_done">Τέλος</string>
     <string name="keyboard_suggested">Προτεινόμενα</string>
+    <string name="favorites_title">Αγαπημένα</string>
+    <string name="favorite">Αγαπημένο</string>
+    <string name="favorites_first_added">Τα αγαπημένα εμφανίζονται πρώτα στην αναζήτηση και στο πληκτρολόγιο Unicode.</string>
+    <string name="favorites_first_added_search">Τα αγαπημένα εμφανίζονται πρώτα στην αναζήτηση.</string>
+    <string name="favorites_full_hint">Τα αγαπημένα είναι πλήρη. Αφαιρέστε ένα για να προσθέσετε άλλο.</string>
 </resources>

@@ -94,4 +94,9 @@
     <string name="keyboard_action_previous">Vorige</string>
     <string name="keyboard_action_done">Klaar</string>
     <string name="keyboard_suggested">Suggesties</string>
+    <string name="favorites_title">Favorieten</string>
+    <string name="favorite">Favoriet</string>
+    <string name="favorites_first_added">Favorieten staan bovenaan in zoeken en op het Unicode-toetsenbord.</string>
+    <string name="favorites_first_added_search">Favorieten staan bovenaan in zoeken.</string>
+    <string name="favorites_full_hint">Favorieten zijn vol. Verwijder er een om een nieuwe toe te voegen.</string>
 </resources>

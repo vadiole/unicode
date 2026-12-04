@@ -94,4 +94,9 @@
     <string name="keyboard_action_previous">Forrige</string>
     <string name="keyboard_action_done">Udført</string>
     <string name="keyboard_suggested">Forslag</string>
+    <string name="favorites_title">Favoritter</string>
+    <string name="favorite">Favorit</string>
+    <string name="favorites_first_added">Favoritter vises først i søgning og på Unicode-tastaturet.</string>
+    <string name="favorites_first_added_search">Favoritter vises først i søgning.</string>
+    <string name="favorites_full_hint">Der er ikke plads til flere favoritter. Fjern en for at tilføje en ny.</string>
 </resources>

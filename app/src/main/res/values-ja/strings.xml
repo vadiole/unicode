@@ -94,4 +94,9 @@
     <string name="keyboard_action_previous">前へ</string>
     <string name="keyboard_action_done">完了</string>
     <string name="keyboard_suggested">おすすめ</string>
+    <string name="favorites_title">お気に入り</string>
+    <string name="favorite">お気に入り</string>
+    <string name="favorites_first_added">お気に入りは検索と Unicode キーボードの先頭に表示されます。</string>
+    <string name="favorites_first_added_search">お気に入りは検索の先頭に表示されます。</string>
+    <string name="favorites_full_hint">お気に入りがいっぱいです。追加するには、いずれかを削除してください。</string>
 </resources>

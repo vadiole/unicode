@@ -72,7 +72,7 @@ class KeyboardSearchView(
         if (from < 0 || isShowingRecents) adapter.notifyDataSetChanged() else if (added > 0) adapter.notifyItemRangeInserted(from, added)
     }
     private val showsFallback: Boolean
-        get() = !isShowingRecents && searchController.resultCount == 0 && searchController.recentResult.isNotEmpty()
+        get() = !isShowingRecents && searchController.resultCount == 0 && searchController.emptySearch.recents.isNotEmpty()
 
     private val cellDelegate = object : SearchResultCell.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
@@ -85,7 +85,7 @@ class KeyboardSearchView(
 
     private val adapter = object : CollectionView.Adapter() {
         override fun getItemCount(): Int =
-            if (isShowingRecents || showsFallback) searchController.recentResult.size else searchController.resultCount
+            if (isShowingRecents || showsFallback) searchController.emptySearch.recents.size else searchController.resultCount
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
             val cell = SearchResultCell(context, cellDelegate, singleLine = true)
@@ -96,7 +96,7 @@ class KeyboardSearchView(
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
             val view = holder.itemView as SearchResultCell
             if (isShowingRecents || showsFallback) {
-                view.bind(searchController.recentResult[position], labels(), null)
+                view.bind(searchController.emptySearch.recents[position], labels(), null)
             } else {
                 val result = searchController.result(position)
                 view.bind(result, labels(), searchController.queryTokens)
@@ -388,7 +388,7 @@ class KeyboardSearchView(
         adapter.notifyDataSetChanged()
         val count = adapter.itemCount
         val first = when {
-            isShowingRecents -> searchController.recentResult.firstOrNull()?.codePoint
+            isShowingRecents -> searchController.emptySearch.recents.firstOrNull()?.codePoint
             searchController.resultCount > 0 -> searchController.result(0).codePoint
             else -> null
         }

@@ -94,4 +94,9 @@
     <string name="keyboard_action_previous">Назад</string>
     <string name="keyboard_action_done">Готово</string>
     <string name="keyboard_suggested">Рекомендовані</string>
+    <string name="favorites_title">Вибране</string>
+    <string name="favorite">Вибране</string>
+    <string name="favorites_first_added">Вибране показується першим у пошуку та на клавіатурі Unicode.</string>
+    <string name="favorites_first_added_search">Вибране показується першим у пошуку.</string>
+    <string name="favorites_full_hint">У вибраному немає місця. Видаліть один символ, щоб додати інший.</string>
 </resources>

@@ -94,4 +94,9 @@
     <string name="keyboard_action_previous">Précédent</string>
     <string name="keyboard_action_done">Terminé</string>
     <string name="keyboard_suggested">Suggestions</string>
+    <string name="favorites_title">Favoris</string>
+    <string name="favorite">Favori</string>
+    <string name="favorites_first_added">Les favoris apparaissent en premier dans la recherche et sur le clavier Unicode.</string>
+    <string name="favorites_first_added_search">Les favoris apparaissent en premier dans la recherche.</string>
+    <string name="favorites_full_hint">La liste des favoris est pleine. Retirez-en un pour en ajouter un autre.</string>
 </resources>

@@ -94,4 +94,9 @@
     <string name="keyboard_action_previous">Föregående</string>
     <string name="keyboard_action_done">Klar</string>
     <string name="keyboard_suggested">Förslag</string>
+    <string name="favorites_title">Favoriter</string>
+    <string name="favorite">Favorit</string>
+    <string name="favorites_first_added">Favoriter visas först i sökningen och på Unicode-tangentbordet.</string>
+    <string name="favorites_first_added_search">Favoriter visas först i sökningen.</string>
+    <string name="favorites_full_hint">Favoriterna är fulla. Ta bort en för att lägga till en ny.</string>
 </resources>

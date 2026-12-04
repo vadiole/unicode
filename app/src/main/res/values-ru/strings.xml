@@ -94,4 +94,9 @@
     <string name="keyboard_action_previous">Назад</string>
     <string name="keyboard_action_done">Готово</string>
     <string name="keyboard_suggested">Рекомендуемые</string>
+    <string name="favorites_title">Избранное</string>
+    <string name="favorite">Избранное</string>
+    <string name="favorites_first_added">Избранное показывается первым в поиске и на клавиатуре Unicode.</string>
+    <string name="favorites_first_added_search">Избранное показывается первым в поиске.</string>
+    <string name="favorites_full_hint">В избранном нет места. Удалите один символ, чтобы добавить другой.</string>
 </resources>

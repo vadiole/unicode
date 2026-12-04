@@ -18,6 +18,8 @@ adb shell am start -S -n $A --es debug.preset legacy --ez debug.searchAtTop true
 
 To check the table loader, launch with `--ez debug.loader true`: it stays on screen instead of the table.
 
+To seed favorites, launch with `--es debug.favorites "8212,8594,128105+8205+128187"` (decimal code points, `+` inside a sequence); `""` clears them. It replaces the stored list and updates every open screen and the keyboard.
+
 ## Emoji overlay
 
 With the developer option "Show layout bounds" on (Android 11+), the app shows an emoji readout over the table: scroll speed in rows/s, whether rows may sharpen, and how many visible emoji rows are low-res, sharp, scaled or waiting for the background thread. Cells drawn from the low-res strip are tinted red, cells drawn from a strip of another size (during a size-slider drag) blue. Turn the option off when measuring frames: the readout redraws the table on every scroll.

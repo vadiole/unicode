@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import java.io.File
 import vadiole.unicode.data.UnicodeStorage
+import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.RecentRepository
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.table.TableController
@@ -29,7 +30,11 @@ class UnicodeApp : Application() {
             unicodeStorageInternal = UnicodeStorage(this)
             TableController.preload(unicodeStorage, userConfig.showUnsupportedChars)
             recentRepositoryInternal = RecentRepository(this, userConfig)
-            Handler(Looper.getMainLooper()).postDelayed({ recentRepository.load() }, 1000)
+            favoriteRepositoryInternal = FavoriteRepository(this)
+            Handler(Looper.getMainLooper()).postDelayed({
+                recentRepository.load()
+                favoriteRepository.load()
+            }, 1000)
         }
         isStarting = false
     }
@@ -88,5 +93,9 @@ class UnicodeApp : Application() {
         private var recentRepositoryInternal: RecentRepository? = null
         val recentRepository: RecentRepository
             get() = requireNotNull(recentRepositoryInternal)
+
+        private var favoriteRepositoryInternal: FavoriteRepository? = null
+        val favoriteRepository: FavoriteRepository
+            get() = requireNotNull(favoriteRepositoryInternal)
     }
 }

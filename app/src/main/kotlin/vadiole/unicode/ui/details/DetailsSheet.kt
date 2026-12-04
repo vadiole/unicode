@@ -21,17 +21,22 @@ import android.widget.Toast.LENGTH_SHORT
 import androidx.core.view.ViewCompat
 import androidx.core.view.updatePadding
 import kotlin.math.atan2
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import vadiole.unicode.R
+import vadiole.unicode.UnicodeApp.Companion.favoriteRepository
 import vadiole.unicode.UnicodeApp.Companion.unicodeStorage
 import vadiole.unicode.UnicodeApp.Companion.userConfig
 import vadiole.unicode.data.CharObj
 import vadiole.unicode.data.CodePoint
+import vadiole.unicode.data.config.FavoriteList
+import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.ui.common.ActionCell
 import vadiole.unicode.ui.common.CharInfoView
 import vadiole.unicode.ui.common.CharTextView
+import vadiole.unicode.ui.common.IconButton
 import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SpacerDrawable
 import vadiole.unicode.ui.common.SquircleDrawable
@@ -54,6 +59,7 @@ import vadiole.unicode.ui.common.toClipboard
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.common.onClick
 import vadiole.unicode.ui.common.onLongClick
+import vadiole.unicode.ui.settings.KeyboardStatus
 
 class DetailsSheet(
     context: Context,
@@ -66,6 +72,9 @@ class DetailsSheet(
 
     private val mergedActions = userConfig.mergedDetailsActions
     private var charObj: CharObj? = null
+    private var boundCodePoint = -1
+    private var toast: Toast? = null
+    private val favoritesListener = FavoriteRepository.Listener { syncStar(animate = true) }
     private val screenPadding = 20.dp(context)
     private val verticalPadding = 10.dp(context)
     private val titleHeight = 21.dp(context)
@@ -73,6 +82,7 @@ class DetailsSheet(
     private val charViewHeight = 200.dp(context)
     private val actionGroupGap = 16.dp(context)
     private val bottomBuffer = 36.dp(context)
+    private val starOverhang = 4.5f.dp(context).roundToInt()
     private val hairlinePx = hairline(context)
     private var sideInset = 0
     private var navigationInset = 0
@@ -119,17 +129,37 @@ class DetailsSheet(
         isSingleLine = true
     }
 
+    private val star = IconButton(
+        context,
+        icon = context.getDrawable(R.drawable.ic_star)!!,
+        altIcon = context.getDrawable(R.drawable.ic_star_filled)!!,
+        size = 48.dp(context),
+        floating = false,
+    ).apply {
+        layoutParams = linearParams(
+            wrapContent, wrapContent, gravity = Gravity.CENTER_VERTICAL, marginTop = -starOverhang, marginBottom = -starOverhang,
+        )
+        checkable = true
+        contentDescription = context.getString(R.string.favorite)
+        setOnClickListener { toggleFavorite() }
+    }
+
     private val topBlock = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
+        orientation = LinearLayout.HORIZONTAL
         layoutParams = linearParams(matchParent, wrapContent)
-        setPadding(screenPadding, screenPadding, screenPadding, 0)
+        setPadding(screenPadding, screenPadding, 8.dp(context), starOverhang)
         clipToPadding = false
-        addView(title)
-        addView(subtitle)
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = linearParams(0, wrapContent, gravity = Gravity.CENTER_VERTICAL, weight = 1f)
+            addView(title)
+            addView(subtitle)
+        })
+        addView(star)
     }
 
     private val divider1 = View(context).apply {
-        layoutParams = linearParams(matchParent, hairlinePx, marginTop = screenPadding)
+        layoutParams = linearParams(matchParent, hairlinePx, marginTop = screenPadding - starOverhang)
         setBackgroundColor(context.getColor(R.color.windowDivider))
     }
 
@@ -504,8 +534,49 @@ class DetailsSheet(
         context.getString(R.string.details_info_css),
         context.getString(R.string.details_info_version),
     )
-    fun bind(codePoint: CodePoint, abbreviations: Map<CodePoint, String>) = launch {
-        val obj: CharObj = unicodeStorage.getCharObj(codePoint) ?: return@launch
+    private fun syncStar(animate: Boolean) {
+        val checked = boundCodePoint >= 0 && favoriteRepository.contains(boundCodePoint)
+        if (star.isChecked == checked && animate) return
+        star.isChecked = checked
+        val progress = if (checked) 1f else 0f
+        if (animate) star.animateIconProgress(progress) else star.snapIconProgress(progress)
+    }
+
+    private fun toggleFavorite() {
+        val codePoint = boundCodePoint
+        if (codePoint < 0) return
+        if (favoriteRepository.contains(codePoint)) {
+            favoriteRepository.remove(CodePoint(codePoint))
+            syncStar(animate = true)
+            return
+        }
+        if (favoriteRepository.add(CodePoint(codePoint)) == FavoriteList.FULL) {
+            star.shake()
+            showToast(context.getString(R.string.favorites_full_hint))
+            return
+        }
+        syncStar(animate = true)
+        star.pop()
+        if (!favoriteRepository.taught) {
+            val hint = if (KeyboardStatus.isEnabled(context)) R.string.favorites_first_added else R.string.favorites_first_added_search
+            showToast(context.getString(hint))
+            favoriteRepository.taught = true
+        }
+    }
+
+    private fun showToast(text: String) {
+        toast?.cancel()
+        toast = Toast.makeText(context, text, Toast.LENGTH_LONG).also { it.show() }
+    }
+
+    fun bind(codePoint: CodePoint, abbreviations: Map<CodePoint, String>) {
+        boundCodePoint = codePoint.value
+        syncStar(animate = false)
+        launch { bindInfo(codePoint, abbreviations) }
+    }
+
+    private suspend fun bindInfo(codePoint: CodePoint, abbreviations: Map<CodePoint, String>) {
+        val obj: CharObj = unicodeStorage.getCharObj(codePoint) ?: return
         title.text = obj.name
         subtitle.text = if (obj.subhead == null) obj.blockName else obj.blockName + SEPARATOR + obj.subhead
         charView.text = obj.char
@@ -517,7 +588,14 @@ class DetailsSheet(
         charObj = obj
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        favoriteRepository.addListener(favoritesListener)
+        syncStar(animate = false)
+    }
+
     override fun onDetachedFromWindow() {
+        favoriteRepository.removeListener(favoritesListener)
         super.onDetachedFromWindow()
         snapBackAnim?.cancel()
         zoomMatrix.reset()

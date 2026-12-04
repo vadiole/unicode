@@ -22,7 +22,6 @@ class SearchHeaderCell(context: Context) : TextView(context) {
         typeface = fontRegular
         textSize = TEXT_SECONDARY
         setTextColor(context.getColor(R.color.windowTextSecondary))
-        text = context.getString(R.string.search_recents)
         ViewCompat.setAccessibilityHeading(this, true)
     }
 }
