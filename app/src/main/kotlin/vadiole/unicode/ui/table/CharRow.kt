@@ -198,6 +198,13 @@ class CharRow(
         invalidate()
     }
 
+    fun colorCandidates(): Int {
+        if (!hasEmojiChars) return 0
+        var count = 0
+        for (index in 0 until size) if (!isAbbreviation[index] && EmojiGlyphs.mayBeColored(chars[index])) count++
+        return count
+    }
+
     fun isBorrowStale(source: CharRow) = source.hasEmojiSprites && source.sprites !== sprites && hasSameChars(source)
 
     private fun hasSameChars(other: CharRow): Boolean {

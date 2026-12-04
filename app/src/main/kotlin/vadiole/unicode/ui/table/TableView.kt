@@ -28,7 +28,7 @@ class TableView(
     private var isReadoutPressed = false
     private val tableLayoutManager = object : LinearLayoutManager(context) {
         override fun calculateExtraLayoutSpace(state: State, extraLayoutSpace: IntArray) {
-            val rowHeight = getChildAt(0)?.height ?: 0
+            val rowHeight = if (spanCount > 0) rowWidth / spanCount else 0
             extraLayoutSpace[0] = rowHeight
             extraLayoutSpace[1] = rowHeight
         }

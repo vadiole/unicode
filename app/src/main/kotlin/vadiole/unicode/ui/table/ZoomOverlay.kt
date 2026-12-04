@@ -46,6 +46,7 @@ class ZoomOverlay(
     private var isIdleQueued = false
     private var alternate = false
     private var flip = false
+    private var boundColors = 0
     private var rangeFirst = 0
     private var rangeLast = -1
     private var windowCount = 0
@@ -54,7 +55,7 @@ class ZoomOverlay(
     private val windowLast = IntArray(WINDOWS)
     private val windowCenter = IntArray(WINDOWS)
     private val prepareRunnable = Runnable { prepare() }
-    var readout: TableZoom? = null
+    var zoom: TableZoom? = null
     private val readoutBox = DebugReadout(context)
     private val crosshairPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFFFF2D55.toInt()
@@ -167,9 +168,8 @@ class ZoomOverlay(
 
     private fun identityTop(index: Int) = (targetY - anchorV * rowHeight(index)).toDouble()
 
-    private fun assign(slot: ZoomGridLayer, index: Int) {
+    private fun assign(slot: ZoomGridLayer, index: Int, originRow: Int = anchorIndex / ladder.steps[index]) {
         val count = ladder.steps[index]
-        val originRow = anchorIndex / count
         val rowHeight = rowHeight(index)
         slot.assign(count, index, originRow, originTopFor(count, originRow), rowLeft, rowWidth, rowHeight, rowCount(index), bandHeight)
         slot.pivotX = rowLeft.toFloat()
@@ -229,19 +229,35 @@ class ZoomOverlay(
         for (position in rangeFirst..rangeLast) if (!slot.isBound(position)) bindRow(slot, position)
     }
 
-    fun ready(index: Int, row: Int, top: Double, pitch: Double, force: Boolean): Boolean {
+    fun ready(index: Int, row: Int, top: Double, pitch: Double, force: Boolean, backstop: Boolean): Boolean {
         if (slotAt(index) == null) ensureNeighbours(index)
         val slot = slotAt(index) ?: return true
-        visibleRange(slot, row, top, pitch, WINDOW_MARGIN)
-        if (!force) {
+        reanchor(slot, row, top, pitch)
+        visibleRange(slot, row, top, pitch, if (!force && backstop) 0 else WINDOW_MARGIN)
+        if (!force && !backstop) {
             var missing = 0
             for (position in rangeFirst..rangeLast) {
                 if (slot.isBound(position)) continue
-                if (++missing > GATE_ROWS) return false
+                missing += slot.count
+                if (missing > GATE_GLYPHS) return false
             }
         }
         for (position in rangeFirst..rangeLast) if (!slot.isBound(position)) bindRow(slot, position)
         return true
+    }
+
+    private fun reanchor(slot: ZoomGridLayer, row: Int, top: Double, pitch: Double) {
+        if (slot.originRow == row) return
+        val rowHeight = slot.rowHeight.toDouble()
+        if (covers(slot, row, top, pitch) && covers(slot, row, anchoredTop(row, slot.rowCount, rowHeight), rowHeight)) return
+        assign(slot, slot.index, row)
+    }
+
+    private fun covers(slot: ZoomGridLayer, row: Int, top: Double, pitch: Double): Boolean {
+        val scale = pitch / slot.rowHeight
+        val bandTop = top - slot.rowTopLocal(row) * scale
+        val coversTop = slot.firstRow == 0 || bandTop <= COVER_EPSILON
+        return coversTop && (slot.lastRow == slot.rowCount - 1 || bandTop + bandHeight * scale >= viewportHeight - COVER_EPSILON)
     }
 
     fun ensureNeighbours(index: Int) {
@@ -279,7 +295,10 @@ class ZoomOverlay(
         for (slot in slots) {
             when (slot.index) {
                 visible -> place(slot, q, columns, txV, rowV, pitch, top)
-                partner -> if (partner >= 0) place(slot, q, columns, txP, rowP, pitch, top)
+                partner -> if (partner >= 0) {
+                    reanchor(slot, rowP, top, pitch)
+                    place(slot, q, columns, txP, rowP, pitch, top)
+                }
             }
         }
         windowCount = 0
@@ -391,13 +410,21 @@ class ZoomOverlay(
     private fun prepare() {
         isPrepareQueued = false
         val deadline = System.nanoTime() + PREPARE_BUDGET_NANOS
+        val densest = maxOf(lastVisible, lastPartner)
+        val glyphCap = PREPARE_GLYPHS * if (densest >= 0) maxOf(1, ladder.steps[densest] / ladder.defaultColumns) else 1
         var glyphs = 0
+        var colors = 0
         while (true) {
             val bound = bindNextRow()
-            if (bound < 0) return
+            if (bound < 0) {
+                zoom?.onPrepared()
+                return
+            }
             glyphs += bound
-            if (glyphs >= PREPARE_GLYPHS || System.nanoTime() >= deadline) break
+            colors += boundColors
+            if (glyphs >= glyphCap || colors >= PREPARE_COLORS || System.nanoTime() >= deadline) break
         }
+        zoom?.onPrepared()
         queuePrepare()
     }
 
@@ -444,6 +471,7 @@ class ZoomOverlay(
         val size = controller.fillChars(position, count, row.chars)
         val borrowFrom = if (count == list.spanCount) list.rowAt(position) else null
         row.bind(size, controller, borrowFrom = borrowFrom, deferSprites = true)
+        boundColors = row.colorCandidates()
         row.offsetTopAndBottom(slot.rowTopLocal(position) - row.top)
         slot.markBound(position)
         if (slot.visibility != VISIBLE) applySlot(slot)
@@ -490,7 +518,7 @@ class ZoomOverlay(
     }
 
     private fun drawReadout(canvas: Canvas) {
-        val zoom = readout ?: return
+        val zoom = zoom ?: return
         if (!isRendering) return
         val pivot = rowLeft + zoom.debugPivotX
         canvas.drawLine(pivot, 0f, pivot, height.toFloat(), crosshairPaint)
@@ -530,7 +558,7 @@ class ZoomOverlay(
         const val SLOTS = 3
         const val WINDOWS = 6
         const val WINDOW_MARGIN = 1
-        const val GATE_ROWS = 8
+        const val GATE_GLYPHS = 256
         const val S_MIN = 0.76f
         const val BAND_RATIO = 1.4f
         const val MAX_BAND = 4096
@@ -538,7 +566,9 @@ class ZoomOverlay(
         const val ROWS_PER_IDLE = 8
         const val PREPARE_BUDGET_NANOS = 3_000_000L
         const val PREPARE_GLYPHS = 384
+        const val PREPARE_COLORS = 96
         const val READOUT_LINES = 3
         const val ROW_EPSILON = 1e-3
+        const val COVER_EPSILON = 1.0
     }
 }

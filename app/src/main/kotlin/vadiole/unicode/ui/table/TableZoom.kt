@@ -45,6 +45,7 @@ class TableZoom(
     private var targetY = 0f
     private var offset = 0f
     private var fingerX = 0f
+    private var aimX = 0f
     private var q = 0f
     private var lastQ = 0f
     private var qRaw = 0f
@@ -112,7 +113,7 @@ class TableZoom(
     private var lastVelocity = 0f
 
     init {
-        overlay.readout = this
+        overlay.zoom = this
     }
 
     val isActive: Boolean
@@ -272,6 +273,7 @@ class TableZoom(
         targetY = anchoredY()
         offset = targetY - focalY
         fingerX = focalX - list.paddingLeft
+        aimX = fingerX
         span0 = span
         qStartRaw = ladder.logSteps[current]
         qRaw = qStartRaw
@@ -339,6 +341,7 @@ class TableZoom(
                 q = band(qRaw)
                 targetY = focalY + offset
                 fingerX = focalX - list.paddingLeft
+                aimX = fingerX
                 lastEventTime = ev.eventTime
                 pushSample(ev.eventTime, qRaw)
                 render()
@@ -470,6 +473,10 @@ class TableZoom(
         if (fromFingers) haptic()
     }
 
+    fun onPrepared() {
+        if (state == PINCHING && latchTarget() != visible) render()
+    }
+
     override fun onIdle() {
         if (state == SETTLING && springDone) commit()
     }
@@ -549,6 +556,7 @@ class TableZoom(
                 stepInstantly(next, x, y)
             } else {
                 fromFingers = false
+                aimX = x - list.paddingLeft
                 animateTo(next)
             }
             return
@@ -582,6 +590,7 @@ class TableZoom(
         cancelTouches()
         offset = 0f
         fingerX = x - list.paddingLeft
+        aimX = fingerX
         begin(current, next)
         fromFingers = false
         overlay.bindAhead(next, current)
@@ -606,7 +615,7 @@ class TableZoom(
         if (q < steps[0] || q > steps[ladder.lastIndex]) {
             if (!inBand) {
                 inBand = true
-                bandFx = fingerX.coerceIn(0f, overlay.rowWidth.toFloat())
+                bandFx = aimX.coerceIn(0f, overlay.rowWidth.toFloat())
             }
             return
         }
@@ -621,7 +630,7 @@ class TableZoom(
     private fun latch(s: Int) {
         val width = overlay.rowWidth.toFloat()
         val delta = ladder.steps[s + 1] - ladder.steps[s]
-        val fx = fingerX.coerceIn(0f, width)
+        val fx = aimX.coerceIn(0f, width)
         latchedSegment = s
         pivotJ = (fx * delta / width).roundToInt().coerceIn(0, delta)
         pivotX = pivotJ * width / delta
@@ -651,10 +660,13 @@ class TableZoom(
         } else {
             q <= ladder.thresholds[visible - 1] - 2f * SWAP_HYSTERESIS
         }
-        if (!overlay.ready(index, row, top, pitch, force || backstop || index != partner)) return
-        val absorbed = (top - topUnclamped).toFloat()
-        offset += absorbed
-        targetY += absorbed
+        if (!overlay.ready(index, row, top, pitch, force || index != partner, backstop)) return
+        val landed = overlay.clampTop(topUnclamped, row, overlay.rowCount(index), pitch)
+        if (abs(landed - top) > CLAMP_EPSILON) {
+            val absorbed = (top - topUnclamped).toFloat()
+            offset += absorbed
+            targetY += absorbed
+        }
         previousRow = rowV
         rowV = row
         visible = index
@@ -783,6 +795,7 @@ class TableZoom(
     }
 
     fun finishNow(forceReveal: Boolean = false) {
+        fromFingers = false
         when (state) {
             ARMED -> disarm()
             PINCHING -> {
@@ -871,7 +884,8 @@ class TableZoom(
         private val STEP_REF = ln(1.25f)
         private const val SETTLE_MIN_CHANGE = 0.0004f
         private const val SWAP_HYSTERESIS = 0.025f
-        private const val FLICK_VELOCITY = 0.8f
+        private const val CLAMP_EPSILON = 1e-3
+        private const val FLICK_VELOCITY = 1.6f
         private const val SAMPLES = 16
         private const val VELOCITY_WINDOW_MS = 80L
         private const val VELOCITY_STALE_MS = 50L
