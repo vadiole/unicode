@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.Build
+import android.os.Bundle
 import android.os.SystemClock
 import android.util.TypedValue
 import android.view.Gravity
@@ -21,7 +22,10 @@ import android.widget.LinearLayout
 import androidx.recyclerview.widget.RecyclerView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener
 import androidx.core.view.ViewCompat.setWindowInsetsAnimationCallback
 import androidx.core.view.WindowInsetsAnimationCompat
@@ -110,11 +114,29 @@ class TableScreen(
             if (isDockEnabled) delegate.onShowDetails(codePoint) else copyText(codePoint.char)
         }
     }
+    private val rowAccessibility = object : AccessibilityDelegateCompat() {
+        override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+            super.onInitializeAccessibilityNodeInfo(host, info)
+            if (zoom.canStepIn) info.addAction(AccessibilityActionCompat(R.id.action_table_zoom_in, context.getString(R.string.table_zoom_in)))
+            if (zoom.canStepOut) info.addAction(AccessibilityActionCompat(R.id.action_table_zoom_out, context.getString(R.string.table_zoom_out)))
+        }
+
+        override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
+            val direction = when (action) {
+                R.id.action_table_zoom_in -> -1
+                R.id.action_table_zoom_out -> 1
+                else -> return super.performAccessibilityAction(host, action, args)
+            }
+            zoom.stepAtCenter(direction, announce = true)
+            return true
+        }
+    }
     private val tableAdapter = object : TableAdapter() {
         override fun getItemCount(): Int = (tableController.totalChars + spanCount - 1) / spanCount
         override fun getBlock(position: Int) = tableController.getBlock(position)
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
             val charCell = CharRow(context, ladder.maxColumns, ladder.defaultColumns, charCellDelegate)
+            ViewCompat.setAccessibilityDelegate(charCell, rowAccessibility)
             return CollectionView.Cell(charCell)
         }
 

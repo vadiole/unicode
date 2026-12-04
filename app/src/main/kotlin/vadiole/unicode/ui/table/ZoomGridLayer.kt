@@ -31,13 +31,16 @@ class ZoomGridLayer(context: Context) : ViewGroup(context) {
     val rowsCreated: Int
         get() = childCount
 
+    init {
+        clipChildren = false
+    }
+
     fun addRow(row: CharRow) {
-        row.visibility = INVISIBLE
         addViewInLayout(row, -1, generateDefaultLayoutParams(), true)
         if (boundRow.size < childCount) boundRow = boundRow.copyOf(childCount + 8).also { it.fill(-1, boundRow.size, it.size) }
     }
 
-    fun assign(count: Int, index: Int, originRow: Int, originTop: Int, rowHeight: Int, rowCount: Int, bandHeight: Int) {
+    fun assign(count: Int, index: Int, originRow: Int, originTop: Int, rowLeft: Int, rowWidth: Int, rowHeight: Int, rowCount: Int, bandHeight: Int) {
         val sameRows = count == this.count && rowHeight == this.rowHeight
         this.count = count
         this.index = index
@@ -54,17 +57,27 @@ class ZoomGridLayer(context: Context) : ViewGroup(context) {
         val rows = childCount
         for (child in 0 until rows) {
             val row = boundRow[child]
-            if (row < 0) continue
             val view = getChildAt(child) as CharRow
-            if (sameRows && row in firstRow..lastRow) {
-                val top = rowTopLocal(row)
-                view.layout(view.left, top, view.right, top + rowHeight)
-                boundCount++
-            } else {
-                boundRow[child] = -1
-                view.visibility = INVISIBLE
+            if (row >= 0) {
+                if (sameRows && row in firstRow..lastRow) {
+                    view.offsetTopAndBottom(rowTopLocal(row) - view.top)
+                    boundCount++
+                } else {
+                    unbind(child, view)
+                }
+            }
+            if (view.left != rowLeft || view.width != rowWidth || view.height != rowHeight || view.columns != count) {
+                view.setColumns(count)
+                view.measure(exactly(rowWidth), exactly(rowHeight))
+                view.layout(rowLeft, view.top, rowLeft + rowWidth, view.top + rowHeight)
             }
         }
+    }
+
+    private fun unbind(child: Int, view: CharRow) {
+        boundRow[child] = -1
+        view.recycle()
+        view.invalidate()
     }
 
     fun rowTopLocal(row: Int) = originTop + (row - originRow) * rowHeight
@@ -99,11 +112,8 @@ class ZoomGridLayer(context: Context) : ViewGroup(context) {
         boundCount = 0
         lastRow = -1
         for (child in 0 until childCount) {
-            if (boundRow[child] < 0) continue
-            boundRow[child] = -1
             val view = getChildAt(child) as CharRow
-            view.visibility = INVISIBLE
-            view.recycle()
+            if (boundRow[child] >= 0 || view.size > 0) unbind(child, view)
         }
     }
 
@@ -114,6 +124,8 @@ class ZoomGridLayer(context: Context) : ViewGroup(context) {
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) = Unit
 
     override fun hasOverlappingRendering() = true
+
+    private fun exactly(size: Int) = MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY)
 
     companion object {
         fun queueOffset(step: Int) = if (step and 1 == 0) -(step shr 1) else (step + 1) shr 1

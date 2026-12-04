@@ -132,8 +132,12 @@ class ZoomOverlay(context: Context) : ViewGroup(context), MessageQueue.IdleHandl
     private fun assign(slot: ZoomGridLayer, index: Int) {
         val count = ladder.steps[index]
         val rowHeight = rowWidth / count
-        val originTop = (lastTargetY / S_MIN + panMargin - anchorV * rowHeight).roundToInt()
-        slot.assign(count, index, anchorIndex / count, originTop, rowHeight, (totalChars + count - 1) / count, bandHeight)
+        val originRow = anchorIndex / count
+        val rowCount = (totalChars + count - 1) / count
+        var originTop = (lastTargetY / S_MIN + panMargin - anchorV * rowHeight).roundToInt()
+        originTop = maxOf(originTop, bandHeight - (rowCount - originRow) * rowHeight)
+        originTop = minOf(originTop, originRow * rowHeight)
+        slot.assign(count, index, originRow, originTop, rowLeft, rowWidth, rowHeight, rowCount, bandHeight)
         slot.pivotX = rowLeft.toFloat()
         slot.pivotY = 0f
         if (slot.boundCount == 0 && slot.visibility != INVISIBLE) slot.visibility = INVISIBLE
@@ -210,13 +214,7 @@ class ZoomOverlay(context: Context) : ViewGroup(context), MessageQueue.IdleHandl
         lastAlphaS = 0f
         lastAlphaL = 1f
         lastTargetY = targetY
-        val origin = targetY / S_MIN + panMargin
-        val drift = bandHeight / 4f
-        for (slot in slots) {
-            if (slot.count == 0) continue
-            val anchorTop = slot.rowTopLocal(index / slot.count) + v * slot.rowHeight
-            if (abs(anchorTop - origin) > drift) assign(slot, slot.index)
-        }
+        for (slot in slots) if (slot.count != 0) assign(slot, slot.index)
         val start = slotAt(startIndex) ?: return
         for (child in 0 until start.childCount) {
             val position = start.boundRowAt(child)
@@ -290,16 +288,11 @@ class ZoomOverlay(context: Context) : ViewGroup(context), MessageQueue.IdleHandl
     private fun bindRow(slot: ZoomGridLayer, position: Int) {
         val row = slot.childFor(position)
         val count = slot.count
-        val rowHeight = slot.rowHeight
         row.characterScale = host.characterScale
         row.enlargeSmallChars = host.enlargeSmallChars
-        row.setColumns(count)
         val size = controller.fillChars(position, count, row.chars)
         row.bind(size, controller, borrowFrom = if (count == list.spanCount) list.rowAt(position) else null)
-        row.measure(exactly(rowWidth), exactly(rowHeight))
-        val top = slot.rowTopLocal(position)
-        row.layout(rowLeft, top, rowLeft + rowWidth, top + rowHeight)
-        if (row.visibility != VISIBLE) row.visibility = VISIBLE
+        row.offsetTopAndBottom(slot.rowTopLocal(position) - row.top)
         slot.markBound(position)
         if (slot.visibility != VISIBLE) applySlot(slot)
     }

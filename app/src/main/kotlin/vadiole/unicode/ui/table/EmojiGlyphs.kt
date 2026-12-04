@@ -68,14 +68,14 @@ object EmojiGlyphs {
         return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
     }
 
-    fun releaseStrip(strip: Bitmap) {
+    fun releaseStrip(strip: Bitmap, reusable: Boolean) {
         for (index in 0 until pinnedCount) {
             if (pinned[index] === strip) {
-                pinnedReleased[index] = true
+                pinnedReleased[index] = reusable
                 return
             }
         }
-        recycleStrip(strip)
+        if (reusable) recycleStrip(strip)
     }
 
     private fun recycleStrip(strip: Bitmap) {

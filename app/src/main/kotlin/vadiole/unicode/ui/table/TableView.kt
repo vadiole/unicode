@@ -219,8 +219,8 @@ class TableView(
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-        super.onLayout(changed, l, t, r, b)
         pendingRow = -1
+        super.onLayout(changed, l, t, r, b)
         if (revealPending) zoom.reveal()
         if (scrollState == SCROLL_STATE_IDLE && !isAdjustingScale) scheduleRefineEmoji(SHARPEN_DELAY)
     }
@@ -252,7 +252,7 @@ class TableView(
         if (scrollState != SCROLL_STATE_IDLE && rowsPerSecond <= FAST_ROWS_PER_SECOND) scheduleRefineEmoji(0L)
     }
 
-    fun currentBlock() = adapter.getBlock(tableLayoutManager.findFirstVisibleItemPosition() * spanCount)
+    fun currentBlock() = adapter.getBlock(firstVisibleRow * spanCount)
 
     fun getScrollProgress(): Float {
         val range = computeVerticalScrollRange()
@@ -300,10 +300,25 @@ class TableView(
     }
 
     val firstVisibleRow: Int
-        get() = if (pendingRow >= 0) pendingRow else tableLayoutManager.findFirstVisibleItemPosition()
+        get() = if (pendingRow >= 0) pendingRow - pendingRowsAbove() else tableLayoutManager.findFirstVisibleItemPosition()
 
     val firstVisibleRowOffset: Int
-        get() = if (pendingRow >= 0) pendingRowOffset else tableLayoutManager.findViewByPosition(firstVisibleRow)?.let { it.top - paddingTop } ?: 0
+        get() = if (pendingRow >= 0) {
+            pendingRowOffset - pendingRowsAbove() * pendingRowHeight()
+        } else {
+            tableLayoutManager.findViewByPosition(firstVisibleRow)?.let { it.top - paddingTop } ?: 0
+        }
+
+    private fun pendingRowHeight() = (width - paddingLeft - paddingRight) / spanCount
+
+    private fun pendingRowsAbove(): Int {
+        val rowHeight = pendingRowHeight()
+        return when {
+            rowHeight <= 0 -> 0
+            pendingRowOffset > 0 -> minOf(pendingRow, (pendingRowOffset + rowHeight - 1) / rowHeight)
+            else -> -(-pendingRowOffset / rowHeight)
+        }
+    }
 
     private companion object {
         const val SPEED_WINDOW = 100L

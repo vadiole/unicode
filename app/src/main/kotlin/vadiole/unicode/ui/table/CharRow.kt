@@ -218,7 +218,7 @@ class CharRow(
 
     private fun dropSprites() {
         val strip = sprites ?: return
-        if (!spritesBorrowed) EmojiGlyphs.releaseStrip(strip)
+        if (!spritesBorrowed) EmojiGlyphs.releaseStrip(strip, isSpritePreview)
         sprites = null
         spritesBorrowed = false
     }
