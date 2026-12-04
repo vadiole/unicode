@@ -20,13 +20,23 @@
 - `ui/common/`: UI component library, e.g. `Dimensions.kt`, `View.kt`, `Typeface.kt`, `Screen.kt`, `Squircle.kt`, `TopBar.kt` etc.
 - colors in `colors.xml`
 - no xml layouts, no compose, no ContextCompat
-- Tests are the search regression suite (`docs/search.md`) and the spring contract (`SpringTest`): JVM tests in `app/src/testDebug` run with `./gradlew testDebugUnitTest`, JUnit is the only test dependency. Do not add other tests without asking.
+- Tests are JVM tests in `app/src/testDebug`, run with `./gradlew testDebugUnitTest`, JUnit the only test dependency: the search regression suite (`docs/search.md`) with `SearchQueueTest`, the spring contract (`SpringTest`), and approved tests for pure keyboard, letter styles and favorites logic (`ui/keyboard/*Test`, `FavoriteListTest`, `CrashGuardTest`). Keep them and extend them when that logic changes; ask before adding tests anywhere else.
 - After changing search or its data run `tools/search-golden.sh verify <serial>`.
 - After completing a task or fix, build and launch the app: `./gradlew installDebug && adb shell am start -n vadiole.unicode.debug/vadiole.unicode.ui.UnicodeActivity` 
 - Lint (`./gradlew lintDebug`, also in CI) loads our shared rules from the sibling repo `../android-lint` as a composite build; change a rule there, following its `AGENTS.md`.
 - Device testing (debug config presets, per-app language, screenshots, search goldens): `docs/testing.md`.
 - Release: `./gradlew assembleRelease bundleRelease`, signed from `unicode.signing.*` in `~/.gradle/gradle.properties`; the R8 mapping is copied to `app/mapping/`.
 - Alpha (`./gradlew assembleAlpha`, `vadiole.unicode.alpha`): release with R8, debug-signed and profileable, without `src/debug`. CI sends the alpha APK to Telegram on every push outside `master`.
+
+## Keyboard
+
+- `UnicodeKeyboardService` is the input method: it builds `KeyboardView` in `onCreateInputView` with a context in the app's per-app language, rebuilds it when that language changes, and owns all `InputConnection` writes, recents and the crash fallback key.
+- `KeyboardView` is the grid: `TableView` rows of `CharRow(typing = true)` sharing `TableController` with the app, with Suggested, Favorites and Recents rows on top (`KeyboardTopRows`), `KeyboardHeader` for the block title and the hold-to-identify peek with its star, `KeyboardBlocksView` behind the title, `KeyPreview` bubbles and the bottom key row (`KeyView`).
+- Panels implement `KeyboardPanel` and replace the grid with a crossfade: `KeyboardSearchView` (own QWERTY from `KeyboardLetters`, `SearchController` shared with app search, sized by `KeyboardSearchSizing`) and `KeyboardStylesView`.
+- Letter styles: `LetterStyle` maps letters and digits to each styled alphabet, `LetterStylesController` holds the live run, shift and automatic capitals and writes through its `Output`, `StyleChipCell` draws the style chips and `KeyPopup` the hold-for-punctuation row.
+- Favorites: `FavoriteList` is the pure ordered list, `FavoriteRepository` persists it and notifies listeners, `ui/favorites/FavoritesScreen` copies, reorders and removes them.
+- Setup screen: `ui/settings/KeyboardSetupScreen` with `KeyboardStatus` and `KeyboardTryField`.
+- Taste-call variants are `Prototype` entries (`data/config/Prototype.kt`), read through `userConfig.prototype()`, which returns the first option in release; debug and alpha builds show a chip row per entry at the bottom of Settings. Add a variant as one entry, and remove the entry and its reads once the owner picks one.
 
 ## UI interaction quality
 
