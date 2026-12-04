@@ -36,7 +36,13 @@ class TableController(
             codes.sort()
             abbreviationCodes = codes
             abbreviationLabels = Array(codes.size) { value.getValue(CodePoint(codes[it])) }
+            val paint = Paint().apply { textSize = EM_MEASURE_SIZE }
+            var widest = 0f
+            for (label in abbreviationLabels) widest = maxOf(widest, paint.measureText(label))
+            widestAbbreviationEm = widest / EM_MEASURE_SIZE
         }
+    override var widestAbbreviationEm = 0f
+        private set
     private var abbreviationCodes = IntArray(0)
     private var abbreviationLabels = emptyArray<String>()
     private val labelKeys = IntArray(LABEL_CACHE_SIZE) { -1 }
@@ -260,7 +266,8 @@ class TableController(
         private const val CACHE_NAME = "table"
         private const val PREVIEW_SIZE = 256
         private const val CACHE_FORMAT = 3
-        private const val LABEL_CACHE_SIZE = 4096
+        private const val LABEL_CACHE_SIZE = 8192
+        private const val EM_MEASURE_SIZE = 100f
         private val blocksGeneration = AtomicInteger()
         private val writeLock = Any()
         @Volatile

@@ -25,6 +25,7 @@ import vadiole.unicode.ui.common.rippleDrawable
 interface CharLabels {
     fun label(codePoint: Int): String
     fun isAbbreviation(codePoint: Int): Boolean
+    val widestAbbreviationEm: Float
 }
 
 class CharRow(
@@ -67,16 +68,20 @@ class CharRow(
         get() = defaultColumns.toFloat() / columns
     val charSize: Float
         get() = baseCharSize * characterScale * columnScale
+    private var abbreviationEm = 0f
     private val abbreviationSize: Float
-        get() = charSize * 0.5f * sqrt(maxOf(1f, columns / defaultColumns.toFloat()))
+        get() {
+            val size = charSize * 0.5f * sqrt(maxOf(1f, columns / defaultColumns.toFloat()))
+            if (abbreviationEm <= 0f || width == 0) return size
+            return minOf(size, ABBREVIATION_FILL * width / columns / abbreviationEm)
+        }
     var characterScale = 1f
         set(value) {
             if (field == value) return
             field = value
-            charPaint.textSize = charSize
-            abbreviationPaint.textSize = abbreviationSize
-            updateBaselines(height)
+            updateTextSizes()
             updateInkTransforms()
+            if (!hasEmojiCandidates) releaseSprites() else if (!isInert) restoreSprites()
             invalidate()
         }
     var enlargeSmallChars = false
@@ -100,7 +105,10 @@ class CharRow(
     private val isAbbreviation = BooleanArray(maxColumns)
     private val spriteInk = IntArray(maxColumns * 4)
     private val sharpenChars = arrayOfNulls<String>(maxColumns)
-    private var hasEmojiCandidates = false
+    private val spriteMinSize = SPRITE_MIN_SIZE.dp(context)
+    private var hasEmojiChars = false
+    private val hasEmojiCandidates: Boolean
+        get() = hasEmojiChars && charSize >= spriteMinSize
     private var spriteGeneration = 0
     private var sprites: Bitmap? = null
     private var spritesBorrowed = false
@@ -152,6 +160,10 @@ class CharRow(
 
     fun bind(size: Int, source: CharLabels, borrowFrom: CharRow? = null, adoptFrom: CharRow? = null, deferSprites: Boolean = false) {
         this.size = size
+        if (abbreviationEm != source.widestAbbreviationEm) {
+            abbreviationEm = source.widestAbbreviationEm
+            updateTextSizes()
+        }
         for (index in 0 until size) {
             val codePoint = chars[index]
             isAbbreviation[index] = source.isAbbreviation(codePoint)
@@ -159,10 +171,10 @@ class CharRow(
         }
         if (enlargeSmallChars) loadInk()
         updateInkTransforms()
-        hasEmojiCandidates = false
+        hasEmojiChars = false
         for (index in 0 until size) {
             if (EmojiGlyphs.isCandidate(chars[index])) {
-                hasEmojiCandidates = true
+                hasEmojiChars = true
                 break
             }
         }
@@ -291,7 +303,7 @@ class CharRow(
 
     fun recycle() {
         releaseSprites()
-        hasEmojiCandidates = false
+        hasEmojiChars = false
         spritesDeferred = false
         size = 0
     }
@@ -467,6 +479,7 @@ class CharRow(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = updateGeometry(w, h)
 
     private fun updateGeometry(w: Int, h: Int) {
+        abbreviationPaint.textSize = abbreviationSize
         val cell = w.toFloat() / columns
         for (index in 0 until columns) {
             charCoordsX[index] = (index + 0.5f) * cell
@@ -475,6 +488,12 @@ class CharRow(
         charPivotY = h / 2f
         rippleRadius = minOf(maxRippleRadius * columnScale, minOf(cell, h.toFloat()) / 2f - rippleInset)
         updateInkTransforms()
+    }
+
+    private fun updateTextSizes() {
+        charPaint.textSize = charSize
+        abbreviationPaint.textSize = abbreviationSize
+        updateBaselines(height)
     }
 
     private fun updateBaselines(height: Int) {
@@ -578,6 +597,8 @@ class CharRow(
         const val SMALL_EXTENT = 0.6f
         const val MAX_BOOST = 2f
         const val PREVIEW_SCALE = 0.5f
+        const val SPRITE_MIN_SIZE = 12f
+        const val ABBREVIATION_FILL = 0.9f
         const val PREVIEW_TINT = 0x66FF3B30
         const val STRETCHED_TINT = 0x66007AFF
     }

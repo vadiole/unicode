@@ -17,6 +17,7 @@ class TableView(
     context: Context,
     private val adapter: TableAdapter,
     defaultColumns: Int,
+    private val maxColumns: Int,
     private val delegate: Delegate,
 ) : CollectionView(context) {
     var spanCount = defaultColumns
@@ -34,7 +35,6 @@ class TableView(
     }
 
     init {
-        recycledViewPool.setMaxRecycledViews(0, defaultColumns * 6)
         layoutManager = tableLayoutManager
         setItemViewCacheSize(defaultColumns * 2)
         setAdapter(adapter)
@@ -131,19 +131,21 @@ class TableView(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         zoom.finishNow()
         super.onSizeChanged(w, h, oldw, oldh)
+        val densestRow = rowWidth / maxColumns
+        if (densestRow > 0) recycledViewPool.setMaxRecycledViews(0, (h + densestRow - 1) / densestRow + POOL_EXTRA_ROWS)
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent) = isReadoutTap(ev) || zoom.onTouchEvent(ev) || super.dispatchTouchEvent(ev)
 
     private fun isReadoutTap(ev: MotionEvent): Boolean {
-        if (!BuildConfig.DEBUG) return false
+        if (BuildConfig.BUILD_TYPE == "release") return false
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> isReadoutPressed = showsLayoutBounds && !zoom.isActive && readoutBox.rect.contains(ev.x, ev.y)
             MotionEvent.ACTION_UP -> {
                 if (!isReadoutPressed) return false
                 isReadoutPressed = false
                 if (readoutBox.rect.contains(ev.x, ev.y)) {
-                    TableZoom.dissolveVariant = (TableZoom.dissolveVariant + 1) % TableZoom.DISSOLVE_NAMES.size
+                    ZoomSwap.variant = (ZoomSwap.variant + 1) % ZoomSwap.NAMES.size
                     invalidate()
                 }
                 return true
@@ -185,7 +187,7 @@ class TableView(
         readout.append((rowsPerSecond + 0.5f).toInt()).append(if (canSharpen()) " rows/s on" else " rows/s off")
             .append("  low ").append(preview).append("  sharp ").append(sharp)
             .append("  scaled ").append(scaled).append("  wait ").append(if (sharpeningRow != null) 1 else 0)
-            .append("  zoom ").append(TableZoom.DISSOLVE_NAMES[TableZoom.dissolveVariant])
+            .append("  zoom ").append(ZoomSwap.NAMES[ZoomSwap.variant])
         readoutLineEnds[0] = readout.length
         readoutBox.draw(canvas, readout, readoutLineEnds, paddingLeft + readoutBox.margin, paddingTop + readoutBox.margin)
     }
@@ -323,6 +325,7 @@ class TableView(
         const val SPEED_SMOOTHING = 0.5f
         const val FAST_ROWS_PER_SECOND = 40f
         const val SHARPEN_DELAY = 67L
+        const val POOL_EXTRA_ROWS = 4
     }
 
     interface Delegate {

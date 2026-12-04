@@ -7,14 +7,12 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import androidx.recyclerview.widget.RecyclerView
-import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.ln
 import kotlin.math.roundToInt
-import kotlin.math.sin
 import kotlin.math.sqrt
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.animatorDurationScale
@@ -26,7 +24,7 @@ class TableZoom(
     private val overlay: ZoomOverlay,
     private val ladder: ZoomLadder,
     private val host: Host,
-) {
+) : ZoomSwap.Listener {
     interface Host {
         val totalChars: Int
         val characterScale: Float
@@ -41,22 +39,38 @@ class TableZoom(
     private var restArmed = false
     private var isTouchDown = false
     private var anchorIndex = 0
-    private var anchorU = 0f
+    private var anchorRow = 0
+    private var anchorTop = 0
     private var anchorV = 0f
-    private var anchorY = 0f
-    private var anchorOffset = 0f
+    private var targetY = 0f
+    private var offset = 0f
+    private var fingerX = 0f
     private var q = 0f
+    private var lastQ = 0f
     private var qRaw = 0f
     private var qStartRaw = 0f
-    private var startIndex = 0
     private var target = 0
-    private var pairIndex = 0
-    private var isDirectPair = false
-    private var pairLo = 0
-    private var pairHi = 0
-    private var third = -1
-    private var shownLo = -1
-    private var shownHi = -1
+    private var visible = 0
+    private var partner = -1
+    private var rowV = 0
+    private var rowP = 0
+    private var previousRow = 0
+    private var segment = 0
+    private var latchedSegment = -1
+    private var inBand = false
+    private var bandFx = 0f
+    private var pivotJ = 0
+    private var pivotX = 0f
+    private var glideFrom = 0
+    private var glideFx = 0f
+    private var txV = 0f
+    private var txP = 0f
+    private var columns = 1.0
+    private var pitch = 0.0
+    private var topUnclamped = 0.0
+    private var top = 0.0
+    private var fromFingers = false
+    private var springDone = false
     private var bandSpring = true
     private var announcePending = false
     private var pointer0 = -1
@@ -67,7 +81,7 @@ class TableZoom(
     private var span0 = 0f
     private var focal0X = 0f
     private var focal0Y = 0f
-    private var tickedIndex = 0
+    private var lastEventTime = 0L
     private var lastHaptic = 0L
     private val sampleTime = LongArray(SAMPLES)
     private val sampleQ = FloatArray(SAMPLES)
@@ -82,6 +96,7 @@ class TableZoom(
         HapticFeedbackConstants.CLOCK_TICK
     }
     private val spring = SpringAnimator(SETTLE_STIFFNESS, 1f, SETTLE_MIN_CHANGE, onUpdate = ::onSpringUpdate, onEnd = ::onSpringEnd)
+    private val swap = ZoomSwap(overlay, this)
     private var revealDeferred = false
     private val revealFallback = object : Runnable {
         override fun run() {
@@ -94,7 +109,6 @@ class TableZoom(
             }
         }
     }
-    private var lastT = 0f
     private var lastVelocity = 0f
 
     init {
@@ -118,6 +132,9 @@ class TableZoom(
 
     val canStepOut: Boolean
         get() = currentIndex < ladder.lastIndex
+
+    val debugPivotX: Float
+        get() = if (inBand) bandFx else pivotX
 
     fun onTouchEvent(ev: MotionEvent): Boolean {
         val action = ev.actionMasked
@@ -183,10 +200,7 @@ class TableZoom(
         pointer0 = ev.getPointerId(0)
         pointer1 = ev.getPointerId(1)
         if (!measure(ev) || !pickAnchor(focalX, focalY)) return
-        val lower = if (current > 0) current - 1 else -1
-        val higher = if (current < ladder.lastIndex) current + 1 else -1
-        if (!overlay.beginPrepare(current, lower, higher, anchorIndex, anchorU, anchorV, focalY)) return
-        startIndex = current
+        if (!overlay.beginPrepare(current, anchorIndex, anchorV, anchoredY())) return
         span0 = span
         focal0X = focalX
         focal0Y = focalY
@@ -255,26 +269,19 @@ class TableZoom(
         }
         restArmed = false
         list.parent?.requestDisallowInterceptTouchEvent(true)
-        val grew = span > span0
-        anchorY = focalY
-        anchorOffset = 0f
+        targetY = anchoredY()
+        offset = targetY - focalY
+        fingerX = focalX - list.paddingLeft
         span0 = span
-        startIndex = current
-        target = current
         qStartRaw = ladder.logSteps[current]
         qRaw = qStartRaw
-        q = qStartRaw
-        tickedIndex = current
-        isDirectPair = false
-        pairIndex = (if (grew) current - 1 else current).coerceIn(0, ladder.lastIndex - 1)
-        third = -1
-        shownLo = -1
-        shownHi = -1
+        begin(current, current)
+        fromFingers = true
         announcePending = false
         clearSamples()
         pushHistory(ev, ev.findPointerIndex(pointer0), ev.findPointerIndex(pointer1))
         pushSample(ev.eventTime, qStartRaw)
-        overlay.claim(current, anchorIndex, anchorU, anchorV, anchorY)
+        lastEventTime = ev.eventTime
         list.suppressLayout(true)
         list.alpha = 0f
         state = PINCHING
@@ -282,30 +289,38 @@ class TableZoom(
         return true
     }
 
+    private fun begin(current: Int, next: Int) {
+        q = ladder.logSteps[current]
+        lastQ = q
+        visible = current
+        partner = -1
+        rowV = anchorRow
+        target = next
+        latchedSegment = -1
+        inBand = false
+        springDone = false
+        overlay.claim(current, anchorIndex, anchorV, targetY)
+        swap.reset(current)
+    }
+
     private fun grab(ev: MotionEvent) {
         pointer0 = ev.getPointerId(0)
         pointer1 = ev.getPointerId(1)
         if (!measure(ev)) return
         spring.cancel()
+        springDone = false
         swallowUntilUp = false
-        val sigma = sigma(q)
-        startIndex = currentIndex
         qStartRaw = unband(q)
         qRaw = qStartRaw
         span0 = span
-        anchorOffset = anchorY - focalY
-        tickedIndex = restingTarget(sigma)
+        offset = targetY - focalY
+        fromFingers = true
         announcePending = false
         clearSamples()
         pushSample(ev.eventTime, qStartRaw)
+        lastEventTime = ev.eventTime
         list.parent?.requestDisallowInterceptTouchEvent(true)
         state = PINCHING
-        overlay.settleIndex = -1
-        if (isDirectPair) {
-            isDirectPair = false
-            pairIndex = floor(sigma).toInt().coerceIn(0, ladder.lastIndex - 1)
-            render()
-        }
     }
 
     private fun onPinching(ev: MotionEvent, action: Int) {
@@ -322,11 +337,11 @@ class TableZoom(
                 measure(ev)
                 qRaw = rawQ(span)
                 q = band(qRaw)
-                anchorY = focalY + anchorOffset
+                targetY = focalY + offset
+                fingerX = focalX - list.paddingLeft
+                lastEventTime = ev.eventTime
                 pushSample(ev.eventTime, qRaw)
-                val sigma = sigma(q)
                 render()
-                tick(sigma)
             }
             MotionEvent.ACTION_POINTER_UP -> {
                 val lifting = ev.actionIndex
@@ -334,7 +349,7 @@ class TableZoom(
                 if (ev.pointerCount > 2 && repair(ev, lifting)) {
                     qStartRaw = qRaw
                     span0 = span
-                    anchorOffset = anchorY - focalY
+                    offset = targetY - focalY
                 } else {
                     release(ev.eventTime, useVelocity = true)
                     swallowUntilUp = true
@@ -346,41 +361,27 @@ class TableZoom(
     }
 
     private fun release(eventTime: Long, useVelocity: Boolean) {
-        val velocity = if (useVelocity) velocity(eventTime) else 0f
-        lastVelocity = velocity
-        val sigma = sigma(q)
-        val next = projectTarget(sigma, velocity.coerceIn(-MAX_PROJECTION_VELOCITY, MAX_PROJECTION_VELOCITY))
-        if (next != tickedIndex) haptic()
+        val measured = if (useVelocity) velocity(eventTime) else 0f
+        lastVelocity = measured
+        var next = visible
+        if (abs(measured) >= FLICK_VELOCITY) {
+            val projected = q + measured.coerceIn(-MAX_PROJECTION_VELOCITY, MAX_PROJECTION_VELOCITY) * PROJECTION_SECONDS
+            if (measured > 0f && visible < ladder.lastIndex && projected >= ladder.thresholds[visible] + SWAP_HYSTERESIS) next = visible + 1
+            if (measured < 0f && visible > 0 && projected <= ladder.thresholds[visible - 1] - SWAP_HYSTERESIS) next = visible - 1
+        }
+        val velocity = if (next == visible && (q - ladder.logSteps[visible]) * measured > 0f) 0f else measured
         if (!animatorsEnabled) {
             target = next
-            commit(next)
+            if (next != visible) trySwap(next, force = true)
+            commit()
             return
         }
-        overlay.ensureSlot(next, sigma)
-        overlay.bindVisible(next, q, anchorY)
-        overlay.bindVisible(next, ladder.logSteps[next], anchorY)
         settleTo(next, qRaw, velocity)
-    }
-
-    private fun projectTarget(sigma: Float, velocity: Float): Int {
-        val nearest = sigma.roundToInt()
-        val projected = sigma(q + velocity * PROJECTION_SECONDS).roundToInt()
-            .coerceIn(nearest - 1, nearest + 1)
-            .coerceIn(0, ladder.lastIndex)
-        if (projected != startIndex) return projected
-        val resting = restingTarget(sigma)
-        return if ((resting - startIndex) * velocity >= -BIAS_VELOCITY) resting else projected
-    }
-
-    private fun restingTarget(sigma: Float): Int {
-        val nearest = sigma.roundToInt().coerceIn(0, ladder.lastIndex)
-        val offset = sigma - startIndex
-        if (nearest != startIndex || abs(offset) < COMMIT_BIAS || abs(offset) >= 1f) return nearest
-        return ladder.next(startIndex, if (offset > 0f) 1 else -1)
     }
 
     private fun settleTo(index: Int, from: Float, velocity: Float) {
         state = SETTLING
+        springDone = false
         val shown = band(from)
         bandSpring = shown == from
         val slope = if (bandSpring) 1f else bandSlope(from)
@@ -399,7 +400,6 @@ class TableZoom(
 
     private fun animateTo(index: Int) {
         target = index
-        overlay.settleIndex = index
         spring.stiffness = settleStiffness(index, q)
         spring.animateTo(ladder.logSteps[index])
         list.scheduleRefineEmoji(0L)
@@ -466,17 +466,19 @@ class TableZoom(
         sampleCount = 0
     }
 
-    private fun tick(sigma: Float) {
-        val outcome = restingTarget(sigma - if (sigma > tickedIndex) TICK_HYSTERESIS else -TICK_HYSTERESIS)
-        if (outcome != tickedIndex && haptic()) tickedIndex = outcome
+    override fun onCut() {
+        if (fromFingers) haptic()
     }
 
-    private fun haptic(): Boolean {
+    override fun onIdle() {
+        if (state == SETTLING && springDone) commit()
+    }
+
+    private fun haptic() {
         val now = SystemClock.uptimeMillis()
-        if (now - lastHaptic < hapticInterval) return false
+        if (now - lastHaptic < hapticInterval) return
         list.performHapticFeedback(tickHaptic)
         lastHaptic = now
-        return true
     }
 
     private fun isTracked(id: Int) = id == pointer0 || id == pointer1
@@ -542,7 +544,13 @@ class TableZoom(
             val next = ladder.next(target, direction)
             if (next == target) return
             announcePending = announcePending || announce
-            retarget(next)
+            if (abs(next - target) > 1) {
+                finishNow()
+                stepInstantly(next, x, y)
+            } else {
+                fromFingers = false
+                animateTo(next)
+            }
             return
         }
         if (!host.canZoom()) return
@@ -550,7 +558,8 @@ class TableZoom(
         if (current < 0) return
         val next = ladder.next(current, direction)
         if (next == current) return
-        val started = if (state == REVEAL_PENDING || !animatorsEnabled) stepInstantly(next, x, y) else startSettle(current, next, x, y)
+        val instant = state == REVEAL_PENDING || !animatorsEnabled || abs(next - current) > 1
+        val started = if (instant) stepInstantly(next, x, y) else startSettle(current, next, x, y)
         if (started) announcePending = announcePending || announce
     }
 
@@ -558,36 +567,24 @@ class TableZoom(
         if (state != REVEAL_PENDING) {
             list.stopScroll()
             if (!pickAnchor(x, y)) return false
-            anchorY = y
+            targetY = anchoredY()
         }
-        commitAt(next, (anchorY - anchorV * (list.rowWidth / ladder.steps[next])).roundToInt())
+        val columns = ladder.steps[next]
+        commitAt(columns, anchorIndex / columns, (targetY - anchorV * (list.rowWidth / columns)).roundToInt())
         return true
     }
 
     private fun startSettle(current: Int, next: Int, x: Float, y: Float): Boolean {
         list.stopScroll()
         if (!pickAnchor(x, y)) return false
-        val other = current - (next - current)
-        isDirectPair = abs(next - current) > 1
-        val second = if (isDirectPair || other !in 0..ladder.lastIndex) -1 else other
-        if (!overlay.beginPrepare(current, next, second, anchorIndex, anchorU, anchorV, y)) return false
+        targetY = anchoredY()
+        if (!overlay.beginPrepare(current, anchorIndex, anchorV, targetY)) return false
         cancelTouches()
-        anchorY = y
-        target = next
-        q = ladder.logSteps[current]
-        third = -1
-        shownLo = -1
-        shownHi = -1
-        if (isDirectPair) {
-            pairLo = minOf(current, next)
-            pairHi = maxOf(current, next)
-        } else {
-            pairIndex = (if (next > current) current else current - 1).coerceIn(0, ladder.lastIndex - 1)
-        }
-        overlay.bindVisible(current, q, anchorY)
-        overlay.bindVisible(current, ladder.logSteps[next], anchorY)
-        overlay.bindVisible(next, q, anchorY)
-        overlay.bindVisible(next, ladder.logSteps[next], anchorY)
+        offset = 0f
+        fingerX = x - list.paddingLeft
+        begin(current, next)
+        fromFingers = false
+        overlay.bindAhead(next, current)
         list.suppressLayout(true)
         list.alpha = 0f
         state = SETTLING
@@ -596,119 +593,156 @@ class TableZoom(
         return true
     }
 
-    private fun retarget(next: Int) {
-        val previous = target
-        target = next
-        val sigma = sigma(q)
-        if (isDirectPair && next != pairLo && next != pairHi) {
-            val t = (q - ladder.logSteps[pairLo]) / (ladder.logSteps[pairHi] - ladder.logSteps[pairLo])
-            val dominant = if (t < 0.5f) pairLo else pairHi
-            pairLo = minOf(dominant, next)
-            pairHi = maxOf(dominant, next)
-        }
-        val ahead = when {
-            isDirectPair -> next
-            next > pairIndex + 1 -> pairIndex + 2
-            next < pairIndex -> pairIndex - 1
-            else -> next
-        }
-        overlay.ensureSlot(ahead, sigma)
-        bindToward(ahead, next)
-        bindToward(previous, next)
-        render()
-        animateTo(next)
-    }
-
-    private fun bindToward(index: Int, toward: Int) {
-        val end = when {
-            isDirectPair -> toward
-            toward > index -> index + 1
-            toward < index -> index - 1
-            else -> index
-        }
-        overlay.bindVisible(index, q, anchorY)
-        overlay.bindVisible(index, ladder.logSteps[end], anchorY)
-    }
-
     private fun render() {
-        val sigma = sigma(q)
-        val lo: Int
-        val hi: Int
-        val t: Float
-        if (isDirectPair) {
-            lo = pairLo
-            hi = pairHi
-            t = (q - ladder.logSteps[lo]) / (ladder.logSteps[hi] - ladder.logSteps[lo])
-        } else {
-            if (sigma < pairIndex - PAIR_HYSTERESIS || sigma > pairIndex + 1 + PAIR_HYSTERESIS) {
-                pairIndex = floor(sigma).toInt().coerceIn(0, ladder.lastIndex - 1)
-            }
-            lo = pairIndex
-            hi = pairIndex + 1
-            t = sigma - pairIndex
-        }
-        third = when {
-            isDirectPair -> -1
-            state == SETTLING && target > hi -> hi + 1
-            state == SETTLING && target < lo -> lo - 1
-            else -> speculativeThird(lo, hi, t)
-        }
-        val clamped = t.coerceIn(0f, 1f)
-        lastT = clamped
-        val cover = if (isDirectPair) overlay.coverRange / (ladder.logSteps[hi] - ladder.logSteps[lo]) else 1f
-        val fade = if (cover > 0f && cover < 1f) (clamped / cover).coerceAtMost(1f) else clamped
-        val alphaS: Float
-        val alphaL: Float
-        when (dissolveVariant) {
-            1 -> {
-                alphaS = ((fade - PAIR_HYSTERESIS) / (1f - 2f * PAIR_HYSTERESIS)).coerceIn(0f, 1f)
-                alphaL = 1f - alphaS
-            }
-            2 -> {
-                alphaS = smoothstep(0.3f, 0.7f, fade)
-                alphaL = 1f - alphaS
-            }
-            3 -> {
-                val angle = smoothstep(0.2f, 0.8f, fade) * HALF_PI
-                alphaS = sin(angle)
-                alphaL = cos(angle)
-            }
-            else -> {
-                alphaS = smoothstep(0.15f, 0.85f, fade)
-                alphaL = 1f - alphaS
-            }
-        }
-        overlay.render(q, lo, hi, third, sigma, alphaS, alphaL, anchorY)
-        if (lo != shownLo || hi != shownHi) {
-            shownLo = lo
-            shownHi = hi
-            overlay.bindVisible(lo, q, anchorY)
-            overlay.bindVisible(hi, q, anchorY)
-        }
+        updateSegment()
+        val wanted = latchTarget()
+        if (wanted != visible) trySwap(wanted, force = false)
+        layout()
+        lastQ = q
     }
 
-    private fun speculativeThird(lo: Int, hi: Int, t: Float) = when {
-        t > THIRD_HIGH && hi < ladder.lastIndex -> hi + 1
-        t < THIRD_LOW && lo > 0 -> lo - 1
-        third == hi + 1 || third == lo - 1 -> third
-        t >= 0.5f && hi < ladder.lastIndex -> hi + 1
-        lo > 0 -> lo - 1
-        else -> -1
-    }
-
-    fun nextRowToSharpen(): CharRow? = if (state == SETTLING) overlay.nextRowToSharpen(target) else null
-
-    fun appendReadout(out: StringBuilder) {
-        out.append(STATE_NAMES[state]).append(' ').append(DISSOLVE_NAMES[dissolveVariant])
-            .append("  t ").appendFixed(lastT, 2)
-            .append("  vq ").appendFixed(lastVelocity, 2)
-    }
-
-    private fun sigma(q: Float): Float {
+    private fun updateSegment() {
         val steps = ladder.logSteps
-        var index = 0
-        while (index < ladder.lastIndex - 1 && q > steps[index + 1]) index++
-        return index + (q - steps[index]) / (steps[index + 1] - steps[index])
+        if (q < steps[0] || q > steps[ladder.lastIndex]) {
+            if (!inBand) {
+                inBand = true
+                bandFx = fingerX.coerceIn(0f, overlay.rowWidth.toFloat())
+            }
+            return
+        }
+        inBand = false
+        var s = 0
+        while (s < ladder.lastIndex - 1 && q >= steps[s + 1]) s++
+        if (s > 0 && q == steps[s] && visible == s - 1) s--
+        segment = s
+        if (q != steps[s] && q != steps[s + 1] && s != latchedSegment) latch(s)
+    }
+
+    private fun latch(s: Int) {
+        val width = overlay.rowWidth.toFloat()
+        val delta = ladder.steps[s + 1] - ladder.steps[s]
+        val fx = fingerX.coerceIn(0f, width)
+        latchedSegment = s
+        pivotJ = (fx * delta / width).roundToInt().coerceIn(0, delta)
+        pivotX = pivotJ * width / delta
+        glideFrom = if (lastQ <= ladder.logSteps[s]) s else s + 1
+        glideFx = fx
+    }
+
+    private fun latchTarget(): Int {
+        var wanted = visible
+        val thresholds = ladder.thresholds
+        if (state == PINCHING) {
+            while (wanted < ladder.lastIndex && q >= thresholds[wanted] + SWAP_HYSTERESIS) wanted++
+            while (wanted > 0 && q <= thresholds[wanted - 1] - SWAP_HYSTERESIS) wanted--
+        } else {
+            while (target > wanted && q >= thresholds[wanted]) wanted++
+            while (target < wanted && q <= thresholds[wanted - 1]) wanted--
+        }
+        return wanted
+    }
+
+    private fun trySwap(index: Int, force: Boolean) {
+        computeLayout()
+        val tx = translation(index)
+        val row = if (swap.isFadingOut && index == swap.shown) previousRow else partnerRow(index, tx)
+        val backstop = if (index > visible) {
+            q >= ladder.thresholds[visible] + 2f * SWAP_HYSTERESIS
+        } else {
+            q <= ladder.thresholds[visible - 1] - 2f * SWAP_HYSTERESIS
+        }
+        if (!overlay.ready(index, row, top, pitch, force || backstop || index != partner)) return
+        val absorbed = (top - topUnclamped).toFloat()
+        offset += absorbed
+        targetY += absorbed
+        previousRow = rowV
+        rowV = row
+        visible = index
+        overlay.ensureNeighbours(index)
+        swap.start(index, if (ZoomSwap.variant != ZoomSwap.DIP) 0f else if (state == PINCHING) velocity(lastEventTime) else spring.velocity)
+    }
+
+    private fun layout() {
+        computeLayout()
+        overlay.render(visible, rowV, txV, partner, rowP, txP, q, pitch, top, targetY)
+    }
+
+    private fun computeLayout() {
+        columns = exp(q.toDouble())
+        val onStep = q == ladder.logSteps[visible]
+        pitch = when {
+            onStep -> overlay.rowHeight(visible).toDouble()
+            inBand -> overlay.rowHeight(visible) * ladder.steps[visible] / columns
+            else -> {
+                val lo = segment
+                val logLo = ladder.logSteps[lo]
+                val t = (q - logLo) / (ladder.logSteps[lo + 1] - logLo)
+                val pitchLo = ln(overlay.rowHeight(lo).toDouble())
+                exp(pitchLo + t * (ln(overlay.rowHeight(lo + 1).toDouble()) - pitchLo))
+            }
+        }
+        topUnclamped = targetY - anchorV * pitch
+        top = overlay.clampTop(topUnclamped, rowV, overlay.rowCount(visible), pitch)
+        txV = translation(visible)
+        partner = when {
+            onStep || inBand -> -1
+            visible == segment -> segment + 1
+            visible == segment + 1 -> segment
+            else -> -1
+        }
+        if (partner < 0) return
+        txP = translation(partner)
+        rowP = if (swap.isFadingOut && partner == swap.shown) previousRow else partnerRow(partner, txP)
+    }
+
+    private fun translation(index: Int): Float {
+        val count = ladder.steps[index]
+        if (inBand) return (bandFx * (1.0 - count / columns)).toFloat()
+        val lo = segment
+        if (ZoomSwap.variant != ZoomSwap.GLIDE || glideFx == pivotX) return (pivotX * (1.0 - count / columns)).toFloat()
+        val from = glideFrom
+        val to = if (from == lo) lo + 1 else lo
+        val countFrom = ladder.steps[from].toDouble()
+        val u = ((q - ladder.logSteps[from]) / (ladder.logSteps[to] - ladder.logSteps[from])).toDouble().coerceIn(0.0, 1.0)
+        val fromX = glideFx * (1.0 - countFrom / columns) + (pivotX - glideFx) * (1.0 - countFrom / ladder.steps[to]) * u * u
+        val shift = pivotJ * overlay.rowWidth / columns
+        val loX = if (from == lo) fromX else fromX + shift
+        return (if (index == lo) loX else loX - shift).toFloat()
+    }
+
+    private fun partnerRow(index: Int, tx: Float): Int {
+        val count = ladder.steps[index]
+        val cell = overlay.rowWidth / columns
+        val column = floor((fingerX - tx) / cell).toInt().coerceIn(0, count - 1)
+        val nearest = floor((2.0 * (anchorIndex - column) + count) / (2.0 * count)).toInt()
+        return overlay.clampRow(nearest, overlay.rowCount(index), top, pitch)
+    }
+
+    fun nextRowToSharpen(): CharRow? {
+        if (state != SETTLING) return null
+        val row = when (target) {
+            visible -> rowV
+            partner -> rowP
+            else -> anchorIndex / ladder.steps[target]
+        }
+        return overlay.nextRowToSharpen(target, row)
+    }
+
+    fun appendReadout(out: StringBuilder, line: Int) {
+        if (line == 0) {
+            out.append(STATE_NAMES[state]).append(' ').append(ZoomSwap.NAMES[ZoomSwap.variant])
+                .append("  vq ").appendFixed(lastVelocity, 2)
+                .append("  c ").appendFixed(columns.toFloat(), 2)
+            return
+        }
+        out.append("V ").append(ladder.steps[visible])
+            .append("  P ").append(if (partner >= 0) ladder.steps[partner] else 0)
+        if (inBand) {
+            out.append("  band")
+        } else {
+            out.append("  j ").append(pivotJ).append('/').append(ladder.steps[segment + 1] - ladder.steps[segment])
+        }
+        out.append("  pitch ").appendFixed(pitch.toFloat(), 1)
     }
 
     private fun onSpringUpdate(value: Float) {
@@ -718,19 +752,26 @@ class TableZoom(
     }
 
     private fun onSpringEnd(canceled: Boolean) {
-        if (!canceled && state == SETTLING) commit(target)
+        if (canceled || state != SETTLING) return
+        springDone = true
+        if (visible != target) {
+            trySwap(target, force = true)
+            swap.end()
+        }
+        if (swap.isIdle) commit()
     }
 
-    private fun commit(index: Int) {
-        q = ladder.logSteps[index]
-        render()
-        commitAt(index, overlay.anchorRowTop(ladder.steps[index]))
+    private fun commit() {
+        swap.end()
+        q = ladder.logSteps[visible]
+        layout()
+        val row = rowV.coerceIn(0, overlay.rowCount(visible) - 1)
+        commitAt(ladder.steps[visible], row, (top + (row - rowV) * pitch).roundToInt())
     }
 
-    private fun commitAt(index: Int, rowTop: Int) {
-        val columns = ladder.steps[index]
+    private fun commitAt(columns: Int, row: Int, rowTop: Int) {
         list.suppressLayout(false)
-        host.commitColumns(columns, anchorIndex / columns, rowTop - list.paddingTop)
+        host.commitColumns(columns, row, rowTop - list.paddingTop)
         awaitReveal()
     }
 
@@ -745,13 +786,14 @@ class TableZoom(
         when (state) {
             ARMED -> disarm()
             PINCHING -> {
-                target = sigma(q).roundToInt().coerceIn(0, ladder.lastIndex)
+                target = visible
                 swallowUntilUp = true
-                commit(target)
+                commit()
             }
             SETTLING -> {
                 spring.cancel()
-                commit(target)
+                if (visible != target) trySwap(target, force = true)
+                commit()
             }
         }
         if (forceReveal && state == REVEAL_PENDING) reveal()
@@ -759,6 +801,7 @@ class TableZoom(
 
     fun reveal() {
         list.removeCallbacks(revealFallback)
+        swap.end()
         if (list.alpha != 1f) list.alpha = 1f
         finishTeardown()
         val announce = announcePending
@@ -787,13 +830,15 @@ class TableZoom(
         val row = list.getChildAdapterPosition(child)
         val columns = list.spanCount
         val cell = list.rowWidth.toFloat() / columns
-        val position = (x - list.paddingLeft) / cell
-        val column = floor(position).toInt().coerceIn(0, columns - 1)
+        val column = floor((x - list.paddingLeft) / cell).toInt().coerceIn(0, columns - 1)
+        anchorRow = row
+        anchorTop = child.top
         anchorIndex = (row * columns + column).coerceAtMost(host.totalChars - 1)
-        anchorU = (position - column).coerceIn(0f, MAX_U)
         anchorV = if (child.height > 0) ((y - child.top) / child.height).coerceIn(0f, 1f) else 0f
         return true
     }
+
+    private fun anchoredY() = anchorTop + anchorV * (list.rowWidth / list.spanCount)
 
     private fun nearestChild(y: Float): View? {
         var nearest: View? = null
@@ -815,8 +860,6 @@ class TableZoom(
     }
 
     companion object {
-        var dissolveVariant = 0
-        val DISSOLVE_NAMES = arrayOf("smooth", "linear", "tight", "power")
         private const val IDLE = 0
         private const val ARMED = 1
         private const val PINCHING = 2
@@ -827,32 +870,21 @@ class TableZoom(
         private const val MAX_STIFFNESS = 1400f
         private val STEP_REF = ln(1.25f)
         private const val SETTLE_MIN_CHANGE = 0.0004f
-        private const val PAIR_HYSTERESIS = 0.1f
-        private const val THIRD_LOW = 0.4f
-        private const val THIRD_HIGH = 0.6f
-        private const val TICK_HYSTERESIS = 0.05f
-        private const val MAX_U = 0.999f
+        private const val SWAP_HYSTERESIS = 0.025f
+        private const val FLICK_VELOCITY = 0.8f
         private const val SAMPLES = 16
         private const val VELOCITY_WINDOW_MS = 80L
         private const val VELOCITY_STALE_MS = 50L
         private const val MAX_VELOCITY = 10f
         private const val MAX_PROJECTION_VELOCITY = 4f
         private const val PROJECTION_SECONDS = 0.15f
-        private const val COMMIT_BIAS = 0.35f
-        private const val BIAS_VELOCITY = 0.15f
         private const val BAND_SLOPE = 0.55f
         private const val MAX_STRETCH = 0.999f
         private val BAND = ln(1.12f)
-        private const val HALF_PI = (PI / 2).toFloat()
         private val STATE_NAMES = arrayOf("idle", "armed", "pinching", "settling", "reveal")
 
         private fun stretch(overshoot: Float) = BAND * (1f - 1f / (overshoot * BAND_SLOPE / BAND + 1f))
 
         private fun unstretch(shown: Float) = BAND / BAND_SLOPE * (1f / (1f - (shown / BAND).coerceAtMost(MAX_STRETCH)) - 1f)
-
-        private fun smoothstep(start: Float, end: Float, t: Float): Float {
-            val x = ((t - start) / (end - start)).coerceIn(0f, 1f)
-            return x * x * (3f - 2f * x)
-        }
     }
 }

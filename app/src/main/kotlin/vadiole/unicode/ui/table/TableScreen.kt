@@ -347,7 +347,7 @@ class TableScreen(
             fastScrollView.setScrollProgress(tableController.scrollScale?.toThumb(progress) ?: progress)
         }
     }
-    private val tableView: TableView = TableView(context, tableAdapter, ladder.defaultColumns, tableViewDelegate).apply {
+    private val tableView: TableView = TableView(context, tableAdapter, ladder.defaultColumns, ladder.maxColumns, tableViewDelegate).apply {
         spanCount = ladder.steps[ladder.index(userConfig.tableZoomStep)]
         isMotionEventSplittingEnabled = false
         addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {

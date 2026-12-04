@@ -23,9 +23,6 @@ class ZoomGridLayer(context: Context) : ViewGroup(context) {
         private set
     var boundCount = 0
         private set
-    var placedScale = 1f
-    var placedX = 0f
-    var placedY = 0f
     private var rowLeft = 0
     private var rowWidth = 0
     private var boundRow = IntArray(0)
