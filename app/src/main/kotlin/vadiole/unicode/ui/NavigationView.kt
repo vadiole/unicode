@@ -21,6 +21,7 @@ import vadiole.unicode.UnicodeApp.Companion.recentRepository
 import vadiole.unicode.UnicodeApp.Companion.unicodeStorage
 import vadiole.unicode.UnicodeApp.Companion.userConfig
 import vadiole.unicode.data.CodePoint
+import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
@@ -70,6 +71,9 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
         private const val SPRING_STIFFNESS = 600f
         private const val BACK_GESTURE_SCALE_FACTOR = 0.1f
         private const val BACK_GESTURE_TRANSLATION_FACTOR = 0.1f
+        private const val SCREEN_SETTINGS = 1
+        private const val SCREEN_ABOUT = 2
+        private const val SCREEN_KEYBOARD = 3
     }
     private var touchDownX = -1f
     private var touchDownY = -1f
@@ -116,13 +120,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
         override fun onEnlargeSmallCharsChanged(enabled: Boolean) = tableScreen.setEnlargeSmallChars(enabled)
         override fun onTableRevealStarted(onCancel: () -> Unit) = nav.peekPrevious(onCancel)
         override fun onTableRevealEnded() = nav.endPeek()
-        override fun onAbout() {
-            val screen = AboutScreen(context) { hideSettings() }
-            nav.push(screen)
-            screen.requestApplyInsets()
-            updateBackEnabled()
-        }
-
+        override fun onAbout() = showAbout()
         override fun onKeyboard() = showKeyboardSetup()
     }
     private val dimView = View(context).apply {
@@ -215,20 +213,43 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
 
     fun saveState() = tableScreen.saveState()
 
-    private fun showSettings() {
-        if (nav.current() is SettingsScreen) return
-        val screen = SettingsScreen(context, userConfig, settingsDelegate)
-        nav.push(screen)
-        screen.requestApplyInsets()
-        updateBackEnabled()
+    fun screenStack(): IntArray = nav.screens().mapNotNull {
+        when (it) {
+            is SettingsScreen -> SCREEN_SETTINGS
+            is AboutScreen -> SCREEN_ABOUT
+            is KeyboardSetupScreen -> SCREEN_KEYBOARD
+            else -> null
+        }
+    }.toIntArray()
+
+    fun restoreScreenStack(screens: IntArray) {
+        for (screen in screens) {
+            when (screen) {
+                SCREEN_SETTINGS -> showSettings(animate = false)
+                SCREEN_ABOUT -> showAbout(animate = false)
+                SCREEN_KEYBOARD -> showKeyboardSetup(animate = false)
+            }
+        }
     }
 
-    fun showKeyboardSetup() {
+    private fun showSettings(animate: Boolean = true) {
+        if (nav.current() is SettingsScreen) return
+        pushScreen(SettingsScreen(context, userConfig, settingsDelegate), animate)
+    }
+
+    private fun showAbout(animate: Boolean = true) {
+        pushScreen(AboutScreen(context) { hideSettings() }, animate)
+    }
+
+    fun showKeyboardSetup(animate: Boolean = true) {
         if (nav.current() is KeyboardSetupScreen) return
         hideDetailsBottomSheet()
         UnicodeKeyboardService.enable(context)
-        val screen = KeyboardSetupScreen(context) { hideSettings() }
-        nav.push(screen)
+        pushScreen(KeyboardSetupScreen(context) { hideSettings() }, animate)
+    }
+
+    private fun pushScreen(screen: Screen, animate: Boolean) {
+        nav.push(screen, animate)
         screen.requestApplyInsets()
         updateBackEnabled()
     }

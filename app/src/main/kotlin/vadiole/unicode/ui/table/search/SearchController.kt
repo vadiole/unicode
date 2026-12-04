@@ -22,7 +22,7 @@ class SearchController(
         get() = results.tokens
     val resultCount: Int
         get() = results.codePoints.size
-    private var isLoadingMore = false
+    private var canLoadMore = false
     private var matches = arrayOfNulls<CharSequence>(0)
 
     suspend fun loadRecents() {
@@ -38,16 +38,17 @@ class SearchController(
     }
 
     fun search(query: String, onResults: () -> Unit) {
+        canLoadMore = false
         search.search(session, query, UnicodeSearch.PAGE_SIZE) {
-            isLoadingMore = false
+            canLoadMore = true
             show(it)
             onResults()
         }
     }
 
     fun loadMore(position: Int, onResults: (appendedFrom: Int) -> Unit) {
-        if (isLoadingMore || results.codePoints.size == results.total || position < results.codePoints.size - LOAD_MORE_DISTANCE) return
-        isLoadingMore = true
+        if (!canLoadMore || results.codePoints.size == results.total || position < results.codePoints.size - LOAD_MORE_DISTANCE) return
+        canLoadMore = false
         search.search(session, results.query, 0) {
             val previous = results
             show(it)
@@ -57,7 +58,7 @@ class SearchController(
 
     fun cancel() {
         search.cancel(session)
-        isLoadingMore = false
+        canLoadMore = false
     }
 
     fun reset() {

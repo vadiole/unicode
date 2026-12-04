@@ -7,6 +7,8 @@ import android.graphics.drawable.InsetDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
+import android.view.KeyCharacterMap
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -177,7 +179,7 @@ class KeyboardSearchView(
             addView(statusView, frameParams(1, 1))
             addView(loader, frameParams(wrapContent, wrapContent, gravity = Gravity.CENTER))
         }
-        addView(results, linearParams(matchParent, rowHeight * sizing.resultRows))
+        addView(results, linearParams(matchParent, rowHeight * sizing.resultRows, weight = 1f))
         addLetters()
         addBottomRow()
     }
@@ -321,10 +323,26 @@ class KeyboardSearchView(
         super.onDetachedFromWindow()
     }
 
-    private fun type(char: Char) {
-        if (query.length >= MAX_QUERY) return
-        if (char == ' ' && (query.isEmpty() || query.endsWith(' '))) return
-        setQuery(query + char)
+    fun onKey(event: KeyEvent): Boolean {
+        when (event.keyCode) {
+            KeyEvent.KEYCODE_DEL -> delete()
+            KeyEvent.KEYCODE_ESCAPE -> delegate.onCloseSearch()
+            else -> {
+                if (event.isCtrlPressed || event.isMetaPressed) return false
+                val char = event.unicodeChar
+                if (char == 0 || char and KeyCharacterMap.COMBINING_ACCENT != 0 || Character.isISOControl(char)) return false
+                type(Character.toChars(char).concatToString().lowercase())
+            }
+        }
+        return true
+    }
+
+    private fun type(char: Char) = type(char.toString())
+
+    private fun type(text: String) {
+        if (query.length + text.length > MAX_QUERY) return
+        if (text == " " && (query.isEmpty() || query.endsWith(' '))) return
+        setQuery(query + text)
     }
 
     private fun delete() {

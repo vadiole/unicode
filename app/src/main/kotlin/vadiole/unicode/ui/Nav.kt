@@ -83,9 +83,16 @@ class Nav(private val container: FrameLayout) {
         container.addView(screen, matchParent())
     }
 
-    fun push(screen: Screen) {
+    fun push(screen: Screen, animate: Boolean = true) {
         cancelPeek()
         clearBackState()
+        if (!animate) {
+            transition?.end()
+            stack.lastOrNull()?.visibility = View.INVISIBLE
+            stack.add(screen)
+            container.addView(screen, matchParent())
+            return
+        }
         val exiting = leaving
         if (exiting != null) {
             transition?.cancel()
@@ -412,6 +419,8 @@ class Nav(private val container: FrameLayout) {
     }
 
     fun current(): Screen? = stack.lastOrNull()
+
+    fun screens(): List<Screen> = stack
 
     fun canPop(): Boolean = stack.size > 1
 

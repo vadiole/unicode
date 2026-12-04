@@ -11,6 +11,7 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.text.InputType
 import android.util.Log
+import android.util.SparseBooleanArray
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -40,6 +41,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private var needsShow = false
     private var fallbackShownAt = 0L
     private var isBackConsumed = false
+    private val consumedKeys = SparseBooleanArray()
     private var backCallback: Any? = null
     private var selectionStart = -1
     private var selectionEnd = -1
@@ -149,12 +151,20 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             isBackConsumed = true
             return true
         }
+        if (isInputViewShown && keyboardView?.onSearchKey(event) == true) {
+            consumedKeys.put(keyCode, true)
+            return true
+        }
         return super.onKeyDown(keyCode, event)
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK && isBackConsumed) {
             isBackConsumed = false
+            return true
+        }
+        if (consumedKeys.get(keyCode)) {
+            consumedKeys.delete(keyCode)
             return true
         }
         return super.onKeyUp(keyCode, event)

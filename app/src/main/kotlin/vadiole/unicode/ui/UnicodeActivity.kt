@@ -52,6 +52,7 @@ class UnicodeActivity : Activity() {
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (savedInstanceState == null && !fromHistory) onNewIntent(intent)
         if (savedInstanceState == null) UncaughtExceptionHandler.reportPendingCrash(this, userConfig.crashReportDisabled)
+        savedInstanceState?.getIntArray(KEY_SCREENS)?.let { navigationView.restoreScreenStack(it) }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val callback = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -151,6 +152,11 @@ class UnicodeActivity : Activity() {
         isResumed = false
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        navigationViewNullable?.let { outState.putIntArray(KEY_SCREENS, it.screenStack()) }
+    }
+
     override fun onStop() {
         super.onStop()
         unregisterReceiver(packageReplacedReceiver)
@@ -165,5 +171,6 @@ class UnicodeActivity : Activity() {
 
     private companion object {
         const val KEYBOARD_SETTINGS = "vadiole.unicode.ui.KeyboardSettingsActivity"
+        const val KEY_SCREENS = "screens"
     }
 }

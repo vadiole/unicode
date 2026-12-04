@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -326,6 +327,8 @@ class KeyboardView(
         }
         return true
     }
+
+    fun onSearchKey(event: KeyEvent): Boolean = isSearchOpen && searchView?.onKey(event) == true
 
     fun reset() {
         peekJob?.cancel()
