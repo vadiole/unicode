@@ -21,11 +21,24 @@ private const val VS_COUNT = 16
 private const val VS_SUPPLEMENT_FIRST = 0xE0100
 private const val VS_SUPPLEMENT_COUNT = 240
 
-fun withBlankLabels(abbreviations: Map<CodePoint, String>): Map<CodePoint, String> {
+private fun withBlankLabels(abbreviations: Map<CodePoint, String>): Map<CodePoint, String> {
     val labels = HashMap<CodePoint, String>(abbreviations.size + BLANKS.size + VS_COUNT + VS_SUPPLEMENT_COUNT)
     for (index in BLANKS.indices) labels[CodePoint(BLANKS[index])] = BLANK_LABELS[index]
     for (index in 0 until VS_COUNT) labels[CodePoint(VS_FIRST + index)] = "VS${index + 1}"
     for (index in 0 until VS_SUPPLEMENT_COUNT) labels[CodePoint(VS_SUPPLEMENT_FIRST + index)] = "VS${index + VS_COUNT + 1}"
     labels.putAll(abbreviations)
     return labels
+}
+
+class BlankLabelCache {
+    private var source: Map<CodePoint, String>? = null
+    private var labels: Map<CodePoint, String> = emptyMap()
+
+    fun of(abbreviations: Map<CodePoint, String>): Map<CodePoint, String> {
+        if (abbreviations !== source) {
+            source = abbreviations
+            labels = withBlankLabels(abbreviations)
+        }
+        return labels
+    }
 }

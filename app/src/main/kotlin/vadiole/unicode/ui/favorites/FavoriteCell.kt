@@ -18,6 +18,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.AccessibilityDelegateCompat
@@ -56,6 +57,7 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
         fun onMove(cell: FavoriteCell, up: Boolean)
     }
 
+    private val accessibility = context.getSystemService(AccessibilityManager::class.java)
     private val inset = 8.dp(context)
     private val radius = 12f.dp(context)
     private val liftZ = 6f.dp(context)
@@ -289,6 +291,7 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
     }
 
     fun notifyAccessibilityChanged() {
+        if (!accessibility.isEnabled) return
         val parent = parent ?: return
         @Suppress("DEPRECATION")
         val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)

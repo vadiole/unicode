@@ -96,7 +96,7 @@
     <string name="keyboard_suggested">შემოთავაზებული</string>
     <string name="favorites_title">რჩეულები</string>
     <string name="favorite">რჩეული</string>
-    <string name="favorites_first_added">რჩეულები ძიებასა და კლავიატურაში პირველია.</string>
+    <string name="favorites_first_added">რჩეულები პირველია ძიებაში, კლავიატურაში.</string>
     <string name="favorites_first_added_search">რჩეულები ძიებაში სიის თავში ჩანს.</string>
     <string name="favorites_full_hint">რჩეულები სავსეა. ჯერ ამოშალეთ ერთი.</string>
     <string name="favorites_full">რჩეულები სავსეა</string>

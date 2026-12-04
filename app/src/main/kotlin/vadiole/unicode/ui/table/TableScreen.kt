@@ -61,6 +61,7 @@ import vadiole.unicode.ui.common.statusBars
 import vadiole.unicode.ui.common.toClipboard
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.common.hideKeyboard
+import vadiole.unicode.ui.keyboard.BlankLabelCache
 import vadiole.unicode.ui.table.dock.DockController
 import vadiole.unicode.ui.table.dock.DockView
 import vadiole.unicode.ui.table.dock.FlyOverlay
@@ -188,6 +189,7 @@ class TableScreen(
     private var favoritesTruncated = false
     private var favoriteRows: Array<CodePointArray> = emptyArray()
     private var favoriteList = IntArray(0)
+    private val favoriteLabels = BlankLabelCache()
     private val showAllFavorites = OnClickListener { expandFavorites() }
     private val editFavorites = OnClickListener {
         hideKeyboard()
@@ -256,7 +258,7 @@ class TableScreen(
                     val row = holder.itemView as CharRow
                     row.characterScale = characterScale
                     row.enlargeSmallChars = enlargeSmallChars
-                    row.bind(favoriteRows[position - 1], tableController.abbreviations)
+                    row.bind(favoriteRows[position - 1], favoriteLabels.of(tableController.abbreviations))
                     scheduleSharpenFavorites()
                 }
                 else -> {

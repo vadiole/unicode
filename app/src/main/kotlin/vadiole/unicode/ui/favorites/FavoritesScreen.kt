@@ -315,7 +315,7 @@ class FavoritesScreen(
             setImageResource(R.drawable.ic_star)
             imageTintList = context.getColorStateList(R.color.windowTextSecondary)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, linearParams(48.dp(context), 48.dp(context)))
+        }, linearParams(48.dp(context), 48.dp(context), Gravity.CENTER_HORIZONTAL))
         addView(TextView(context).apply {
             textSize = TEXT_TITLE
             typeface = fontSemibold
@@ -323,8 +323,8 @@ class FavoritesScreen(
             setTextColor(context.getColor(R.color.windowTextPrimary))
             setText(R.string.favorites_empty_title)
             ViewCompat.setAccessibilityHeading(this, true)
-        }, linearParams(wrapContent, wrapContent, marginTop = 16.dp(context)))
-        addView(emptyBody, linearParams(wrapContent, wrapContent, marginTop = 8.dp(context)))
+        }, linearParams(wrapContent, wrapContent, Gravity.CENTER_HORIZONTAL, marginTop = 16.dp(context)))
+        addView(emptyBody, linearParams(wrapContent, wrapContent, Gravity.CENTER_HORIZONTAL, marginTop = 8.dp(context)))
     }
 
     init {

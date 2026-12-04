@@ -95,17 +95,9 @@ class KeyboardView(
     private var characterScale = userConfig.tableCharacterScale
     private var enlargeSmallChars = userConfig.enlargeSmallChars
     private var loadJob: Job? = null
-    private var labelSource: Map<CodePoint, String>? = null
-    private var labelCache: Map<CodePoint, String> = emptyMap()
+    private val labelCache = BlankLabelCache()
     private val labels: Map<CodePoint, String>
-        get() {
-            val source = tableController.abbreviations
-            if (source !== labelSource) {
-                labelSource = source
-                labelCache = withBlankLabels(source)
-            }
-            return labelCache
-        }
+        get() = labelCache.of(tableController.abbreviations)
 
     private val keyPreview = KeyPreview(this)
 
@@ -845,7 +837,7 @@ class KeyboardView(
                 peekJob?.cancel()
                 when (peek) {
                     Peek.HOLDING -> peek = Peek.LINGERING
-                    Peek.PENDING -> endPeek()
+                    Peek.PENDING -> endPeek(snap = isInside(searchButton, event.x, event.y))
                     else -> Unit
                 }
                 if (peek == Peek.LINGERING && userConfig.peekLingerShort) postDelayed(lingerTimeout, LINGER_SHORT)

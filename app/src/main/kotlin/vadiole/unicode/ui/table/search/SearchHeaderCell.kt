@@ -39,7 +39,6 @@ class SearchHeaderCell(context: Context) : LinearLayout(context) {
         ViewCompat.setAccessibilityHeading(this, true)
     }
     private val action = TextView(context).apply {
-        setPadding(12.dp(context), 0, 12.dp(context), 0)
         gravity = Gravity.CENTER
         includeFontPadding = false
         typeface = fontSemibold
@@ -49,6 +48,7 @@ class SearchHeaderCell(context: Context) : LinearLayout(context) {
         val inset = 4.dp(context)
         val mask = SquircleDrawable(10.dp(context)).apply { colors = ColorStateList.valueOf(Color.WHITE) }
         background = InsetDrawable(context.rippleDrawable(mask = mask), 0, inset, 0, inset)
+        setPadding(12.dp(context), 0, 12.dp(context), 0)
         isClickable = true
         isFocusable = true
         visibility = GONE
