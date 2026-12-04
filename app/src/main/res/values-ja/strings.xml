@@ -135,7 +135,7 @@
     <string name="letter_style_bold_script">太字筆記体</string>
     <string name="letter_style_fraktur">フラクトゥール</string>
     <string name="letter_style_bold_fraktur">太字フラクトゥール</string>
-    <string name="letter_style_double_struck">二重線</string>
+    <string name="letter_style_double_struck">黒板太字</string>
     <string name="letter_style_small_caps">スモールキャピタル</string>
     <string name="letter_style_circled">丸囲み</string>
     <string name="letter_style_negative_circled">黒丸囲み</string>
