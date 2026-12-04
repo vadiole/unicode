@@ -1,0 +1,516 @@
+package vadiole.unicode.ui.keyboard
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Rect
+import android.graphics.drawable.Drawable
+import android.os.Build
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.LinearLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.CollectionInfoCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.CollectionItemInfoCompat
+import androidx.core.view.doOnLayout
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import vadiole.unicode.R
+import vadiole.unicode.data.config.UserConfig
+import vadiole.unicode.ui.common.CollectionView
+import vadiole.unicode.ui.common.TEXT_TITLE
+import vadiole.unicode.ui.common.cancelTouches
+import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.linearParams
+import vadiole.unicode.ui.common.matchParent
+import vadiole.unicode.ui.common.wrapContent
+import vadiole.unicode.ui.keyboard.LetterStylesController.Shift
+
+class KeyboardStylesView(
+    context: Context,
+    private val controller: LetterStylesController,
+    private val userConfig: UserConfig,
+    private val preview: KeyPreview,
+    sizing: KeyboardSearchSizing,
+    rowHeight: Int,
+    private val delegate: Delegate,
+) : LinearLayout(context), KeyboardPanel {
+    override var isInteractive = false
+        set(value) {
+            if (field && !value) cancelTouches()
+            field = value
+        }
+    private val primaryColor = context.getColor(R.color.windowTextPrimary)
+    private val secondaryColor = context.getColor(R.color.windowTextSecondary)
+    private val accessibility = context.getSystemService(AccessibilityManager::class.java)
+    private var shown: IntArray? = null
+    private var isResolved = false
+    private val maps = arrayOfNulls<IntArray>(LetterStyle.entries.size)
+    private var offered = LetterStyle.entries.toList()
+    private val roll = KeyRoll()
+
+    private val header = KeyboardHeader(context, chevron = false)
+
+    private val chipClick = OnClickListener { cell -> select(cell as StyleChipCell) }
+    private val chipsAdapter = object : CollectionView.Adapter() {
+        override fun getItemCount() = offered.size
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
+            val cell = StyleChipCell(context).apply { setOnClickListener(chipClick) }
+            cell.layoutParams = RecyclerView.LayoutParams(chipWidth, matchParent)
+            return CollectionView.Cell(cell)
+        }
+
+        override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
+            val cell = holder.itemView as StyleChipCell
+            val style = offered[position]
+            val params = cell.layoutParams
+            if (params.width != chipWidth) {
+                params.width = chipWidth
+                cell.layoutParams = params
+            }
+            cell.bind(context.getString(titleOf(style)), if (style.hasCase) SPECIMEN else SPECIMEN_SINGLE, mapOf(style))
+            cell.isChecked = style == controller.style
+        }
+
+        override fun onBindViewHolder(holder: CollectionView.Cell, position: Int, payloads: MutableList<Any>) {
+            if (payloads.isNotEmpty() && payloads.all { it === PAYLOAD_SELECTION }) {
+                (holder.itemView as StyleChipCell).isChecked = offered[position] == controller.style
+                return
+            }
+            onBindViewHolder(holder, position)
+        }
+    }
+
+    private val stripPadding = STRIP_PADDING.dp(context)
+    private val minChipWidth = MIN_CHIP_WIDTH.dp(context)
+    private var chipWidth = minChipWidth
+    private val stripRows = sizing.resultRows
+    private val stripLayout = object : GridLayoutManager(context, stripRows, HORIZONTAL, false) {
+        override fun onInitializeAccessibilityNodeInfo(
+            recycler: RecyclerView.Recycler,
+            state: RecyclerView.State,
+            info: AccessibilityNodeInfoCompat,
+        ) {
+            super.onInitializeAccessibilityNodeInfo(recycler, state, info)
+            info.setCollectionInfo(CollectionInfoCompat.obtain(1, itemCount, false, CollectionInfoCompat.SELECTION_MODE_SINGLE))
+        }
+
+        override fun onInitializeAccessibilityNodeInfoForItem(
+            recycler: RecyclerView.Recycler,
+            state: RecyclerView.State,
+            host: View,
+            info: AccessibilityNodeInfoCompat,
+        ) {
+            val position = getPosition(host)
+            val selected = position in offered.indices && offered[position] == controller.style
+            info.setCollectionItemInfo(CollectionItemInfoCompat.obtain(0, 1, position, 1, false, selected))
+        }
+    }
+    private val gestureLeft = Rect()
+    private val gestureRight = Rect()
+    private val gestureRects = ArrayList<Rect>(2)
+    private val stripLocation = IntArray(2)
+    private val strip = object : CollectionView(context) {
+        override fun shouldDelayChildPressedState() = false
+
+        override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+            super.onMeasure(widthSpec, heightSpec)
+            updateChipWidth(measuredWidth)
+        }
+
+        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+            super.onLayout(changed, l, t, r, b)
+            updateGestureExclusion()
+        }
+    }.apply {
+        layoutManager = stripLayout
+        adapter = chipsAdapter
+        clipToPadding = false
+        setPadding(stripPadding, 0, stripPadding, 0)
+        ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
+            updateGestureExclusion()
+            insets
+        }
+    }
+
+    private val shiftOff = context.getDrawable(R.drawable.ic_shift)!!
+    private val shiftOn = context.getDrawable(R.drawable.ic_shift_on)!!
+    private val shiftLock = context.getDrawable(R.drawable.ic_shift_lock)!!
+    private var shiftIcon: Drawable? = null
+    private val shiftOnState = context.getString(R.string.keyboard_shift_on)
+    private val capsLockState = context.getString(R.string.keyboard_caps_lock)
+    private val capsLockAction = context.getString(R.string.keyboard_caps_lock_action)
+    private var hasCapsLockAction = false
+    private lateinit var shiftKey: KeyView
+
+    private val letters = KeyboardLetters(
+        context,
+        keyHeight = sizing.keyHeight,
+        roll = roll,
+        preview = preview,
+        leading = { insets -> createShiftKey(insets) },
+        onKeyDown = controller::keyDown,
+        onKey = controller::key,
+        onKeyAccessibility = controller::keyAccessibility,
+        onDelete = controller::delete,
+    )
+    private lateinit var commaKey: KeyView
+    private lateinit var periodKey: KeyView
+    private lateinit var enterKey: KeyView
+
+    init {
+        orientation = VERTICAL
+        ViewCompat.setAccessibilityPaneTitle(this, context.getString(R.string.keyboard_styles))
+        addView(header, linearParams(matchParent, KeyboardLetters.FIELD_HEIGHT.dp(context)))
+        addView(strip, linearParams(matchParent, rowHeight * stripRows))
+        addView(letters, linearParams(matchParent, wrapContent))
+        addBottomRow()
+    }
+
+    private fun createShiftKey(insets: Rect): View = KeyView(
+        context,
+        icon = shiftOff,
+        cornerRadius = 9f,
+        flat = true,
+        insets = insets,
+        roll = roll,
+        firesOnUp = false,
+        onPress = { controller.shiftAccessibilityClick() },
+    ).apply {
+        contentDescription = context.getString(R.string.keyboard_shift)
+        onDown = { controller.shiftDown() }
+        onRelease = { controller.shiftUp() }
+        onAccessibilityClick = { controller.shiftAccessibilityClick() }
+        shiftKey = this
+    }
+
+    private fun addBottomRow() {
+        val half = 3.dp(context)
+        val edge = 8.dp(context)
+        val top = 6.dp(context)
+        val keyHeight = 46.dp(context) + top + edge
+        val narrow = NARROW_KEY.dp(context) + half * 2
+        val row = LinearLayout(context).apply { orientation = HORIZONTAL }
+        row.addView(
+            KeyView(
+                context,
+                icon = context.getDrawable(R.drawable.ic_table),
+                insets = Rect(edge, top, half, edge),
+                roll = roll,
+                flushable = false,
+                onPress = { delegate.onCloseStyles() },
+            ).apply { contentDescription = context.getString(R.string.keyboard_styles_close) },
+            linearParams(TABLE_KEY.dp(context) + edge + half, keyHeight),
+        )
+        row.addView(
+            KeyView(
+                context,
+                icon = context.getDrawable(R.drawable.ic_keyboard),
+                insets = Rect(half, top, half, edge),
+                roll = roll,
+                flushable = false,
+                onPress = { delegate.onPreviousKeyboard() },
+                onHold = { delegate.onKeyboardPicker() },
+            ).apply {
+                contentDescription = context.getString(R.string.keyboard_previous)
+                ViewCompat.replaceAccessibilityAction(this, ACTION_LONG_CLICK, context.getString(R.string.keyboard_choose), null)
+            },
+            linearParams(narrow, keyHeight),
+        )
+        commaKey = punctuationKey(',', Rect(half, top, half, edge)).also { row.addView(it, linearParams(narrow, keyHeight)) }
+        row.addView(
+            KeyView(
+                context,
+                label = context.getString(R.string.keyboard_space),
+                insets = Rect(half, top, half, edge),
+                roll = roll,
+                onPress = { controller.space() },
+            ).apply {
+                contentDescription = context.getString(R.string.keyboard_space_description)
+                onDown = { controller.keyDown(' ') }
+            },
+            linearParams(0, keyHeight, weight = 1f),
+        )
+        periodKey = punctuationKey('.', Rect(half, top, half, edge)).also { row.addView(it, linearParams(narrow, keyHeight)) }
+        enterKey = KeyView(
+            context,
+            icon = context.getDrawable(R.drawable.ic_enter),
+            insets = Rect(half, top, edge, edge),
+            roll = roll,
+            onPress = { controller.enterKey() },
+        ).apply {
+            contentDescription = context.getString(R.string.keyboard_enter)
+            onDown = { controller.keyDown('\n') }
+        }
+        row.addView(enterKey, linearParams(ENTER_KEY.dp(context) + half + edge, keyHeight))
+        addView(row, linearParams(matchParent, wrapContent))
+    }
+
+    private fun punctuationKey(char: Char, insets: Rect) = KeyView(
+        context,
+        label = char.toString(),
+        labelSize = TEXT_TITLE,
+        labelColor = R.color.windowTextPrimary,
+        insets = insets,
+        roll = roll,
+        onPress = { controller.key(char) },
+    ).apply {
+        onDown = { controller.keyDown(char) }
+        onAccessibilityClick = { controller.keyAccessibility(char) }
+    }
+
+    fun setEnterDescription(description: CharSequence) {
+        enterKey.contentDescription = description
+    }
+
+    fun setShown(shown: IntArray?) {
+        if (isResolved && shown === this.shown) return
+        this.shown = shown
+        isResolved = true
+        maps.fill(null)
+        offered = LetterStyle.entries.filter { LetterStyles.isOffered(it, shown) }
+        if (!isInteractive) return
+        applyStoredStyle()
+        chipsAdapter.notifyDataSetChanged()
+        refresh()
+    }
+
+    private fun applyStoredStyle() {
+        val style = storedStyle()
+        controller.setStyle(style, mapOf(style))
+    }
+
+    private fun storedStyle(): LetterStyle {
+        val stored = LetterStyle.of(userConfig.keyboardStyle)
+        return when {
+            stored != null && stored in offered -> stored
+            LetterStyle.DEFAULT in offered -> LetterStyle.DEFAULT
+            else -> LetterStyle.PLAIN
+        }
+    }
+
+    private fun mapOf(style: LetterStyle): IntArray =
+        maps[style.ordinal] ?: LetterStyles.resolve(style, shown).also { maps[style.ordinal] = it }
+
+    @SuppressLint("AccessibilityFocus")
+    override fun open() {
+        applyStoredStyle()
+        controller.open()
+        chipsAdapter.notifyDataSetChanged()
+        refresh()
+        centerSelected()
+        if (accessibility.isTouchExplorationEnabled) {
+            header.post { header.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
+        }
+    }
+
+    override fun close() = Unit
+
+    override fun reset() {
+        strip.stopScroll()
+    }
+
+    private fun refresh() {
+        header.title = context.getString(titleOf(controller.style))
+        refreshShift()
+    }
+
+    fun refreshShift() {
+        val style = controller.style
+        shiftKey.isEnabled = style.hasCase
+        val shift = controller.shift
+        val icon = when {
+            !style.hasCase -> shiftOff
+            shift == Shift.LOCKED -> shiftLock
+            controller.showsShiftOn -> shiftOn
+            else -> shiftOff
+        }
+        if (icon !== shiftIcon) {
+            shiftIcon = icon
+            shiftKey.setIcon(icon)
+        }
+        val state = when {
+            !style.hasCase -> null
+            shift == Shift.LOCKED -> capsLockState
+            controller.showsShiftOn -> shiftOnState
+            else -> null
+        }
+        ViewCompat.setStateDescription(shiftKey, state)
+        val wantsLockAction = style.hasCase && shift != Shift.LOCKED
+        if (wantsLockAction != hasCapsLockAction) {
+            hasCapsLockAction = wantsLockAction
+            if (wantsLockAction) {
+                ViewCompat.replaceAccessibilityAction(shiftKey, ACTION_LONG_CLICK, capsLockAction) { _, _ ->
+                    controller.lockShift()
+                    true
+                }
+            } else {
+                ViewCompat.removeAccessibilityAction(shiftKey, ACTION_LONG_CLICK.id)
+            }
+        }
+        relabel()
+    }
+
+    private fun relabel() {
+        val style = controller.style
+        val map = controller.map
+        val capitals = controller.showsCapitals
+        val inkCentered = style == LetterStyle.SUPERSCRIPT || style == LetterStyle.SUBSCRIPT
+        val keys = letters.keys
+        for (i in keys.indices) {
+            val char = KeyboardLetters.CHARS[i]
+            val source = if (capitals) char.uppercaseChar() else char
+            val isHole = LetterStyles.isHole(source, map)
+            val key = keys[i]
+            key.setLabel(LetterStyles.render(source, map), if (isHole) secondaryColor else primaryColor, inkCentered && !isHole)
+            key.contentDescription = describe(source, map, style, isHole)
+        }
+        relabelPunctuation(commaKey, ',', map)
+        relabelPunctuation(periodKey, '.', map)
+    }
+
+    private fun relabelPunctuation(key: KeyView, char: Char, map: IntArray) {
+        val label = LetterStyles.render(char, map)
+        key.setLabel(label, primaryColor)
+        key.contentDescription = label
+    }
+
+    private fun describe(source: Char, map: IntArray, style: LetterStyle, isHole: Boolean): String {
+        if (isHole || !source.isLetter()) return source.toString()
+        val lower = source.lowercaseChar()
+        val isUpper = when (style.caseMode) {
+            CaseMode.UPPER_ONLY -> true
+            CaseMode.LOWER_ONLY -> false
+            CaseMode.BOTH -> source.isUpperCase() && map[source.code] != map[lower.code]
+        }
+        return (if (isUpper) source.uppercaseChar() else lower).toString()
+    }
+
+    private fun select(cell: StyleChipCell) {
+        val position = strip.getChildAdapterPosition(cell)
+        if (position !in offered.indices) return
+        val style = offered[position]
+        if (style == controller.style) return
+        val old = offered.indexOf(controller.style)
+        preview.hide()
+        controller.setStyle(style, mapOf(style))
+        userConfig.keyboardStyle = style.id
+        cell.isChecked = true
+        if (old >= 0) chipsAdapter.notifyItemChanged(old, PAYLOAD_SELECTION)
+        chipsAdapter.notifyItemChanged(position, PAYLOAD_SELECTION)
+        refresh()
+        cell.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        revealChip(cell)
+    }
+
+    private fun revealChip(cell: View) {
+        val left = strip.paddingLeft
+        val right = strip.width - strip.paddingRight
+        val dx = when {
+            cell.left < left -> cell.left - left
+            cell.right > right -> cell.right - right
+            else -> 0
+        }
+        if (dx != 0) strip.smoothScrollBy(dx, 0)
+    }
+
+    private fun centerSelected() {
+        strip.stopScroll()
+        val index = offered.indexOf(controller.style)
+        if (index < 0) return
+        if (strip.width == 0) {
+            strip.doOnLayout { centerSelected() }
+            return
+        }
+        val offset = (strip.width - strip.paddingLeft - strip.paddingRight - chipWidth) / 2
+        stripLayout.scrollToPositionWithOffset(index, maxOf(0, offset))
+    }
+
+    private fun updateChipWidth(width: Int) {
+        val content = width - stripPadding * 2
+        if (content <= 0) return
+        val columns = maxOf(1, content / minChipWidth)
+        val next = (content / (columns + HALF_CHIP)).toInt()
+        if (next == chipWidth) return
+        chipWidth = next
+        for (i in 0 until strip.childCount) {
+            val child = strip.getChildAt(i)
+            val params = child.layoutParams
+            params.width = next
+            child.layoutParams = params
+        }
+    }
+
+    private fun updateGestureExclusion() {
+        if (Build.VERSION.SDK_INT < 29 || strip.width == 0) return
+        val insets = ViewCompat.getRootWindowInsets(strip)?.getInsets(WindowInsetsCompat.Type.systemGestures())
+        gestureRects.clear()
+        if (insets != null) {
+            strip.getLocationInWindow(stripLocation)
+            val height = strip.height
+            val leftEdge = insets.left - stripLocation[0]
+            if (insets.left > 0 && leftEdge > 0) {
+                gestureLeft.set(0, 0, minOf(leftEdge, strip.width), height)
+                gestureRects.add(gestureLeft)
+            }
+            val rightEdge = strip.rootView.width - insets.right - stripLocation[0]
+            if (insets.right > 0 && rightEdge < strip.width) {
+                gestureRight.set(maxOf(0, rightEdge), 0, strip.width, height)
+                gestureRects.add(gestureRight)
+            }
+        }
+        strip.systemGestureExclusionRects = gestureRects
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean =
+        (isInteractive || event.actionMasked == MotionEvent.ACTION_CANCEL) && super.dispatchTouchEvent(event)
+
+    interface Delegate {
+        fun onCloseStyles()
+        fun onPreviousKeyboard()
+        fun onKeyboardPicker()
+    }
+
+    companion object {
+        private const val SPECIMEN = "Aa"
+        private const val SPECIMEN_SINGLE = "a"
+        private const val STRIP_PADDING = 8
+        private const val MIN_CHIP_WIDTH = 64
+        private const val HALF_CHIP = 0.5f
+        private const val NARROW_KEY = 40
+        private const val TABLE_KEY = 44
+        private const val ENTER_KEY = 52
+        private val PAYLOAD_SELECTION = Any()
+
+        fun titleOf(style: LetterStyle): Int = when (style) {
+            LetterStyle.PLAIN -> R.string.letter_style_plain
+            LetterStyle.BOLD -> R.string.letter_style_bold
+            LetterStyle.ITALIC -> R.string.letter_style_italic
+            LetterStyle.BOLD_ITALIC -> R.string.letter_style_bold_italic
+            LetterStyle.SCRIPT -> R.string.letter_style_script
+            LetterStyle.BOLD_SCRIPT -> R.string.letter_style_bold_script
+            LetterStyle.FRAKTUR -> R.string.letter_style_fraktur
+            LetterStyle.BOLD_FRAKTUR -> R.string.letter_style_bold_fraktur
+            LetterStyle.DOUBLE_STRUCK -> R.string.letter_style_double_struck
+            LetterStyle.SMALL_CAPS -> R.string.letter_style_small_caps
+            LetterStyle.CIRCLED -> R.string.letter_style_circled
+            LetterStyle.NEGATIVE_CIRCLED -> R.string.letter_style_negative_circled
+            LetterStyle.SQUARED -> R.string.letter_style_squared
+            LetterStyle.FULLWIDTH -> R.string.letter_style_fullwidth
+            LetterStyle.SUPERSCRIPT -> R.string.letter_style_superscript
+            LetterStyle.SUBSCRIPT -> R.string.letter_style_subscript
+            LetterStyle.SANS -> R.string.letter_style_sans
+            LetterStyle.SANS_BOLD -> R.string.letter_style_sans_bold
+            LetterStyle.SANS_ITALIC -> R.string.letter_style_sans_italic
+            LetterStyle.SANS_BOLD_ITALIC -> R.string.letter_style_sans_bold_italic
+            LetterStyle.MONOSPACE -> R.string.letter_style_monospace
+        }
+    }
+}

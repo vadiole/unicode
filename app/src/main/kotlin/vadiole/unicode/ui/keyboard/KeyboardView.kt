@@ -1,5 +1,6 @@
 package vadiole.unicode.ui.keyboard
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -11,6 +12,8 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.core.view.ViewCompat
@@ -61,6 +64,7 @@ class KeyboardView(
     private val recentRepository: RecentRepository,
     private val favoriteRepository: FavoriteRepository,
     private val tableController: TableController,
+    private val stylesController: LetterStylesController,
     private val delegate: Delegate,
 ) : FrameLayout(context), CoroutineScope {
     override val coroutineContext = SupervisorJob() + Dispatchers.Main.immediate
@@ -265,16 +269,26 @@ class KeyboardView(
         floating = false,
     ).apply {
         contentDescription = context.getString(R.string.search_title)
-        setOnClickListener { setSearchOpen(true) }
+        setOnClickListener { setPanel(Panel.SEARCH) }
+    }
+    private val stylesButton = IconButton(
+        context,
+        icon = context.getDrawable(R.drawable.ic_letter_styles)!!,
+        size = 44.dp(context),
+        floating = false,
+    ).apply {
+        contentDescription = context.getString(R.string.keyboard_styles)
+        setOnClickListener { setPanel(Panel.STYLES) }
     }
     private val headerRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         addView(headerFrame, linearParams(0, matchParent, weight = 1f))
+        addView(stylesButton, linearParams(wrapContent, matchParent))
         addView(searchButton, linearParams(wrapContent, matchParent, marginRight = 4.dp(context)))
     }
     private val tableGroup = object : LinearLayout(context) {
         override fun dispatchTouchEvent(event: MotionEvent) =
-            (!isSearchOpen || event.actionMasked == MotionEvent.ACTION_CANCEL) && super.dispatchTouchEvent(event)
+            (panel == null || event.actionMasked == MotionEvent.ACTION_CANCEL) && super.dispatchTouchEvent(event)
     }.apply { orientation = LinearLayout.VERTICAL }
     private val stage = object : FrameLayout(context) {
         override fun dispatchDraw(canvas: Canvas) {
@@ -285,18 +299,35 @@ class KeyboardView(
         }
     }
     private val backgroundPaint = Paint().apply { color = context.getColor(R.color.layer0) }
-    private val searchSpring = SpringAnimator(
-        SEARCH_STIFFNESS,
+    private val panelSpring = SpringAnimator(
+        PANEL_STIFFNESS,
         minVisibleChange = 0.001f,
-        onUpdate = { applySearch(it) },
-        onEnd = { canceled -> if (!canceled) settleSearch() },
+        onUpdate = { applyPanel(it) },
+        onEnd = { canceled -> if (!canceled) settlePanel() },
     )
     private val searchDelegate = object : KeyboardSearchView.Delegate {
         override fun onChar(codePoint: CodePoint) = delegate.onChar(codePoint)
-        override fun onCloseSearch() = setSearchOpen(false)
+        override fun onCloseSearch() = setPanel(null)
     }
+    private val stylesDelegate = object : KeyboardStylesView.Delegate {
+        override fun onCloseStyles() = setPanel(null)
+        override fun onPreviousKeyboard() = delegate.onPreviousKeyboard()
+        override fun onKeyboardPicker() = delegate.onKeyboardPicker()
+    }
+    private val stylesListener = object : LetterStylesController.Listener {
+        override fun onRunChanged() = Unit
+        override fun onShiftChanged() {
+            stylesView?.refreshShift()
+        }
+    }
+    private val panelRowHeight by lazy(LazyThreadSafetyMode.NONE) { KeyboardLetters.rowHeight(context) }
+    private val panelSizing by lazy(LazyThreadSafetyMode.NONE) { KeyboardLetters.sizing(context, panelRowHeight) }
     private var searchView: KeyboardSearchView? = null
-    private var isSearchOpen = false
+    private var stylesView: KeyboardStylesView? = null
+    private var panel: Panel? = null
+    private var shownPanel: Panel? = null
+    private var enterDescription: CharSequence = context.getString(R.string.keyboard_enter)
+    private val accessibility = context.getSystemService(AccessibilityManager::class.java)
     private var isSearchEnsured = false
     private val loader = DotsLoader(context)
     private var isBlocksOpen = false
@@ -398,27 +429,34 @@ class KeyboardView(
         }
         tableView.scrollToPositionTop(0)
         setBlocksOpen(false, animate = false)
-        setSearchOpen(false, animate = false)
+        setPanel(null, animate = false)
         header.title = titleOf(0) ?: tableController.getBlock(0)?.name.orEmpty()
     }
 
     fun setEnterAction(description: CharSequence) {
+        enterDescription = description
         enterKey.contentDescription = description
+        stylesView?.setEnterDescription(description)
+    }
+
+    fun setStylesAvailable(available: Boolean) {
+        stylesButton.visibility = if (available) VISIBLE else GONE
+        if (!available && panel == Panel.STYLES) setPanel(null, animate = false)
     }
 
     val hasBackTarget: Boolean
-        get() = isSearchOpen || isBlocksOpen
+        get() = panel != null || isBlocksOpen
 
     fun handleBack(): Boolean {
         when {
-            isSearchOpen -> setSearchOpen(false)
+            panel != null -> setPanel(null)
             isBlocksOpen -> setBlocksOpen(false)
             else -> return false
         }
         return true
     }
 
-    fun onSearchKey(event: KeyEvent): Boolean = isSearchOpen && searchView?.onKey(event) == true
+    fun onSearchKey(event: KeyEvent): Boolean = panel == Panel.SEARCH && searchView?.onKey(event) == true
 
     fun reset() {
         peekJob?.cancel()
@@ -516,16 +554,20 @@ class KeyboardView(
             tableController.loadBlocks()
             updateTopRows(notify = true)
             updateTitle()
+            stylesView?.setShown(shownTable(isLoading = false))
         }
         return false
     }
+
+    private fun shownTable(isLoading: Boolean = loadJob?.isActive == true): IntArray? =
+        if (isLoading || userConfig.showUnsupportedChars || !tableController.isCurrent()) null else tableController.tableChars.storage
 
     private fun updateTopRows(notify: Boolean) {
         topRowsDirty = false
         val oldRows = topRows
         val oldChars = topRowChars
         val wasAtTop = notify && tableView.firstVisibleRow == 0 && tableView.firstVisibleRowOffset == 0
-        filterTable = if (userConfig.showUnsupportedChars || !tableController.isCurrent()) null else tableController.tableChars.storage
+        filterTable = shownTable(isLoading = false)
         filterLabels = labels
         val result = KeyboardTopRows.compose(
             favorites = favoriteRepository.codePoints(),
@@ -672,63 +714,132 @@ class KeyboardView(
         setFadeLayer(LAYER_TYPE_NONE, blocksView, tableView)
     }
 
-    private fun setSearchOpen(open: Boolean, animate: Boolean = true) {
-        if (open == isSearchOpen) {
-            if (!animate) snap(searchSpring, if (open) 1f else 0f, ::applySearch, ::settleSearch)
-            return
-        }
-        val view = searchView ?: KeyboardSearchView(
+    private fun panelView(target: Panel): View = when (target) {
+        Panel.SEARCH -> searchView ?: KeyboardSearchView(
             context,
             SearchController(unicodeStorage, recentRepository),
             { labels },
             this,
             keyPreview,
+            panelSizing,
+            panelRowHeight,
             searchDelegate,
         ).also {
-            it.visibility = GONE
-            it.alpha = 0f
-            stage.addView(it, frameParams(matchParent, wrapContent, gravity = Gravity.BOTTOM))
             searchView = it
+            addPanelView(it)
         }
-        isSearchOpen = open
-        delegate.onBackTargetChanged()
-        if (open) tableGroup.cancelTouches()
-        view.isInteractive = open
-        if (open) {
-            endPeek(snap = true)
-            tableView.stopScroll()
-            if (!isSearchEnsured) {
-                isSearchEnsured = true
-                unicodeStorage.search.ensure(resources.openRawResource(R.raw.annotations))
-                unicodeStorage.search.start()
-            }
-            view.open()
-        } else {
-            view.close()
-        }
-        view.visibility = VISIBLE
-        tableGroup.visibility = VISIBLE
-        val target = if (open) 1f else 0f
-        if (animate) {
-            setFadeLayer(LAYER_TYPE_HARDWARE, view, tableGroup)
-            searchSpring.animateTo(target)
-        } else {
-            snap(searchSpring, target, ::applySearch, ::settleSearch)
+
+        Panel.STYLES -> stylesView ?: KeyboardStylesView(
+            context,
+            stylesController,
+            userConfig,
+            keyPreview,
+            panelSizing,
+            panelRowHeight,
+            stylesDelegate,
+        ).also {
+            stylesView = it
+            it.setEnterDescription(enterDescription)
+            addPanelView(it)
         }
     }
 
-    private fun applySearch(progress: Float) {
+    private fun addPanelView(view: View) {
+        view.visibility = GONE
+        view.alpha = 0f
+        stage.addView(view, frameParams(matchParent, wrapContent, gravity = Gravity.BOTTOM))
+    }
+
+    private fun existingView(target: Panel?): View? = when (target) {
+        Panel.SEARCH -> searchView
+        Panel.STYLES -> stylesView
+        null -> null
+    }
+
+    private fun contentOf(target: Panel): KeyboardPanel = panelView(target) as KeyboardPanel
+
+    private fun setPanel(target: Panel?, animate: Boolean = true) {
+        if (target == panel) {
+            if (!animate) snap(panelSpring, if (target != null) 1f else 0f, ::applyPanel, ::settlePanel)
+            return
+        }
+        val previous = panel
+        val fading = shownPanel
+        if (target != null && fading != null && fading != target) {
+            val content = contentOf(fading)
+            content.isInteractive = false
+            if (previous != null) content.close() else content.reset()
+            val view = panelView(fading)
+            view.visibility = GONE
+            view.alpha = 0f
+            setFadeLayer(LAYER_TYPE_NONE, view)
+        }
+        if (target != null) shownPanel = target
+        val active = shownPanel ?: return
+        panel = target
+        delegate.onBackTargetChanged()
+        val view = panelView(active)
+        val content = view as KeyboardPanel
+        if (target != null) {
+            tableGroup.cancelTouches()
+            endPeek(snap = true)
+            tableView.stopScroll()
+            if (target == Panel.SEARCH) ensureSearch()
+            if (target == Panel.STYLES) stylesView?.setShown(shownTable())
+            content.isInteractive = true
+            content.open()
+        } else {
+            content.isInteractive = false
+            content.close()
+            if (animate && previous == Panel.STYLES) focusLater(stylesButton)
+        }
+        view.visibility = VISIBLE
+        tableGroup.visibility = VISIBLE
+        val progress = if (target != null) 1f else 0f
+        if (animate) {
+            setFadeLayer(LAYER_TYPE_HARDWARE, view, tableGroup)
+            panelSpring.animateTo(progress)
+        } else {
+            snap(panelSpring, progress, ::applyPanel, ::settlePanel)
+        }
+    }
+
+    private fun ensureSearch() {
+        if (isSearchEnsured) return
+        isSearchEnsured = true
+        unicodeStorage.search.ensure(resources.openRawResource(R.raw.annotations))
+        unicodeStorage.search.start()
+    }
+
+    @SuppressLint("AccessibilityFocus")
+    private fun focusLater(view: View) {
+        if (!accessibility.isTouchExplorationEnabled) return
+        view.post { if (view.isShown) view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
+    }
+
+    private fun applyPanel(progress: Float) {
         tableGroup.alpha = ((CROSSFADE_END - progress) / (CROSSFADE_END - CROSSFADE_START)).coerceIn(0f, 1f)
-        searchView?.alpha = ((progress - CROSSFADE_START) / (CROSSFADE_END - CROSSFADE_START)).coerceIn(0f, 1f)
+        existingView(shownPanel)?.alpha = ((progress - CROSSFADE_START) / (CROSSFADE_END - CROSSFADE_START)).coerceIn(0f, 1f)
         stage.invalidate()
         invalidate()
     }
 
-    private fun settleSearch() {
-        searchView?.visibility = if (isSearchOpen) VISIBLE else GONE
-        tableGroup.visibility = if (isSearchOpen) GONE else VISIBLE
-        setFadeLayer(LAYER_TYPE_NONE, searchView, tableGroup)
-        if (isSearchOpen) setBlocksOpen(false, animate = false) else searchView?.reset()
+    private fun settlePanel() {
+        val open = panel
+        for (target in Panel.entries) {
+            val view = existingView(target) ?: continue
+            view.visibility = if (target == open) VISIBLE else GONE
+            setFadeLayer(LAYER_TYPE_NONE, view)
+        }
+        tableGroup.visibility = if (open != null) GONE else VISIBLE
+        setFadeLayer(LAYER_TYPE_NONE, tableGroup)
+        if (open != null) {
+            setBlocksOpen(false, animate = false)
+            return
+        }
+        val closed = shownPanel ?: return
+        shownPanel = null
+        contentOf(closed).reset()
     }
 
     private fun setFadeLayer(type: Int, vararg views: View?) {
@@ -744,16 +855,16 @@ class KeyboardView(
     }
 
     private fun revealHeight(): Int {
-        val search = searchView ?: return stage.height
-        if (search.visibility == GONE || tableGroup.visibility == GONE) return stage.height
-        val progress = searchSpring.value
-        return (tableGroup.height + (search.height - tableGroup.height) * progress).toInt().coerceIn(0, stage.height)
+        val view = existingView(shownPanel) ?: return stage.height
+        if (view.visibility == GONE || tableGroup.visibility == GONE) return stage.height
+        val progress = panelSpring.value
+        return (tableGroup.height + (view.height - tableGroup.height) * progress).toInt().coerceIn(0, stage.height)
     }
 
     fun restingInsetOffset(): Int {
-        val search = searchView ?: return 0
-        if (search.visibility == GONE || tableGroup.visibility == GONE) return 0
-        return stage.height - (if (isSearchOpen) search.height else tableGroup.height)
+        val view = existingView(shownPanel) ?: return 0
+        if (view.visibility == GONE || tableGroup.visibility == GONE) return 0
+        return stage.height - (if (panel != null) view.height else tableGroup.height)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -837,7 +948,7 @@ class KeyboardView(
                 peekJob?.cancel()
                 when (peek) {
                     Peek.HOLDING -> peek = Peek.LINGERING
-                    Peek.PENDING -> endPeek(snap = isInside(searchButton, event.x, event.y))
+                    Peek.PENDING -> endPeek(snap = isInside(searchButton, event.x, event.y) || isInside(stylesButton, event.x, event.y))
                     else -> Unit
                 }
                 if (peek == Peek.LINGERING && userConfig.peekLingerShort) postDelayed(lingerTimeout, LINGER_SHORT)
@@ -875,6 +986,7 @@ class KeyboardView(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         favoriteRepository.addListener(favoritesListener)
+        stylesController.listener = stylesListener
         requestApplyInsets()
     }
 
@@ -885,10 +997,11 @@ class KeyboardView(
 
     override fun onDetachedFromWindow() {
         favoriteRepository.removeListener(favoritesListener)
+        if (stylesController.listener === stylesListener) stylesController.listener = null
         keyPreview.dismiss()
         reset()
         super.onDetachedFromWindow()
-        setSearchOpen(false, animate = false)
+        setPanel(null, animate = false)
         coroutineContext.cancelChildren()
     }
 
@@ -904,6 +1017,8 @@ class KeyboardView(
 
     private enum class Peek { IDLE, HOLDING, LINGERING, PENDING }
 
+    private enum class Panel { SEARCH, STYLES }
+
     private companion object {
         const val STAR_WIDTH = 44
         const val SLOT_IN_STIFFNESS = 900f
@@ -915,7 +1030,7 @@ class KeyboardView(
         const val SCREEN_SHARE = 0.35f
         const val MIN_ROWS = 2
         const val MAX_ROWS = 5
-        const val SEARCH_STIFFNESS = 700f
+        const val PANEL_STIFFNESS = 700f
         const val BLOCKS_STIFFNESS = 900f
         const val BLOCKS_SHIFT = 12
         const val CROSSFADE_START = 0.25f

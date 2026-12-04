@@ -15,6 +15,7 @@ import android.util.SparseBooleanArray
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -46,6 +47,32 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private var backCallback: Any? = null
     private var selectionStart = -1
     private var selectionEnd = -1
+    private val output = object : LetterStylesController.Output {
+        override fun compose(text: String): Boolean = currentInputConnection?.setComposingText(text, 1) == true
+        override fun finish() {
+            currentInputConnection?.finishComposingText()
+        }
+
+        override fun commit(text: String): Boolean = currentInputConnection?.commitText(text, 1) == true
+        override fun deleteBefore() = deleteBeforeCursor()
+        override fun enter() = performEnter()
+        override fun capsMode(): Boolean {
+            val connection = currentInputConnection ?: return false
+            val inputType = currentInputEditorInfo?.inputType ?: return false
+            return connection.getCursorCapsMode(inputType) != 0
+        }
+
+        override fun beginBatch() {
+            currentInputConnection?.beginBatchEdit()
+        }
+
+        override fun endBatch() {
+            currentInputConnection?.endBatchEdit()
+        }
+
+        override fun now(): Long = SystemClock.uptimeMillis()
+    }
+    private val stylesController = LetterStylesController(output, ViewConfiguration.getDoubleTapTimeout().toLong())
 
     override fun onCreate() {
         super.onCreate()
@@ -86,6 +113,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             UnicodeApp.recentRepository,
             UnicodeApp.favoriteRepository,
             tableController,
+            stylesController,
             this,
         ).also { keyboardView = it }
     }
@@ -112,6 +140,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         super.onStartInput(attribute, restarting)
         selectionStart = attribute.initialSelStart
         selectionEnd = attribute.initialSelEnd
+        if (!restarting) stylesController.startSession()
     }
 
     override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
@@ -132,6 +161,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             view.show(UnicodeApp.recentRepository.getRecents())
         }
         view.setEnterAction(enterDescription(info))
+        view.setStylesAvailable(allowsStyles(info.inputType))
         updateBackCallback()
     }
 
@@ -215,15 +245,17 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             onEnter()
             return
         }
-        val isCommitted = currentInputConnection?.commitText(codePoint.char, 1) == true
+        val isCommitted = stylesController.commitText(codePoint.char)
         if (isCommitted && !isPrivateField) UnicodeApp.recentRepository.record(codePoint)
     }
 
     override fun onSpace() {
-        currentInputConnection?.commitText(" ", 1)
+        stylesController.commitText(" ")
     }
 
-    override fun onDelete() {
+    override fun onDelete() = stylesController.deleteBefore()
+
+    private fun deleteBeforeCursor() {
         val connection = currentInputConnection ?: return
         val start = minOf(selectionStart, selectionEnd)
         val end = maxOf(selectionStart, selectionEnd)
@@ -235,7 +267,9 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         }
     }
 
-    override fun onEnter() {
+    override fun onEnter() = stylesController.enter()
+
+    private fun performEnter() {
         val info = currentInputEditorInfo
         val action = info?.let { enterAction(it) }
         if (action == null) {
@@ -299,6 +333,21 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         val token = window.window?.attributes?.token ?: return false
         @Suppress("DEPRECATION")
         return getSystemService(InputMethodManager::class.java).switchToNextInputMethod(token, false)
+    }
+
+    private fun allowsStyles(inputType: Int): Boolean {
+        if (inputType and InputType.TYPE_MASK_CLASS != InputType.TYPE_CLASS_TEXT) return false
+        return when (inputType and InputType.TYPE_MASK_VARIATION) {
+            InputType.TYPE_TEXT_VARIATION_PASSWORD,
+            InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+            InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
+            InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+            InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS,
+            InputType.TYPE_TEXT_VARIATION_URI,
+            -> false
+
+            else -> true
+        }
     }
 
     private fun isPassword(inputType: Int): Boolean {

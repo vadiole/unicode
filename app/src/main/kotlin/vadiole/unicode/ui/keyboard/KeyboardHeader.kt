@@ -30,7 +30,7 @@ import vadiole.unicode.ui.common.fontSemibold
 import vadiole.unicode.ui.common.rippleDrawable
 import vadiole.unicode.ui.common.sp
 
-class KeyboardHeader(context: Context) : View(context) {
+class KeyboardHeader(context: Context, private val chevron: Boolean = true) : View(context) {
     private val titleSize = TEXT_TITLE.sp(context)
     private val nameSize = TEXT_BODY.sp(context)
     private val codeSize = TEXT_SECONDARY.sp(context)
@@ -84,8 +84,8 @@ class KeyboardHeader(context: Context) : View(context) {
             fit()
             contentDescription = "${value ?: name}, $code"
         }
-    private val chevronSize = 24.dp(context)
-    private val chevron = context.getDrawable(R.drawable.ic_chevron_down)!!.mutate().apply {
+    private val chevronSize = if (chevron) 24.dp(context) else 0
+    private val chevronDrawable = context.getDrawable(R.drawable.ic_chevron_down)!!.mutate().apply {
         setTint(context.getColor(R.color.windowTextSecondary))
     }
     private var titleWidth = 0f
@@ -130,6 +130,11 @@ class KeyboardHeader(context: Context) : View(context) {
         }
 
     init {
+        if (chevron) initChevron() else ViewCompat.setAccessibilityHeading(this, true)
+        updateDescription()
+    }
+
+    private fun initChevron() {
         background = context.rippleDrawable(mask = mask)
         ViewCompat.setAccessibilityDelegate(this, object : AccessibilityDelegateCompat() {
             override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
@@ -145,7 +150,6 @@ class KeyboardHeader(context: Context) : View(context) {
                 return super.performAccessibilityAction(host, action, args)
             }
         })
-        updateDescription()
     }
 
     fun peek(char: CharObj, abbreviation: String?) {
@@ -182,6 +186,10 @@ class KeyboardHeader(context: Context) : View(context) {
 
     private fun updateDescription() {
         if (isPeeking) return
+        if (!chevron) {
+            contentDescription = title
+            return
+        }
         contentDescription = if (title.isEmpty()) chooseBlock else context.getString(R.string.keyboard_header, title)
         ViewCompat.setStateDescription(this, if (isExpanded) expandedState else collapsedState)
     }
@@ -201,10 +209,12 @@ class KeyboardHeader(context: Context) : View(context) {
             titleWidth = titlePaint.measureText(fittedTitle, 0, fittedTitle.length)
             val nameWidth = content - trailingInset - glyphWidth - gap * 2 - codePaint.measureText(code)
             fittedName = TextUtils.ellipsize(nameOverride ?: name, namePaint, maxOf(0f, nameWidth), TextUtils.TruncateAt.END)
-            maskRect.set(sidePadding - maskInsetX, maskInsetY, sidePadding + titleWidth + chevronSize + maskInsetX / 2f, height - maskInsetY)
-            maskPath.rewind()
-            maskPath.addSquircle(maskRect, maskRadius)
-            mask.invalidateSelf()
+            if (chevron) {
+                maskRect.set(sidePadding - maskInsetX, maskInsetY, sidePadding + titleWidth + chevronSize + maskInsetX / 2f, height - maskInsetY)
+                maskPath.rewind()
+                maskPath.addSquircle(maskRect, maskRadius)
+                mask.invalidateSelf()
+            }
         }
         invalidate()
     }
@@ -212,12 +222,13 @@ class KeyboardHeader(context: Context) : View(context) {
     override fun onDraw(canvas: Canvas) {
         if (!isPeeking) {
             canvas.drawText(fittedTitle, 0, fittedTitle.length, sidePadding, baseline(titlePaint), titlePaint)
+            if (!chevron) return
             val left = (sidePadding + titleWidth).toInt()
             val top = (height - chevronSize) / 2
-            chevron.setBounds(left, top, left + chevronSize, top + chevronSize)
+            chevronDrawable.setBounds(left, top, left + chevronSize, top + chevronSize)
             val save = canvas.save()
             canvas.rotate(180f * openProgress, left + chevronSize / 2f, height / 2f)
-            chevron.draw(canvas)
+            chevronDrawable.draw(canvas)
             canvas.restoreToCount(save)
             return
         }

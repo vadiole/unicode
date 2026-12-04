@@ -1,0 +1,162 @@
+package vadiole.unicode.ui.keyboard
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.drawable.InsetDrawable
+import android.os.Build
+import android.text.TextPaint
+import android.text.TextUtils
+import android.view.View
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import vadiole.unicode.R
+import vadiole.unicode.ui.common.FloatingSurfaceDrawable
+import vadiole.unicode.ui.common.SquircleDrawable
+import vadiole.unicode.ui.common.TEXT_TITLE
+import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.rippleDrawable
+import vadiole.unicode.ui.common.sp
+
+class StyleChipCell(context: Context) : View(context) {
+    private val radius = RADIUS.dp(context)
+    private val inset = INSET.dp(context)
+    private val padding = PADDING.dp(context)
+    private val textSize = TEXT_TITLE.sp(context)
+    private val primaryColor = context.getColor(R.color.windowTextPrimary)
+    private val secondaryColor = context.getColor(R.color.windowTextSecondary)
+    private val paint = TextPaint(Paint.ANTI_ALIAS_FLAG)
+    private val surface = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle(radius))
+    private val source = StringBuilder(MAX_SOURCE)
+    private var map = LetterStyle.PLAIN.base
+    private var text: CharSequence = ""
+    private var segments = 0
+    private val segmentEnds = IntArray(MAX_SOURCE * 2 + 2)
+    private val segmentHoles = BooleanArray(MAX_SOURCE * 2 + 2)
+    private val segmentX = FloatArray(MAX_SOURCE * 2 + 2)
+    private val rendered = StringBuilder(MAX_SOURCE * 2)
+    private val holeStarts = IntArray(MAX_SOURCE)
+    private val holeEnds = IntArray(MAX_SOURCE)
+    private var holes = 0
+    private var textLeft = 0f
+    private var drawnSize = 0f
+
+    var isChecked = false
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
+    init {
+        isClickable = true
+        isFocusable = true
+        foreground = context.rippleDrawable(mask = InsetDrawable(SquircleDrawable(radius.toInt()), inset))
+    }
+
+    fun bind(name: String, specimen: CharSequence, map: IntArray) {
+        contentDescription = name
+        source.setLength(0)
+        source.append(specimen, maxOf(0, specimen.length - MAX_SOURCE), specimen.length)
+        this.map = map
+        fit()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        surface.setBounds(inset, inset, w - inset, h - inset)
+        fit()
+    }
+
+    private fun fit() {
+        rendered.setLength(0)
+        holes = 0
+        for (i in source.indices) {
+            val char = source[i]
+            val start = rendered.length
+            rendered.appendCodePoint(LetterStyles.codePoint(char, map))
+            if (LetterStyles.isHole(char, map)) {
+                holeStarts[holes] = start
+                holeEnds[holes] = rendered.length
+                holes++
+            }
+        }
+        val available = width - padding * 2
+        drawnSize = textSize
+        paint.textSize = textSize
+        text = rendered
+        if (available > 0f) {
+            val full = paint.measureText(rendered, 0, rendered.length)
+            if (full > available) {
+                drawnSize = textSize * maxOf(MIN_SCALE, available / full)
+                paint.textSize = drawnSize
+                if (full * drawnSize / textSize > available) text = TextUtils.ellipsize(rendered, paint, available, TextUtils.TruncateAt.START)
+            }
+        }
+        buildSegments()
+        textLeft = (width - paint.measureText(text, 0, text.length)) / 2f
+        invalidate()
+    }
+
+    private fun buildSegments() {
+        val cut = if (text.length == rendered.length) 0 else rendered.length - text.length + 1
+        val lead = if (cut == 0) 0 else 1
+        segments = 0
+        var position = 0
+        for (i in 0 until holes) {
+            if (holeEnds[i] <= cut) continue
+            val start = maxOf(holeStarts[i] - cut, 0) + lead
+            val end = holeEnds[i] - cut + lead
+            if (start > position) addSegment(position, start, false)
+            addSegment(start, end, true)
+            position = end
+        }
+        if (position < text.length) addSegment(position, text.length, false)
+    }
+
+    private fun addSegment(start: Int, end: Int, hole: Boolean) {
+        segmentX[segments] = paint.measureText(text, 0, start)
+        segmentEnds[segments] = end
+        segmentHoles[segments] = hole
+        segments++
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        if (isChecked) surface.draw(canvas)
+        paint.textSize = drawnSize
+        val baseline = (height - paint.descent() - paint.ascent()) / 2f
+        var start = 0
+        for (i in 0 until segments) {
+            val end = segmentEnds[i]
+            paint.color = if (segmentHoles[i]) secondaryColor else primaryColor
+            canvas.drawText(text, start, end, textLeft + segmentX[i], baseline, paint)
+            start = end
+        }
+    }
+
+    override fun getAccessibilityClassName(): CharSequence = RADIO_BUTTON_CLASS
+
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        info.isCheckable = true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            info.setChecked(if (isChecked) AccessibilityNodeInfo.CHECKED_STATE_TRUE else AccessibilityNodeInfo.CHECKED_STATE_FALSE)
+        } else {
+            @Suppress("DEPRECATION")
+            info.isChecked = isChecked
+        }
+    }
+
+    override fun onInitializeAccessibilityEvent(event: AccessibilityEvent) {
+        super.onInitializeAccessibilityEvent(event)
+        event.isChecked = isChecked
+    }
+
+    private companion object {
+        const val RADIUS = 12f
+        const val INSET = 3
+        const val PADDING = 8f
+        const val MIN_SCALE = 0.7f
+        const val MAX_SOURCE = 32
+        const val RADIO_BUTTON_CLASS = "android.widget.RadioButton"
+    }
+}

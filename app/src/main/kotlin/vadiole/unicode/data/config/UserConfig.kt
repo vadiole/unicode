@@ -28,6 +28,7 @@ class UserConfig(context: Context) {
         private const val key_peekLingerShort = "peekLingerShort"
         private const val key_favoritesListRows = "favoritesListRows"
         private const val key_favoritesGold = "favoritesGold"
+        private const val key_keyboardStyle = "keyboardStyle"
     }
 
     private val sharedPreferences = context.getSharedPreferences("unicode", Context.MODE_PRIVATE)
@@ -145,6 +146,12 @@ class UserConfig(context: Context) {
 
     val favoritesGold: Boolean
         get() = sharedPreferences.getBoolean(key_favoritesGold, false)
+
+    var keyboardStyle: String
+        get() = sharedPreferences.getString(key_keyboardStyle, "bold") ?: "bold"
+        set(value) {
+            editor.putString(key_keyboardStyle, value).apply()
+        }
 
     var dockEnabled: Boolean
         get() = sharedPreferences.getBoolean(key_dockEnabled, true)

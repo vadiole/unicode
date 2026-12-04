@@ -86,6 +86,13 @@ class FloatingSurfaceDrawable(
             borderPath.addSquircle(rect, radius - borderInset)
         }
 
+        fun squircle(radius: Float): PathProvider {
+            val rect = RectF()
+            return PathProvider { bounds, borderInset, surfacePath, borderPath ->
+                addSquircles(rect, bounds, borderInset, radius, surfacePath, borderPath)
+            }
+        }
+
         fun circle(): PathProvider = PathProvider { bounds, borderInset, surfacePath, borderPath ->
             val cx = bounds.exactCenterX()
             val cy = bounds.exactCenterY()

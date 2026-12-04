@@ -2,6 +2,7 @@ package vadiole.unicode.ui.keyboard
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.Path
@@ -9,10 +10,14 @@ import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.FloatingSurfaceDrawable
@@ -26,10 +31,10 @@ import vadiole.unicode.ui.common.sp
 class KeyView(
     context: Context,
     icon: Drawable? = null,
-    private val label: String? = null,
+    label: String? = null,
     private val repeats: Boolean = false,
     cornerRadius: Float = 14f,
-    labelSize: Float = TEXT_SECONDARY,
+    private val labelSize: Float = TEXT_SECONDARY,
     @ColorRes labelColor: Int = R.color.windowTextSecondary,
     flat: Boolean = false,
     private val insets: Rect = Rect(),
@@ -37,17 +42,26 @@ class KeyView(
     private val extendRight: Float = 0f,
     private val roll: KeyRoll? = null,
     private val preview: KeyPreview? = null,
+    private val firesOnUp: Boolean = true,
+    private val flushable: Boolean = true,
+    private val holdDelay: Long = ViewConfiguration.getLongPressTimeout().toLong(),
     private val onPress: () -> Unit,
     private val onHold: (() -> Unit)? = null,
 ) : View(context) {
+    var onDown: (() -> Unit)? = null
+    var onRelease: (() -> Unit)? = null
+    var onAccessibilityClick: (() -> Unit)? = null
     private val radius = cornerRadius.dp(context)
     private val iconSize = 24.dp(context)
-    private val icon: Drawable? = icon?.mutate()?.apply { setTint(context.getColor(R.color.windowTextPrimary)) }
-    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textAlign = Paint.Align.CENTER
-        textSize = labelSize.sp(context)
-        color = context.getColor(labelColor)
-    }
+    private var icon: Drawable? = null
+    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val inkBounds = Rect()
+    private val current = LabelSlot()
+    private val previous = LabelSlot()
+    private var morph = 1f
+    private var previousAlpha = 0f
+    val label: String?
+        get() = current.text
     private val maskRect = RectF()
     private val maskPath = Path()
     private val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -81,7 +95,7 @@ class KeyView(
     private var pressScaleX = 1f
     private var pressScaleY = 1f
     private val pressSpring = SpringAnimator(PRESS_STIFFNESS, minVisibleChange = 0.002f, value = 0f, onUpdate = { applyPress(it) })
-    private val holdTimeout = ViewConfiguration.getLongPressTimeout().toLong()
+    private var isDown = false
     private var isHeld = false
     private var isPending = false
     private var isRepeating = false
@@ -102,13 +116,86 @@ class KeyView(
     init {
         isClickable = true
         isFocusable = true
-        if (label != null) contentDescription = label
+        if (icon != null) setIcon(icon)
+        if (label != null) {
+            setLabel(label, context.getColor(labelColor))
+            contentDescription = label
+        }
         if (onHold != null) {
             setOnLongClickListener {
                 onHold.invoke()
                 true
             }
         }
+    }
+
+    fun setIcon(drawable: Drawable) {
+        icon = drawable.mutate().apply { setTint(context.getColor(R.color.windowTextPrimary)) }
+        placeIcon()
+        invalidate()
+    }
+
+    fun setLabel(text: String?, @ColorInt color: Int, inkCentered: Boolean = false, crossfade: Boolean = false) {
+        if (!crossfade && morph == 1f && text == current.text && color == current.color && inkCentered == current.inkCentered) return
+        if (crossfade) {
+            val currentAlpha = morph
+            val previousVisible = previousAlpha * (1f - morph)
+            if (previousVisible > currentAlpha) {
+                previousAlpha = previousVisible
+            } else {
+                previous.copyFrom(current)
+                previousAlpha = currentAlpha
+            }
+            morph = 0f
+        }
+        current.text = text
+        current.color = color
+        current.inkCentered = inkCentered
+        measure(current)
+        if (!crossfade) {
+            previous.copyFrom(current)
+            previousAlpha = 0f
+            morph = 1f
+        }
+        invalidate()
+    }
+
+    fun setMorph(progress: Float) {
+        if (morph == progress) return
+        morph = progress
+        invalidate()
+    }
+
+    private fun measure(slot: LabelSlot) {
+        val text = slot.text ?: return
+        val base = labelSize.sp(context)
+        var size = base
+        labelPaint.textSize = base
+        val maxWidth = keyBounds.width() * MAX_LABEL_WIDTH
+        val width = labelPaint.measureText(text)
+        if (maxWidth > 0f && width > maxWidth) size = base * maxWidth / width
+        if (slot.inkCentered) {
+            labelPaint.getTextBounds(X_HEIGHT_SAMPLE, 0, 1, inkBounds)
+            val target = inkBounds.height() * INK_SHARE
+            labelPaint.textSize = size
+            labelPaint.getTextBounds(text, 0, text.length, inkBounds)
+            if (inkBounds.height() > 0) size = minOf(size, size * target / inkBounds.height())
+            labelPaint.textSize = size
+            labelPaint.getTextBounds(text, 0, text.length, inkBounds)
+            slot.dx = labelPaint.measureText(text) / 2f - inkBounds.exactCenterX()
+            slot.dy = -inkBounds.exactCenterY()
+        } else {
+            labelPaint.textSize = size
+            slot.dx = 0f
+            slot.dy = -(labelPaint.descent() + labelPaint.ascent()) / 2f
+        }
+        slot.size = size
+    }
+
+    private fun placeIcon() {
+        val left = keyBounds.centerX() - iconSize / 2
+        val top = keyBounds.centerY() - iconSize / 2
+        icon?.setBounds(left, top, left + iconSize, top + iconSize)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -120,35 +207,39 @@ class KeyView(
             h - insets.bottom,
         )
         key.bounds = keyBounds
-        val left = keyBounds.centerX() - iconSize / 2
-        val top = keyBounds.centerY() - iconSize / 2
-        icon?.setBounds(left, top, left + iconSize, top + iconSize)
+        placeIcon()
+        measure(current)
+        measure(previous)
         applyPress(pressSpring.value)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!isEnabled) return false
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 roll?.press(this)
+                isDown = true
+                onDown?.invoke()
                 isPressed = true
                 animatePress(true)
                 isHeld = false
                 isRepeating = false
-                isPending = !repeats
+                isPending = !repeats && firesOnUp
                 key.setHotspot(event.x, event.y)
                 performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                 if (repeats) onPress()
+                val label = current.text
                 if (label != null) preview?.show(this, label, isAbbreviation = false, isLetter = true, keyBounds.exactCenterX(), keyBounds.top.toFloat())
                 if (repeats) {
                     repeatTick = 0
                     postDelayed(holdRunnable, KeyRepeat.START)
                 } else if (onHold != null) {
-                    postDelayed(holdRunnable, holdTimeout)
+                    postDelayed(holdRunnable, holdDelay)
                 }
             }
 
             MotionEvent.ACTION_POINTER_DOWN -> {
-                if (roll != null && isPressed && !repeats) {
+                if (roll != null && isPressed && !repeats && firesOnUp && flushable) {
                     performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                     flush()
                     isPending = true
@@ -177,7 +268,27 @@ class KeyView(
         return true
     }
 
+    override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
+        val hook = onAccessibilityClick
+        if (action != AccessibilityNodeInfo.ACTION_CLICK || hook == null) return super.performAccessibilityAction(action, arguments)
+        if (!isEnabled) return false
+        hook()
+        sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_CLICKED)
+        return true
+    }
+
+    override fun setEnabled(enabled: Boolean) {
+        if (enabled == isEnabled) return
+        super.setEnabled(enabled)
+        if (!enabled) release()
+        invalidate()
+    }
+
     internal fun flush() {
+        if (!flushable) {
+            release()
+            return
+        }
         if (!isPending) return
         isPending = false
         performClick()
@@ -207,6 +318,10 @@ class KeyView(
         isRepeating = false
         roll?.release(this)
         removeCallbacks(holdRunnable)
+        if (isDown) {
+            isDown = false
+            onRelease?.invoke()
+        }
     }
 
     override fun drawableStateChanged() {
@@ -235,18 +350,47 @@ class KeyView(
     }
 
     override fun onDraw(canvas: Canvas) {
-        val save = canvas.save()
+        val save = if (isEnabled) canvas.save() else canvas.saveLayerAlpha(null, DISABLED_ALPHA)
         canvas.scale(pressScaleX, pressScaleY, keyBounds.exactCenterX(), keyBounds.exactCenterY())
         key.draw(canvas)
         icon?.draw(canvas)
-        if (label != null) {
-            val baseline = keyBounds.exactCenterY() - (labelPaint.descent() + labelPaint.ascent()) / 2f
-            canvas.drawText(label, keyBounds.exactCenterX(), baseline, labelPaint)
-        }
+        if (morph < 1f) drawLabel(canvas, previous, previousAlpha * (1f - morph))
+        drawLabel(canvas, current, morph)
         canvas.restoreToCount(save)
     }
 
+    private fun drawLabel(canvas: Canvas, slot: LabelSlot, alpha: Float) {
+        val text = slot.text ?: return
+        if (alpha <= 0f) return
+        labelPaint.textSize = slot.size
+        labelPaint.color = slot.color
+        labelPaint.alpha = (Color.alpha(slot.color) * alpha).toInt()
+        canvas.drawText(text, keyBounds.exactCenterX() + slot.dx, keyBounds.exactCenterY() + slot.dy, labelPaint)
+    }
+
+    private class LabelSlot {
+        var text: String? = null
+        var color = 0
+        var inkCentered = false
+        var size = 0f
+        var dx = 0f
+        var dy = 0f
+
+        fun copyFrom(other: LabelSlot) {
+            text = other.text
+            color = other.color
+            inkCentered = other.inkCentered
+            size = other.size
+            dx = other.dx
+            dy = other.dy
+        }
+    }
+
     private companion object {
+        const val MAX_LABEL_WIDTH = 0.7f
+        const val INK_SHARE = 0.75f
+        const val X_HEIGHT_SAMPLE = "x"
+        const val DISABLED_ALPHA = 97
         const val PRESS_INSET = 1.5f
         const val PRESS_STIFFNESS = 3000f
         const val RELEASE_STIFFNESS = 800f
@@ -264,6 +408,12 @@ class KeyRoll {
 
     fun release(key: KeyView) {
         if (held === key) held = null
+    }
+
+    fun flush() {
+        val previous = held
+        held = null
+        previous?.flush()
     }
 }
 

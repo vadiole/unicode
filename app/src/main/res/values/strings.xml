@@ -104,6 +104,61 @@
     <string name="keyboard_action_next">Next</string>
     <string name="keyboard_action_previous">Previous</string>
     <string name="keyboard_action_done">Done</string>
+    <!-- Content description of the button next to search at the top of the keyboard. It opens a panel for typing letters in Unicode styles such as bold or script. Also the TalkBack title of that panel. "Styles" as in typeface styles, not languages or alphabets. -->
+    <string name="keyboard_styles">Letter styles</string>
+    <!-- TalkBack name of the bottom-left key in the letter styles panel. It returns to the character table. -->
+    <string name="keyboard_styles_close">Close letter styles</string>
+    <!-- TalkBack name of the shift key. Use the key's usual name on keyboards in your language. -->
+    <string name="keyboard_shift">Shift</string>
+    <!-- TalkBack state spoken together with the shift key's name (keyboard_shift), for example "Shift, on": the next letter will be a capital, or shift is being held. It must make sense on its own, because TalkBack may say it before or after the name. If your language agrees adjectives, agree with your word in keyboard_shift. Not the same as keyboard_setup_on. -->
+    <string name="keyboard_shift_on">On</string>
+    <!-- TalkBack state spoken together with the shift key's name, for example "Shift, caps lock": every letter will be a capital. It must make sense on its own. Use the usual name of caps lock on keyboards in your language. -->
+    <string name="keyboard_caps_lock">Caps lock</string>
+    <!-- TalkBack action on the shift key (touch and hold) that makes every letter a capital. -->
+    <string name="keyboard_caps_lock_action">Turn on caps lock</string>
+    <!-- Letter style names. Each is shown alone as the title above the keyboard and as the TalkBack name of a radio button. If your language needs an agreeing noun, make every style name agree with your word for style in keyboard_styles, without writing that noun. -->
+    <!-- Ordinary letters without styling. Keep it short. -->
+    <string name="letter_style_plain">Plain</string>
+    <!-- Mathematical Bold. Use the typographic term in your language. -->
+    <string name="letter_style_bold">Bold</string>
+    <!-- Mathematical Italic. -->
+    <string name="letter_style_italic">Italic</string>
+    <!-- Bold and italic together. -->
+    <string name="letter_style_bold_italic">Bold italic</string>
+    <!-- Handwriting-like letters (Mathematical Script). -->
+    <string name="letter_style_script">Script</string>
+    <!-- Bold handwriting-like letters. -->
+    <string name="letter_style_bold_script">Bold script</string>
+    <!-- Blackletter. Keep the usual typographic name in your language. -->
+    <string name="letter_style_fraktur">Fraktur</string>
+    <!-- Bold blackletter. -->
+    <string name="letter_style_bold_fraktur">Bold Fraktur</string>
+    <!-- Letters with doubled strokes, as in ℝ (blackboard bold). -->
+    <string name="letter_style_double_struck">Double-struck</string>
+    <!-- Lowercase drawn as small capital letters. -->
+    <string name="letter_style_small_caps">Small capitals</string>
+    <!-- Letters inside a circle, as in Ⓐ. -->
+    <string name="letter_style_circled">Circled</string>
+    <!-- White letters in a filled black circle, as in 🅐. "Negative" means inverted colours, like a photo negative, never "minus". A plain description in the same form as letter_style_circled, such as "Filled circled" or "Circled, inverted", is fine. Keep it under about 24 characters. -->
+    <string name="letter_style_negative_circled">Negative circled</string>
+    <!-- Letters inside a square, as in 🄰. -->
+    <string name="letter_style_squared">Squared</string>
+    <!-- Wide letters from East Asian typography, as in Ａ. -->
+    <string name="letter_style_fullwidth">Fullwidth</string>
+    <!-- Raised small letters and digits, as in x². -->
+    <string name="letter_style_superscript">Superscript</string>
+    <!-- Lowered small letters and digits, as in H₂O. -->
+    <string name="letter_style_subscript">Subscript</string>
+    <!-- Letters without serifs. -->
+    <string name="letter_style_sans">Sans-serif</string>
+    <!-- Bold letters without serifs. -->
+    <string name="letter_style_sans_bold">Sans-serif bold</string>
+    <!-- Italic letters without serifs. -->
+    <string name="letter_style_sans_italic">Sans-serif italic</string>
+    <!-- Bold italic letters without serifs. Keep it under about 24 characters. -->
+    <string name="letter_style_sans_bold_italic">Sans-serif bold italic</string>
+    <!-- Fixed-width letters, like a typewriter. -->
+    <string name="letter_style_monospace">Monospace</string>
     <!-- Characters the user chose to keep at hand. Keyboard section title, keyboard block list entry, search section header, screen title and Settings row. Same style as "Recents". -->
     <string name="favorites_title">Favorites</string>
     <!-- Label and tooltip of the star toggle next to a character's name. TalkBack reads it with the state, for example "Favorite, on". Use the word that reads naturally before on/off. It may be the same word as favorites_title. -->

@@ -31,16 +31,12 @@ import vadiole.unicode.ui.common.FloatingSurfaceDrawable
 import vadiole.unicode.ui.common.IconButton
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_BODY
-import vadiole.unicode.ui.common.TEXT_CAPTION
-import vadiole.unicode.ui.common.TEXT_SECONDARY
-import vadiole.unicode.ui.common.TEXT_TITLE
 import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
-import vadiole.unicode.ui.common.sp
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.table.search.SearchController
 import vadiole.unicode.ui.table.search.SearchHighlighter
@@ -52,13 +48,15 @@ class KeyboardSearchView(
     private val labels: () -> Map<CodePoint, String>,
     private val scope: CoroutineScope,
     private val preview: KeyPreview,
+    private val sizing: KeyboardSearchSizing,
+    private val rowHeight: Int,
     private val delegate: Delegate,
-) : LinearLayout(context) {
+) : LinearLayout(context), KeyboardPanel {
     private val matchHighlighter = SearchHighlighter(context.getColor(R.color.searchMatchHighlight))
     private var query = ""
     private var searchJob: Job? = null
     private var isShowingRecents = true
-    var isInteractive = false
+    override var isInteractive = false
         set(value) {
             if (field && !value) cancelTouches()
             field = value
@@ -150,16 +148,7 @@ class KeyboardSearchView(
     private val emptyHint = context.getString(R.string.keyboard_search_empty)
     private val noResults = context.getString(R.string.search_no_results)
 
-    private val fieldHeight = FIELD_HEIGHT.dp(context)
-    private val rowHeight = maxOf(RESULT_HEIGHT.dp(context), RESULT_PADDING.dp(context) + ((TEXT_SECONDARY + TEXT_CAPTION).sp(context) * LINE_HEIGHT).toInt())
-    private val sizing = KeyboardSearchSizing.fit(
-        budget = (resources.configuration.screenHeightDp * HEIGHT_SHARE).toInt().dp(context),
-        fixed = fieldHeight + LETTERS_PADDING.dp(context) + BOTTOM_ROW_HEIGHT.dp(context),
-        rowHeight = rowHeight,
-        keyRows = ROWS.size,
-        keyHeight = KEY_HEIGHT.dp(context),
-        minKeyHeight = MIN_KEY_HEIGHT.dp(context),
-    )
+    private val fieldHeight = KeyboardLetters.FIELD_HEIGHT.dp(context)
 
     init {
         orientation = VERTICAL
@@ -179,70 +168,19 @@ class KeyboardSearchView(
             addView(loader, frameParams(wrapContent, wrapContent, gravity = Gravity.CENTER))
         }
         addView(results, linearParams(matchParent, rowHeight * sizing.resultRows, weight = 1f))
-        addLetters()
-        addBottomRow()
-    }
-
-    private fun fitLabel(size: Float, keyHeight: Int): Float {
-        val px = size.sp(context)
-        val max = keyHeight * MAX_LABEL_SHARE
-        return if (px <= max) size else size * max / px
-    }
-
-    private fun addLetters() {
-        val keyHeight = sizing.keyHeight
-        val inset = 3.dp(context)
-        val edge = 5.dp(context)
-        val letters = LinearLayout(context).apply { orientation = VERTICAL }
-        for ((index, keys) in ROWS.withIndex()) {
-            val row = LinearLayout(context).apply {
-                orientation = HORIZONTAL
-                weightSum = ROW_WEIGHT
-            }
-            val isFirst = index == 0
-            val isLast = index == ROWS.lastIndex
-            val isShort = keys.length < ROWS[0].length && !isLast
-            val top = if (isFirst) inset + edge else inset
-            val height = keyHeight + top - inset
-            if (isLast) row.addView(View(context), linearParams(edge, height, weight = WIDE_WEIGHT))
-            for ((position, char) in keys.withIndex()) {
-                val isDigit = isFirst
-                val isStart = position == 0 && !isLast
-                val isEnd = position == keys.lastIndex && !isLast
-                val extend = if (isShort) (ROW_WEIGHT - keys.length) / 2f else 0f
-                val key = KeyView(
-                    context,
-                    label = char.toString(),
-                    cornerRadius = 9f,
-                    labelSize = fitLabel(if (isDigit) TEXT_BODY else TEXT_TITLE, keyHeight),
-                    labelColor = if (isDigit) R.color.windowTextSecondary else R.color.windowTextPrimary,
-                    flat = isDigit,
-                    insets = Rect(if (isStart) inset + edge else inset, top, if (isEnd) inset + edge else inset, inset),
-                    extendLeft = if (isStart) extend else 0f,
-                    extendRight = if (isEnd) extend else 0f,
-                    roll = roll,
-                    preview = preview,
-                    onPress = { type(char) },
-                )
-                val weight = 1f + (if (isStart || isEnd) extend else 0f)
-                row.addView(key, linearParams(if (isStart || isEnd) edge else 0, height, weight = weight))
-            }
-            if (isLast) {
-                val delete = KeyView(
-                    context,
-                    icon = context.getDrawable(R.drawable.ic_backspace),
-                    repeats = true,
-                    cornerRadius = 9f,
-                    flat = true,
-                    insets = Rect(inset, inset, inset + edge, inset),
-                    roll = roll,
-                    onPress = { delete() },
-                ).apply { contentDescription = context.getString(R.string.keyboard_delete) }
-                row.addView(delete, linearParams(edge, height, weight = WIDE_WEIGHT))
-            }
-            letters.addView(row, linearParams(matchParent, wrapContent))
-        }
+        val letters = KeyboardLetters(
+            context,
+            keyHeight = sizing.keyHeight,
+            roll = roll,
+            preview = preview,
+            leading = { View(context) },
+            onKeyDown = null,
+            onKey = { type(it) },
+            onKeyAccessibility = null,
+            onDelete = { delete() },
+        )
         addView(letters, linearParams(matchParent, wrapContent))
+        addBottomRow()
     }
 
     private fun addBottomRow() {
@@ -279,7 +217,7 @@ class KeyboardSearchView(
         (isInteractive || event.actionMasked == MotionEvent.ACTION_CANCEL) && super.dispatchTouchEvent(event)
 
     @SuppressLint("AccessibilityFocus")
-    fun open() {
+    override fun open() {
         animatesResults = false
         shownCount = -1
         shownFirst = null
@@ -293,7 +231,7 @@ class KeyboardSearchView(
         }
     }
 
-    fun close() {
+    override fun close() {
         queryView.isActive = false
         searchJob?.cancel()
         searchController.cancel()
@@ -301,7 +239,7 @@ class KeyboardSearchView(
         removeCallbacks(showLoader)
     }
 
-    fun reset() {
+    override fun reset() {
         searchController.reset()
         query = ""
         queryView.query = ""
@@ -444,26 +382,13 @@ class KeyboardSearchView(
     }
 
     private companion object {
-        const val HEIGHT_SHARE = 0.5f
-        const val FIELD_HEIGHT = 44
         const val FIELD_INSET = 8
         const val PILL_INSET = 2
-        const val LETTERS_PADDING = 4
-        const val KEY_HEIGHT = 42
-        const val MIN_KEY_HEIGHT = 34
-        const val MAX_LABEL_SHARE = 0.45f
-        const val BOTTOM_ROW_HEIGHT = 60
         const val STATUS_HOLD = 5000L
-        const val RESULT_HEIGHT = 48
-        const val RESULT_PADDING = 14
-        const val LINE_HEIGHT = 1.25f
         const val LOADER_DELAY = 300L
         const val MAX_QUERY = 48
         const val RESULTS_STIFFNESS = 900f
         const val RESULTS_DIP = 0.8f
         const val RESULTS_SHIFT = 4
-        const val ROW_WEIGHT = 10f
-        const val WIDE_WEIGHT = 1.5f
-        val ROWS = arrayOf("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm")
     }
 }
