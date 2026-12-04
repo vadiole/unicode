@@ -45,12 +45,23 @@ class KeyView(
     private val firesOnUp: Boolean = true,
     private val flushable: Boolean = true,
     private val holdDelay: Long = ViewConfiguration.getLongPressTimeout().toLong(),
+    private val holdHaptic: Boolean = true,
+    private val firesAfterHold: Boolean = false,
     private val onPress: () -> Unit,
     private val onHold: (() -> Unit)? = null,
 ) : View(context) {
     var onDown: (() -> Unit)? = null
     var onRelease: (() -> Unit)? = null
     var onAccessibilityClick: (() -> Unit)? = null
+    var onHoldEnd: (() -> Unit)? = null
+    var onAccessibilityFocusCleared: (() -> Unit)? = null
+    var touchX = 0f
+        private set
+    var touchY = 0f
+        private set
+    val isHolding: Boolean
+        get() = isHeld && isPressed
+    private var tracker: HoldTracker? = null
     private val radius = cornerRadius.dp(context)
     private val iconSize = 24.dp(context)
     private var icon: Drawable? = null
@@ -108,7 +119,7 @@ class KeyView(
                 postDelayed(this, KeyRepeat.INTERVAL)
             } else {
                 isHeld = true
-                performLongClick()
+                if (holdHaptic) performLongClick() else onHold?.invoke()
             }
         }
     }
@@ -121,7 +132,7 @@ class KeyView(
             setLabel(label, context.getColor(labelColor))
             contentDescription = label
         }
-        if (onHold != null) {
+        if (onHold != null && holdHaptic) {
             setOnLongClickListener {
                 onHold.invoke()
                 true
@@ -158,6 +169,20 @@ class KeyView(
             morph = 1f
         }
         invalidate()
+    }
+
+    fun startTracking(tracker: HoldTracker) {
+        this.tracker = tracker
+        isPending = false
+        preview?.hide(this)
+    }
+
+    fun stopTracking() {
+        tracker = null
+    }
+
+    fun getKeyBounds(out: Rect) {
+        out.set(keyBounds)
     }
 
     fun setMorph(progress: Float) {
@@ -217,6 +242,8 @@ class KeyView(
         if (!isEnabled) return false
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                touchX = event.x
+                touchY = event.y
                 roll?.press(this)
                 isDown = true
                 onDown?.invoke()
@@ -247,11 +274,19 @@ class KeyView(
             }
 
             MotionEvent.ACTION_MOVE -> {
-                if (isPressed && !isRepeating && isOutside(event.x, event.y)) release()
+                touchX = event.x
+                touchY = event.y
+                val tracking = tracker
+                if (tracking != null) {
+                    tracking.onMove(event.x, event.y)
+                } else if (isPressed && !isRepeating && isOutside(event.x, event.y)) {
+                    release()
+                }
             }
 
             MotionEvent.ACTION_UP -> {
-                val fire = isPressed && isPending && !isHeld
+                takeTracker()?.onCommit()
+                val fire = isPressed && isPending && (!isHeld || firesAfterHold)
                 preview?.hide(this, delayed = true)
                 release(hidePreview = false)
                 if (fire) performClick()
@@ -277,6 +312,11 @@ class KeyView(
         return true
     }
 
+    override fun onInitializeAccessibilityEvent(event: AccessibilityEvent) {
+        super.onInitializeAccessibilityEvent(event)
+        if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED) onAccessibilityFocusCleared?.invoke()
+    }
+
     override fun setEnabled(enabled: Boolean) {
         if (enabled == isEnabled) return
         super.setEnabled(enabled)
@@ -285,13 +325,32 @@ class KeyView(
     }
 
     internal fun flush() {
+        takeTracker()?.let {
+            it.onCommit()
+            return
+        }
         if (!flushable) {
             release()
             return
         }
-        if (!isPending) return
-        isPending = false
-        performClick()
+        if (!repeats) removeCallbacks(holdRunnable)
+        if (isPending) {
+            isPending = false
+            performClick()
+        }
+        endHold()
+    }
+
+    private fun takeTracker(): HoldTracker? {
+        val tracking = tracker
+        tracker = null
+        return tracking
+    }
+
+    private fun endHold() {
+        if (!isHeld) return
+        isHeld = false
+        onHoldEnd?.invoke()
     }
 
     private fun isOutside(x: Float, y: Float): Boolean =
@@ -311,6 +370,7 @@ class KeyView(
     }
 
     private fun release(hidePreview: Boolean = true) {
+        takeTracker()?.onCancel()
         if (hidePreview) preview?.hide(this)
         if (isPressed) animatePress(false)
         isPressed = false
@@ -318,6 +378,7 @@ class KeyView(
         isRepeating = false
         roll?.release(this)
         removeCallbacks(holdRunnable)
+        endHold()
         if (isDown) {
             isDown = false
             onRelease?.invoke()
@@ -368,6 +429,12 @@ class KeyView(
         canvas.drawText(text, keyBounds.exactCenterX() + slot.dx, keyBounds.exactCenterY() + slot.dy, labelPaint)
     }
 
+    interface HoldTracker {
+        fun onMove(x: Float, y: Float)
+        fun onCommit()
+        fun onCancel()
+    }
+
     private class LabelSlot {
         var text: String? = null
         var color = 0
@@ -397,13 +464,14 @@ class KeyView(
     }
 }
 
-class KeyRoll {
+class KeyRoll(private val onPress: (() -> Unit)? = null) {
     private var held: KeyView? = null
 
     fun press(key: KeyView) {
         val previous = held
         held = key
         if (previous !== key) previous?.flush()
+        onPress?.invoke()
     }
 
     fun release(key: KeyView) {

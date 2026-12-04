@@ -9,6 +9,7 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.LinearLayout
@@ -22,13 +23,16 @@ import androidx.core.view.doOnLayout
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import vadiole.unicode.R
+import vadiole.unicode.data.CharObj
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.CollectionView
+import vadiole.unicode.ui.common.IconButton
 import vadiole.unicode.ui.common.TEXT_TITLE
 import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
+import vadiole.unicode.ui.common.sp
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.keyboard.LetterStylesController.Shift
 
@@ -53,9 +57,26 @@ class KeyboardStylesView(
     private var isResolved = false
     private val maps = arrayOfNulls<IntArray>(LetterStyle.entries.size)
     private var offered = LetterStyle.entries.toList()
-    private val roll = KeyRoll()
+    private var table: IntArray? = null
+    private val roll = KeyRoll { endPeek() }
+    private var peekKey: KeyView? = null
+    private var isTouchPeek = false
 
     private val header = KeyboardHeader(context, chevron = false)
+    private val findButton = IconButton(
+        context,
+        icon = context.getDrawable(R.drawable.ic_find_in_table)!!,
+        size = 44.dp(context),
+        floating = false,
+    ).apply {
+        contentDescription = context.getString(R.string.details_find_in_table)
+        setOnClickListener { findInTable() }
+    }
+    private val headerRow = LinearLayout(context).apply {
+        orientation = HORIZONTAL
+        addView(header, linearParams(0, matchParent, weight = 1f))
+        addView(findButton, linearParams(wrapContent, matchParent, marginRight = 4.dp(context)))
+    }
 
     private val chipClick = OnClickListener { cell -> select(cell as StyleChipCell) }
     private val chipsAdapter = object : CollectionView.Adapter() {
@@ -164,18 +185,47 @@ class KeyboardStylesView(
         onKey = controller::key,
         onKeyAccessibility = controller::keyAccessibility,
         onDelete = controller::delete,
+        onHold = { key, char -> startPeek(key, char, isTouch = true) },
+        onHoldEnd = { key -> if (isTouchPeek && peekKey === key) endPeek() },
     )
     private lateinit var commaKey: KeyView
     private lateinit var periodKey: KeyView
     private lateinit var enterKey: KeyView
+    private val popupTextSize = KeyboardLetters.fitLabel(context, TEXT_TITLE, sizing.keyHeight).sp(context)
 
     init {
         orientation = VERTICAL
         ViewCompat.setAccessibilityPaneTitle(this, context.getString(R.string.keyboard_styles))
-        addView(header, linearParams(matchParent, KeyboardLetters.FIELD_HEIGHT.dp(context)))
+        addView(headerRow, linearParams(matchParent, KeyboardLetters.FIELD_HEIGHT.dp(context)))
         addView(strip, linearParams(matchParent, rowHeight * stripRows))
         addView(letters, linearParams(matchParent, wrapContent))
         addBottomRow()
+        addAccessibilityPeeks()
+        addPunctuationActions()
+    }
+
+    private fun addAccessibilityPeeks() {
+        val keys = letters.keys
+        for (i in keys.indices) {
+            val key = keys[i]
+            val char = KeyboardLetters.CHARS[i]
+            ViewCompat.replaceAccessibilityAction(key, ACTION_LONG_CLICK, null) { _, _ ->
+                startPeek(key, char, isTouch = false)
+                true
+            }
+            key.onAccessibilityFocusCleared = { if (!isTouchPeek && peekKey === key) endPeek() }
+        }
+    }
+
+    private fun addPunctuationActions() {
+        for (char in POPUP) {
+            if (char == '.') continue
+            ViewCompat.addAccessibilityAction(periodKey, char.toString()) { _, _ ->
+                controller.keyAccessibility(char)
+                endPeek()
+                true
+            }
+        }
     }
 
     private fun createShiftKey(insets: Rect): View = KeyView(
@@ -245,7 +295,7 @@ class KeyboardStylesView(
             },
             linearParams(0, keyHeight, weight = 1f),
         )
-        periodKey = punctuationKey('.', Rect(half, top, half, edge)).also { row.addView(it, linearParams(narrow, keyHeight)) }
+        periodKey = punctuationKey('.', Rect(half, top, half, edge), onHold = { openPopup() }).also { row.addView(it, linearParams(narrow, keyHeight)) }
         enterKey = KeyView(
             context,
             icon = context.getDrawable(R.drawable.ic_enter),
@@ -260,14 +310,16 @@ class KeyboardStylesView(
         addView(row, linearParams(matchParent, wrapContent))
     }
 
-    private fun punctuationKey(char: Char, insets: Rect) = KeyView(
+    private fun punctuationKey(char: Char, insets: Rect, onHold: (() -> Unit)? = null) = KeyView(
         context,
         label = char.toString(),
         labelSize = TEXT_TITLE,
         labelColor = R.color.windowTextPrimary,
         insets = insets,
         roll = roll,
+        holdHaptic = false,
         onPress = { controller.key(char) },
+        onHold = onHold,
     ).apply {
         onDown = { controller.keyDown(char) }
         onAccessibilityClick = { controller.keyAccessibility(char) }
@@ -277,7 +329,19 @@ class KeyboardStylesView(
         enterKey.contentDescription = description
     }
 
-    fun setShown(shown: IntArray?) {
+    private fun openPopup() {
+        val map = controller.map
+        val labels = Array(POPUP.length) { LetterStyles.render(POPUP[it], map) }
+        delegate.onOpenPopup(periodKey, POPUP, labels, popupTextSize)
+    }
+
+    fun setTable(shown: IntArray?, table: IntArray?) {
+        this.table = table
+        setShown(shown)
+        refreshFind()
+    }
+
+    private fun setShown(shown: IntArray?) {
         if (isResolved && shown === this.shown) return
         this.shown = shown
         isResolved = true
@@ -319,7 +383,51 @@ class KeyboardStylesView(
     }
 
     override fun close() {
+        endPeek()
         controller.finishRun()
+    }
+
+    private fun findInTable() {
+        val codePoint = findTarget(controller.style)
+        roll.flush()
+        controller.finishRun()
+        delegate.onFindInTable(codePoint)
+    }
+
+    private fun refreshFind() {
+        val table = table
+        val enabled = table != null && table.binarySearch(findTarget(controller.style)) >= 0
+        findButton.isEnabled = enabled
+        findButton.alpha = if (enabled) 1f else DISABLED_ALPHA
+    }
+
+    private fun startPeek(key: KeyView, char: Char, isTouch: Boolean) {
+        endPeek()
+        peekKey = key
+        isTouchPeek = isTouch
+        delegate.onPeek(if (isTouch) controller.heldCodePoint(char) else controller.accessibilityCodePoint(char), key)
+    }
+
+    fun showPeek(char: CharObj, key: KeyView) {
+        if (key !== peekKey || (isTouchPeek && !key.isHolding)) return
+        header.peek(char, null)
+    }
+
+    fun endPeek() {
+        if (peekKey == null) return
+        peekKey = null
+        isTouchPeek = false
+        delegate.onPeekEnd()
+        header.endPeek()
+    }
+
+    fun endTouchPeek() {
+        if (isTouchPeek) endPeek()
+    }
+
+    override fun onRequestSendAccessibilityEvent(child: View, event: AccessibilityEvent): Boolean {
+        if (event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED && !isTouchPeek) endPeek()
+        return super.onRequestSendAccessibilityEvent(child, event)
     }
 
     fun onRunChanged() {
@@ -338,11 +446,13 @@ class KeyboardStylesView(
     }
 
     override fun reset() {
+        endPeek()
         strip.stopScroll()
     }
 
     private fun refresh() {
         header.title = context.getString(titleOf(controller.style))
+        refreshFind()
         refreshShift()
     }
 
@@ -423,6 +533,7 @@ class KeyboardStylesView(
         val style = offered[position]
         if (style == controller.style) return
         val old = offered.indexOf(controller.style)
+        endPeek()
         preview.hide()
         controller.chooseStyle(style, mapOf(style))
         userConfig.keyboardStyle = style.id
@@ -500,11 +611,17 @@ class KeyboardStylesView(
         fun onCloseStyles()
         fun onPreviousKeyboard()
         fun onKeyboardPicker()
+        fun onFindInTable(codePoint: Int)
+        fun onPeek(codePoint: Int, key: KeyView)
+        fun onPeekEnd()
+        fun onOpenPopup(key: KeyView, sources: String, labels: Array<String>, textSize: Float)
     }
 
     companion object {
         private const val SPECIMEN = "Aa"
         private const val SPECIMEN_SINGLE = "a"
+        private const val POPUP = "|&/-'!?."
+        private const val DISABLED_ALPHA = 0.38f
         private const val STRIP_PADDING = 8
         private const val MIN_CHIP_WIDTH = 64
         private const val HALF_CHIP = 0.5f
@@ -513,6 +630,9 @@ class KeyboardStylesView(
         private const val ENTER_KEY = 52
         private val PAYLOAD_SELECTION = Any()
         private val PAYLOAD_SPECIMEN = Any()
+
+        fun findTarget(style: LetterStyle): Int =
+            style.base[(if (style == LetterStyle.SMALL_CAPS) 'a' else style.sample).code]
 
         fun titleOf(style: LetterStyle): Int = when (style) {
             LetterStyle.PLAIN -> R.string.letter_style_plain

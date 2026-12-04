@@ -879,6 +879,54 @@ class LetterStylesControllerTest {
         assertEquals(Shift.ONCE, controller.shift)
     }
 
+    @Test
+    fun heldKeyPeeksTheCaseCapturedOnDown() {
+        style(LetterStyle.BOLD)
+        tapShift()
+        controller.keyDown('a')
+        controller.shiftDown()
+        controller.shiftUp()
+        assertEquals(0x1D400, controller.heldCodePoint('a'))
+        controller.key('a')
+        controller.keyDown('b')
+        assertEquals(0x1D41B, controller.heldCodePoint('b'))
+        assertEquals(0x1D7CF, controller.heldCodePoint('1'))
+    }
+
+    @Test
+    fun heldHoleKeyPeeksThePlainCharacter() {
+        style(LetterStyle.ITALIC)
+        controller.keyDown('7')
+        assertEquals('7'.code, controller.heldCodePoint('7'))
+        controller.keyDown('h')
+        assertEquals(0x210E, controller.heldCodePoint('h'))
+    }
+
+    @Test
+    fun accessibilityPeekFollowsTheShiftState() {
+        style(LetterStyle.FRAKTUR)
+        assertEquals(0x1D51E, controller.accessibilityCodePoint('a'))
+        controller.shiftAccessibilityClick()
+        assertEquals(0x212D, controller.accessibilityCodePoint('c'))
+        assertEquals(Shift.ONCE, controller.shift)
+        style(LetterStyle.SUBSCRIPT)
+        assertEquals(0x2090, controller.accessibilityCodePoint('a'))
+    }
+
+    @Test
+    fun popupPunctuationJoinsTheRunInFullwidth() {
+        style(LetterStyle.FULLWIDTH)
+        type("she")
+        controller.keyDown('.')
+        controller.key('/')
+        type("her")
+        assertEquals("she/her", controller.run.toString())
+        assertEquals("ｓｈｅ／ｈｅｒ", composing())
+        controller.keyDown('.')
+        controller.key('|')
+        assertEquals("ｓｈｅ／ｈｅｒ｜", composing())
+    }
+
     private companion object {
         const val DOUBLE_TAP = 300L
     }

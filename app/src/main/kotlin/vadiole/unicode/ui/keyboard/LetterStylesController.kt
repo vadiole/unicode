@@ -171,6 +171,16 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         type(char, if (isLetter(char) && style.hasCase && shift != Shift.OFF) SHIFTED else 0)
     }
 
+    fun heldCodePoint(char: Char): Int {
+        val shifted = isLetter(char) && captured[char.code].toInt() and SHIFTED != 0
+        return LetterStyles.codePoint(if (shifted) char.uppercaseChar() else char, map)
+    }
+
+    fun accessibilityCodePoint(char: Char): Int {
+        val shifted = isLetter(char) && style.hasCase && shift != Shift.OFF
+        return LetterStyles.codePoint(if (shifted) char.uppercaseChar() else char, map)
+    }
+
     fun space() {
         val now = output.now()
         val length = runText.length

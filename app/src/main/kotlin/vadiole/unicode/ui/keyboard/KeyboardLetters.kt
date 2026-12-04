@@ -3,6 +3,7 @@ package vadiole.unicode.ui.keyboard
 import android.content.Context
 import android.graphics.Rect
 import android.view.View
+import android.view.ViewConfiguration
 import android.widget.LinearLayout
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.TEXT_BODY
@@ -25,6 +26,8 @@ class KeyboardLetters(
     onKey: (Char) -> Unit,
     onKeyAccessibility: ((Char) -> Unit)?,
     onDelete: () -> Unit,
+    onHold: ((KeyView, Char) -> Unit)? = null,
+    onHoldEnd: ((KeyView) -> Unit)? = null,
 ) : LinearLayout(context) {
     val keys: Array<KeyView>
 
@@ -49,6 +52,7 @@ class KeyboardLetters(
                 val isStart = position == 0 && !isLast
                 val isEnd = position == chars.lastIndex && !isLast
                 val extend = if (isShort) (ROW_WEIGHT - chars.length) / 2f else 0f
+                val index = built.size
                 val key = KeyView(
                     context,
                     label = char.toString(),
@@ -61,8 +65,13 @@ class KeyboardLetters(
                     extendRight = if (isEnd) extend else 0f,
                     roll = roll,
                     preview = preview,
+                    holdDelay = if (onHold != null) PEEK_TIMEOUT else ViewConfiguration.getLongPressTimeout().toLong(),
+                    holdHaptic = onHold == null,
+                    firesAfterHold = onHold != null,
                     onPress = { onKey(char) },
+                    onHold = if (onHold != null) ({ onHold(built[index], char) }) else null,
                 )
+                if (onHoldEnd != null) key.onHoldEnd = { onHoldEnd(key) }
                 if (onKeyDown != null) key.onDown = { onKeyDown(char) }
                 if (onKeyAccessibility != null) key.onAccessibilityClick = { onKeyAccessibility(char) }
                 built += key
@@ -95,6 +104,8 @@ class KeyboardLetters(
         const val WIDE_WEIGHT = 1.5f
         val ROWS = arrayOf("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm")
         val CHARS = ROWS.joinToString("")
+        val PEEK_TIMEOUT: Long
+            get() = 2L * ViewConfiguration.getLongPressTimeout()
         private const val HEIGHT_SHARE = 0.5f
         private const val LETTERS_PADDING = 4
         private const val KEY_HEIGHT = 42

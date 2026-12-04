@@ -313,7 +313,28 @@ class KeyboardView(
         override fun onCloseStyles() = setPanel(null)
         override fun onPreviousKeyboard() = delegate.onPreviousKeyboard()
         override fun onKeyboardPicker() = delegate.onKeyboardPicker()
+        override fun onFindInTable(codePoint: Int) = findInTable(codePoint)
+
+        override fun onPeek(codePoint: Int, key: KeyView) {
+            stylesPeekJob?.cancel()
+            stylesPeekJob = launch {
+                val char = unicodeStorage.getCharObj(CodePoint(codePoint)) ?: return@launch
+                stylesView?.showPeek(char, key)
+            }
+        }
+
+        override fun onPeekEnd() {
+            stylesPeekJob?.cancel()
+            stylesPeekJob = null
+        }
+
+        override fun onOpenPopup(key: KeyView, sources: String, labels: Array<String>, textSize: Float) {
+            if (panel != Panel.STYLES || !key.isHolding) return
+            keyPopup.open(key, sources, labels, textSize, panelSizing.keyHeight, column.left, column.right)
+        }
     }
+    private val keyPopup = KeyPopup(this) { char -> stylesController.key(char) }
+    private var stylesPeekJob: Job? = null
     private val stylesListener = object : LetterStylesController.Listener {
         override fun onRunChanged() {
             stylesView?.onRunChanged()
@@ -462,6 +483,7 @@ class KeyboardView(
 
     fun cancelPopup() {
         keyPreview.dismiss()
+        keyPopup.close()
     }
 
     fun onSearchKey(event: KeyEvent): Boolean = panel == Panel.SEARCH && searchView?.onKey(event) == true
@@ -471,6 +493,7 @@ class KeyboardView(
         isTouching = false
         isConsumingHeader = false
         endPeek(snap = true)
+        stylesView?.endTouchPeek()
     }
 
     private fun startPeek(char: CharObj, abbreviation: String?) {
@@ -562,9 +585,25 @@ class KeyboardView(
             tableController.loadBlocks()
             updateTopRows(notify = true)
             updateTitle()
-            stylesView?.setShown(shownTable(isLoading = false))
+            bindStylesTable(isLoading = false)
         }
         return false
+    }
+
+    private fun bindStylesTable(isLoading: Boolean = loadJob?.isActive == true) {
+        val view = stylesView ?: return
+        val isLoaded = !isLoading && tableController.isCurrent()
+        view.setTable(shown = shownTable(isLoading), table = if (isLoaded) tableController.tableChars.storage else null)
+    }
+
+    private fun findInTable(codePoint: Int) {
+        if (panel != Panel.STYLES || loadJob?.isActive == true || !tableController.isCurrent()) return
+        val index = tableController.tableChars.storage.binarySearch(codePoint)
+        if (index < 0) return
+        setPanel(null, focus = header)
+        tableView.stopScroll()
+        tableView.scrollToPositionTop(topRows + index / spanCount)
+        tableController.getBlock(index)?.let { header.title = it.name }
     }
 
     private fun shownTable(isLoading: Boolean = loadJob?.isActive == true): IntArray? =
@@ -766,7 +805,8 @@ class KeyboardView(
 
     private fun contentOf(target: Panel): KeyboardPanel = panelView(target) as KeyboardPanel
 
-    private fun setPanel(target: Panel?, animate: Boolean = true) {
+    private fun setPanel(target: Panel?, animate: Boolean = true, focus: View = stylesButton) {
+        if (target != Panel.STYLES) keyPopup.close()
         if (target == panel) {
             if (!animate) snap(panelSpring, if (target != null) 1f else 0f, ::applyPanel, ::settlePanel)
             return
@@ -793,13 +833,13 @@ class KeyboardView(
             endPeek(snap = true)
             tableView.stopScroll()
             if (target == Panel.SEARCH) ensureSearch()
-            if (target == Panel.STYLES) stylesView?.setShown(shownTable())
+            if (target == Panel.STYLES) bindStylesTable()
             content.isInteractive = true
             content.open()
         } else {
             content.isInteractive = false
             content.close()
-            if (animate && previous == Panel.STYLES) focusLater(stylesButton)
+            if (animate && previous == Panel.STYLES) focusLater(focus)
         }
         view.visibility = VISIBLE
         tableGroup.visibility = VISIBLE
@@ -880,6 +920,11 @@ class KeyboardView(
         canvas.drawRect(0f, top.toFloat(), width.toFloat(), height.toFloat(), backgroundPaint)
     }
 
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        keyPopup.draw(canvas)
+    }
+
     private fun iconsOf(codePoints: IntArray): IntArray {
         val shownLabels = labels
         val icons = IntArray(BlockList.ICON_SLOTS)
@@ -954,6 +999,7 @@ class KeyboardView(
                 keyPreview.hide(delayed = true)
                 isTouching = false
                 peekJob?.cancel()
+                stylesView?.endTouchPeek()
                 when (peek) {
                     Peek.HOLDING -> peek = Peek.LINGERING
                     Peek.PENDING -> endPeek(snap = isInside(searchButton, event.x, event.y) || isInside(stylesButton, event.x, event.y))
@@ -965,6 +1011,7 @@ class KeyboardView(
                 keyPreview.hide(delayed = false)
                 isTouching = false
                 peekJob?.cancel()
+                stylesView?.endTouchPeek()
                 endPeek()
             }
         }
@@ -1000,7 +1047,7 @@ class KeyboardView(
 
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
-        if (visibility != VISIBLE) keyPreview.dismiss()
+        if (visibility != VISIBLE) cancelPopup()
     }
 
     override fun onDetachedFromWindow() {
