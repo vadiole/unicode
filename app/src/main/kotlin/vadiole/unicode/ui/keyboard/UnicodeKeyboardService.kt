@@ -41,6 +41,8 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private var fallbackShownAt = 0L
     private var isBackConsumed = false
     private var backCallback: Any? = null
+    private var selectionStart = -1
+    private var selectionEnd = -1
 
     override fun onCreate() {
         super.onCreate()
@@ -83,6 +85,18 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     override fun onEvaluateInputViewShown(): Boolean {
         super.onEvaluateInputViewShown()
         return true
+    }
+
+    override fun onStartInput(attribute: EditorInfo, restarting: Boolean) {
+        super.onStartInput(attribute, restarting)
+        selectionStart = attribute.initialSelStart
+        selectionEnd = attribute.initialSelEnd
+    }
+
+    override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
+        super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        selectionStart = newSelStart
+        selectionEnd = newSelEnd
     }
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
@@ -182,19 +196,13 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
     override fun onDelete() {
         val connection = currentInputConnection ?: return
-        if (currentInputEditorInfo?.inputType == InputType.TYPE_NULL) {
-            sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
-            return
-        }
-        if (!connection.getSelectedText(0).isNullOrEmpty()) {
-            connection.commitText("", 1)
-            return
-        }
-        val length = lastCodePointLength(connection.getTextBeforeCursor(2, 0) ?: "")
+        val start = minOf(selectionStart, selectionEnd)
+        val end = maxOf(selectionStart, selectionEnd)
         when {
-            length == 0 -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
-            Build.VERSION.SDK_INT >= 24 -> connection.deleteSurroundingTextInCodePoints(1, 0)
-            else -> connection.deleteSurroundingText(length, 0)
+            Build.VERSION.SDK_INT < 24 || currentInputEditorInfo?.inputType == InputType.TYPE_NULL || start < 0 || end == 0 ->
+                sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+            start != end -> connection.commitText("", 1)
+            else -> connection.deleteSurroundingTextInCodePoints(1, 0)
         }
     }
 

@@ -10,26 +10,6 @@ import org.junit.Test
 class KeyboardInputTest {
 
     @Test
-    fun backspaceRemovesOneCodePoint() {
-        assertEquals(0, lastCodePointLength(""))
-        assertEquals(1, lastCodePointLength("a"))
-        assertEquals(1, lastCodePointLength("ab"))
-        assertEquals(2, lastCodePointLength("😀"))
-        assertEquals(2, lastCodePointLength("a😀".takeLast(2)))
-        assertEquals(1, lastCodePointLength("❤️"))
-        assertEquals(1, lastCodePointLength("👍‍"))
-        assertEquals(2, lastCodePointLength("🏽"))
-    }
-
-    @Test
-    fun backspaceTreatsLoneSurrogatesAsOneUnit() {
-        assertEquals(1, lastCodePointLength("\uDE00"))
-        assertEquals(1, lastCodePointLength("a\uDE00"))
-        assertEquals(1, lastCodePointLength("\uD83D"))
-        assertEquals(1, lastCodePointLength("\uDE00\uD83D"))
-    }
-
-    @Test
     fun enterIsNewLineWithoutAction() {
         assertNull(enterAction(EditorInfo.IME_ACTION_UNSPECIFIED, 0, false))
         assertNull(enterAction(EditorInfo.IME_ACTION_NONE, 0, false))

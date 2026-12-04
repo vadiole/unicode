@@ -78,6 +78,8 @@ class KeyView(
     private val keyBounds = Rect()
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val pressInset = PRESS_INSET.dp(context)
+    private var pressScaleX = 1f
+    private var pressScaleY = 1f
     private val pressSpring = SpringAnimator(PRESS_STIFFNESS, minVisibleChange = 0.002f, value = 0f, onUpdate = { applyPress(it) })
     private val holdTimeout = ViewConfiguration.getLongPressTimeout().toLong()
     private var isHeld = false
@@ -118,8 +120,6 @@ class KeyView(
             h - insets.bottom,
         )
         key.bounds = keyBounds
-        pivotX = keyBounds.exactCenterX()
-        pivotY = keyBounds.exactCenterY()
         val left = keyBounds.centerX() - iconSize / 2
         val top = keyBounds.centerY() - iconSize / 2
         icon?.setBounds(left, top, left + iconSize, top + iconSize)
@@ -194,8 +194,9 @@ class KeyView(
     private fun applyPress(progress: Float) {
         val keyWidth = keyBounds.width()
         val keyHeight = keyBounds.height()
-        scaleX = if (keyWidth > 0) 1f - progress * 2f * pressInset / keyWidth else 1f
-        scaleY = if (keyHeight > 0) 1f - progress * 2f * pressInset / keyHeight else 1f
+        pressScaleX = if (keyWidth > 0) 1f - progress * 2f * pressInset / keyWidth else 1f
+        pressScaleY = if (keyHeight > 0) 1f - progress * 2f * pressInset / keyHeight else 1f
+        invalidate()
     }
 
     private fun release(hidePreview: Boolean = true) {
@@ -234,12 +235,15 @@ class KeyView(
     }
 
     override fun onDraw(canvas: Canvas) {
+        val save = canvas.save()
+        canvas.scale(pressScaleX, pressScaleY, keyBounds.exactCenterX(), keyBounds.exactCenterY())
         key.draw(canvas)
         icon?.draw(canvas)
         if (label != null) {
             val baseline = keyBounds.exactCenterY() - (labelPaint.descent() + labelPaint.ascent()) / 2f
             canvas.drawText(label, keyBounds.exactCenterX(), baseline, labelPaint)
         }
+        canvas.restoreToCount(save)
     }
 
     private companion object {
