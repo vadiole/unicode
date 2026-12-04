@@ -159,8 +159,14 @@ class KeyboardStylesView(
     private val gestureRight = Rect()
     private val gestureRects = ArrayList<Rect>(2)
     private val stripLocation = IntArray(2)
+    private var isRevealing = false
     private val strip = object : CollectionView(context) {
         override fun shouldDelayChildPressedState() = false
+
+        override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN && isRevealing) stopScroll()
+            return super.onInterceptTouchEvent(event)
+        }
 
         override fun onMeasure(widthSpec: Int, heightSpec: Int) {
             super.onMeasure(widthSpec, heightSpec)
@@ -176,6 +182,11 @@ class KeyboardStylesView(
         adapter = chipsAdapter
         clipToPadding = false
         setPadding(stripPadding, 0, stripPadding, 0)
+        addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState != RecyclerView.SCROLL_STATE_SETTLING) isRevealing = false
+            }
+        })
         ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
             updateGestureExclusion()
             insets
@@ -423,7 +434,7 @@ class KeyboardStylesView(
 
     override fun close() {
         endPeek()
-        controller.finishRun()
+        controller.close()
     }
 
     private fun findInTable() {
@@ -719,7 +730,9 @@ class KeyboardStylesView(
             cell.right > right -> cell.right - right
             else -> 0
         }
-        if (dx != 0) strip.smoothScrollBy(dx, 0)
+        if (dx == 0) return
+        strip.smoothScrollBy(dx, 0)
+        isRevealing = strip.scrollState == RecyclerView.SCROLL_STATE_SETTLING
     }
 
     private fun centerSelected() {

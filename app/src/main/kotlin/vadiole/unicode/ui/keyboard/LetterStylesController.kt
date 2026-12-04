@@ -37,6 +37,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         get() = style.hasCase && (isShiftHeld || shift == Shift.ONCE)
 
     private val runText = StringBuilder(MAX_RUN + 1)
+    private val written = StringBuilder(MAX_WRITTEN + MAX_RUN + 1)
     val run: CharSequence
         get() = runText
 
@@ -72,6 +73,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
     private var foreignStart = UNKNOWN
     private var foreignEnd = UNKNOWN
     private var spaceAt = NONE
+    private var isOpen = false
 
     fun startSession(initialSelStart: Int, initialSelEnd: Int, restarting: Boolean) {
         clearRun()
@@ -93,6 +95,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
 
     fun clearRun() {
         spaceAt = NONE
+        written.setLength(0)
         if (runText.isEmpty()) return
         clearRunState()
         listener?.onRunChanged()
@@ -102,6 +105,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         spaceAt = NONE
         if (runText.isEmpty()) return
         output.finish()
+        remember(runText)
         clearRunState()
         listener?.onRunChanged()
     }
@@ -138,10 +142,16 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
     }
 
     fun open(keepShift: Boolean = false) {
+        isOpen = true
         lastShiftDown = NONE
         spaceAt = NONE
         if (!keepShift && shift == Shift.ONCE) setShift(Shift.OFF)
         autoCaps()
+    }
+
+    fun close() {
+        finishRun()
+        isOpen = false
     }
 
     fun recheckCaps() = autoCaps()
@@ -208,7 +218,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
             isDirect || length == 0 -> {
                 spaceAt = NONE
                 val batch = beginEdit(false)
-                commitTracked(LetterStyles.render(' ', map))
+                commitTracked(LetterStyles.render(' ', map), ' ')
                 if (batch) output.endBatch()
             }
 
@@ -225,7 +235,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
                 spaceAt = NONE
                 output.beginBatch()
                 finishRun()
-                commitTracked(LetterStyles.render(' ', map))
+                commitTracked(LetterStyles.render(' ', map), ' ')
                 output.endBatch()
             }
 
@@ -243,6 +253,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         val length = runText.length
         if (length == 0) {
             deleteBefore()
+            autoCaps()
             return
         }
         runText.setLength(length - 1)
@@ -404,16 +415,19 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         adopt(newSelStart, newSelEnd)
         clearPending()
         spaceAt = NONE
-        if (runText.isEmpty()) return
-        output.finish()
-        clearRunState()
-        listener?.onRunChanged()
-        autoCaps()
+        val hadRun = runText.isNotEmpty()
+        if (hadRun) {
+            output.finish()
+            clearRunState()
+            listener?.onRunChanged()
+        }
+        if (hadRun || isOpen) autoCaps()
     }
 
     private fun enterDirect() {
         isDirect = true
         output.finish()
+        written.setLength(0)
         clearRunState()
         listener?.onRunChanged()
     }
@@ -430,7 +444,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         val isUndecided = cursor == UNKNOWN && !canCompose
         if (isDirect || (runText.isEmpty() && isUndecided)) {
             val batch = beginEdit(false)
-            commitTracked(LetterStyles.render(source, map))
+            commitTracked(LetterStyles.render(source, map), source)
             if (batch) output.endBatch()
             return
         }
@@ -482,13 +496,19 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         clearRunState()
     }
 
-    private fun commitTracked(text: String): Boolean {
+    private fun commitTracked(text: String, source: Char = NO_SOURCE): Boolean {
         val start = selStart
+        val isCollapsed = start == cursor
         if (!output.commit(text)) {
             clearRun()
             return false
         }
-        if (start != UNKNOWN) appendExact(start + text.length, OTHER, start) else appendAny()
+        if (start == UNKNOWN) {
+            appendAny()
+            return true
+        }
+        appendExact(start + text.length, OTHER, start)
+        if (isCollapsed && source != NO_SOURCE) remember(source) else written.setLength(0)
         return true
     }
 
@@ -496,7 +516,22 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         val start = selStart
         val end = cursor
         output.deleteBefore()
+        written.setLength(0)
         if (start != UNKNOWN && start != end) appendExact(start, OTHER, start) else appendAny()
+    }
+
+    private fun remember(text: CharSequence) {
+        written.append(text)
+        trimWritten()
+    }
+
+    private fun remember(char: Char) {
+        written.append(char)
+        trimWritten()
+    }
+
+    private fun trimWritten() {
+        if (written.length > MAX_WRITTEN) written.delete(0, written.length - MAX_WRITTEN)
     }
 
     private fun clearRunState() {
@@ -518,6 +553,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         if (start < 0 || end < 0) {
             forgetSelection()
         } else {
+            written.setLength(0)
             endFrame()
             selStart = minOf(start, end)
             cursor = maxOf(start, end)
@@ -525,6 +561,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
     }
 
     private fun forgetSelection() {
+        written.setLength(0)
         endFrame()
         selStart = UNKNOWN
         cursor = UNKNOWN
@@ -597,27 +634,28 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
     }
 
     private fun runCaps(flags: Int): Int {
-        val text = runText
-        var i = text.length
-        while (i > 0 && text[i - 1] == '\'') i--
+        var i = written.length + runText.length
+        while (i > 0 && textAt(i - 1) == '\'') i--
         var j = i
-        while (j > 0 && text[j - 1] == ' ') j--
+        while (j > 0 && textAt(j - 1) == ' ') j--
         if (j == 0) return CAPS_FIELD
         if (flags and CAPS_SENTENCES == 0) return if (i != j) CAPS_YES else CAPS_NO
         if (i == j) return CAPS_NO
-        while (j > 0 && text[j - 1] == '\'') j--
+        while (j > 0 && textAt(j - 1) == '\'') j--
         if (j == 0) return CAPS_FIELD
-        val end = text[j - 1]
+        val end = textAt(j - 1)
         if (end != '.' && end != '?' && end != '!') return CAPS_NO
         if (end == '.') {
             for (k in j - 2 downTo 0) {
-                val char = text[k]
+                val char = textAt(k)
                 if (char == '.') return CAPS_NO
                 if (!char.isLetter()) break
             }
         }
         return CAPS_YES
     }
+
+    private fun textAt(index: Int): Char = if (index < written.length) written[index] else runText[index - written.length]
 
     private fun setShift(value: Shift, automatic: Boolean = false) {
         if (!style.hasCase && value != Shift.OFF) return
@@ -638,6 +676,8 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         private const val SHIFTED = 1
         private const val HELD = 2
         private const val MAX_RUN = 150
+        private const val MAX_WRITTEN = 32
+        private const val NO_SOURCE = '\u0000'
         private const val RING = 32
         private const val DOUBLE_SPACE_TIMEOUT = 1_100L
         private const val COMPOSE: Byte = 0

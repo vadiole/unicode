@@ -512,6 +512,79 @@ class LetterStylesControllerTest {
     }
 
     @Test
+    fun backspaceWithAnEmptyRunRechecksCapitals() {
+        type("hello")
+        output.caps = true
+        controller.enterKey()
+        assertEquals(Shift.ONCE, controller.shift)
+        output.caps = false
+        backspace()
+        assertEquals(Shift.OFF, controller.shift)
+        tap('w')
+        assertEquals("hellow", typed())
+        controller.enterKey()
+        deliver()
+        output.caps = true
+        backspace()
+        assertEquals(Shift.ONCE, controller.shift)
+    }
+
+    @Test
+    fun aCursorMoveWithAnEmptyRunRechecksCapitalsOnlyWhileOpen() {
+        session("Hello world", 11)
+        output.caps = true
+        controller.open()
+        assertEquals(Shift.ONCE, controller.shift)
+        output.caps = false
+        output.tap(3)
+        deliver()
+        assertEquals(Shift.OFF, controller.shift)
+        output.caps = true
+        output.tap(0)
+        deliver()
+        assertEquals(Shift.ONCE, controller.shift)
+        controller.close()
+        val queries = output.capsQueries
+        output.tap(5)
+        deliver()
+        assertEquals(queries, output.capsQueries)
+    }
+
+    @Test
+    fun directModeSpacesAnswerCapitalsFromWhatTheKeyboardWrote() {
+        output.composes = false
+        tap('a')
+        deliver()
+        type("b c")
+        tap('.')
+        val queries = output.capsQueries
+        space()
+        assertEquals(Shift.ONCE, controller.shift)
+        tap('d')
+        space()
+        assertEquals(Shift.OFF, controller.shift)
+        assertEquals(queries, output.capsQueries)
+        deliver()
+        output.tap(1)
+        deliver()
+        space()
+        assertEquals(queries + 1, output.capsQueries)
+    }
+
+    @Test
+    fun aSpaceAfterAFinishedRunAnswersCapitalsWithoutTheField() {
+        type("ok.")
+        space()
+        style(LetterStyle.BOLD)
+        assertEquals("", controller.run.toString())
+        tapShift()
+        assertEquals(Shift.OFF, controller.shift)
+        space()
+        assertEquals(Shift.ONCE, controller.shift)
+        assertEquals(0, output.capsQueries)
+    }
+
+    @Test
     fun aTappedShiftSurvivesTheCapsCheck() {
         type("ab")
         deliver()
