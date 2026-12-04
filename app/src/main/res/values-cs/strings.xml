@@ -99,4 +99,10 @@
     <string name="favorites_first_added">Oblíbené se zobrazují jako první ve vyhledávání a na klávesnici Unicode.</string>
     <string name="favorites_first_added_search">Oblíbené se zobrazují jako první ve vyhledávání.</string>
     <string name="favorites_full_hint">Oblíbené jsou plné. Než přidáš další, jeden odeber.</string>
+    <string name="favorite_state">V oblíbených</string>
+    <string name="favorite_cell_description">%1$s, v oblíbených</string>
+    <string name="favorites_add">Přidat do oblíbených</string>
+    <string name="favorites_remove">Odebrat z oblíbených</string>
+    <string name="favorites_added">Přidáno do oblíbených</string>
+    <string name="favorites_removed">Odebráno z oblíbených</string>
 </resources>

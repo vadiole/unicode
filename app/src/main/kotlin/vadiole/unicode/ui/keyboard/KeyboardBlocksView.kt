@@ -64,10 +64,10 @@ class KeyboardBlocksView(
         ViewCompat.setAccessibilityPaneTitle(this, context.getString(R.string.table_choose_block))
     }
 
-    fun show(blockList: BlockList, recents: Recents?, current: Block?, viewportHeight: Int) {
-        list = if (recents == null) blockList else withRecents(blockList, recents)
+    fun show(blockList: BlockList, leading: List<Leading>, current: Int, viewportHeight: Int) {
+        list = if (leading.isEmpty()) blockList else withLeading(blockList, leading)
         blocksAdapter.notifyDataSetChanged()
-        val index = if (current == null) 0 else list.blocks.indexOf(current)
+        val index = if (current in list.blocks.indices) current else -1
         if (index >= 0) blocksLayoutManager.scrollToPositionWithOffset(index, maxOf(0, (viewportHeight - rowHeight) / 2))
         cancelCurrent()
         currentPosition = index
@@ -103,32 +103,37 @@ class KeyboardBlocksView(
         super.onDetachedFromWindow()
     }
 
-    private fun withRecents(blockList: BlockList, recents: Recents): BlockList {
-        val recentIcons = recents.icons
+    private fun withLeading(blockList: BlockList, leading: List<Leading>): BlockList {
         val slots = BlockList.ICON_SLOTS
-        val shown = if (recentIcons.size >= slots) slots else minOf(1, recentIcons.size)
-        val icons = IntArray(slots + blockList.icons.size)
-        val iconFlags = ByteArray(slots + blockList.iconFlags.size)
-        for (index in 0 until shown) {
-            icons[index] = recentIcons[index]
-            if (isMark(recentIcons[index])) iconFlags[index] = BlockList.FLAG_MARK.toByte()
+        val count = leading.size
+        val icons = IntArray(count * slots + blockList.icons.size)
+        val iconFlags = ByteArray(count * slots + blockList.iconFlags.size)
+        val types = ByteArray(count + blockList.types.size)
+        val labels = arrayOfNulls<String>(count + blockList.labels.size)
+        for (entry in 0 until count) {
+            val item = leading[entry]
+            val entryIcons = item.icons
+            val shown = if (entryIcons.size >= slots) slots else minOf(1, entryIcons.size)
+            for (index in 0 until shown) {
+                icons[entry * slots + index] = entryIcons[index]
+                if (isMark(entryIcons[index])) iconFlags[entry * slots + index] = BlockList.FLAG_MARK.toByte()
+            }
+            types[entry] = BlockList.TYPE_SYMBOL.toByte()
+            labels[entry] = item.label
         }
-        blockList.icons.copyInto(icons, slots)
-        blockList.iconFlags.copyInto(iconFlags, slots)
-        val types = ByteArray(1 + blockList.types.size)
-        types[0] = BlockList.TYPE_SYMBOL.toByte()
-        blockList.types.copyInto(types, 1)
-        val labels = arrayOfNulls<String>(1 + blockList.labels.size)
-        labels[0] = recents.label
-        blockList.labels.copyInto(labels, 1)
-        val blocks = arrayOf(Block(RECENTS_ID, -1, -1, recents.title)) + blockList.blocks
+        blockList.icons.copyInto(icons, count * slots)
+        blockList.iconFlags.copyInto(iconFlags, count * slots)
+        blockList.types.copyInto(types, count)
+        blockList.labels.copyInto(labels, count)
+        val blocks = Array(count) { Block(leading[it].id, -1, -1, leading[it].title) } + blockList.blocks
         return BlockList(blocks, icons, iconFlags, types, labels)
     }
 
-    class Recents(val title: String, val icons: IntArray, val label: String?)
+    class Leading(val id: Int, val title: String, val icons: IntArray, val label: String?)
 
     companion object {
         const val RECENTS_ID = -1
+        const val FAVORITES_ID = -2
         private const val CURRENT_RIPPLE_DELAY = 200L
     }
 }

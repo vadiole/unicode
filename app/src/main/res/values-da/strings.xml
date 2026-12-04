@@ -99,4 +99,10 @@
     <string name="favorites_first_added">Favoritter vises først i søgning og på Unicode-tastaturet.</string>
     <string name="favorites_first_added_search">Favoritter vises først i søgning.</string>
     <string name="favorites_full_hint">Der er ikke plads til flere favoritter. Fjern en for at tilføje en ny.</string>
+    <string name="favorite_state">Favorit</string>
+    <string name="favorite_cell_description">%1$s, favorit</string>
+    <string name="favorites_add">Føj til favoritter</string>
+    <string name="favorites_remove">Fjern fra favoritter</string>
+    <string name="favorites_added">Føjet til favoritter</string>
+    <string name="favorites_removed">Fjernet fra favoritter</string>
 </resources>

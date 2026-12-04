@@ -99,4 +99,10 @@
     <string name="favorites_first_added">Τα αγαπημένα εμφανίζονται πρώτα στην αναζήτηση και στο πληκτρολόγιο Unicode.</string>
     <string name="favorites_first_added_search">Τα αγαπημένα εμφανίζονται πρώτα στην αναζήτηση.</string>
     <string name="favorites_full_hint">Τα αγαπημένα είναι πλήρη. Αφαιρέστε ένα για να προσθέσετε άλλο.</string>
+    <string name="favorite_state">Στα αγαπημένα</string>
+    <string name="favorite_cell_description">%1$s, στα αγαπημένα</string>
+    <string name="favorites_add">Προσθήκη στα αγαπημένα</string>
+    <string name="favorites_remove">Αφαίρεση από τα αγαπημένα</string>
+    <string name="favorites_added">Προστέθηκε στα αγαπημένα</string>
+    <string name="favorites_removed">Αφαιρέθηκε από τα αγαπημένα</string>
 </resources>

@@ -114,4 +114,16 @@
     <string name="favorites_first_added_search">Favorites show first in search.</string>
     <!-- Toast in the app, and TalkBack announcement anywhere, when the limit of 200 favorites is reached. -->
     <string name="favorites_full_hint">Favorites are full. Remove one to add another.</string>
+    <!-- Spoken by TalkBack after a character's name when it is in favorites, for example "em dash, Favorite". Means the character is in favorites (for example ru "В избранном"), not the name of the list. Never shown. -->
+    <string name="favorite_state">Favorite</string>
+    <!-- Spoken by TalkBack on older Android versions for a character that is in favorites. %1$s is the character's name, for example "em dash, favorite". Never shown. -->
+    <string name="favorite_cell_description">%1$s, favorite</string>
+    <!-- TalkBack action on a character that is not a favorite, and on a removed row of the Favorites screen. -->
+    <string name="favorites_add">Add to favorites</string>
+    <!-- TalkBack action on a character that is a favorite. -->
+    <string name="favorites_remove">Remove from favorites</string>
+    <!-- Spoken only by TalkBack, right after the action. Never shown. The implied subject is the character just acted on. In languages with gender, use the form for this app's word for character, or an impersonal form, and use the same choice in favorites_removed and favorites_removed_state. -->
+    <string name="favorites_added">Added to favorites</string>
+    <!-- Spoken only by TalkBack, right after removing. Never shown. The implied subject is the character just acted on. In languages with gender, use the form for this app's word for character, or an impersonal form, and use the same choice in favorites_added and favorites_removed_state. -->
+    <string name="favorites_removed">Removed from favorites</string>
 </resources>

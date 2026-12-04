@@ -99,4 +99,10 @@
     <string name="favorites_first_added">Вибране показується першим у пошуку та на клавіатурі Unicode.</string>
     <string name="favorites_first_added_search">Вибране показується першим у пошуку.</string>
     <string name="favorites_full_hint">У вибраному немає місця. Видаліть один символ, щоб додати інший.</string>
+    <string name="favorite_state">У вибраному</string>
+    <string name="favorite_cell_description">%1$s, у вибраному</string>
+    <string name="favorites_add">Додати до вибраного</string>
+    <string name="favorites_remove">Видалити з вибраного</string>
+    <string name="favorites_added">Додано до вибраного</string>
+    <string name="favorites_removed">Видалено з вибраного</string>
 </resources>

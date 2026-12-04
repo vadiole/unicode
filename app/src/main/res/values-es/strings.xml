@@ -99,4 +99,10 @@
     <string name="favorites_first_added">Los favoritos aparecen primero en la búsqueda y en el teclado Unicode.</string>
     <string name="favorites_first_added_search">Los favoritos aparecen primero en la búsqueda.</string>
     <string name="favorites_full_hint">No caben más favoritos. Quita uno para añadir otro.</string>
+    <string name="favorite_state">Favorito</string>
+    <string name="favorite_cell_description">%1$s, favorito</string>
+    <string name="favorites_add">Añadir a favoritos</string>
+    <string name="favorites_remove">Quitar de favoritos</string>
+    <string name="favorites_added">Añadido a favoritos</string>
+    <string name="favorites_removed">Quitado de favoritos</string>
 </resources>

@@ -99,4 +99,10 @@
     <string name="favorites_first_added">Ulubione są wyświetlane jako pierwsze w wyszukiwaniu i na klawiaturze Unicode.</string>
     <string name="favorites_first_added_search">Ulubione są wyświetlane jako pierwsze w wyszukiwaniu.</string>
     <string name="favorites_full_hint">Lista ulubionych jest pełna. Usuń jeden znak, aby dodać kolejny.</string>
+    <string name="favorite_state">W ulubionych</string>
+    <string name="favorite_cell_description">%1$s, w ulubionych</string>
+    <string name="favorites_add">Dodaj do ulubionych</string>
+    <string name="favorites_remove">Usuń z ulubionych</string>
+    <string name="favorites_added">Dodano do ulubionych</string>
+    <string name="favorites_removed">Usunięto z ulubionych</string>
 </resources>

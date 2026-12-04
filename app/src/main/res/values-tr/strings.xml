@@ -99,4 +99,10 @@
     <string name="favorites_first_added">Favoriler aramada ve Unicode klavyesinde en başta görünür.</string>
     <string name="favorites_first_added_search">Favoriler aramada en başta görünür.</string>
     <string name="favorites_full_hint">Favoriler dolu. Yenisini eklemek için birini kaldırın.</string>
+    <string name="favorite_state">Favorilerde</string>
+    <string name="favorite_cell_description">%1$s, favorilerde</string>
+    <string name="favorites_add">Favorilere ekle</string>
+    <string name="favorites_remove">Favorilerden kaldır</string>
+    <string name="favorites_added">Favorilere eklendi</string>
+    <string name="favorites_removed">Favorilerden kaldırıldı</string>
 </resources>

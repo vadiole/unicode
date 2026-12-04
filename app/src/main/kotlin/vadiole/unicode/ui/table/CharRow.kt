@@ -19,6 +19,8 @@ import kotlin.math.floor
 import vadiole.unicode.R
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
+import vadiole.unicode.data.config.FavoriteList
+import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.ui.common.showsLayoutBounds
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.rippleDrawable
@@ -361,6 +363,8 @@ class CharRow(
 
     internal fun codePointAt(index: Int): CodePoint = codePoints[index]
 
+    internal fun indexOf(codePoint: CodePoint): Int = codePoints.storage.indexOf(codePoint.value)
+
     internal fun cellBounds(index: Int, out: Rect) {
         out.set(width * index / count, 0, width * (index + 1) / count, height)
     }
@@ -375,11 +379,23 @@ class CharRow(
 
     internal fun longClickCell(index: Int) = delegate.onLongClick(codePoints[index])
 
-    override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider =
-        accessibility ?: CharRowAccessibility(this).also { accessibility = it }
+    internal fun favoriteState(index: Int): FavoriteState = delegate.favoriteState(codePoints[index], this)
 
-    override fun dispatchHoverEvent(event: MotionEvent): Boolean =
-        (accessibilityNodeProvider as CharRowAccessibility).onHover(event) || super.dispatchHoverEvent(event)
+    internal fun toggleFavorite(index: Int): FavoriteToggle = delegate.onToggleFavorite(codePoints[index], this)
+
+    fun focusCell(index: Int) {
+        if (index in 0 until cellCount) accessibilityProvider().focus(index)
+    }
+
+    fun clearCellFocus() {
+        accessibility?.clearFocus()
+    }
+
+    private fun accessibilityProvider(): CharRowAccessibility = accessibility ?: CharRowAccessibility(this).also { accessibility = it }
+
+    override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider = accessibilityProvider()
+
+    override fun dispatchHoverEvent(event: MotionEvent): Boolean = accessibilityProvider().onHover(event) || super.dispatchHoverEvent(event)
 
     private fun releaseClick(index: Int) {
         if (actionDownIndex != index) return
@@ -543,7 +559,13 @@ class CharRow(
         fun onLongClick(codePoint: CodePoint)
         fun onPress(source: View, label: String, isAbbreviation: Boolean, centerX: Float, charSize: Float, inkScale: Float) = Unit
         fun onPressEnd(source: View, committed: Boolean) = Unit
+        fun favoriteState(codePoint: CodePoint, source: View): FavoriteState = FavoriteState.NONE
+        fun onToggleFavorite(codePoint: CodePoint, source: View): FavoriteToggle = FavoriteToggle.NONE
     }
+
+    enum class FavoriteState { NONE, OFF, ON, ON_QUIET }
+
+    enum class FavoriteToggle { NONE, ADDED, REMOVED, FULL }
 
     private companion object {
         val PRESSED_STATE = intArrayOf(android.R.attr.state_enabled, android.R.attr.state_pressed)
@@ -554,4 +576,10 @@ class CharRow(
         const val PREVIEW_TINT = 0x66FF3B30
         const val STRETCHED_TINT = 0x66007AFF
     }
+}
+
+fun FavoriteRepository.toggle(codePoint: CodePoint): CharRow.FavoriteToggle = when {
+    contains(codePoint) -> if (remove(codePoint) >= 0) CharRow.FavoriteToggle.REMOVED else CharRow.FavoriteToggle.NONE
+    add(codePoint) == FavoriteList.FULL -> CharRow.FavoriteToggle.FULL
+    else -> CharRow.FavoriteToggle.ADDED
 }

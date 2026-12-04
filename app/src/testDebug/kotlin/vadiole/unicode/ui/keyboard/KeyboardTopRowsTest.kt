@@ -1,0 +1,114 @@
+package vadiole.unicode.ui.keyboard
+
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class KeyboardTopRowsTest {
+    private val all = CodePointFilter { true }
+    private val hidden = intArrayOf(0x2605, 0x2192)
+    private val someHidden = CodePointFilter { it !in hidden }
+    private val starters = intArrayOf(0x2014, 0x2013, 0x2026)
+
+    private fun compose(
+        favorites: IntArray = IntArray(0),
+        recents: IntArray = IntArray(0),
+        filter: CodePointFilter = all,
+        recentLimit: Int = 16,
+        recentsEnabled: Boolean = true,
+    ) = KeyboardTopRows.compose(favorites, recents, starters, filter, recentLimit, recentsEnabled)
+
+    @Test
+    fun withoutFavoritesRecentsShowAsToday() {
+        val result = compose(recents = intArrayOf(3, 1, 2))
+        assertArrayEquals(IntArray(0), result.favorites)
+        assertArrayEquals(intArrayOf(3, 1, 2), result.recents)
+        assertFalse(result.isSuggested)
+    }
+
+    @Test
+    fun favoritesKeepUserOrderWithNoCap() {
+        val favorites = IntArray(40) { 100 - it }
+        val result = compose(favorites = favorites, recentLimit = 8)
+        assertArrayEquals(favorites, result.favorites)
+    }
+
+    @Test
+    fun favoritesHiddenByTheFilterAreLeftOut() {
+        val result = compose(favorites = intArrayOf(0x2605, 7, 0x2192, 5), filter = someHidden)
+        assertArrayEquals(intArrayOf(7, 5), result.favorites)
+    }
+
+    @Test
+    fun recentsLeaveOutFavoritesBeforeTheCap() {
+        val result = compose(favorites = intArrayOf(2, 9), recents = intArrayOf(1, 2, 3, 4, 9, 5), recentLimit = 3)
+        assertArrayEquals(intArrayOf(2, 9), result.favorites)
+        assertArrayEquals(intArrayOf(1, 3, 4), result.recents)
+    }
+
+    @Test
+    fun recentsLeaveOutHiddenBeforeTheCap() {
+        val result = compose(recents = intArrayOf(0x2605, 1, 0x2192, 2, 3), filter = someHidden, recentLimit = 2)
+        assertArrayEquals(intArrayOf(1, 2), result.recents)
+    }
+
+    @Test
+    fun hiddenFavoriteIsStillLeftOutOfRecents() {
+        val result = compose(favorites = intArrayOf(0x2605), recents = intArrayOf(0x2605, 1), filter = CodePointFilter { it != 0x2605 })
+        assertArrayEquals(IntArray(0), result.favorites)
+        assertArrayEquals(intArrayOf(1), result.recents)
+        assertFalse(result.isSuggested)
+    }
+
+    @Test
+    fun startersShowOnlyWhenBothAreEmptyAndRecentsAreOn() {
+        val result = compose()
+        assertArrayEquals(starters, result.recents)
+        assertTrue(result.isSuggested)
+    }
+
+    @Test
+    fun startersStayAwayWhenFavoritesShow() {
+        val result = compose(favorites = intArrayOf(1))
+        assertArrayEquals(IntArray(0), result.recents)
+        assertFalse(result.isSuggested)
+    }
+
+    @Test
+    fun startersStayAwayWhenRecentsShow() {
+        val result = compose(recents = intArrayOf(1))
+        assertArrayEquals(intArrayOf(1), result.recents)
+        assertFalse(result.isSuggested)
+    }
+
+    @Test
+    fun startersStayAwayWhenRecentsAreOff() {
+        val result = compose(recentsEnabled = false)
+        assertArrayEquals(IntArray(0), result.favorites)
+        assertArrayEquals(IntArray(0), result.recents)
+        assertFalse(result.isSuggested)
+    }
+
+    @Test
+    fun startersShowWhenEveryFavoriteAndRecentIsHidden() {
+        val result = compose(favorites = intArrayOf(0x2605), recents = intArrayOf(0x2192), filter = someHidden)
+        assertArrayEquals(starters, result.recents)
+        assertTrue(result.isSuggested)
+    }
+
+    @Test
+    fun startersFollowTheFilterAndTheCap() {
+        val result = compose(filter = CodePointFilter { it != 0x2013 }, recentLimit = 1)
+        assertArrayEquals(intArrayOf(0x2014), result.recents)
+        assertTrue(result.isSuggested)
+    }
+
+    @Test
+    fun recentsShowWithRecordingOffWhenTheyExist() {
+        val result = compose(favorites = intArrayOf(1), recents = intArrayOf(2), recentsEnabled = false)
+        assertArrayEquals(intArrayOf(1), result.favorites)
+        assertArrayEquals(intArrayOf(2), result.recents)
+        assertFalse(result.isSuggested)
+    }
+}

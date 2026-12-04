@@ -1,6 +1,7 @@
 package vadiole.unicode.ui.table
 
 import android.graphics.Rect
+import android.os.Build
 import android.os.Bundle
 import android.view.MotionEvent
 import android.view.View
@@ -10,7 +11,10 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
 import android.view.accessibility.AccessibilityNodeProvider
 import java.util.Locale
+import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp
+import vadiole.unicode.ui.table.CharRow.FavoriteState
+import vadiole.unicode.ui.table.CharRow.FavoriteToggle
 
 class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider() {
     private val manager = row.context.getSystemService(AccessibilityManager::class.java)
@@ -18,6 +22,10 @@ class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider
     private val location = IntArray(2)
     private var focused = INVALID
     private var hovered = INVALID
+    private val resources = row.resources
+    private val favoriteStateText = resources.getString(R.string.favorite_state)
+    private val addLabel = resources.getString(R.string.favorites_add)
+    private val removeLabel = resources.getString(R.string.favorites_remove)
 
     @Suppress("DEPRECATION")
     override fun createAccessibilityNodeInfo(virtualViewId: Int): AccessibilityNodeInfo? {
@@ -37,7 +45,9 @@ class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider
         info.className = View::class.java.name
         info.setSource(row, virtualViewId)
         info.setParent(row)
-        info.contentDescription = spokenName(row.codePointAt(virtualViewId).value)
+        val favorite = row.favoriteState(virtualViewId)
+        info.contentDescription = description(virtualViewId, favorite)
+        if (favorite == FavoriteState.ON && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) info.stateDescription = favoriteStateText
         row.cellBounds(virtualViewId, bounds)
         info.setBoundsInParent(bounds)
         row.getLocationOnScreen(location)
@@ -50,6 +60,9 @@ class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider
         if (row.hasHoldAction) {
             info.isLongClickable = true
             info.addAction(AccessibilityAction.ACTION_LONG_CLICK)
+        }
+        if (favorite != FavoriteState.NONE) {
+            info.addAction(AccessibilityAction(R.id.action_toggle_favorite, if (favorite == FavoriteState.OFF) addLabel else removeLabel))
         }
         if (focused == virtualViewId) {
             info.isAccessibilityFocused = true
@@ -94,8 +107,33 @@ class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider
                 true
             }
 
+            R.id.action_toggle_favorite -> {
+                if (row.favoriteState(virtualViewId) == FavoriteState.NONE) return false
+                val announcement = when (row.toggleFavorite(virtualViewId)) {
+                    FavoriteToggle.ADDED -> R.string.favorites_added
+                    FavoriteToggle.REMOVED -> R.string.favorites_removed
+                    FavoriteToggle.FULL -> R.string.favorites_full_hint
+                    FavoriteToggle.NONE -> return false
+                }
+                onContentChanged()
+                @Suppress("DEPRECATION")
+                row.announceForAccessibility(resources.getString(announcement))
+                true
+            }
+
             else -> false
         }
+    }
+
+    fun focus(index: Int) {
+        performAction(index, AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
+    }
+
+    fun clearFocus() {
+        val index = focused
+        if (index == INVALID) return
+        focused = INVALID
+        send(index, AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED)
     }
 
     fun onHover(event: MotionEvent): Boolean {
@@ -145,10 +183,16 @@ class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider
         val event = AccessibilityEvent.obtain(type)
         event.packageName = row.context.packageName
         event.className = View::class.java.name
-        event.contentDescription = spokenName(row.codePointAt(index).value)
+        event.contentDescription = description(index, row.favoriteState(index))
         event.isEnabled = true
         event.setSource(row, index)
         parent.requestSendAccessibilityEvent(row, event)
+    }
+
+    private fun description(index: Int, favorite: FavoriteState): String {
+        val name = spokenName(row.codePointAt(index).value)
+        if (favorite != FavoriteState.ON || Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return name
+        return resources.getString(R.string.favorite_cell_description, name)
     }
 
     private companion object {

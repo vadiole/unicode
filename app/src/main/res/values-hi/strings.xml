@@ -99,4 +99,10 @@
     <string name="favorites_first_added">पसंदीदा वर्ण खोज और Unicode कीबोर्ड में सबसे पहले दिखते हैं।</string>
     <string name="favorites_first_added_search">पसंदीदा वर्ण खोज में सबसे पहले दिखते हैं।</string>
     <string name="favorites_full_hint">पसंदीदा भर गए हैं। नया जोड़ने के लिए कोई एक हटाएं।</string>
+    <string name="favorite_state">पसंदीदा में</string>
+    <string name="favorite_cell_description">%1$s, पसंदीदा में</string>
+    <string name="favorites_add">पसंदीदा में जोड़ें</string>
+    <string name="favorites_remove">पसंदीदा से हटाएं</string>
+    <string name="favorites_added">पसंदीदा में जोड़ा गया</string>
+    <string name="favorites_removed">पसंदीदा से हटाया गया</string>
 </resources>

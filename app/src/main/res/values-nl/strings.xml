@@ -99,4 +99,10 @@
     <string name="favorites_first_added">Favorieten staan bovenaan in zoeken en op het Unicode-toetsenbord.</string>
     <string name="favorites_first_added_search">Favorieten staan bovenaan in zoeken.</string>
     <string name="favorites_full_hint">Favorieten zijn vol. Verwijder er een om een nieuwe toe te voegen.</string>
+    <string name="favorite_state">Favoriet</string>
+    <string name="favorite_cell_description">%1$s, favoriet</string>
+    <string name="favorites_add">Toevoegen aan favorieten</string>
+    <string name="favorites_remove">Verwijderen uit favorieten</string>
+    <string name="favorites_added">Toegevoegd aan favorieten</string>
+    <string name="favorites_removed">Verwijderd uit favorieten</string>
 </resources>

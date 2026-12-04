@@ -24,6 +24,7 @@ import androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener
 import androidx.core.view.ViewCompat.setWindowInsetsAnimationCallback
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import kotlinx.coroutines.Job
@@ -108,6 +109,11 @@ class TableScreen(
         override fun onLongClick(codePoint: CodePoint) {
             if (isDockEnabled) delegate.onShowDetails(codePoint) else copyText(codePoint.char)
         }
+
+        override fun favoriteState(codePoint: CodePoint, source: View) =
+            if (favoriteRepository.contains(codePoint)) CharRow.FavoriteState.ON else CharRow.FavoriteState.OFF
+
+        override fun onToggleFavorite(codePoint: CodePoint, source: View) = favoriteRepository.toggle(codePoint)
     }
     private val tableAdapter = object : TableAdapter() {
         override fun getItemCount(): Int = (tableController.totalChars + spanCount - 1) / spanCount
@@ -149,11 +155,21 @@ class TableScreen(
             }
         }
     }
-    private val favoritesRowDelegate = object : CharRow.Delegate {
+    private val favoritesRowDelegate: CharRow.Delegate = object : CharRow.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) =
             searchResultCellDelegate.onClick(codePoint, source, centerX, centerY, glyphSize)
 
         override fun onLongClick(codePoint: CodePoint) = searchResultCellDelegate.onLongClick(codePoint)
+
+        override fun favoriteState(codePoint: CodePoint, source: View) = CharRow.FavoriteState.ON_QUIET
+
+        override fun onToggleFavorite(codePoint: CodePoint, source: View): CharRow.FavoriteToggle {
+            val row = source as CharRow
+            pendingFocusSource = row
+            pendingFocusPosition = searchResultView.getChildLayoutPosition(row)
+            pendingFocusColumn = maxOf(0, row.indexOf(codePoint))
+            return favoriteRepository.toggle(codePoint).also { if (it == CharRow.FavoriteToggle.NONE) clearPendingFocus() }
+        }
     }
     private val favoritesListener = FavoriteRepository.Listener { reloadRecentsInPlace() }
     private var favoritesSharpener: EmojiSharpener? = null
@@ -163,6 +179,9 @@ class TableScreen(
     private var pendingRecentsScroll = false
     private var emptySearch = SearchController.EmptySearch.EMPTY
     private var favoriteRows: Array<CodePointArray> = emptyArray()
+    private var pendingFocusSource: CharRow? = null
+    private var pendingFocusPosition = -1
+    private var pendingFocusColumn = 0
     private val favoritesItemCount: Int
         get() = if (favoriteRows.isEmpty()) 0 else favoriteRows.size + 1
     private val recentsHeaderCount: Int
@@ -256,6 +275,27 @@ class TableScreen(
         favoriteRows = Array((favorites.size + spanCount - 1) / spanCount) { row ->
             val start = row * spanCount
             CodePointArray(favorites.copyOfRange(start, minOf(favorites.size, start + spanCount)))
+        }
+    }
+
+    private fun clearPendingFocus() {
+        pendingFocusSource = null
+        pendingFocusPosition = -1
+    }
+
+    private fun keepPendingFocus() {
+        val source = pendingFocusSource
+        val position = pendingFocusPosition
+        val column = pendingFocusColumn
+        clearPendingFocus()
+        if (source == null || position < 1 || !isShowingRecents || favoriteRows.isEmpty()) return
+        searchResultView.doOnPreDraw {
+            val targetPosition = minOf(position, favoriteRows.size)
+            val row = searchResultView.findViewHolderForLayoutPosition(targetPosition)?.itemView as? CharRow ?: return@doOnPreDraw
+            if (row.cellCount == 0) return@doOnPreDraw
+            val targetColumn = if (targetPosition < position) row.cellCount - 1 else minOf(column, row.cellCount - 1)
+            if (row !== source) source.clearCellFocus()
+            row.focusCell(targetColumn)
         }
     }
 
@@ -837,6 +877,7 @@ class TableScreen(
         topBar.setSearchRecents(!searchAtTop && areRecentsDisplayed && favoriteRows.isEmpty())
         searchAdapter.notifyDataSetChanged()
         noResultsView.visibility = if (!isShowingRecents && searchController.resultCount == 0) VISIBLE else GONE
+        if (pendingFocusSource != null) keepPendingFocus()
     }
 
     private fun showSearch() {
@@ -856,6 +897,7 @@ class TableScreen(
     }
 
     private fun hideSearchInternal() {
+        clearPendingFocus()
         topBar.setSearchShown(false)
         searchJob?.cancel()
         searchController.cancel()
@@ -918,6 +960,7 @@ class TableScreen(
             }
         } else {
             pendingRecentsScroll = false
+            clearPendingFocus()
             searchController.search(query) {
                 isShowingRecents = false
                 searchResultView.stopScroll()

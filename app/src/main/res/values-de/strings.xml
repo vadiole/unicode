@@ -99,4 +99,10 @@
     <string name="favorites_first_added">Favoriten erscheinen zuerst in der Suche und auf der Unicode-Tastatur.</string>
     <string name="favorites_first_added_search">Favoriten erscheinen zuerst in der Suche.</string>
     <string name="favorites_full_hint">Die Favoriten sind voll. Entferne einen, um einen neuen hinzuzufügen.</string>
+    <string name="favorite_state">Favorit</string>
+    <string name="favorite_cell_description">%1$s, Favorit</string>
+    <string name="favorites_add">Zu Favoriten hinzufügen</string>
+    <string name="favorites_remove">Aus Favoriten entfernen</string>
+    <string name="favorites_added">Zu Favoriten hinzugefügt</string>
+    <string name="favorites_removed">Aus Favoriten entfernt</string>
 </resources>

@@ -99,4 +99,10 @@
     <string name="favorites_first_added">收藏会显示在搜索和 Unicode 键盘的最前面。</string>
     <string name="favorites_first_added_search">收藏会显示在搜索的最前面。</string>
     <string name="favorites_full_hint">收藏已满。请先移除一个，再添加新的。</string>
+    <string name="favorite_state">已收藏</string>
+    <string name="favorite_cell_description">%1$s，已收藏</string>
+    <string name="favorites_add">添加到收藏</string>
+    <string name="favorites_remove">从收藏中移除</string>
+    <string name="favorites_added">已添加到收藏</string>
+    <string name="favorites_removed">已从收藏中移除</string>
 </resources>

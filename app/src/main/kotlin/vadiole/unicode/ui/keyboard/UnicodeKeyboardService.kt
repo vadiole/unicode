@@ -79,7 +79,15 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             return fallbackView()
         }
         needsShow = true
-        return KeyboardView(this, UnicodeApp.unicodeStorage, UnicodeApp.userConfig, UnicodeApp.recentRepository, tableController, this).also { keyboardView = it }
+        return KeyboardView(
+            this,
+            UnicodeApp.unicodeStorage,
+            UnicodeApp.userConfig,
+            UnicodeApp.recentRepository,
+            UnicodeApp.favoriteRepository,
+            tableController,
+            this,
+        ).also { keyboardView = it }
     }
 
     private fun fallbackView(): View = FrameLayout(this).apply {

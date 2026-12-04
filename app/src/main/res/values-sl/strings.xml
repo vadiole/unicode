@@ -99,4 +99,10 @@
     <string name="favorites_first_added">Priljubljeni znaki so prikazani prvi pri iskanju in na tipkovnici Unicode.</string>
     <string name="favorites_first_added_search">Priljubljeni znaki so prikazani prvi pri iskanju.</string>
     <string name="favorites_full_hint">Priljubljene so polne. Odstranite enega, da dodate drugega.</string>
+    <string name="favorite_state">Med priljubljenimi</string>
+    <string name="favorite_cell_description">%1$s, med priljubljenimi</string>
+    <string name="favorites_add">Dodaj med priljubljene</string>
+    <string name="favorites_remove">Odstrani iz priljubljenih</string>
+    <string name="favorites_added">Dodano med priljubljene</string>
+    <string name="favorites_removed">Odstranjeno iz priljubljenih</string>
 </resources>

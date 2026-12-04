@@ -99,4 +99,10 @@
     <string name="favorites_first_added">რჩეულები ძიებასა და Unicode კლავიატურაში სიის თავში ჩანს.</string>
     <string name="favorites_first_added_search">რჩეულები ძიებაში სიის თავში ჩანს.</string>
     <string name="favorites_full_hint">რჩეულები სავსეა. ახლის დასამატებლად წაშალეთ ერთი.</string>
+    <string name="favorite_state">რჩეულებშია</string>
+    <string name="favorite_cell_description">%1$s, რჩეულებშია</string>
+    <string name="favorites_add">რჩეულებში დამატება</string>
+    <string name="favorites_remove">რჩეულებიდან წაშლა</string>
+    <string name="favorites_added">დაემატა რჩეულებს</string>
+    <string name="favorites_removed">წაიშალა რჩეულებიდან</string>
 </resources>

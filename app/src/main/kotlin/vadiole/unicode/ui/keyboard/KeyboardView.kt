@@ -15,6 +15,7 @@ import android.widget.LinearLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.ViewCompat.replaceAccessibilityAction
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.CoroutineScope
@@ -29,6 +30,7 @@ import vadiole.unicode.data.BlockList
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.UnicodeStorage
+import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.RecentRepository
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.CollectionView
@@ -46,6 +48,7 @@ import vadiole.unicode.ui.table.CharRow
 import vadiole.unicode.ui.table.TableAdapter
 import vadiole.unicode.ui.table.TableController
 import vadiole.unicode.ui.table.TableView
+import vadiole.unicode.ui.table.toggle
 import vadiole.unicode.ui.table.search.SearchController
 
 class KeyboardView(
@@ -53,6 +56,7 @@ class KeyboardView(
     private val unicodeStorage: UnicodeStorage,
     private val userConfig: UserConfig,
     private val recentRepository: RecentRepository,
+    private val favoriteRepository: FavoriteRepository,
     private val tableController: TableController,
     private val delegate: Delegate,
 ) : FrameLayout(context), CoroutineScope {
@@ -67,10 +71,23 @@ class KeyboardView(
     }
     private val maxRecentRows = if (visibleRows <= 3) 1 else 2
     private var recents = CodePointArray(0)
-    private var topChars = IntArray(0)
-    private var hasRecents = false
-    private var recentRowChars = emptyArray<CodePointArray>()
-    private var recentRows = 0
+    private var topFavorites = IntArray(0)
+    private var topRecents = IntArray(0)
+    private var isSuggested = false
+    private var topRowChars = emptyArray<CodePointArray>()
+    private var favoriteRows = 0
+    private var topRows = 0
+    private var topRowsDirty = false
+    private var isTitlePending = false
+    private var filterTable: IntArray? = null
+    private var filterLabels: Map<CodePoint, String> = emptyMap()
+    private val shownFilter = CodePointFilter { codePoint ->
+        val table = filterTable
+        table == null || table.binarySearch(codePoint) >= 0 || filterLabels.containsKey(CodePoint(codePoint))
+    }
+    private val favoritesListener = FavoriteRepository.Listener {
+        if (isTouching) topRowsDirty = true else applyTopRowsChange()
+    }
     private var characterScale = userConfig.tableCharacterScale
     private var enlargeSmallChars = userConfig.enlargeSmallChars
     private var loadJob: Job? = null
@@ -100,6 +117,20 @@ class KeyboardView(
 
         override fun onPressEnd(source: View, committed: Boolean) = keyPreview.hide(source, delayed = committed)
 
+        override fun favoriteState(codePoint: CodePoint, source: View): CharRow.FavoriteState = when {
+            tableView.getChildAdapterPosition(source) in 0 until favoriteRows -> CharRow.FavoriteState.ON_QUIET
+            favoriteRepository.contains(codePoint) -> CharRow.FavoriteState.ON
+            else -> CharRow.FavoriteState.OFF
+        }
+
+        override fun onToggleFavorite(codePoint: CodePoint, source: View): CharRow.FavoriteToggle {
+            val isTopRow = tableView.getChildAdapterPosition(source) in 0 until topRows
+            val result = favoriteRepository.toggle(codePoint)
+            val moved = result == CharRow.FavoriteToggle.ADDED || result == CharRow.FavoriteToggle.REMOVED
+            if (isTopRow && moved && !topRowsDirty) followFocus(codePoint, source as CharRow)
+            return result
+        }
+
         override fun onLongClick(codePoint: CodePoint) {
             peekJob?.cancel()
             peekJob = launch {
@@ -113,10 +144,10 @@ class KeyboardView(
     }
 
     private val adapter = object : TableAdapter() {
-        override fun getItemCount(): Int = recentRows + (tableController.totalChars + spanCount - 1) / spanCount
+        override fun getItemCount(): Int = topRows + rowCount(tableController.totalChars)
 
         override fun getBlock(position: Int): Block? {
-            val tablePosition = position - recentRows * spanCount
+            val tablePosition = position - topRows * spanCount
             return if (tablePosition < 0) null else tableController.getBlock(tablePosition)
         }
 
@@ -128,11 +159,11 @@ class KeyboardView(
             val row = holder.itemView as CharRow
             row.characterScale = characterScale
             row.enlargeSmallChars = enlargeSmallChars
-            if (position < recentRows) {
-                row.bind(recentRowChars[position], labels)
+            if (position < topRows) {
+                row.bind(topRowChars[position], labels)
                 return
             }
-            val tableRow = position - recentRows
+            val tableRow = position - topRows
             val chars = tableController.getChars(tableRow, spanCount)
             val count = tableController.totalChars - tableRow * spanCount
             row.bind(if (count < spanCount) CodePointArray(chars.storage.copyOf(count)) else chars, labels)
@@ -155,7 +186,11 @@ class KeyboardView(
     }
     private val blocksView = KeyboardBlocksView(context) { block ->
         tableView.stopScroll()
-        val row = if (block.id == KeyboardBlocksView.RECENTS_ID) 0 else recentRows + tableController.getPosition(block) / spanCount
+        val row = when (block.id) {
+            KeyboardBlocksView.FAVORITES_ID -> 0
+            KeyboardBlocksView.RECENTS_ID -> favoriteRows
+            else -> topRows + tableController.getPosition(block) / spanCount
+        }
         tableView.scrollToPositionTop(row)
         setBlocksOpen(false)
         header.title = block.name
@@ -224,6 +259,7 @@ class KeyboardView(
     private var isSearchEnsured = false
     private val loader = DotsLoader(context)
     private var isBlocksOpen = false
+    private val favoritesTitle = context.getString(R.string.favorites_title)
     private val recentsTitle = context.getString(R.string.search_recents)
     private val suggestedTitle = context.getString(R.string.keyboard_suggested)
     private var peekJob: Job? = null
@@ -314,15 +350,15 @@ class KeyboardView(
         this.recents = recents
         val isTableChanged = ensureTable()
         if (isStyleChanged || isTableChanged) {
-            updateRecents(notify = false)
+            updateTopRows(notify = false)
             adapter.notifyDataSetChanged()
         } else {
-            updateRecents(notify = true)
+            updateTopRows(notify = true)
         }
         tableView.scrollToPositionTop(0)
         setBlocksOpen(false, animate = false)
         setSearchOpen(false, animate = false)
-        header.title = if (recentRows > 0) recentsLabel() else tableController.getBlock(0)?.name.orEmpty()
+        header.title = titleOf(0) ?: tableController.getBlock(0)?.name.orEmpty()
     }
 
     fun setEnterAction(description: CharSequence) {
@@ -367,58 +403,104 @@ class KeyboardView(
             if (showAll != userConfig.showUnsupportedChars) return@launch
             adapter.notifyDataSetChanged()
             tableController.loadBlocks()
-            updateRecents(notify = true)
+            updateTopRows(notify = true)
             updateTitle()
         }
         return false
     }
 
-    private fun updateRecents(notify: Boolean) {
-        val oldRows = recentRows
-        val oldChars = recentRowChars
-        val table = if (userConfig.showUnsupportedChars || !tableController.isCurrent()) null else tableController.tableChars.storage
-        val shownLabels = labels
-        val isAbbreviation = { codePoint: Int -> shownLabels.containsKey(CodePoint(codePoint)) }
-        val limit = spanCount * maxRecentRows
-        val shownRecents = filterShown(recents.storage, table, isAbbreviation, limit)
-        hasRecents = shownRecents.isNotEmpty()
-        val shown = if (hasRecents || !userConfig.recentsEnabled) shownRecents else filterShown(STARTER_CHARS, table, isAbbreviation, limit)
-        topChars = shown
-        recentRows = (shown.size + spanCount - 1) / spanCount
-        recentRowChars = Array(recentRows) { row ->
-            CodePointArray(shown.copyOfRange(row * spanCount, minOf(shown.size, (row + 1) * spanCount)))
+    private fun updateTopRows(notify: Boolean) {
+        topRowsDirty = false
+        val oldRows = topRows
+        val oldChars = topRowChars
+        val wasAtTop = notify && tableView.firstVisibleRow == 0 && tableView.firstVisibleRowOffset == 0
+        filterTable = if (userConfig.showUnsupportedChars || !tableController.isCurrent()) null else tableController.tableChars.storage
+        filterLabels = labels
+        val result = KeyboardTopRows.compose(
+            favorites = favoriteRepository.codePoints(),
+            recents = recents.storage,
+            starters = STARTER_CHARS,
+            filter = shownFilter,
+            recentLimit = spanCount * maxRecentRows,
+            recentsEnabled = userConfig.recentsEnabled,
+        )
+        topFavorites = result.favorites
+        topRecents = result.recents
+        isSuggested = result.isSuggested
+        favoriteRows = rowCount(topFavorites.size)
+        topRows = favoriteRows + rowCount(topRecents.size)
+        topRowChars = Array(topRows) { row ->
+            val chars = if (row < favoriteRows) topFavorites else topRecents
+            val start = (if (row < favoriteRows) row else row - favoriteRows) * spanCount
+            CodePointArray(chars.copyOfRange(start, minOf(chars.size, start + spanCount)))
         }
         if (!notify) return
-        for (row in 0 until minOf(oldRows, recentRows)) {
-            if (!oldChars[row].storage.contentEquals(recentRowChars[row].storage)) adapter.notifyItemChanged(row)
+        for (row in 0 until minOf(oldRows, topRows)) {
+            if (!oldChars[row].storage.contentEquals(topRowChars[row].storage)) adapter.notifyItemChanged(row)
         }
-        if (recentRows > oldRows) adapter.notifyItemRangeInserted(oldRows, recentRows - oldRows)
-        if (recentRows < oldRows) adapter.notifyItemRangeRemoved(recentRows, oldRows - recentRows)
+        if (topRows > oldRows) adapter.notifyItemRangeInserted(oldRows, topRows - oldRows)
+        if (topRows < oldRows) adapter.notifyItemRangeRemoved(topRows, oldRows - topRows)
+        if (wasAtTop) tableView.scrollToPositionTop(0)
     }
 
-    private fun filterShown(codePoints: IntArray, table: IntArray?, isAbbreviation: (Int) -> Boolean, limit: Int): IntArray {
-        val out = IntArray(minOf(codePoints.size, limit))
-        var count = 0
-        for (codePoint in codePoints) {
-            if (count == out.size) break
-            if (table == null || table.binarySearch(codePoint) >= 0 || isAbbreviation(codePoint)) out[count++] = codePoint
+    private fun applyTopRowsChange() {
+        updateTopRows(notify = true)
+        if (isTitlePending) return
+        isTitlePending = true
+        tableView.doOnPreDraw {
+            isTitlePending = false
+            updateTitle()
         }
-        return if (count == out.size) out else out.copyOf(count)
     }
 
-    private fun recentsLabel() = if (hasRecents) recentsTitle else suggestedTitle
+    private fun rowCount(chars: Int) = (chars + spanCount - 1) / spanCount
+
+    private fun followFocus(codePoint: CodePoint, source: CharRow) {
+        tableView.doOnPreDraw {
+            val favorite = topFavorites.indexOf(codePoint.value)
+            val index = if (favorite >= 0) favorite else topRecents.indexOf(codePoint.value)
+            if (index < 0) return@doOnPreDraw
+            val row = if (favorite >= 0) index / spanCount else favoriteRows + index / spanCount
+            val column = index % spanCount
+            val target = tableView.findViewHolderForLayoutPosition(row)?.itemView as? CharRow ?: return@doOnPreDraw
+            if (target.indexOf(codePoint) != column) return@doOnPreDraw
+            if (target !== source) source.clearCellFocus()
+            target.focusCell(column)
+        }
+    }
+
+    private fun recentsLabel() = if (isSuggested) suggestedTitle else recentsTitle
+
+    private fun titleOf(row: Int): String? = when {
+        row < favoriteRows -> favoritesTitle
+        row < topRows -> recentsLabel()
+        else -> null
+    }
 
     private fun updateTitle() {
         val row = tableView.firstVisibleRow
         if (row < 0) return
-        header.title = if (row < recentRows) recentsLabel() else currentBlock()?.name ?: return
+        header.title = titleOf(row) ?: currentBlock()?.name ?: return
     }
 
     private fun currentBlock(): Block? {
         val row = tableView.firstVisibleRow
-        if (row < recentRows) return null
-        val first = (row - recentRows) * spanCount
+        if (row < topRows) return null
+        val first = (row - topRows) * spanCount
         return tableController.getBlock(first + spanCount - 1) ?: tableController.getBlock(first)
+    }
+
+    private fun currentBlocksIndex(leading: Int, blocks: Array<Block>): Int {
+        val row = tableView.firstVisibleRow
+        return when {
+            row < favoriteRows -> 0
+            row < topRows -> leading - 1
+            else -> {
+                val block = currentBlock() ?: return leading
+                val index = blocks.indexOf(block)
+                if (index < 0) -1 else leading + index
+            }
+        }
     }
 
     private fun setBlocksOpen(open: Boolean, animate: Boolean = true) {
@@ -430,8 +512,14 @@ class KeyboardView(
             val blockList = tableController.blockList
             if (blockList.blocks.isEmpty()) return
             tableView.stopScroll()
-            val recentsEntry = if (recentRows > 0) KeyboardBlocksView.Recents(recentsLabel(), recentIcons(), recentAbbreviation()) else null
-            blocksView.show(blockList, recentsEntry, currentBlock(), content.height)
+            val leading = ArrayList<KeyboardBlocksView.Leading>(2)
+            if (favoriteRows > 0) {
+                leading += KeyboardBlocksView.Leading(KeyboardBlocksView.FAVORITES_ID, favoritesTitle, iconsOf(topFavorites), labels[CodePoint(topFavorites[0])])
+            }
+            if (topRows > favoriteRows) {
+                leading += KeyboardBlocksView.Leading(KeyboardBlocksView.RECENTS_ID, recentsLabel(), iconsOf(topRecents), labels[CodePoint(topRecents[0])])
+            }
+            blocksView.show(blockList, leading, currentBlocksIndex(leading.size, blockList.blocks), content.height)
         }
         isBlocksOpen = open
         delegate.onBackTargetChanged()
@@ -549,19 +637,17 @@ class KeyboardView(
         canvas.drawRect(0f, top.toFloat(), width.toFloat(), height.toFloat(), backgroundPaint)
     }
 
-    private fun recentIcons(): IntArray {
+    private fun iconsOf(codePoints: IntArray): IntArray {
         val shownLabels = labels
         val icons = IntArray(BlockList.ICON_SLOTS)
         var count = 0
-        for (codePoint in topChars) {
+        for (codePoint in codePoints) {
             if (shownLabels.containsKey(CodePoint(codePoint))) continue
             icons[count++] = codePoint
             if (count == icons.size) break
         }
         return icons.copyOf(count)
     }
-
-    private fun recentAbbreviation(): String? = topChars.firstOrNull()?.let { labels[CodePoint(it)] }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
@@ -571,11 +657,14 @@ class KeyboardView(
                 reset()
             }
         }
-        return super.dispatchTouchEvent(event)
+        val handled = super.dispatchTouchEvent(event)
+        if (topRowsDirty && !isTouching) applyTopRowsChange()
+        return handled
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        favoriteRepository.addListener(favoritesListener)
         requestApplyInsets()
     }
 
@@ -585,6 +674,7 @@ class KeyboardView(
     }
 
     override fun onDetachedFromWindow() {
+        favoriteRepository.removeListener(favoritesListener)
         keyPreview.dismiss()
         super.onDetachedFromWindow()
         setSearchOpen(false, animate = false)
