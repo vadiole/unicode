@@ -343,17 +343,17 @@ class CharRow(
                     endHold(canceled = false)
                 } else if (isActive && actionDownIndex >= 0 && (typing || isInCell(actionDownIndex, event.x, event.y))) {
                     commit()
-                } else {
+                } else if (actionDownIndex >= 0) {
                     delegate.onPressEnd(this, committed = false)
-                    if (actionDownIndex >= 0) releaseClick(actionDownIndex)
+                    releaseClick(actionDownIndex)
                 }
             }
 
             MotionEvent.ACTION_CANCEL -> {
                 activePointer = MotionEvent.INVALID_POINTER_ID
                 if (isHolding) endHold(canceled = true)
-                delegate.onPressEnd(this, committed = false)
                 if (actionDownIndex >= 0) {
+                    delegate.onPressEnd(this, committed = false)
                     releaseClick(actionDownIndex)
                     ripple.jumpToCurrentState()
                 }
