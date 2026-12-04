@@ -83,7 +83,7 @@
     <string name="keyboard_setup_try">Denemek için buraya yazın</string>
     <string name="keyboard_setup_on">Açık</string>
     <string name="keyboard_setup_note">Android bu uyarıyı her klavye için gösterir. Unicode yazdığınız alandaki metni okumaz ve internete erişimi yoktur.</string>
-    <string name="keyboard_setup_tips">Bir karakterin adını ve kodunu görmek için karaktere dokunup basılı tutun. Başka bir blok seçmek için blok adına dokunun.</string>
+    <string name="keyboard_setup_tips">Bir karakterin adını ve kodunu görmek için karaktere dokunup basılı tutun. Favorilere eklemek için beliren yıldıza dokunun. Başka bir blok seçmek için blok adına dokunun.</string>
     <string name="keyboard_setup_come_back">Unicode\'a dönmek için diğer klavyenizdeki klavye değiştirme tuşunu veya yukarıdaki “Klavyeyi değiştir” seçeneğini kullanın.</string>
     <string name="keyboard_setup_return">Her zamanki klavyenize dönmek için alt sıradaki klavye tuşuna dokunun.</string>
     <string name="keyboard_search_empty">Ada veya koda göre ara</string>
@@ -99,6 +99,7 @@
     <string name="favorites_first_added">Favoriler aramada ve Unicode klavyesinde en başta görünür.</string>
     <string name="favorites_first_added_search">Favoriler aramada en başta görünür.</string>
     <string name="favorites_full_hint">Favoriler dolu. Yenisini eklemek için birini kaldırın.</string>
+    <string name="favorites_full">Favoriler dolu</string>
     <string name="favorite_state">Favorilerde</string>
     <string name="favorite_cell_description">%1$s, favorilerde</string>
     <string name="favorites_add">Favorilere ekle</string>

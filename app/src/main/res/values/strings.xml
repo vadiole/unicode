@@ -93,8 +93,8 @@
     <string name="keyboard_setup_on">On</string>
     <!-- Answers the warning Android shows when the user turns on any keyboard -->
     <string name="keyboard_setup_note">Android shows this warning for every keyboard. Unicode doesn\'t read the text in the field you\'re typing in, and it has no internet access.</string>
-    <!-- The block name is the title at the top of the keyboard, tapping it opens the block list -->
-    <string name="keyboard_setup_tips">Touch &amp; hold a character to see its name and code. Tap the block name to choose another block.</string>
+    <!-- While a character is held, a star appears in the keyboard header next to the search button, and stays after lifting until the next touch. 'The star' is the star-shaped icon. Translate it as the shape, not as 'favorite'. The block name is the keyboard title, tapping it opens the block list. -->
+    <string name="keyboard_setup_tips">Touch &amp; hold a character to see its name and code. Tap the star that appears to add it to favorites. Tap the block name to choose another block.</string>
     <!-- Switch keyboard is the label of keyboard_setup_switch, keep it identical -->
     <string name="keyboard_setup_come_back">To come back to Unicode, use the switch key on your other keyboard or Switch keyboard above.</string>
     <string name="keyboard_setup_return">To return to your usual keyboard, tap the keyboard key in the bottom row.</string>
@@ -114,6 +114,8 @@
     <string name="favorites_first_added_search">Favorites show first in search.</string>
     <!-- Toast in the app, and TalkBack announcement anywhere, when the limit of 200 favorites is reached. -->
     <string name="favorites_full_hint">Favorites are full. Remove one to add another.</string>
+    <!-- Replaces the character name in the keyboard title, next to its code, when no more favorites can be added. Keep it as short as possible. Match the grammatical number of favorites_title. -->
+    <string name="favorites_full">Favorites are full</string>
     <!-- Spoken by TalkBack after a character's name when it is in favorites, for example "em dash, Favorite". Means the character is in favorites (for example ru "В избранном"), not the name of the list. Never shown. -->
     <string name="favorite_state">Favorite</string>
     <!-- Spoken by TalkBack on older Android versions for a character that is in favorites. %1$s is the character's name, for example "em dash, favorite". Never shown. -->

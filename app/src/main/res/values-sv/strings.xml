@@ -83,7 +83,7 @@
     <string name="keyboard_setup_try">Skriv här för att prova det</string>
     <string name="keyboard_setup_on">På</string>
     <string name="keyboard_setup_note">Android visar den här varningen för alla tangentbord. Unicode läser inte texten i fältet du skriver i och har ingen internetåtkomst.</string>
-    <string name="keyboard_setup_tips">Tryck länge på ett tecken för att se namn och kod. Tryck på blocknamnet för att välja ett annat block.</string>
+    <string name="keyboard_setup_tips">Tryck länge på ett tecken för att se namn och kod. Tryck på stjärnan som visas för att lägga till det i favoriter. Tryck på blocknamnet för att välja ett annat block.</string>
     <string name="keyboard_setup_come_back">Gå tillbaka till Unicode med tangenten för att byta tangentbord på ditt andra tangentbord eller med ”Byt tangentbord” ovan.</string>
     <string name="keyboard_setup_return">Tryck på tangentbordstangenten på nedersta raden för att gå tillbaka till ditt vanliga tangentbord.</string>
     <string name="keyboard_search_empty">Sök på namn eller kod</string>
@@ -99,6 +99,7 @@
     <string name="favorites_first_added">Favoriter visas först i sökningen och på Unicode-tangentbordet.</string>
     <string name="favorites_first_added_search">Favoriter visas först i sökningen.</string>
     <string name="favorites_full_hint">Favoriterna är fulla. Ta bort en för att lägga till en ny.</string>
+    <string name="favorites_full">Favoriterna är fulla</string>
     <string name="favorite_state">Favorit</string>
     <string name="favorite_cell_description">%1$s, favorit</string>
     <string name="favorites_add">Lägg till i favoriter</string>

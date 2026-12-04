@@ -83,7 +83,7 @@
     <string name="keyboard_setup_try">Введіть тут текст, щоб спробувати</string>
     <string name="keyboard_setup_on">Увімкнено</string>
     <string name="keyboard_setup_note">Android показує це попередження для будь-якої клавіатури. Unicode не читає текст у полі, у якому ви друкуєте, і не має доступу до інтернету.</string>
-    <string name="keyboard_setup_tips">Торкніться й утримуйте символ, щоб побачити його назву й код. Торкніться назви блоку, щоб вибрати інший.</string>
+    <string name="keyboard_setup_tips">Торкніться й утримуйте символ, щоб побачити його назву й код. Торкніться зірочки, що з’явиться, щоб додати його до вибраного. Торкніться назви блоку, щоб вибрати інший.</string>
     <string name="keyboard_setup_come_back">Щоб повернутися до Unicode, скористайтеся клавішею зміни клавіатури на іншій клавіатурі або пунктом «Змінити клавіатуру» вище.</string>
     <string name="keyboard_setup_return">Щоб повернутися до звичної клавіатури, торкніться клавіші зі значком клавіатури в нижньому ряду.</string>
     <string name="keyboard_search_empty">Пошук за назвою або кодом</string>
@@ -99,6 +99,7 @@
     <string name="favorites_first_added">Вибране показується першим у пошуку та на клавіатурі Unicode.</string>
     <string name="favorites_first_added_search">Вибране показується першим у пошуку.</string>
     <string name="favorites_full_hint">У вибраному немає місця. Видаліть один символ, щоб додати інший.</string>
+    <string name="favorites_full">У вибраному немає місця</string>
     <string name="favorite_state">У вибраному</string>
     <string name="favorite_cell_description">%1$s, у вибраному</string>
     <string name="favorites_add">Додати до вибраного</string>

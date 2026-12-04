@@ -83,7 +83,7 @@
     <string name="keyboard_setup_try">Wpisz coś tutaj, aby ją wypróbować</string>
     <string name="keyboard_setup_on">Włączona</string>
     <string name="keyboard_setup_note">Android pokazuje to ostrzeżenie przy każdej klawiaturze. Unicode nie odczytuje tekstu w polu, w którym piszesz, i nie ma dostępu do internetu.</string>
-    <string name="keyboard_setup_tips">Przytrzymaj znak, aby zobaczyć jego nazwę i kod. Dotknij nazwy bloku, aby wybrać inny blok.</string>
+    <string name="keyboard_setup_tips">Przytrzymaj znak, aby zobaczyć jego nazwę i kod. Dotknij gwiazdki, która się pojawi, aby dodać go do ulubionych. Dotknij nazwy bloku, aby wybrać inny blok.</string>
     <string name="keyboard_setup_come_back">Aby wrócić do Unicode, użyj klawisza zmiany klawiatury na drugiej klawiaturze lub opcji „Zmień klawiaturę” powyżej.</string>
     <string name="keyboard_setup_return">Aby wrócić do zwykłej klawiatury, dotknij klawisza z ikoną klawiatury w dolnym rzędzie.</string>
     <string name="keyboard_search_empty">Szukaj po nazwie lub kodzie</string>
@@ -99,6 +99,7 @@
     <string name="favorites_first_added">Ulubione są wyświetlane jako pierwsze w wyszukiwaniu i na klawiaturze Unicode.</string>
     <string name="favorites_first_added_search">Ulubione są wyświetlane jako pierwsze w wyszukiwaniu.</string>
     <string name="favorites_full_hint">Lista ulubionych jest pełna. Usuń jeden znak, aby dodać kolejny.</string>
+    <string name="favorites_full">Brak miejsca w ulubionych</string>
     <string name="favorite_state">W ulubionych</string>
     <string name="favorite_cell_description">%1$s, w ulubionych</string>
     <string name="favorites_add">Dodaj do ulubionych</string>

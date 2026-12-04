@@ -68,6 +68,22 @@ class KeyboardHeader(context: Context) : View(context) {
     private var name = ""
     var isPeeking = false
         private set
+    var peekedCodePoint = -1
+        private set
+    var trailingInset = 0f
+        set(value) {
+            if (field == value) return
+            field = value
+            fit()
+        }
+    var nameOverride: String? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            if (!isPeeking) return
+            fit()
+            contentDescription = "${value ?: name}, $code"
+        }
     private val chevronSize = 24.dp(context)
     private val chevron = context.getDrawable(R.drawable.ic_chevron_down)!!.mutate().apply {
         setTint(context.getColor(R.color.windowTextSecondary))
@@ -145,6 +161,8 @@ class KeyboardHeader(context: Context) : View(context) {
         if (width > glyphWidth) glyphPaint.textSize = size * glyphWidth / width
         name = char.name
         code = char.infoValues[0]
+        peekedCodePoint = char.codePointRaw
+        nameOverride = null
         isPeeking = true
         fit()
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
@@ -155,6 +173,8 @@ class KeyboardHeader(context: Context) : View(context) {
     fun endPeek() {
         if (!isPeeking) return
         isPeeking = false
+        peekedCodePoint = -1
+        nameOverride = null
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_NONE
         updateDescription()
         invalidate()
@@ -179,8 +199,8 @@ class KeyboardHeader(context: Context) : View(context) {
         if (content > 0f) {
             fittedTitle = TextUtils.ellipsize(title, titlePaint, content - chevronSize, TextUtils.TruncateAt.END)
             titleWidth = titlePaint.measureText(fittedTitle, 0, fittedTitle.length)
-            val nameWidth = content - glyphWidth - gap * 2 - codePaint.measureText(code)
-            fittedName = TextUtils.ellipsize(name, namePaint, maxOf(0f, nameWidth), TextUtils.TruncateAt.END)
+            val nameWidth = content - trailingInset - glyphWidth - gap * 2 - codePaint.measureText(code)
+            fittedName = TextUtils.ellipsize(nameOverride ?: name, namePaint, maxOf(0f, nameWidth), TextUtils.TruncateAt.END)
             maskRect.set(sidePadding - maskInsetX, maskInsetY, sidePadding + titleWidth + chevronSize + maskInsetX / 2f, height - maskInsetY)
             maskPath.rewind()
             maskPath.addSquircle(maskRect, maskRadius)
@@ -203,7 +223,7 @@ class KeyboardHeader(context: Context) : View(context) {
         }
         canvas.drawText(glyph, sidePadding + glyphWidth / 2f, baseline(glyphPaint), glyphPaint)
         canvas.drawText(fittedName, 0, fittedName.length, sidePadding + glyphWidth + gap, baseline(namePaint), namePaint)
-        canvas.drawText(code, width - sidePadding, baseline(codePaint), codePaint)
+        canvas.drawText(code, width - sidePadding - trailingInset, baseline(codePaint), codePaint)
     }
 
     private fun baseline(paint: Paint) = (height - paint.descent() - paint.ascent()) / 2f

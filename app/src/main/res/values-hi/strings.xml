@@ -83,7 +83,7 @@
     <string name="keyboard_setup_try">आज़माने के लिए यहाँ टाइप करें</string>
     <string name="keyboard_setup_on">चालू</string>
     <string name="keyboard_setup_note">Android यह चेतावनी हर कीबोर्ड के लिए दिखाता है। Unicode उस फ़ील्ड का टेक्स्ट नहीं पढ़ता जिसमें आप टाइप कर रहे हैं, और इसके पास इंटरनेट ऐक्सेस नहीं है।</string>
-    <string name="keyboard_setup_tips">किसी वर्ण का नाम और कोड देखने के लिए उसे दबाकर रखें। दूसरा ब्लॉक चुनने के लिए ब्लॉक के नाम पर टैप करें।</string>
+    <string name="keyboard_setup_tips">किसी वर्ण का नाम और कोड देखने के लिए उसे दबाकर रखें। उसे पसंदीदा में जोड़ने के लिए दिखने वाले तारे पर टैप करें। दूसरा ब्लॉक चुनने के लिए ब्लॉक के नाम पर टैप करें।</string>
     <string name="keyboard_setup_come_back">Unicode पर वापस आने के लिए अपने दूसरे कीबोर्ड पर कीबोर्ड बदलने वाला बटन या ऊपर “कीबोर्ड बदलें” इस्तेमाल करें।</string>
     <string name="keyboard_setup_return">अपने सामान्य कीबोर्ड पर लौटने के लिए सबसे नीचे की पंक्ति में कीबोर्ड बटन पर टैप करें।</string>
     <string name="keyboard_search_empty">नाम या कोड से खोजें</string>
@@ -99,6 +99,7 @@
     <string name="favorites_first_added">पसंदीदा वर्ण खोज और Unicode कीबोर्ड में सबसे पहले दिखते हैं।</string>
     <string name="favorites_first_added_search">पसंदीदा वर्ण खोज में सबसे पहले दिखते हैं।</string>
     <string name="favorites_full_hint">पसंदीदा भर गए हैं। नया जोड़ने के लिए कोई एक हटाएं।</string>
+    <string name="favorites_full">पसंदीदा भर गए हैं</string>
     <string name="favorite_state">पसंदीदा में</string>
     <string name="favorite_cell_description">%1$s, पसंदीदा में</string>
     <string name="favorites_add">पसंदीदा में जोड़ें</string>

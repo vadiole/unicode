@@ -83,7 +83,7 @@
     <string name="keyboard_setup_try">გამოსაცდელად აკრიფეთ აქ</string>
     <string name="keyboard_setup_on">ჩართულია</string>
     <string name="keyboard_setup_note">Android ამ გაფრთხილებას ყველა კლავიატურისთვის აჩვენებს. Unicode არ კითხულობს იმ ველის ტექსტს, რომელშიც წერთ, და ინტერნეტზე წვდომა არ აქვს.</string>
-    <string name="keyboard_setup_tips">ხანგრძლივად შეეხეთ სიმბოლოს მისი სახელისა და კოდის სანახავად. შეეხეთ ბლოკის სახელს სხვა ბლოკის ასარჩევად.</string>
+    <string name="keyboard_setup_tips">ხანგრძლივად შეეხეთ სიმბოლოს მისი სახელისა და კოდის სანახავად. შეეხეთ გამოჩენილ ვარსკვლავს, რომ რჩეულებში დაამატოთ. შეეხეთ ბლოკის სახელს სხვა ბლოკის ასარჩევად.</string>
     <string name="keyboard_setup_come_back">Unicode-ზე დასაბრუნებლად გამოიყენეთ კლავიატურის გადართვის ღილაკი სხვა კლავიატურაზე ან ზემოთ „კლავიატურის შეცვლა“.</string>
     <string name="keyboard_setup_return">ჩვეულ კლავიატურაზე დასაბრუნებლად შეეხეთ კლავიატურის ღილაკს ქვედა რიგში.</string>
     <string name="keyboard_search_empty">მოძებნეთ სახელით ან კოდით</string>
@@ -99,6 +99,7 @@
     <string name="favorites_first_added">რჩეულები ძიებასა და Unicode კლავიატურაში სიის თავში ჩანს.</string>
     <string name="favorites_first_added_search">რჩეულები ძიებაში სიის თავში ჩანს.</string>
     <string name="favorites_full_hint">რჩეულები სავსეა. ახლის დასამატებლად წაშალეთ ერთი.</string>
+    <string name="favorites_full">რჩეულები სავსეა</string>
     <string name="favorite_state">რჩეულებშია</string>
     <string name="favorite_cell_description">%1$s, რჩეულებშია</string>
     <string name="favorites_add">რჩეულებში დამატება</string>

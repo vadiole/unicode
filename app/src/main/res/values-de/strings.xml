@@ -83,7 +83,7 @@
     <string name="keyboard_setup_try">Schreib hier, um sie auszuprobieren</string>
     <string name="keyboard_setup_on">An</string>
     <string name="keyboard_setup_note">Android zeigt diese Warnung bei jeder Tastatur an. Unicode liest den Text im Feld, in das du tippst, nicht und hat keinen Internetzugriff.</string>
-    <string name="keyboard_setup_tips">Halte ein Zeichen gedrückt, um Name und Code zu sehen. Tippe auf den Blocknamen, um einen anderen Block auszuwählen.</string>
+    <string name="keyboard_setup_tips">Halte ein Zeichen gedrückt, um Name und Code zu sehen. Tippe auf den Stern, der erscheint, um es zu den Favoriten hinzuzufügen. Tippe auf den Blocknamen, um einen anderen Block auszuwählen.</string>
     <string name="keyboard_setup_come_back">Um zu Unicode zurückzukehren, nutze die Taste zum Tastaturwechsel auf deiner anderen Tastatur oder „Tastatur wechseln“ oben.</string>
     <string name="keyboard_setup_return">Um zu deiner gewohnten Tastatur zurückzukehren, tippe auf die Tastaturtaste in der unteren Reihe.</string>
     <string name="keyboard_search_empty">Nach Name oder Code suchen</string>
@@ -99,6 +99,7 @@
     <string name="favorites_first_added">Favoriten erscheinen zuerst in der Suche und auf der Unicode-Tastatur.</string>
     <string name="favorites_first_added_search">Favoriten erscheinen zuerst in der Suche.</string>
     <string name="favorites_full_hint">Die Favoriten sind voll. Entferne einen, um einen neuen hinzuzufügen.</string>
+    <string name="favorites_full">Favoriten sind voll</string>
     <string name="favorite_state">Favorit</string>
     <string name="favorite_cell_description">%1$s, Favorit</string>
     <string name="favorites_add">Zu Favoriten hinzufügen</string>

@@ -83,7 +83,7 @@
     <string name="keyboard_setup_try">Skriv her for at prøve det</string>
     <string name="keyboard_setup_on">Til</string>
     <string name="keyboard_setup_note">Android viser denne advarsel for alle tastaturer. Unicode læser ikke teksten i det felt, du skriver i, og har ingen internetadgang.</string>
-    <string name="keyboard_setup_tips">Hold fingeren på et tegn for at se dets navn og kode. Tryk på bloknavnet for at vælge en anden blok.</string>
+    <string name="keyboard_setup_tips">Hold fingeren på et tegn for at se dets navn og kode. Tryk på stjernen, der vises, for at føje det til favoritter. Tryk på bloknavnet for at vælge en anden blok.</string>
     <string name="keyboard_setup_come_back">For at komme tilbage til Unicode skal du bruge tasten til at skifte tastatur på dit andet tastatur eller »Skift tastatur« ovenfor.</string>
     <string name="keyboard_setup_return">Tryk på tastaturtasten i nederste række for at gå tilbage til dit sædvanlige tastatur.</string>
     <string name="keyboard_search_empty">Søg efter navn eller kode</string>
@@ -99,6 +99,7 @@
     <string name="favorites_first_added">Favoritter vises først i søgning og på Unicode-tastaturet.</string>
     <string name="favorites_first_added_search">Favoritter vises først i søgning.</string>
     <string name="favorites_full_hint">Der er ikke plads til flere favoritter. Fjern en for at tilføje en ny.</string>
+    <string name="favorites_full">Favoritterne er fyldt op</string>
     <string name="favorite_state">Favorit</string>
     <string name="favorite_cell_description">%1$s, favorit</string>
     <string name="favorites_add">Føj til favoritter</string>

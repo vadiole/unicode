@@ -83,7 +83,7 @@
     <string name="keyboard_setup_try">Typ hier om het te proberen</string>
     <string name="keyboard_setup_on">Aan</string>
     <string name="keyboard_setup_note">Android toont deze waarschuwing bij elk toetsenbord. Unicode leest de tekst in het veld waarin je typt niet en heeft geen internettoegang.</string>
-    <string name="keyboard_setup_tips">Houd een teken ingedrukt om de naam en code te zien. Tik op de bloknaam om een ander blok te kiezen.</string>
+    <string name="keyboard_setup_tips">Houd een teken ingedrukt om de naam en code te zien. Tik op de ster die verschijnt om het aan je favorieten toe te voegen. Tik op de bloknaam om een ander blok te kiezen.</string>
     <string name="keyboard_setup_come_back">Ga terug naar Unicode met de toets om van toetsenbord te wisselen op je andere toetsenbord of met ‘Toetsenbord wisselen’ hierboven.</string>
     <string name="keyboard_setup_return">Tik op de toetsenbordtoets in de onderste rij om terug te gaan naar je gewone toetsenbord.</string>
     <string name="keyboard_search_empty">Zoek op naam of code</string>
@@ -99,6 +99,7 @@
     <string name="favorites_first_added">Favorieten staan bovenaan in zoeken en op het Unicode-toetsenbord.</string>
     <string name="favorites_first_added_search">Favorieten staan bovenaan in zoeken.</string>
     <string name="favorites_full_hint">Favorieten zijn vol. Verwijder er een om een nieuwe toe te voegen.</string>
+    <string name="favorites_full">Favorieten zijn vol</string>
     <string name="favorite_state">Favoriet</string>
     <string name="favorite_cell_description">%1$s, favoriet</string>
     <string name="favorites_add">Toevoegen aan favorieten</string>

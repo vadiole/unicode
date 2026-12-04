@@ -256,6 +256,7 @@ class CharRow(
         clearHighlight()
         charRipples[index] = true
         highlightIndex = index
+        invalidate()
         handler.postDelayed(clearHighlightRunnable, 2000)
     }
 

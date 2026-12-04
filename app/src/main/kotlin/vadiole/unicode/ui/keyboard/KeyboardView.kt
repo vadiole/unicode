@@ -9,6 +9,7 @@ import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -29,7 +30,9 @@ import vadiole.unicode.data.Block
 import vadiole.unicode.data.BlockList
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
+import vadiole.unicode.data.CharObj
 import vadiole.unicode.data.UnicodeStorage
+import vadiole.unicode.data.config.FavoriteList
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.RecentRepository
 import vadiole.unicode.data.config.UserConfig
@@ -86,6 +89,7 @@ class KeyboardView(
         table == null || table.binarySearch(codePoint) >= 0 || filterLabels.containsKey(CodePoint(codePoint))
     }
     private val favoritesListener = FavoriteRepository.Listener {
+        if (peek != Peek.IDLE) syncStar(animate = true)
         if (isTouching) topRowsDirty = true else applyTopRowsChange()
     }
     private var characterScale = userConfig.tableCharacterScale
@@ -108,6 +112,7 @@ class KeyboardView(
     private val rowDelegate = object : CharRow.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
             source.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            endPeek()
             delegate.onChar(codePoint)
         }
 
@@ -135,10 +140,7 @@ class KeyboardView(
             peekJob?.cancel()
             peekJob = launch {
                 val char = unicodeStorage.getCharObj(codePoint) ?: return@launch
-                if (isTouching) {
-                    header.peek(char, labels[codePoint])
-                    header.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                }
+                if (isTouching) startPeek(char, labels[codePoint])
             }
         }
     }
@@ -182,8 +184,53 @@ class KeyboardView(
     }
 
     private val header = KeyboardHeader(context).apply {
+        trailingInset = STAR_WIDTH.dp(context).toFloat()
         setOnClickListener { if (!isPeeking) setBlocksOpen(!isBlocksOpen) }
     }
+    private val starButton = IconButton(
+        context,
+        icon = context.getDrawable(R.drawable.ic_star)!!,
+        size = STAR_WIDTH.dp(context),
+        floating = false,
+        altIcon = context.getDrawable(R.drawable.ic_star_filled)!!,
+    ).apply {
+        checkable = true
+        contentDescription = context.getString(R.string.favorite)
+        setOnClickListener { toggleHeldFavorite() }
+    }
+    private val starSlot = object : FrameLayout(context) {
+        override fun dispatchTouchEvent(event: MotionEvent) =
+            (event.actionMasked != MotionEvent.ACTION_DOWN || peek != Peek.IDLE) && super.dispatchTouchEvent(event)
+    }.apply {
+        clipChildren = false
+        clipToPadding = false
+        visibility = INVISIBLE
+        alpha = 0f
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        addView(starButton, frameParams(matchParent, matchParent))
+    }
+    private val headerFrame = FrameLayout(context).apply {
+        clipChildren = false
+        clipToPadding = false
+        addView(header, frameParams(matchParent, matchParent))
+        addView(starSlot, frameParams(STAR_WIDTH.dp(context), matchParent, gravity = Gravity.END))
+    }
+    private val slotSpring = SpringAnimator(
+        SLOT_IN_STIFFNESS,
+        minVisibleChange = 0.002f,
+        onUpdate = { applySlot(it) },
+        onEnd = { canceled -> if (!canceled) settleSlot() },
+    )
+    private var peek = Peek.IDLE
+    private var isConsumingHeader = false
+    private var downPointer = MotionEvent.INVALID_POINTER_ID
+    private var downX = 0f
+    private var downY = 0f
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private val hitRect = Rect()
+    private var landingCodePoint = -1
+    private val favoritesFull = context.getString(R.string.favorites_full)
+    private val lingerTimeout = Runnable { if (peek == Peek.LINGERING && !isTouching) endPeek() }
     private val blocksView = KeyboardBlocksView(context) { block ->
         tableView.stopScroll()
         val row = when (block.id) {
@@ -228,7 +275,7 @@ class KeyboardView(
     }
     private val headerRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
-        addView(header, linearParams(0, matchParent, weight = 1f))
+        addView(headerFrame, linearParams(0, matchParent, weight = 1f))
         addView(searchButton, linearParams(wrapContent, matchParent, marginRight = 4.dp(context)))
     }
     private val tableGroup = object : LinearLayout(context) {
@@ -382,7 +429,77 @@ class KeyboardView(
     fun reset() {
         peekJob?.cancel()
         isTouching = false
-        header.endPeek()
+        isConsumingHeader = false
+        endPeek(snap = true)
+    }
+
+    private fun startPeek(char: CharObj, abbreviation: String?) {
+        removeCallbacks(lingerTimeout)
+        header.peek(char, abbreviation)
+        peek = Peek.HOLDING
+        starSlot.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        if (starSlot.visibility == VISIBLE) {
+            syncStar(animate = true)
+        } else {
+            syncStar(animate = false)
+            starSlot.visibility = VISIBLE
+        }
+        slotSpring.stiffness = SLOT_IN_STIFFNESS
+        slotSpring.animateTo(1f)
+        header.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+    }
+
+    private fun endPeek(snap: Boolean = false) {
+        removeCallbacks(lingerTimeout)
+        if (peek != Peek.IDLE) {
+            peek = Peek.IDLE
+            header.endPeek()
+            starSlot.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            if (starButton.isPressed) starButton.cancelTouches()
+        }
+        if (snap) {
+            snap(slotSpring, 0f, ::applySlot, ::settleSlot)
+        } else if (slotSpring.target != 0f) {
+            slotSpring.stiffness = SLOT_OUT_STIFFNESS
+            slotSpring.animateTo(0f)
+        }
+    }
+
+    private fun applySlot(progress: Float) {
+        val scale = SLOT_MIN_SCALE + (1f - SLOT_MIN_SCALE) * progress
+        starSlot.alpha = progress
+        starSlot.scaleX = scale
+        starSlot.scaleY = scale
+    }
+
+    private fun settleSlot() {
+        if (starSlot.alpha == 0f) starSlot.visibility = INVISIBLE
+    }
+
+    private fun syncStar(animate: Boolean) {
+        val checked = peek != Peek.IDLE && favoriteRepository.contains(header.peekedCodePoint)
+        if (animate && starButton.isChecked == checked) return
+        starButton.isChecked = checked
+        val progress = if (checked) 1f else 0f
+        if (animate) starButton.animateIconProgress(progress) else starButton.snapIconProgress(progress)
+    }
+
+    private fun toggleHeldFavorite() {
+        if (peek == Peek.IDLE) return
+        val codePoint = CodePoint(header.peekedCodePoint)
+        if (favoriteRepository.contains(codePoint)) {
+            landingCodePoint = -1
+            favoriteRepository.remove(codePoint)
+            return
+        }
+        landingCodePoint = codePoint.value
+        if (favoriteRepository.add(codePoint) == FavoriteList.FULL) {
+            landingCodePoint = -1
+            starButton.shake()
+            header.nameOverride = favoritesFull
+            return
+        }
+        starButton.pop()
     }
 
     private fun ensureTable(): Boolean {
@@ -445,12 +562,23 @@ class KeyboardView(
 
     private fun applyTopRowsChange() {
         updateTopRows(notify = true)
+        val landing = landingCodePoint
+        landingCodePoint = -1
+        if (landing >= 0) tableView.doOnPreDraw { highlightLanding(landing) }
         if (isTitlePending) return
         isTitlePending = true
         tableView.doOnPreDraw {
             isTitlePending = false
             updateTitle()
         }
+    }
+
+    private fun highlightLanding(codePoint: Int) {
+        val index = topFavorites.indexOf(codePoint)
+        if (index < 0) return
+        val column = index % spanCount
+        val row = tableView.findViewHolderForLayoutPosition(index / spanCount)?.itemView as? CharRow ?: return
+        if (row.indexOf(CodePoint(codePoint)) == column) row.highlightChar(column)
     }
 
     private fun rowCount(chars: Int) = (chars + spanCount - 1) / spanCount
@@ -511,6 +639,7 @@ class KeyboardView(
         if (open) {
             val blockList = tableController.blockList
             if (blockList.blocks.isEmpty()) return
+            endPeek(snap = true)
             tableView.stopScroll()
             val leading = ArrayList<KeyboardBlocksView.Leading>(2)
             if (favoriteRows > 0) {
@@ -572,6 +701,7 @@ class KeyboardView(
         if (open) tableGroup.cancelTouches()
         view.isInteractive = open
         if (open) {
+            endPeek(snap = true)
             tableView.stopScroll()
             if (!isSearchEnsured) {
                 isSearchEnsured = true
@@ -650,16 +780,95 @@ class KeyboardView(
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-        when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> isTouching = true
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                keyPreview.hide(delayed = event.actionMasked == MotionEvent.ACTION_UP)
-                reset()
-            }
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            isTouching = true
+            trackDown(event)
+            isConsumingHeader = startsHeaderDismiss(event)
         }
-        val handled = super.dispatchTouchEvent(event)
+        val handled = if (isConsumingHeader) {
+            dismissFromHeader(event)
+            true
+        } else {
+            beforeDispatch(event)
+            super.dispatchTouchEvent(event)
+        }
         if (topRowsDirty && !isTouching) applyTopRowsChange()
         return handled
+    }
+
+    private fun startsHeaderDismiss(event: MotionEvent): Boolean =
+        peek == Peek.LINGERING && !isInside(starSlot, event.x, event.y) && isInside(headerFrame, event.x, event.y)
+
+    private fun dismissFromHeader(event: MotionEvent) {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_MOVE -> if (isPastSlop(event)) endPeek()
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                isConsumingHeader = false
+                isTouching = false
+                endPeek()
+            }
+        }
+    }
+
+    private fun beforeDispatch(event: MotionEvent) {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                if (peek == Peek.IDLE) return
+                removeCallbacks(lingerTimeout)
+                when {
+                    isInside(starSlot, event.x, event.y) -> peek = Peek.LINGERING
+                    isInside(keys, event.x, event.y) -> endPeek()
+                    else -> peek = Peek.PENDING
+                }
+            }
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                val index = event.actionIndex
+                when (peek) {
+                    Peek.PENDING -> endPeek()
+                    Peek.HOLDING -> if (isInside(keys, event.getX(index), event.getY(index))) endPeek()
+                    else -> Unit
+                }
+            }
+            MotionEvent.ACTION_MOVE -> if (peek == Peek.PENDING && isPastSlop(event)) endPeek()
+            MotionEvent.ACTION_UP -> {
+                keyPreview.hide(delayed = true)
+                isTouching = false
+                peekJob?.cancel()
+                when (peek) {
+                    Peek.HOLDING -> peek = Peek.LINGERING
+                    Peek.PENDING -> endPeek()
+                    else -> Unit
+                }
+                if (peek == Peek.LINGERING && userConfig.peekLingerShort) postDelayed(lingerTimeout, LINGER_SHORT)
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                keyPreview.hide(delayed = false)
+                isTouching = false
+                peekJob?.cancel()
+                endPeek()
+            }
+        }
+    }
+
+    private fun trackDown(event: MotionEvent) {
+        downPointer = event.getPointerId(0)
+        downX = event.x
+        downY = event.y
+    }
+
+    private fun isPastSlop(event: MotionEvent): Boolean {
+        val index = event.findPointerIndex(downPointer)
+        if (index < 0) return false
+        val dx = event.getX(index) - downX
+        val dy = event.getY(index) - downY
+        return dx * dx + dy * dy > touchSlop * touchSlop
+    }
+
+    private fun isInside(view: View, x: Float, y: Float): Boolean {
+        if (view.visibility != VISIBLE) return false
+        hitRect.set(0, 0, view.width, view.height)
+        offsetDescendantRectToMyCoords(view, hitRect)
+        return hitRect.contains(x.toInt(), y.toInt())
     }
 
     override fun onAttachedToWindow() {
@@ -676,6 +885,7 @@ class KeyboardView(
     override fun onDetachedFromWindow() {
         favoriteRepository.removeListener(favoritesListener)
         keyPreview.dismiss()
+        reset()
         super.onDetachedFromWindow()
         setSearchOpen(false, animate = false)
         coroutineContext.cancelChildren()
@@ -691,7 +901,14 @@ class KeyboardView(
         fun onBackTargetChanged()
     }
 
+    private enum class Peek { IDLE, HOLDING, LINGERING, PENDING }
+
     private companion object {
+        const val STAR_WIDTH = 44
+        const val SLOT_IN_STIFFNESS = 900f
+        const val SLOT_OUT_STIFFNESS = 1500f
+        const val SLOT_MIN_SCALE = 0.8f
+        const val LINGER_SHORT = 1500L
         const val TABLE_PADDING = 8
         const val CHROME_HEIGHT = 104
         const val SCREEN_SHARE = 0.35f

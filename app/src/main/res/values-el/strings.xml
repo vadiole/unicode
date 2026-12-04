@@ -83,7 +83,7 @@
     <string name="keyboard_setup_try">Πληκτρολογήστε εδώ για να το δοκιμάσετε</string>
     <string name="keyboard_setup_on">Ενεργό</string>
     <string name="keyboard_setup_note">Το Android εμφανίζει αυτήν την προειδοποίηση για κάθε πληκτρολόγιο. Το Unicode δεν διαβάζει το κείμενο στο πεδίο όπου πληκτρολογείτε και δεν έχει πρόσβαση στο διαδίκτυο.</string>
-    <string name="keyboard_setup_tips">Πατήστε παρατεταμένα έναν χαρακτήρα για να δείτε το όνομα και τον κωδικό του. Πατήστε το όνομα του μπλοκ για να επιλέξετε άλλο μπλοκ.</string>
+    <string name="keyboard_setup_tips">Πατήστε παρατεταμένα έναν χαρακτήρα για να δείτε το όνομα και τον κωδικό του. Πατήστε το αστέρι που εμφανίζεται για να τον προσθέσετε στα αγαπημένα. Πατήστε το όνομα του μπλοκ για να επιλέξετε άλλο μπλοκ.</string>
     <string name="keyboard_setup_come_back">Για να επιστρέψετε στο Unicode, χρησιμοποιήστε το πλήκτρο αλλαγής πληκτρολογίου στο άλλο πληκτρολόγιό σας ή την «Αλλαγή πληκτρολογίου» παραπάνω.</string>
     <string name="keyboard_setup_return">Για να επιστρέψετε στο συνηθισμένο σας πληκτρολόγιο, πατήστε το πλήκτρο πληκτρολογίου στην κάτω σειρά.</string>
     <string name="keyboard_search_empty">Αναζήτηση με όνομα ή κωδικό</string>
@@ -99,6 +99,7 @@
     <string name="favorites_first_added">Τα αγαπημένα εμφανίζονται πρώτα στην αναζήτηση και στο πληκτρολόγιο Unicode.</string>
     <string name="favorites_first_added_search">Τα αγαπημένα εμφανίζονται πρώτα στην αναζήτηση.</string>
     <string name="favorites_full_hint">Τα αγαπημένα είναι πλήρη. Αφαιρέστε ένα για να προσθέσετε άλλο.</string>
+    <string name="favorites_full">Τα αγαπημένα είναι πλήρη</string>
     <string name="favorite_state">Στα αγαπημένα</string>
     <string name="favorite_cell_description">%1$s, στα αγαπημένα</string>
     <string name="favorites_add">Προσθήκη στα αγαπημένα</string>

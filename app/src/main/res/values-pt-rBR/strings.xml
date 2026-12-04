@@ -83,7 +83,7 @@
     <string name="keyboard_setup_try">Digite aqui para testar</string>
     <string name="keyboard_setup_on">Ativado</string>
     <string name="keyboard_setup_note">O Android mostra este aviso para qualquer teclado. O Unicode não lê o texto do campo em que você está digitando e não tem acesso à internet.</string>
-    <string name="keyboard_setup_tips">Toque e mantenha pressionado um caractere para ver o nome e o código. Toque no nome do bloco para escolher outro.</string>
+    <string name="keyboard_setup_tips">Toque e mantenha pressionado um caractere para ver o nome e o código. Toque na estrela que aparece para adicioná-lo aos favoritos. Toque no nome do bloco para escolher outro.</string>
     <string name="keyboard_setup_come_back">Para voltar ao Unicode, use a tecla de trocar de teclado no seu outro teclado ou “Trocar de teclado” acima.</string>
     <string name="keyboard_setup_return">Para voltar ao seu teclado habitual, toque na tecla de teclado na fileira de baixo.</string>
     <string name="keyboard_search_empty">Pesquise por nome ou código</string>
@@ -99,6 +99,7 @@
     <string name="favorites_first_added">Os favoritos aparecem primeiro na pesquisa e no teclado Unicode.</string>
     <string name="favorites_first_added_search">Os favoritos aparecem primeiro na pesquisa.</string>
     <string name="favorites_full_hint">Os favoritos estão cheios. Remova um para adicionar outro.</string>
+    <string name="favorites_full">Favoritos cheios</string>
     <string name="favorite_state">Favorito</string>
     <string name="favorite_cell_description">%1$s, favorito</string>
     <string name="favorites_add">Adicionar aos favoritos</string>

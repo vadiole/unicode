@@ -83,7 +83,7 @@
     <string name="keyboard_setup_try">ここに入力して試す</string>
     <string name="keyboard_setup_on">オン</string>
     <string name="keyboard_setup_note">Android は、どのキーボードにもこの警告を表示します。Unicode は入力中の欄のテキストを読み取らず、インターネットにもアクセスできません。</string>
-    <string name="keyboard_setup_tips">文字を長押しすると名前とコードが表示されます。ブロック名をタップすると別のブロックを選べます。</string>
+    <string name="keyboard_setup_tips">文字を長押しすると名前とコードが表示されます。表示される星をタップするとお気に入りに追加できます。ブロック名をタップすると別のブロックを選べます。</string>
     <string name="keyboard_setup_come_back">Unicode に戻るには、もう一方のキーボードの切り替えキーか、上の「キーボードを切り替える」を使います。</string>
     <string name="keyboard_setup_return">いつものキーボードに戻るには、最下段のキーボードキーをタップします。</string>
     <string name="keyboard_search_empty">名前またはコードで検索</string>
@@ -99,6 +99,7 @@
     <string name="favorites_first_added">お気に入りは検索と Unicode キーボードの先頭に表示されます。</string>
     <string name="favorites_first_added_search">お気に入りは検索の先頭に表示されます。</string>
     <string name="favorites_full_hint">お気に入りがいっぱいです。追加するには、いずれかを削除してください。</string>
+    <string name="favorites_full">お気に入りがいっぱい</string>
     <string name="favorite_state">お気に入り</string>
     <string name="favorite_cell_description">%1$s、お気に入り</string>
     <string name="favorites_add">お気に入りに追加</string>

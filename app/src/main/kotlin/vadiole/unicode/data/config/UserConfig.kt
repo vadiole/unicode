@@ -25,6 +25,7 @@ class UserConfig(context: Context) {
         private const val key_dockScroll = "dockScroll"
         private const val key_tableCharacterScale = "tableCharacterScale"
         private const val key_enlargeSmallChars = "enlargeSmallChars"
+        private const val key_peekLingerShort = "peekLingerShort"
     }
 
     private val sharedPreferences = context.getSharedPreferences("unicode", Context.MODE_PRIVATE)
@@ -133,6 +134,9 @@ class UserConfig(context: Context) {
         set(value) {
             editor.putBoolean(key_enlargeSmallChars, value).apply()
         }
+
+    val peekLingerShort: Boolean
+        get() = sharedPreferences.getBoolean(key_peekLingerShort, false)
 
     var dockEnabled: Boolean
         get() = sharedPreferences.getBoolean(key_dockEnabled, true)

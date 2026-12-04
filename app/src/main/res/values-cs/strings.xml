@@ -83,7 +83,7 @@
     <string name="keyboard_setup_try">Napiš sem něco na zkoušku</string>
     <string name="keyboard_setup_on">Zapnuto</string>
     <string name="keyboard_setup_note">Android toto upozornění zobrazuje u každé klávesnice. Unicode nečte text v poli, do kterého píšeš, a nemá přístup k internetu.</string>
-    <string name="keyboard_setup_tips">Podržením znaku zobrazíš jeho název a kód. Klepnutím na název bloku vybereš jiný blok.</string>
+    <string name="keyboard_setup_tips">Podržením znaku zobrazíš jeho název a kód. Klepnutím na hvězdičku, která se objeví, ho přidáš do oblíbených. Klepnutím na název bloku vybereš jiný blok.</string>
     <string name="keyboard_setup_come_back">Zpět na Unicode se dostaneš klávesou pro přepnutí klávesnice na druhé klávesnici nebo přes „Přepnout klávesnici“ výše.</string>
     <string name="keyboard_setup_return">K obvyklé klávesnici se vrátíš klepnutím na klávesu s ikonou klávesnice ve spodní řadě.</string>
     <string name="keyboard_search_empty">Hledej podle názvu nebo kódu</string>
@@ -99,6 +99,7 @@
     <string name="favorites_first_added">Oblíbené se zobrazují jako první ve vyhledávání a na klávesnici Unicode.</string>
     <string name="favorites_first_added_search">Oblíbené se zobrazují jako první ve vyhledávání.</string>
     <string name="favorites_full_hint">Oblíbené jsou plné. Než přidáš další, jeden odeber.</string>
+    <string name="favorites_full">Oblíbené jsou plné</string>
     <string name="favorite_state">V oblíbených</string>
     <string name="favorite_cell_description">%1$s, v oblíbených</string>
     <string name="favorites_add">Přidat do oblíbených</string>
