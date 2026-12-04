@@ -25,6 +25,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.window.OnBackInvokedCallback
@@ -305,18 +306,24 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         val right = steps > 0
         var sent = 0
         while (sent < abs(steps)) {
+            if (cursorGate.stalled(now)) return CursorMath.edge(sent)
             if (!cursorGate.canSend(now)) return sent
             val start = stylesController.selectionStart
             val end = stylesController.selectionEnd
-            val after = connection.getTextAfterCursor(1, 0)
+            val after = charAfterCursor(connection)
             isCursorRtl = CursorMath.isRtl(after, isCursorRtl)
-            val forward = right != isCursorRtl
-            if (!CursorMath.allows(forward, after, start, end)) return CursorMath.edge(sent)
+            if (!cursorGate.allows(right, after, start, end, isCursorRtl)) return CursorMath.edge(sent)
             sendDownUpKeyEvents(if (right) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT)
-            cursorGate.onSent(start, end, now)
+            cursorGate.onSent(right, after, start, end, now)
             sent++
         }
         return sent
+    }
+
+    private fun charAfterCursor(connection: InputConnection): CharSequence? {
+        val unit = connection.getTextAfterCursor(1, 0)
+        if (unit.isNullOrEmpty() || !Character.isHighSurrogate(unit[0])) return unit
+        return connection.getTextAfterCursor(2, 0) ?: unit
     }
 
     private fun deleteBeforeCursor() {

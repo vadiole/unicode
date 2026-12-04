@@ -125,9 +125,13 @@ internal object CursorMath {
         return start != 0 || end != 0
     }
 
+    fun isAtEnd(after: CharSequence?, start: Int, end: Int): Boolean = after != null && after.isEmpty() && start >= 0 && start == end
+
     fun isRtl(after: CharSequence?, current: Boolean): Boolean {
         if (after.isNullOrEmpty()) return current
-        return strongRtl(Character.codePointAt(after, 0)) ?: current
+        val codePoint = Character.codePointAt(after, 0)
+        if (codePoint in Character.MIN_SURROGATE.code..Character.MAX_SURROGATE.code) return current
+        return strongRtl(codePoint) ?: current
     }
 
     fun endsRtl(text: CharSequence, current: Boolean): Boolean {
@@ -152,24 +156,54 @@ internal class CursorGate(private val settle: Long) {
     private var fromEnd = -1
     private var sentAt = 0L
     private var isAwaiting = false
+    private var sentRight = false
+    private var sentFromEnd = false
+    private var arrival = 0
+    private var endForward = 0
 
     fun reset() {
         isAwaiting = false
+        arrival = 0
+        endForward = 0
     }
 
     fun onSelection(start: Int, end: Int) {
-        if (start != fromStart || end != fromEnd) isAwaiting = false
+        if (start == fromStart && end == fromEnd) return
+        arrival = when {
+            !isAwaiting -> 0
+            sentFromEnd -> {
+                endForward = if (sentRight) -1 else 1
+                0
+            }
+            else -> if (sentRight) 1 else -1
+        }
+        isAwaiting = false
     }
 
-    fun canSend(now: Long): Boolean {
-        if (isAwaiting && now - sentAt > settle) isAwaiting = false
-        return !isAwaiting
+    fun stalled(now: Long): Boolean {
+        if (!isAwaiting || now - sentAt <= settle) return false
+        isAwaiting = false
+        arrival = 0
+        if (!sentFromEnd) return false
+        endForward = if (sentRight) 1 else -1
+        return true
     }
 
-    fun onSent(start: Int, end: Int, now: Long) {
+    fun canSend(now: Long): Boolean = !isAwaiting || now - sentAt > settle
+
+    fun allows(right: Boolean, after: CharSequence?, start: Int, end: Int, isRtl: Boolean): Boolean {
+        if (!CursorMath.isAtEnd(after, start, end)) return CursorMath.allows(right != isRtl, after, start, end)
+        if (start == 0) return false
+        if (endForward == 0) endForward = arrival
+        return endForward == 0 || right != (endForward > 0)
+    }
+
+    fun onSent(right: Boolean, after: CharSequence?, start: Int, end: Int, now: Long) {
         sentAt = now
         fromStart = start
         fromEnd = end
+        sentRight = right
+        sentFromEnd = CursorMath.isAtEnd(after, start, end)
         isAwaiting = start >= 0
     }
 }
