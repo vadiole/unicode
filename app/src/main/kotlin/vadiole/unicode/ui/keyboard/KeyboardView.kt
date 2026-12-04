@@ -609,7 +609,7 @@ class KeyboardView(
         if (peek != Peek.HOLDING) return
         holdOrigin?.let { keyPreview.hide(it, animate = true) }
         holdOrigin = null
-        if (!header.isPeeking) {
+        if (!header.isPeeking && !isLookingUp(heldCode)) {
             endPeek()
             return
         }
@@ -635,9 +635,15 @@ class KeyboardView(
             val char = unicodeStorage.getCharObj(CodePoint(codePoint))
             if (lookupCode != codePoint) return@launch
             lookupChar = char
-            if (char != null && peek == Peek.HOLDING && heldCode == codePoint) showPeek(char)
+            if (peek == Peek.IDLE || heldCode != codePoint) return@launch
+            when {
+                char != null -> showPeek(char)
+                peek != Peek.HOLDING -> endPeek()
+            }
         }
     }
+
+    private fun isLookingUp(codePoint: Int): Boolean = lookupCode == codePoint && lookupJob?.isActive == true
 
     private fun cancelLookup() {
         lookupJob?.cancel()
@@ -703,7 +709,7 @@ class KeyboardView(
     }
 
     private fun toggleHeldFavorite() {
-        if (peek == Peek.IDLE || !header.isPeeking) return
+        if (peek == Peek.IDLE || !header.isPeeking || header.peekedCodePoint != heldCode) return
         val codePoint = CodePoint(header.peekedCodePoint)
         if (favoriteRepository.contains(codePoint)) {
             landingCodePoint = -1
