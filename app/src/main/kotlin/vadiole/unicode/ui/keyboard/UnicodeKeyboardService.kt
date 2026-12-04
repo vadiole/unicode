@@ -15,6 +15,7 @@ import android.util.SparseBooleanArray
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
@@ -57,6 +58,15 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         fallbackShownAt = 0L
         window.window?.let { window ->
             WindowCompat.setDecorFitsSystemWindows(window, false)
+            if (Build.VERSION.SDK_INT >= 28) {
+                window.attributes = window.attributes.apply {
+                    layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= 30) {
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                    } else {
+                        WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                    }
+                }
+            }
             if (Build.VERSION.SDK_INT < 35) {
                 @Suppress("DEPRECATION")
                 window.navigationBarColor = getColor(R.color.layer0)
