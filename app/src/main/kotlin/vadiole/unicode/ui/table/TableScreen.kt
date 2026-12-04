@@ -72,6 +72,8 @@ import vadiole.unicode.ui.table.search.SearchResultCell
 import vadiole.unicode.ui.table.search.SearchResultView
 import vadiole.unicode.ui.table.selector.BlockSelectorPopup
 import vadiole.unicode.ui.table.selector.BlockSelectorView
+import vadiole.unicode.ui.table.selector.LeadingBlock
+import vadiole.unicode.ui.table.selector.withLeading
 
 class TableScreen(
     context: Context,
@@ -99,6 +101,10 @@ class TableScreen(
     private val blockSelectorDelegate = object : BlockSelectorView.Delegate {
         override fun onBlockSelected(block: Block) {
             popup?.dismiss()
+            if (block.id == LeadingBlock.FAVORITES_ID) {
+                delegate.onShowFavorites()
+                return
+            }
             tableView.scrollToPositionTop((tableController.getPosition(block) / spanCount) + 1)
         }
     }
@@ -193,7 +199,7 @@ class TableScreen(
     private val showAllFavorites = OnClickListener { expandFavorites() }
     private val editFavorites = OnClickListener {
         hideKeyboard()
-        delegate.onEditFavorites()
+        delegate.onShowFavorites()
     }
     private var pendingFocusSource: CharRow? = null
     private var pendingFocusPosition = -1
@@ -440,6 +446,7 @@ class TableScreen(
     private val matchHighlighter = SearchHighlighter(context.getColor(R.color.searchMatchHighlight))
 
     private var popup: BlockSelectorPopup? = null
+    private var popupFavoritesVersion = -1
 
     private val rootContainer = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -914,11 +921,21 @@ class TableScreen(
         val blockList = tableController.blockList
         if (blockList.blocks.isEmpty()) return
 
-        val popup = popup ?: kotlin.run {
-            val blockSelectorView = BlockSelectorView(context, blockList, blockSelectorDelegate)
+        val cached = popup
+        val popup = if (cached != null && (cached.isShowing || popupFavoritesVersion == favoriteRepository.version)) {
+            cached
+        } else {
+            popupFavoritesVersion = favoriteRepository.version
+            val leading = LeadingBlock.of(
+                LeadingBlock.FAVORITES_ID,
+                context.getString(R.string.favorites_title),
+                favoriteRepository.codePoints(),
+                tableController.abbreviations,
+            ) { tableController.tableChars.storage.binarySearch(it) >= 0 }
+            val blockSelectorView = BlockSelectorView(context, blockList.withLeading(listOf(leading)), blockSelectorDelegate)
             BlockSelectorPopup(blockSelectorView, wrapContent, wrapContent).also {
                 it.setOnDismissListener { setMainScrollerHidden(false) }
-                popup = it
+                this.popup = it
             }
         }
 
@@ -928,7 +945,7 @@ class TableScreen(
             return
         }
         tableView.stopScroll()
-        popup.view.showCurrent(blockList.blocks.indexOf(tableView.currentBlock()))
+        popup.view.showCurrent(popup.view.blocks.indexOf(tableView.currentBlock()))
         val popupWidth = popup.view.calculateWidth()
         val xOffset = if (topBar.centerTitle) {
             (topBar.width - popupWidth) / 2
@@ -1159,6 +1176,6 @@ class TableScreen(
 
         fun onSettingsClick()
 
-        fun onEditFavorites()
+        fun onShowFavorites()
     }
 }

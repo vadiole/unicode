@@ -111,7 +111,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
             showSettings()
         }
 
-        override fun onEditFavorites() {
+        override fun onShowFavorites() {
             showFavorites()
         }
     }
