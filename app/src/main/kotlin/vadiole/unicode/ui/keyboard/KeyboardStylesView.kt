@@ -240,7 +240,7 @@ class KeyboardStylesView(
         orientation = VERTICAL
         ViewCompat.setAccessibilityPaneTitle(this, context.getString(R.string.keyboard_styles))
         addView(headerRow, linearParams(matchParent, KeyboardLetters.FIELD_HEIGHT.dp(context)))
-        addView(strip, linearParams(matchParent, rowHeight * stripRows))
+        addView(strip, linearParams(matchParent, rowHeight * stripRows, weight = 1f))
         addView(letters, linearParams(matchParent, wrapContent))
         addBottomRow()
         addAccessibilityPeeks()

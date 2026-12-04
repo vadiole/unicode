@@ -270,6 +270,8 @@ class KeyboardSearchView(
         when (event.keyCode) {
             KeyEvent.KEYCODE_DEL -> delete()
             KeyEvent.KEYCODE_ESCAPE -> delegate.onCloseSearch()
+            KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> if (event.repeatCount == 0) pickTopResult()
+            in SWALLOWED_KEYS -> Unit
             else -> {
                 if (event.isCtrlPressed || event.isMetaPressed) return false
                 val char = event.unicodeChar
@@ -278,6 +280,11 @@ class KeyboardSearchView(
             }
         }
         return true
+    }
+
+    private fun pickTopResult() {
+        if (isShowingRecents || showsFallback || loader.visibility == VISIBLE || searchController.resultCount == 0) return
+        delegate.onChar(searchController.result(0).codePoint)
     }
 
     private fun type(char: Char) = type(char.toString())
@@ -390,5 +397,19 @@ class KeyboardSearchView(
         const val RESULTS_STIFFNESS = 900f
         const val RESULTS_DIP = 0.8f
         const val RESULTS_SHIFT = 4
+        val SWALLOWED_KEYS = intArrayOf(
+            KeyEvent.KEYCODE_TAB,
+            KeyEvent.KEYCODE_DPAD_UP,
+            KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_DPAD_LEFT,
+            KeyEvent.KEYCODE_DPAD_RIGHT,
+            KeyEvent.KEYCODE_DPAD_CENTER,
+            KeyEvent.KEYCODE_MOVE_HOME,
+            KeyEvent.KEYCODE_MOVE_END,
+            KeyEvent.KEYCODE_PAGE_UP,
+            KeyEvent.KEYCODE_PAGE_DOWN,
+            KeyEvent.KEYCODE_FORWARD_DEL,
+            KeyEvent.KEYCODE_INSERT,
+        )
     }
 }

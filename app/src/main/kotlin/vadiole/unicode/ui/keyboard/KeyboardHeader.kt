@@ -9,6 +9,7 @@ import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.os.Bundle
+import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import android.view.View
@@ -52,6 +53,11 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         typeface = fontSemibold
         color = context.getColor(R.color.windowTextPrimary)
     }
+    private val wrapPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = codeSize
+        typeface = fontSemibold
+        color = namePaint.color
+    }
     private val codePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.RIGHT
         textSize = codeSize
@@ -63,6 +69,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     private val gap = 12f.dp(context)
     private var fittedTitle: CharSequence = ""
     private var fittedName: CharSequence = ""
+    private var wrappedName: StaticLayout? = null
     private var glyph = ""
     private var code = ""
     private var name = ""
@@ -199,6 +206,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         titlePaint.textSize = minOf(titleSize, maxText)
         namePaint.textSize = minOf(nameSize, maxText)
         codePaint.textSize = minOf(codeSize, maxText)
+        wrapPaint.textSize = minOf(codeSize, h * MAX_WRAP_SHARE)
         fit()
     }
 
@@ -207,8 +215,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         if (content > 0f) {
             fittedTitle = TextUtils.ellipsize(title, titlePaint, content - chevronSize, TextUtils.TruncateAt.END)
             titleWidth = titlePaint.measureText(fittedTitle, 0, fittedTitle.length)
-            val nameWidth = content - trailingInset - glyphWidth - gap * 2 - codePaint.measureText(code)
-            fittedName = TextUtils.ellipsize(nameOverride ?: name, namePaint, maxOf(0f, nameWidth), TextUtils.TruncateAt.END)
+            if (isPeeking) fitName(content)
             if (chevron) {
                 maskRect.set(sidePadding - maskInsetX, maskInsetY, sidePadding + titleWidth + chevronSize + maskInsetX / 2f, height - maskInsetY)
                 maskPath.rewind()
@@ -217,6 +224,22 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
             }
         }
         invalidate()
+    }
+
+    private fun fitName(content: Float) {
+        val nameWidth = maxOf(0f, content - trailingInset - glyphWidth - gap * 2 - codePaint.measureText(code))
+        val shownName = nameOverride ?: name
+        val fits = namePaint.measureText(shownName) <= nameWidth
+        fittedName = if (fits) shownName else ""
+        wrappedName = if (fits || nameWidth < 1f) {
+            null
+        } else {
+            StaticLayout.Builder.obtain(shownName, 0, shownName.length, wrapPaint, nameWidth.toInt())
+                .setIncludePad(false)
+                .setMaxLines(2)
+                .setEllipsize(TextUtils.TruncateAt.END)
+                .build()
+        }
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -233,7 +256,15 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
             return
         }
         canvas.drawText(glyph, sidePadding + glyphWidth / 2f, baseline(glyphPaint), glyphPaint)
-        canvas.drawText(fittedName, 0, fittedName.length, sidePadding + glyphWidth + gap, baseline(namePaint), namePaint)
+        val wrapped = wrappedName
+        if (wrapped == null) {
+            canvas.drawText(fittedName, 0, fittedName.length, sidePadding + glyphWidth + gap, baseline(namePaint), namePaint)
+        } else {
+            val save = canvas.save()
+            canvas.translate(sidePadding + glyphWidth + gap, (height - wrapped.height) / 2f)
+            wrapped.draw(canvas)
+            canvas.restoreToCount(save)
+        }
         canvas.drawText(code, width - sidePadding - trailingInset, baseline(codePaint), codePaint)
     }
 
@@ -242,5 +273,6 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     private companion object {
         const val ABBREVIATION_SCALE = 0.5f
         const val MAX_TEXT_SHARE = 0.45f
+        const val MAX_WRAP_SHARE = 0.34f
     }
 }
