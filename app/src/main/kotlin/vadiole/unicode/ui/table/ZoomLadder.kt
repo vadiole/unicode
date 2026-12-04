@@ -15,4 +15,6 @@ class ZoomLadder(isLandscape: Boolean) {
     fun step(index: Int) = index - defaultIndex
 
     fun indexOf(columns: Int) = steps.indexOf(columns)
+
+    fun next(index: Int, direction: Int) = if (direction == 0) defaultIndex else (index + direction).coerceIn(0, lastIndex)
 }

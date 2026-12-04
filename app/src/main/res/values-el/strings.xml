@@ -15,8 +15,8 @@
     <string name="search_recents">Πρόσφατα</string>
     <string name="search_title">Αναζήτηση</string>
     <string name="table_choose_block">Επιλογή μπλοκ Unicode</string>
-    <string name="table_zoom_in">Λιγότεροι χαρακτήρες ανά γραμμή</string>
-    <string name="table_zoom_out">Περισσότεροι χαρακτήρες ανά γραμμή</string>
+    <string name="table_zoom_in">Εμφάνιση λιγότερων χαρακτήρων ανά γραμμή</string>
+    <string name="table_zoom_out">Εμφάνιση περισσότερων χαρακτήρων ανά γραμμή</string>
     <plurals name="table_columns">
         <item quantity="one">%d χαρακτήρας ανά γραμμή</item>
         <item quantity="other">%d χαρακτήρες ανά γραμμή</item>

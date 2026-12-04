@@ -15,8 +15,8 @@
     <string name="search_recents">Nedávné</string>
     <string name="search_title">Hledání</string>
     <string name="table_choose_block">Vybrat blok Unicode</string>
-    <string name="table_zoom_in">Méně znaků na řádek</string>
-    <string name="table_zoom_out">Více znaků na řádek</string>
+    <string name="table_zoom_in">Zobrazit méně znaků na řádek</string>
+    <string name="table_zoom_out">Zobrazit více znaků na řádek</string>
     <plurals name="table_columns">
         <item quantity="one">%d znak na řádek</item>
         <item quantity="few">%d znaky na řádek</item>

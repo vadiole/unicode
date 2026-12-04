@@ -82,7 +82,8 @@ class TableScreen(
     private val delegate: Delegate,
 ) : Screen(context) {
     private val ladder = ZoomLadder(resources.configuration.isLandscape)
-    private var spanCount = ladder.steps[ladder.index(userConfig.tableZoomStep)]
+    private val spanCount: Int
+        get() = tableView.spanCount
     private var characterScale = userConfig.tableCharacterScale
     private var enlargeSmallChars = userConfig.enlargeSmallChars
     private var topInset = 0
@@ -121,17 +122,10 @@ class TableScreen(
             if (zoom.canStepOut) info.addAction(AccessibilityActionCompat(R.id.action_table_zoom_out, context.getString(R.string.table_zoom_out)))
         }
 
-        override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
-            val direction = when (action) {
-                R.id.action_table_zoom_in -> -1
-                R.id.action_table_zoom_out -> 1
-                else -> return super.performAccessibilityAction(host, action, args)
-            }
-            zoom.stepAtCenter(direction, announce = true)
-            return true
-        }
+        override fun performAccessibilityAction(host: View, action: Int, args: Bundle?) =
+            performZoomAction(action) || super.performAccessibilityAction(host, action, args)
     }
-    private val tableAdapter = object : TableAdapter() {
+    private val tableAdapter: TableAdapter = object : TableAdapter() {
         override fun getItemCount(): Int = (tableController.totalChars + spanCount - 1) / spanCount
         override fun getBlock(position: Int) = tableController.getBlock(position)
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
@@ -354,7 +348,7 @@ class TableScreen(
         }
     }
     private val tableView: TableView = TableView(context, tableAdapter, ladder.defaultColumns, tableViewDelegate).apply {
-        spanCount = this@TableScreen.spanCount
+        spanCount = ladder.steps[ladder.index(userConfig.tableZoomStep)]
         isMotionEventSplittingEnabled = false
         addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
             override fun onChildViewAttachedToWindow(view: View) {
@@ -366,9 +360,6 @@ class TableScreen(
         })
     }
     private val zoomHost = object : TableZoom.Host {
-        override val columns: Int
-            get() = spanCount
-
         override val totalChars: Int
             get() = tableController.totalChars
 
@@ -380,7 +371,6 @@ class TableScreen(
 
         override fun canZoom(): Boolean {
             return tableController.totalChars > 0 &&
-                tableAdapter.itemCount > 0 &&
                 loader.visibility != VISIBLE &&
                 !searchBar.isExpanded() &&
                 searchProgress == 0f &&
@@ -389,9 +379,7 @@ class TableScreen(
         }
 
         override fun commitColumns(columns: Int, anchorRow: Int, rowTopOffset: Int) {
-            tableView.suppressLayout(false)
             if (columns != spanCount) {
-                spanCount = columns
                 tableView.spanCount = columns
                 userConfig.tableZoomStep = ladder.step(ladder.indexOf(columns))
                 tableAdapter.notifyDataSetChanged()
@@ -399,20 +387,18 @@ class TableScreen(
             tableView.scrollToPositionTop(anchorRow, rowTopOffset)
         }
 
-        override fun onZoomFinished(columns: Int, announce: Boolean) {
+        override fun onZoomFinished(announce: Boolean) {
             tableViewDelegate.onBlockChanged(tableView.currentBlock()?.name)
             tableViewDelegate.onScrollProgressChanged(tableView.getScrollProgress())
             updateZoomActions()
             if (announce) {
                 @Suppress("DEPRECATION")
-                tableView.announceForAccessibility(resources.getQuantityString(R.plurals.table_columns, columns, columns))
+                tableView.announceForAccessibility(resources.getQuantityString(R.plurals.table_columns, spanCount, spanCount))
             }
         }
     }
-    private val zoomOverlay: ZoomOverlay = ZoomOverlay(context)
+    private val zoomOverlay = ZoomOverlay(context, ladder, tableController, tableView, zoomHost)
     private val zoom: TableZoom = TableZoom(tableView, zoomOverlay, ladder, zoomHost)
-    private var zoomInActionId = View.NO_ID
-    private var zoomOutActionId = View.NO_ID
     private var searchProgress = 0f
     private val fastScrollDelegate = object : FastScrollView.Delegate {
         override fun onFastScrollStart() = zoom.finishNow()
@@ -478,7 +464,6 @@ class TableScreen(
 
     init {
         tableView.zoom = zoom
-        zoomOverlay.configure(ladder, tableController, tableView, zoomHost)
         updateZoomActions()
         fastScrollView = FastScrollView(context, fastScrollDelegate)
         searchFastScrollView = FastScrollView(context, searchFastScrollDelegate).apply {
@@ -562,7 +547,6 @@ class TableScreen(
                 loader.visibility = VISIBLE
                 val loaderShownAt = SystemClock.uptimeMillis()
                 tableController.loadPreview(scrollCodePoint)
-                zoom.finishNow()
                 tableAdapter.notifyDataSetChanged()
                 zoomOverlay.scheduleRows()
                 scrollToCodePoint(scrollCodePoint, userConfig.tableScrollOffset)
@@ -730,24 +714,26 @@ class TableScreen(
     }
 
     private fun updateZoomActions() {
-        if (zoomInActionId != View.NO_ID) ViewCompat.removeAccessibilityAction(tableView, zoomInActionId)
-        if (zoomOutActionId != View.NO_ID) ViewCompat.removeAccessibilityAction(tableView, zoomOutActionId)
-        zoomInActionId = if (zoom.canStepIn) {
-            ViewCompat.addAccessibilityAction(tableView, context.getString(R.string.table_zoom_in)) { _, _ ->
-                zoom.stepAtCenter(-1, announce = true)
-                true
-            }
+        setZoomAction(R.id.action_table_zoom_in, R.string.table_zoom_in, zoom.canStepIn)
+        setZoomAction(R.id.action_table_zoom_out, R.string.table_zoom_out, zoom.canStepOut)
+    }
+
+    private fun setZoomAction(id: Int, label: Int, enabled: Boolean) {
+        if (enabled) {
+            ViewCompat.replaceAccessibilityAction(tableView, AccessibilityActionCompat(id, null), context.getString(label)) { _, _ -> performZoomAction(id) }
         } else {
-            View.NO_ID
+            ViewCompat.removeAccessibilityAction(tableView, id)
         }
-        zoomOutActionId = if (zoom.canStepOut) {
-            ViewCompat.addAccessibilityAction(tableView, context.getString(R.string.table_zoom_out)) { _, _ ->
-                zoom.stepAtCenter(1, announce = true)
-                true
-            }
-        } else {
-            View.NO_ID
+    }
+
+    private fun performZoomAction(action: Int): Boolean {
+        val direction = when (action) {
+            R.id.action_table_zoom_in -> -1
+            R.id.action_table_zoom_out -> 1
+            else -> return false
         }
+        zoom.stepAtCenter(direction, announce = true)
+        return true
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -771,7 +757,6 @@ class TableScreen(
     }
 
     override fun onDetachedFromWindow() {
-        zoom.finishNow()
         searchController.cancel()
         fastScrollGestureRouter.cancel()
         super.onDetachedFromWindow()

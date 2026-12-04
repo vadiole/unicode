@@ -15,8 +15,11 @@
     <string name="search_recents">Recents</string>
     <string name="search_title">Search</string>
     <string name="table_choose_block">Choose Unicode block</string>
-    <string name="table_zoom_in">Fewer characters per row</string>
-    <string name="table_zoom_out">More characters per row</string>
+    <!-- TalkBack action on the characters table. Makes characters bigger, so fewer fit in each row. Only spoken, never shown. -->
+    <string name="table_zoom_in">Show fewer characters per row</string>
+    <!-- TalkBack action on the characters table. Makes characters smaller, so more fit in each row. Only spoken, never shown. -->
+    <string name="table_zoom_out">Show more characters per row</string>
+    <!-- TalkBack announcement after a zoom action. %d is the new number of characters in each table row, e.g. 8. Only spoken, never shown. -->
     <plurals name="table_columns">
         <item quantity="one">%d character per row</item>
         <item quantity="other">%d characters per row</item>

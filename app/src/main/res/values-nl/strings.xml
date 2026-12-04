@@ -15,8 +15,8 @@
     <string name="search_recents">Recent</string>
     <string name="search_title">Zoeken</string>
     <string name="table_choose_block">Unicode-blok kiezen</string>
-    <string name="table_zoom_in">Minder tekens per rij</string>
-    <string name="table_zoom_out">Meer tekens per rij</string>
+    <string name="table_zoom_in">Minder tekens per rij tonen</string>
+    <string name="table_zoom_out">Meer tekens per rij tonen</string>
     <plurals name="table_columns">
         <item quantity="one">%d teken per rij</item>
         <item quantity="other">%d tekens per rij</item>

@@ -15,8 +15,8 @@
     <string name="search_recents">Son kullanılanlar</string>
     <string name="search_title">Ara</string>
     <string name="table_choose_block">Unicode bloğu seç</string>
-    <string name="table_zoom_in">Satır başına daha az karakter</string>
-    <string name="table_zoom_out">Satır başına daha fazla karakter</string>
+    <string name="table_zoom_in">Satır başına daha az karakter göster</string>
+    <string name="table_zoom_out">Satır başına daha fazla karakter göster</string>
     <plurals name="table_columns">
         <item quantity="one">Satır başına %d karakter</item>
         <item quantity="other">Satır başına %d karakter</item>

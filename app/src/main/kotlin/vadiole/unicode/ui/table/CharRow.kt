@@ -32,8 +32,8 @@ class CharRow(
     private val maxColumns: Int,
     private val defaultColumns: Int,
     private val delegate: Delegate?,
-    private val isInert: Boolean = false,
 ) : View(context) {
+    private val isInert = delegate == null
     val chars = IntArray(maxColumns)
     var size = 0
         private set
@@ -110,6 +110,8 @@ class CharRow(
         private set
     var isSpritePreview = false
         private set
+    var spritesDeferred = false
+        private set
     private val previewTintPaint = Paint().apply { color = PREVIEW_TINT }
     private val stretchedTintPaint = Paint().apply { color = STRETCHED_TINT }
     val hasEmojiSprites: Boolean
@@ -123,8 +125,10 @@ class CharRow(
     private var rippleRadius: Float = maxRippleRadius
     private var actionDownIndex = -1
     private var highlightIndex = -1
-    private val ripple = context.rippleDrawable(mask = ShapeDrawable(OvalShape())).apply {
-        callback = this@CharRow
+    private val ripple = if (isInert) {
+        null
+    } else {
+        context.rippleDrawable(mask = ShapeDrawable(OvalShape())).apply { callback = this@CharRow }
     }
 
     init {
@@ -135,7 +139,6 @@ class CharRow(
         abbreviationPaint.textSize = abbreviationSize
         isClickable = !isInert
         isFocusable = !isInert
-        if (isInert) importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
     fun setColumns(value: Int) {
@@ -144,10 +147,10 @@ class CharRow(
         charPaint.textSize = charSize
         abbreviationPaint.textSize = abbreviationSize
         forceLayout()
-        if (width > 0) updateGeometry(width, height)
+        if (width > 0 && height == width / value) updateGeometry(width, height)
     }
 
-    fun bind(size: Int, source: CharLabels, borrowFrom: CharRow? = null, adoptFrom: CharRow? = null) {
+    fun bind(size: Int, source: CharLabels, borrowFrom: CharRow? = null, adoptFrom: CharRow? = null, deferSprites: Boolean = false) {
         this.size = size
         for (index in 0 until size) {
             val codePoint = chars[index]
@@ -163,17 +166,29 @@ class CharRow(
                 break
             }
         }
+        spritesDeferred = false
         when {
             !hasEmojiCandidates -> releaseSprites()
             adoptFrom != null && adoptFrom.ownsSprites && hasSameChars(adoptFrom) -> takeSprites(adoptFrom)
-            borrowFrom == null || !borrowFrom.hasEmojiSprites || !hasSameChars(borrowFrom) || !borrowSprites(borrowFrom) ->
-                loadSprites(charSize * PREVIEW_SCALE)
+            borrowFrom != null && borrowFrom.hasEmojiSprites && hasSameChars(borrowFrom) && borrowSprites(borrowFrom) -> Unit
+            deferSprites -> {
+                releaseSprites()
+                spritesDeferred = true
+            }
+            else -> loadSprites(charSize * PREVIEW_SCALE)
         }
-        removeCallbacks(clearHighlightRunnable)
-        clearHighlight()
-        charRipples.fill(false)
-        clearRipple()
+        if (!isInert) {
+            removeCallbacks(clearHighlightRunnable)
+            clearHighlight()
+            charRipples.fill(false)
+            clearRipple()
+        }
         invalidate()
+    }
+
+    fun loadDeferredSprites() {
+        spritesDeferred = false
+        restoreSprites()
     }
 
     fun isBorrowStale(source: CharRow) = source.hasEmojiSprites && source.sprites !== sprites && hasSameChars(source)
@@ -256,6 +271,7 @@ class CharRow(
     fun recycle() {
         releaseSprites()
         hasEmojiCandidates = false
+        spritesDeferred = false
         size = 0
     }
 
@@ -368,7 +384,7 @@ class CharRow(
                         releaseClick(actionDownIndex)
                         return false
                     }
-                    ripple.setHotspot(event.x, event.y)
+                    ripple?.setHotspot(event.x, event.y)
                 }
             }
         }
@@ -379,10 +395,11 @@ class CharRow(
         if (actionDownIndex != index) return
         actionDownIndex = -1
         removeCallbacks(longClickRunnable)
-        ripple.state = EMPTY_STATE
+        ripple?.state = EMPTY_STATE
     }
 
     private fun startRipple(index: Int, x: Float, y: Float) {
+        val ripple = ripple ?: return
         clearRipple()
         actionDownIndex = index
         val centerX = charCoordsX[index]
@@ -396,9 +413,12 @@ class CharRow(
         ripple.state = PRESSED_STATE
     }
 
-    fun cancelPress() = clearRipple()
+    fun cancelPress() {
+        if (actionDownIndex >= 0) clearRipple()
+    }
 
     private fun clearRipple() {
+        val ripple = ripple ?: return
         ripple.state = EMPTY_STATE
         ripple.jumpToCurrentState()
         actionDownIndex = -1
@@ -412,7 +432,7 @@ class CharRow(
 
     override fun jumpDrawablesToCurrentState() {
         super.jumpDrawablesToCurrentState()
-        ripple.jumpToCurrentState()
+        ripple?.jumpToCurrentState()
     }
 
     override fun onDetachedFromWindow() {
@@ -449,7 +469,7 @@ class CharRow(
 
     @SuppressLint("MissingSuperCall")
     override fun draw(canvas: Canvas) {
-        ripple.draw(canvas)
+        ripple?.draw(canvas)
         for (index in 0 until size) {
             val charCoordX = charCoordsX[index]
             if (charRipples[index]) {
@@ -490,7 +510,7 @@ class CharRow(
             val inkHeight = inkBoxes[offset + 3] - inkBoxes[offset + 1]
             val extent = maxOf(inkWidth, inkHeight)
             if (extent <= 0f || extent >= SMALL_EXTENT) continue
-            val scale = minOf(MAX_BOOST, SMALL_EXTENT / extent, cellWidth / (inkWidth * charSize), height / (inkHeight * charSize))
+            val scale = minOf(minOf(MAX_BOOST, SMALL_EXTENT / extent), minOf(cellWidth / (inkWidth * charSize), height / (inkHeight * charSize)))
             if (scale <= 1f) continue
             val centerX = charCoordsX[index]
             inkScales[index] = scale

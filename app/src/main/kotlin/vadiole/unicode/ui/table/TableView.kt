@@ -21,8 +21,6 @@ class TableView(
 ) : CollectionView(context) {
     var spanCount = defaultColumns
     lateinit var zoom: TableZoom
-    var revealPending = false
-    var isZoomArmed = false
     private var pendingRow = -1
     private var pendingRowOffset = 0
     private var wheelZoom = 0f
@@ -110,7 +108,7 @@ class TableView(
         sharpeningRow = null
     }
 
-    private fun canSharpen() = !isAdjustingScale && !isZoomArmed && (scrollState == SCROLL_STATE_IDLE || rowsPerSecond <= FAST_ROWS_PER_SECOND)
+    private fun canSharpen() = !isAdjustingScale && !zoom.isActive && (scrollState == SCROLL_STATE_IDLE || rowsPerSecond <= FAST_ROWS_PER_SECOND)
 
     private fun isRowVisible(row: View) = row.bottom > paddingTop && row.top < height - paddingBottom
 
@@ -163,10 +161,7 @@ class TableView(
 
     fun rowAt(position: Int) = tableLayoutManager.findViewByPosition(position) as? CharRow
 
-    fun onZoomFinished() {
-        isZoomArmed = false
-        scheduleRefineEmoji(SHARPEN_DELAY)
-    }
+    fun onZoomFinished() = scheduleRefineEmoji(SHARPEN_DELAY)
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
@@ -221,7 +216,7 @@ class TableView(
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         pendingRow = -1
         super.onLayout(changed, l, t, r, b)
-        if (revealPending) zoom.reveal()
+        if (zoom.isRevealPending) zoom.reveal()
         if (scrollState == SCROLL_STATE_IDLE && !isAdjustingScale) scheduleRefineEmoji(SHARPEN_DELAY)
     }
 
@@ -309,7 +304,10 @@ class TableView(
             tableLayoutManager.findViewByPosition(firstVisibleRow)?.let { it.top - paddingTop } ?: 0
         }
 
-    private fun pendingRowHeight() = (width - paddingLeft - paddingRight) / spanCount
+    val rowWidth: Int
+        get() = width - paddingLeft - paddingRight
+
+    private fun pendingRowHeight() = rowWidth / spanCount
 
     private fun pendingRowsAbove(): Int {
         val rowHeight = pendingRowHeight()

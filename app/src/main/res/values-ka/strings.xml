@@ -15,11 +15,11 @@
     <string name="search_recents">ბოლო</string>
     <string name="search_title">ძიება</string>
     <string name="table_choose_block">Unicode-ის ბლოკის არჩევა</string>
-    <string name="table_zoom_in">ნაკლები სიმბოლო რიგში</string>
-    <string name="table_zoom_out">მეტი სიმბოლო რიგში</string>
+    <string name="table_zoom_in">ნაკლები სიმბოლოს ჩვენება მწკრივში</string>
+    <string name="table_zoom_out">მეტი სიმბოლოს ჩვენება მწკრივში</string>
     <plurals name="table_columns">
-        <item quantity="one">%d სიმბოლო რიგში</item>
-        <item quantity="other">%d სიმბოლო რიგში</item>
+        <item quantity="one">%d სიმბოლო მწკრივში</item>
+        <item quantity="other">%d სიმბოლო მწკრივში</item>
     </plurals>
 
     <!-- Dock -->

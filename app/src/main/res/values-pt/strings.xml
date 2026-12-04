@@ -15,8 +15,8 @@
     <string name="search_recents">Recentes</string>
     <string name="search_title">Pesquisar</string>
     <string name="table_choose_block">Escolher bloco Unicode</string>
-    <string name="table_zoom_in">Menos carateres por linha</string>
-    <string name="table_zoom_out">Mais carateres por linha</string>
+    <string name="table_zoom_in">Mostrar menos carateres por linha</string>
+    <string name="table_zoom_out">Mostrar mais carateres por linha</string>
     <plurals name="table_columns">
         <item quantity="one">%d caráter por linha</item>
         <item quantity="many">%d carateres por linha</item>

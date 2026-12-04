@@ -15,8 +15,8 @@
     <string name="search_recents">Ostatnie</string>
     <string name="search_title">Wyszukiwanie</string>
     <string name="table_choose_block">Wybierz blok Unicode</string>
-    <string name="table_zoom_in">Mniej znaków w wierszu</string>
-    <string name="table_zoom_out">Więcej znaków w wierszu</string>
+    <string name="table_zoom_in">Pokaż mniej znaków w wierszu</string>
+    <string name="table_zoom_out">Pokaż więcej znaków w wierszu</string>
     <plurals name="table_columns">
         <item quantity="one">%d znak w wierszu</item>
         <item quantity="few">%d znaki w wierszu</item>
