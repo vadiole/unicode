@@ -1,10 +1,15 @@
 package vadiole.unicode.ui.keyboard
 
+import android.annotation.SuppressLint
+import android.app.LocaleManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.SystemClock
@@ -38,6 +43,7 @@ import vadiole.unicode.ui.table.TableController
 
 class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private var keyboardView: KeyboardView? = null
+    private var ui: Context = this
     private val tableController = TableController(UnicodeApp.unicodeStorage, UnicodeApp.userConfig)
     private var isPrivateField = false
     private var needsShow = false
@@ -93,6 +99,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         keyboardView = null
         setShowing(true)
         fallbackShownAt = 0L
+        ui = localizedContext()
         window.window?.let { window ->
             WindowCompat.setDecorFitsSystemWindows(window, false)
             if (Build.VERSION.SDK_INT >= 28) {
@@ -117,7 +124,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         }
         needsShow = true
         return KeyboardView(
-            this,
+            ui,
             UnicodeApp.unicodeStorage,
             UnicodeApp.userConfig,
             UnicodeApp.recentRepository,
@@ -128,10 +135,10 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         ).also { keyboardView = it }
     }
 
-    private fun fallbackView(): View = FrameLayout(this).apply {
-        setBackgroundColor(getColor(R.color.layer0))
-        val key = KeyView(context, icon = getDrawable(R.drawable.ic_keyboard), onPress = { chooseKeyboard() })
-        key.contentDescription = getString(R.string.keyboard_choose)
+    private fun fallbackView(): View = FrameLayout(ui).apply {
+        setBackgroundColor(context.getColor(R.color.layer0))
+        val key = KeyView(context, icon = context.getDrawable(R.drawable.ic_keyboard), onPress = { chooseKeyboard() })
+        key.contentDescription = context.getString(R.string.keyboard_choose)
         val gap = 8.dp(context)
         addView(key, frameParams(52.dp(context), 46.dp(context), Gravity.START or Gravity.BOTTOM, gap, gap, gap, gap))
         ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
@@ -300,7 +307,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private fun enterDescription(info: EditorInfo): CharSequence {
         val action = enterAction(info)
         if (action != null && !info.actionLabel.isNullOrEmpty()) return info.actionLabel
-        return getString(
+        return ui.getString(
             when (action) {
                 EditorInfo.IME_ACTION_SEARCH -> R.string.keyboard_action_search
                 EditorInfo.IME_ACTION_SEND -> R.string.keyboard_action_send
@@ -351,6 +358,20 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         val token = window.window?.attributes?.token ?: return false
         @Suppress("DEPRECATION")
         return getSystemService(InputMethodManager::class.java).switchToNextInputMethod(token, false)
+    }
+
+    // API 33+: a per-app language reaches the app's activities but not the input method window
+    // https://developer.android.com/guide/topics/resources/app-languages
+    @SuppressLint("AppBundleLocaleChanges")
+    private fun localizedContext(): Context {
+        if (Build.VERSION.SDK_INT < 33) return this
+        val locales = getSystemService(LocaleManager::class.java)?.applicationLocales
+        if (locales == null || locales.isEmpty) return this
+        val config = Configuration(resources.configuration).apply { setLocales(locales) }
+        val localized = createConfigurationContext(config).resources
+        return object : ContextWrapper(this) {
+            override fun getResources(): Resources = localized
+        }
     }
 
     private fun allowsStyles(inputType: Int): Boolean {
