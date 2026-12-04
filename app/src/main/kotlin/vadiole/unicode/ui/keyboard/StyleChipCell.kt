@@ -40,6 +40,7 @@ class StyleChipCell(context: Context) : View(context) {
     private var holes = 0
     private var textLeft = 0f
     private var drawnSize = 0f
+    private var isDimmed = false
 
     var isChecked = false
         set(value) {
@@ -54,12 +55,20 @@ class StyleChipCell(context: Context) : View(context) {
         foreground = context.rippleDrawable(mask = InsetDrawable(SquircleDrawable(radius.toInt()), inset))
     }
 
-    fun bind(name: String, specimen: CharSequence, map: IntArray) {
-        contentDescription = name
+    fun setSpecimen(specimen: CharSequence, map: IntArray, dimmable: Boolean) {
         source.setLength(0)
         source.append(specimen, maxOf(0, specimen.length - MAX_SOURCE), specimen.length)
         this.map = map
+        isDimmed = dimmable && isUnchanged(specimen, map)
         fit()
+    }
+
+    private fun isUnchanged(specimen: CharSequence, map: IntArray): Boolean {
+        for (i in specimen.indices) {
+            val char = specimen[i]
+            if (LetterStyles.codePoint(char, map) != char.code) return false
+        }
+        return true
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -127,7 +136,7 @@ class StyleChipCell(context: Context) : View(context) {
         var start = 0
         for (i in 0 until segments) {
             val end = segmentEnds[i]
-            paint.color = if (segmentHoles[i]) secondaryColor else primaryColor
+            paint.color = if (isDimmed || segmentHoles[i]) secondaryColor else primaryColor
             canvas.drawText(text, start, end, textLeft + segmentX[i], baseline, paint)
             start = end
         }

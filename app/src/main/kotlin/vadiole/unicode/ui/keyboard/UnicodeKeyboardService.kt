@@ -45,8 +45,6 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private var isBackConsumed = false
     private val consumedKeys = SparseBooleanArray()
     private var backCallback: Any? = null
-    private var selectionStart = -1
-    private var selectionEnd = -1
     private val output = object : LetterStylesController.Output {
         override fun compose(text: String): Boolean = currentInputConnection?.setComposingText(text, 1) == true
         override fun finish() {
@@ -80,6 +78,8 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     }
 
     override fun onCreateInputView(): View {
+        stylesController.finishRun()
+        keyboardView?.cancelPopup()
         keyboardView = null
         setShowing(true)
         fallbackShownAt = 0L
@@ -138,15 +138,17 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
     override fun onStartInput(attribute: EditorInfo, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
-        selectionStart = attribute.initialSelStart
-        selectionEnd = attribute.initialSelEnd
-        if (!restarting) stylesController.startSession()
+        stylesController.startSession(attribute.initialSelStart, attribute.initialSelEnd, restarting)
+    }
+
+    override fun onFinishInput() {
+        stylesController.clearRun()
+        super.onFinishInput()
     }
 
     override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
-        selectionStart = newSelStart
-        selectionEnd = newSelEnd
+        stylesController.updateSelection(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
     }
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
@@ -166,12 +168,16 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        stylesController.finishRun()
+        keyboardView?.cancelPopup()
         super.onFinishInputView(finishingInput)
         setShowing(false)
         UnicodeApp.recentRepository.flush()
     }
 
     override fun onWindowHidden() {
+        stylesController.finishRun()
+        keyboardView?.cancelPopup()
         keyboardView?.reset()
         super.onWindowHidden()
         setShowing(false)
@@ -257,8 +263,8 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
     private fun deleteBeforeCursor() {
         val connection = currentInputConnection ?: return
-        val start = minOf(selectionStart, selectionEnd)
-        val end = maxOf(selectionStart, selectionEnd)
+        val start = stylesController.selectionStart
+        val end = stylesController.selectionEnd
         when {
             Build.VERSION.SDK_INT < 24 || currentInputEditorInfo?.inputType == InputType.TYPE_NULL || start < 0 || end == 0 ->
                 sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)

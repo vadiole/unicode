@@ -315,7 +315,10 @@ class KeyboardView(
         override fun onKeyboardPicker() = delegate.onKeyboardPicker()
     }
     private val stylesListener = object : LetterStylesController.Listener {
-        override fun onRunChanged() = Unit
+        override fun onRunChanged() {
+            stylesView?.onRunChanged()
+        }
+
         override fun onShiftChanged() {
             stylesView?.refreshShift()
         }
@@ -413,6 +416,7 @@ class KeyboardView(
     }
 
     fun show(recents: CodePointArray) {
+        stylesController.finishRun()
         reset()
         val scale = userConfig.tableCharacterScale
         val enlarge = userConfig.enlargeSmallChars
@@ -454,6 +458,10 @@ class KeyboardView(
             else -> return false
         }
         return true
+    }
+
+    fun cancelPopup() {
+        keyPreview.dismiss()
     }
 
     fun onSearchKey(event: KeyEvent): Boolean = panel == Panel.SEARCH && searchView?.onKey(event) == true

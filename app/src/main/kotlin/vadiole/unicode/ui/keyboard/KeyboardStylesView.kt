@@ -75,16 +75,20 @@ class KeyboardStylesView(
                 params.width = chipWidth
                 cell.layoutParams = params
             }
-            cell.bind(context.getString(titleOf(style)), if (style.hasCase) SPECIMEN else SPECIMEN_SINGLE, mapOf(style))
+            cell.contentDescription = context.getString(titleOf(style))
+            bindSpecimen(cell, style)
             cell.isChecked = style == controller.style
         }
 
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int, payloads: MutableList<Any>) {
-            if (payloads.isNotEmpty() && payloads.all { it === PAYLOAD_SELECTION }) {
-                (holder.itemView as StyleChipCell).isChecked = offered[position] == controller.style
+            if (payloads.isEmpty() || payloads.any { it !== PAYLOAD_SELECTION && it !== PAYLOAD_SPECIMEN }) {
+                onBindViewHolder(holder, position)
                 return
             }
-            onBindViewHolder(holder, position)
+            val cell = holder.itemView as StyleChipCell
+            val style = offered[position]
+            if (payloads.any { it === PAYLOAD_SPECIMEN }) bindSpecimen(cell, style)
+            if (payloads.any { it === PAYLOAD_SELECTION }) cell.isChecked = style == controller.style
         }
     }
 
@@ -216,7 +220,10 @@ class KeyboardStylesView(
                 insets = Rect(half, top, half, edge),
                 roll = roll,
                 flushable = false,
-                onPress = { delegate.onPreviousKeyboard() },
+                onPress = {
+                    controller.finishRun()
+                    delegate.onPreviousKeyboard()
+                },
                 onHold = { delegate.onKeyboardPicker() },
             ).apply {
                 contentDescription = context.getString(R.string.keyboard_previous)
@@ -311,7 +318,24 @@ class KeyboardStylesView(
         }
     }
 
-    override fun close() = Unit
+    override fun close() {
+        controller.finishRun()
+    }
+
+    fun onRunChanged() {
+        chipsAdapter.notifyItemRangeChanged(0, offered.size, PAYLOAD_SPECIMEN)
+    }
+
+    private fun bindSpecimen(cell: StyleChipCell, style: LetterStyle) {
+        val run = controller.run
+        val showsRun = run.isNotEmpty() && run[run.length - 1] != ' '
+        val specimen = when {
+            showsRun -> run
+            style.hasCase -> SPECIMEN
+            else -> SPECIMEN_SINGLE
+        }
+        cell.setSpecimen(specimen, mapOf(style), dimmable = style != LetterStyle.PLAIN)
+    }
 
     override fun reset() {
         strip.stopScroll()
@@ -400,7 +424,7 @@ class KeyboardStylesView(
         if (style == controller.style) return
         val old = offered.indexOf(controller.style)
         preview.hide()
-        controller.setStyle(style, mapOf(style))
+        controller.chooseStyle(style, mapOf(style))
         userConfig.keyboardStyle = style.id
         cell.isChecked = true
         if (old >= 0) chipsAdapter.notifyItemChanged(old, PAYLOAD_SELECTION)
@@ -488,6 +512,7 @@ class KeyboardStylesView(
         private const val TABLE_KEY = 44
         private const val ENTER_KEY = 52
         private val PAYLOAD_SELECTION = Any()
+        private val PAYLOAD_SPECIMEN = Any()
 
         fun titleOf(style: LetterStyle): Int = when (style) {
             LetterStyle.PLAIN -> R.string.letter_style_plain
