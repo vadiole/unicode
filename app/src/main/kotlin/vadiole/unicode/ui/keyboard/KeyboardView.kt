@@ -485,7 +485,6 @@ class KeyboardView(
         view.isInteractive = open
         if (open) {
             tableView.stopScroll()
-            setBlocksOpen(false, animate = false)
             if (!isSearchEnsured) {
                 isSearchEnsured = true
                 unicodeStorage.search.ensure(resources.openRawResource(R.raw.annotations))
@@ -517,6 +516,7 @@ class KeyboardView(
         searchView?.visibility = if (isSearchOpen) VISIBLE else GONE
         tableGroup.visibility = if (isSearchOpen) GONE else VISIBLE
         setFadeLayer(LAYER_TYPE_NONE, searchView, tableGroup)
+        if (isSearchOpen) setBlocksOpen(false, animate = false) else searchView?.reset()
     }
 
     private fun setFadeLayer(type: Int, vararg views: View?) {

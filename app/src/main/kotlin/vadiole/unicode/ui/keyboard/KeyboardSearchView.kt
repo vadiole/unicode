@@ -192,7 +192,7 @@ class KeyboardSearchView(
     private fun addLetters() {
         val keyHeight = sizing.keyHeight
         val inset = 3.dp(context)
-        val edge = 4.dp(context)
+        val edge = 5.dp(context)
         val letters = LinearLayout(context).apply { orientation = VERTICAL }
         for ((index, keys) in ROWS.withIndex()) {
             val row = LinearLayout(context).apply {
@@ -296,6 +296,12 @@ class KeyboardSearchView(
     fun close() {
         queryView.isActive = false
         searchJob?.cancel()
+        searchController.cancel()
+        isLoaderPending = false
+        removeCallbacks(showLoader)
+    }
+
+    fun reset() {
         searchController.reset()
         query = ""
         queryView.query = ""
