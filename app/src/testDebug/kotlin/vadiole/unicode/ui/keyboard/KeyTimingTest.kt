@@ -1,0 +1,49 @@
+package vadiole.unicode.ui.keyboard
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class KeyTimingTest {
+
+    @Test
+    fun repeatStartsAfterFourHundredMillisAndTicksEveryFifty() {
+        assertEquals(400L, KeyTiming.REPEAT_START)
+        assertEquals(50L, KeyTiming.REPEAT_INTERVAL)
+    }
+
+    @Test
+    fun deletesOnePerTickForTheFirstTwentyTicks() {
+        for (tick in 0 until 20) assertEquals(1, KeyTiming.repeatCount(tick))
+    }
+
+    @Test
+    fun deletesTwoPerTickAfterTwentyTicks() {
+        assertEquals(2, KeyTiming.repeatCount(20))
+        assertEquals(2, KeyTiming.repeatCount(500))
+    }
+
+    @Test
+    fun aOneSecondHoldDeletesThirteen() {
+        val ticks = ((1000L - KeyTiming.REPEAT_START) / KeyTiming.REPEAT_INTERVAL).toInt()
+        val deleted = 1 + (0 until ticks).sumOf { KeyTiming.repeatCount(it) }
+        assertEquals(13, deleted)
+    }
+
+    @Test
+    fun holdIsThreeHundredMillisForTheShortAndDefaultSystemDelays() {
+        assertEquals(300L, KeyTiming.holdFor(400))
+        assertEquals(300L, KeyTiming.holdFor(500))
+    }
+
+    @Test
+    fun holdFollowsTheSystemWhenTouchAndHoldIsSetLonger() {
+        assertEquals(1000L, KeyTiming.holdFor(1000))
+        assertEquals(1500L, KeyTiming.holdFor(1500))
+    }
+
+    @Test
+    fun previewStaysAtLeastFiftyMillisAndExitsInFiftyThree() {
+        assertEquals(50L, KeyTiming.PREVIEW_MIN_VISIBLE)
+        assertEquals(53L, KeyTiming.PREVIEW_EXIT)
+    }
+}

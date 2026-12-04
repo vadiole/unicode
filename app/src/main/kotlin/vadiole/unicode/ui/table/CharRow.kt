@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
@@ -16,20 +17,24 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityNodeProvider
 import kotlin.math.floor
+import vadiole.unicode.BuildConfig
 import vadiole.unicode.R
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.config.FavoriteList
 import vadiole.unicode.data.config.FavoriteRepository
+import vadiole.unicode.ui.common.PressFade
 import vadiole.unicode.ui.common.showsLayoutBounds
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.rippleDrawable
+import vadiole.unicode.ui.keyboard.KeyVariants
 
 class CharRow(
     context: Context,
     private val count: Int,
     private val delegate: Delegate,
     private val typing: Boolean = false,
+    private val longClickDuration: Long = ViewConfiguration.getLongPressTimeout().toLong(),
 ) : View(context) {
     private var codePoints: CodePointArray = CodePointArray(0)
     private val charPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -60,7 +65,6 @@ class CharRow(
     private val clearHighlightRunnable = object : Runnable {
         override fun run() = clearHighlight()
     }
-    private val longClickDuration: Long = ViewConfiguration.getLongPressTimeout().toLong()
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
     private var activePointer = MotionEvent.INVALID_POINTER_ID
     private var accessibility: CharRowAccessibility? = null
@@ -120,6 +124,10 @@ class CharRow(
     private var rippleRadius: Float = maxRippleRadius
     private var actionDownIndex = -1
     private var highlightIndex = -1
+    private var fadeIndex = -1
+    private val fillColor = context.getColor(R.color.ripple)
+    private val fadePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fillColor }
+    private val fillFade = if (typing && BuildConfig.PROTOTYPES) PressFade(this, FILL_FADE) else null
     private val ripple = context.rippleDrawable(mask = ShapeDrawable(OvalShape())).apply {
         callback = this@CharRow
     }
@@ -342,9 +350,9 @@ class CharRow(
 
     private fun beginPress(index: Int, x: Float, y: Float) {
         startRipple(index, x, y)
-        postDelayed(longClickRunnable, longClickDuration)
         isPressShown = false
-        postDelayed(pressRunnable, tapTimeout)
+        if (typing) showPress() else postDelayed(pressRunnable, tapTimeout)
+        postDelayed(longClickRunnable, longClickDuration)
     }
 
     private fun commit() {
@@ -352,7 +360,7 @@ class CharRow(
         if (!isPressShown) showPress()
         delegate.onPressEnd(this, committed = true)
         clickCell(index)
-        releaseClick(index)
+        releaseClick(index, fade = true)
     }
 
     internal fun indexAt(x: Float): Int = floor(x / width * count).toInt()
@@ -399,12 +407,28 @@ class CharRow(
 
     override fun dispatchHoverEvent(event: MotionEvent): Boolean = accessibilityProvider().onHover(event) || super.dispatchHoverEvent(event)
 
-    private fun releaseClick(index: Int) {
+    private fun releaseClick(index: Int, fade: Boolean = false) {
         if (actionDownIndex != index) return
         actionDownIndex = -1
         removeCallbacks(longClickRunnable)
         removeCallbacks(pressRunnable)
-        ripple.state = EMPTY_STATE
+        if (typing) releaseFill(index, fade) else ripple.state = EMPTY_STATE
+    }
+
+    private fun releaseFill(index: Int, fade: Boolean) {
+        val fading = fillFade
+        if (fade && KeyVariants.fillFades && fading != null) {
+            fadeIndex = index
+            fading.start()
+        } else {
+            invalidate()
+        }
+    }
+
+    private fun clearFill() {
+        fadeIndex = -1
+        fillFade?.stop()
+        invalidate()
     }
 
     private fun showPress() {
@@ -415,6 +439,12 @@ class CharRow(
     }
 
     private fun startRipple(index: Int, x: Float, y: Float) {
+        if (typing) {
+            removeCallbacks(longClickRunnable)
+            actionDownIndex = index
+            invalidate()
+            return
+        }
         clearRipple()
         actionDownIndex = index
         val centerX = charCoordsX[index]
@@ -429,8 +459,12 @@ class CharRow(
     }
 
     private fun clearRipple() {
-        ripple.state = EMPTY_STATE
-        ripple.jumpToCurrentState()
+        if (typing) {
+            clearFill()
+        } else {
+            ripple.state = EMPTY_STATE
+            ripple.jumpToCurrentState()
+        }
         actionDownIndex = -1
         removeCallbacks(longClickRunnable)
         removeCallbacks(pressRunnable)
@@ -479,10 +513,16 @@ class CharRow(
 
     @SuppressLint("MissingSuperCall")
     override fun draw(canvas: Canvas) {
-        ripple.draw(canvas)
+        if (!typing) ripple.draw(canvas)
+        val fadeAlpha = fillFade?.alpha ?: 0f
+        val fillIndex = if (typing) actionDownIndex else -1
+        if (fadeAlpha > 0f && fadeIndex in 0 until codePoints.size && fadeIndex != fillIndex) {
+            fadePaint.alpha = (Color.alpha(fillColor) * fadeAlpha).toInt()
+            canvas.drawCircle(charCoordsX[fadeIndex], charPivotY, rippleRadius, fadePaint)
+        }
         for (index in 0 until codePoints.storage.size) {
             val charCoordX = charCoordsX[index]
-            if (charRipples[index]) {
+            if (charRipples[index] || index == fillIndex) {
                 canvas.drawCircle(charCoordX, charPivotY, rippleRadius, ripplePaint)
             }
             val scale = inkScales[index]
@@ -575,6 +615,7 @@ class CharRow(
         const val SMALL_EXTENT = 0.6f
         const val MAX_BOOST = 2f
         const val PREVIEW_SCALE = 0.5f
+        const val FILL_FADE = 80L
         const val PREVIEW_TINT = 0x66FF3B30
         const val STRETCHED_TINT = 0x66007AFF
     }

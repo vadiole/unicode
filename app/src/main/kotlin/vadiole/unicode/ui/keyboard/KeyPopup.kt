@@ -5,9 +5,6 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
-import android.os.Build
-import android.os.SystemClock
-import android.view.HapticFeedbackConstants
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import vadiole.unicode.R
@@ -23,8 +20,6 @@ class KeyPopup(private val host: ViewGroup, private val onChoose: (Char) -> Unit
     private val highlightInset = HIGHLIGHT_INSET.dp(context)
     private val highlightRadius = HIGHLIGHT_RADIUS.dp(context)
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
-    private val tickInterval = if (Build.VERSION.SDK_INT >= 34) 17L else 30L
-    private val tick = if (Build.VERSION.SDK_INT >= 34) HapticFeedbackConstants.SEGMENT_FREQUENT_TICK else HapticFeedbackConstants.CLOCK_TICK
     private val surface = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle(RADIUS.dp(context)))
     private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.ripple) }
     private val highlightPath = Path()
@@ -48,7 +43,6 @@ class KeyPopup(private val host: ViewGroup, private val onChoose: (Char) -> Unit
     private var originY = 0f
     private var isSliding = false
     private var highlight = NONE
-    private var lastTick = 0L
 
     val isOpen: Boolean
         get() = key != null
@@ -85,11 +79,10 @@ class KeyPopup(private val host: ViewGroup, private val onChoose: (Char) -> Unit
         originX = keyLeft + key.touchX
         originY = keyTop + key.touchY
         isSliding = false
-        lastTick = 0L
         this.key = key
         setHighlight(count - 1)
         key.startTracking(this)
-        key.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        KeyFeedback.hold(key)
         host.invalidate()
     }
 
@@ -115,13 +108,7 @@ class KeyPopup(private val host: ViewGroup, private val onChoose: (Char) -> Unit
             ((hostX - bounds.left) / cellWidth).toInt().coerceIn(0, count - 1)
         }
         if (next == highlight) return
-        if (next != NONE && highlight != NONE) {
-            val now = SystemClock.uptimeMillis()
-            if (now - lastTick >= tickInterval) {
-                owner.performHapticFeedback(tick)
-                lastTick = now
-            }
-        }
+        if (next != NONE && highlight != NONE) KeyFeedback.tick(owner)
         setHighlight(next)
         host.invalidate()
     }

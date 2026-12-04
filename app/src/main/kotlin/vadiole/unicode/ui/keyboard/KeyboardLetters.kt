@@ -3,7 +3,6 @@ package vadiole.unicode.ui.keyboard
 import android.content.Context
 import android.graphics.Rect
 import android.view.View
-import android.view.ViewConfiguration
 import android.widget.LinearLayout
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.TEXT_BODY
@@ -66,7 +65,7 @@ class KeyboardLetters(
                     extendRight = if (isEnd) extend else 0f,
                     roll = roll,
                     preview = preview,
-                    holdDelay = if (onHold != null) PEEK_TIMEOUT else ViewConfiguration.getLongPressTimeout().toLong(),
+                    holdDelay = if (onHold != null) PEEK_TIMEOUT else KeyTiming.hold(),
                     holdHaptic = onHold == null,
                     firesAfterHold = onHold != null,
                     onPress = { onKey(char) },
@@ -112,7 +111,7 @@ class KeyboardLetters(
         val ROWS = arrayOf("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm")
         val CHARS = ROWS.joinToString("")
         val PEEK_TIMEOUT: Long
-            get() = 2L * ViewConfiguration.getLongPressTimeout()
+            get() = 2L * KeyTiming.hold()
         private const val HEIGHT_SHARE = 0.5f
         private const val LETTERS_PADDING = 4
         private const val KEY_HEIGHT = 42

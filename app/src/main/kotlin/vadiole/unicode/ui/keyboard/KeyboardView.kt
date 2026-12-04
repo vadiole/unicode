@@ -6,7 +6,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.view.Gravity
-import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -105,19 +104,21 @@ class KeyboardView(
         get() = labelCache.of(tableController.abbreviations)
 
     private val keyPreview = KeyPreview(this)
+    private val prewarmPreview = Runnable { keyPreview.prewarm() }
 
     private val rowDelegate = object : CharRow.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
-            source.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            if (!KeyVariants.cellHapticOnDown) KeyFeedback.press(source)
             endPeek()
             delegate.onChar(codePoint)
         }
 
         override fun onPress(source: View, label: String, isAbbreviation: Boolean, centerX: Float, charSize: Float, inkScale: Float) {
+            if (KeyVariants.cellHapticOnDown) KeyFeedback.press(source)
             keyPreview.show(source, label, isAbbreviation, isLetter = false, centerX, 0f, charSize, inkScale)
         }
 
-        override fun onPressEnd(source: View, committed: Boolean) = keyPreview.hide(source, delayed = committed)
+        override fun onPressEnd(source: View, committed: Boolean) = keyPreview.hide(source, animate = committed)
 
         override fun favoriteState(codePoint: CodePoint, source: View): CharRow.FavoriteState = when {
             tableView.getChildAdapterPosition(source) in 0 until favoriteRows -> CharRow.FavoriteState.ON_QUIET
@@ -151,7 +152,7 @@ class KeyboardView(
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
-            return CollectionView.Cell(CharRow(context, spanCount, rowDelegate, typing = true))
+            return CollectionView.Cell(CharRow(context, spanCount, rowDelegate, typing = true, longClickDuration = KeyTiming.hold()))
         }
 
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
@@ -457,6 +458,7 @@ class KeyboardView(
     fun show(recents: CodePointArray) {
         stylesController.finishRun()
         reset()
+        KeyVariants.load(userConfig)
         starButton.setAltIconColor(context.getColor(if (userConfig.favoritesGold) R.color.favoriteGold else R.color.windowTextPrimary))
         val scale = userConfig.tableCharacterScale
         val enlarge = userConfig.enlargeSmallChars
@@ -532,7 +534,7 @@ class KeyboardView(
         }
         slotSpring.stiffness = SLOT_IN_STIFFNESS
         slotSpring.animateTo(1f)
-        header.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        KeyFeedback.hold(header)
     }
 
     private fun endPeek(snap: Boolean = false) {
@@ -1020,7 +1022,7 @@ class KeyboardView(
             }
             MotionEvent.ACTION_MOVE -> if (peek == Peek.PENDING && isPastSlop(event)) endPeek()
             MotionEvent.ACTION_UP -> {
-                keyPreview.hide(delayed = true)
+                keyPreview.hide(animate = true)
                 isTouching = false
                 peekJob?.cancel()
                 stylesView?.endTouchPeek()
@@ -1032,7 +1034,7 @@ class KeyboardView(
                 if (peek == Peek.LINGERING && userConfig.peekLingerShort) postDelayed(lingerTimeout, LINGER_SHORT)
             }
             MotionEvent.ACTION_CANCEL -> {
-                keyPreview.hide(delayed = false)
+                keyPreview.hide()
                 isTouching = false
                 peekJob?.cancel()
                 stylesView?.endTouchPeek()
@@ -1071,7 +1073,8 @@ class KeyboardView(
 
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
-        if (visibility != VISIBLE) cancelPopup()
+        removeCallbacks(prewarmPreview)
+        if (visibility == VISIBLE) post(prewarmPreview) else cancelPopup()
     }
 
     override fun onDetachedFromWindow() {

@@ -1,12 +1,18 @@
 package vadiole.unicode.ui.keyboard
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.LinearInterpolator
 import android.widget.PopupWindow
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.FloatingSurfaceDrawable
@@ -41,6 +47,9 @@ class KeyPreview(private val anchor: View) {
     private var text: String? = null
     private var owner: View? = null
     private var textSize = 0f
+    private var textX = 0f
+    private var shownAt = 0L
+    private var isLeaving = false
     private var bubbleWidth = 0
     private var bubbleHeight = 0
 
@@ -55,7 +64,7 @@ class KeyPreview(private val anchor: View) {
             surface.draw(canvas)
             textPaint.textSize = textSize
             val baseline = (bubbleHeight - textPaint.descent() - textPaint.ascent()) / 2f
-            canvas.drawText(text, bubbleWidth / 2f, baseline, textPaint)
+            canvas.drawText(text, textX, baseline, textPaint)
         }
     }
     private val popup = PopupWindow(overlay).apply {
@@ -65,7 +74,19 @@ class KeyPreview(private val anchor: View) {
         animationStyle = 0
         setBackgroundDrawable(ColorDrawable(0))
     }
-    private val hideRunnable = Runnable { hide() }
+    private val exitInterpolator = DecelerateInterpolator()
+    private val exit = ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = KeyTiming.PREVIEW_EXIT
+        interpolator = LinearInterpolator()
+        addUpdateListener { animator -> applyExit(animator.animatedFraction) }
+        addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
+                if (isLeaving) finish()
+            }
+        })
+    }
+    private val exitRunnable = Runnable { exit.start() }
+    private val lingerRunnable = Runnable { finish() }
 
     fun show(
         source: View,
@@ -76,9 +97,10 @@ class KeyPreview(private val anchor: View) {
         top: Float,
         cellGlyphSize: Float = 0f,
         inkScale: Float = 1f,
+        owner: View = source,
     ) {
-        if (anchor.windowToken == null || anchor.windowVisibility != View.VISIBLE || anchor.width == 0) return
-        anchor.removeCallbacks(hideRunnable)
+        if (!canShow()) return
+        stopLeaving()
         val scale = (cellGlyphSize * ZOOM / glyphSize).coerceIn(1f, MAX_SCALE)
         val width = (baseWidth * scale).toInt()
         val height = (baseHeight * scale).toInt()
@@ -86,6 +108,8 @@ class KeyPreview(private val anchor: View) {
             bubbleWidth = width
             bubbleHeight = height
             surface.setBounds(0, 0, width, height)
+            overlay.pivotX = width / 2f
+            overlay.pivotY = height.toFloat()
         }
         anchor.getLocationInWindow(anchorLocation)
         source.getLocationInWindow(sourceLocation)
@@ -95,7 +119,8 @@ class KeyPreview(private val anchor: View) {
         val y = maxOf(anchorLocation[1] - extra, (sourceLocation[1] + top).toInt() - gap - height)
         if (!placeWindow(x, y, width, height)) return
         this.text = text
-        owner = source
+        this.owner = owner
+        shownAt = SystemClock.uptimeMillis()
         textPaint.color = if (isAbbreviation) abbreviationColor else textColor
         textSize = when {
             isAbbreviation -> abbreviationSize * scale
@@ -104,30 +129,69 @@ class KeyPreview(private val anchor: View) {
         }
         textPaint.textSize = textSize
         val maxTextWidth = width - textPadding * scale
-        val measured = textPaint.measureText(text)
-        if (measured > maxTextWidth) textSize *= maxTextWidth / measured
+        var measured = textPaint.measureText(text)
+        if (measured > maxTextWidth) {
+            textSize *= maxTextWidth / measured
+            measured = maxTextWidth
+        }
+        val margin = textPadding * scale / 2f
+        val start = margin + measured / 2f
+        val end = width - margin - measured / 2f
+        textX = if (start < end) (sourceLocation[0] + centerX - x).coerceIn(start, end) else width / 2f
         overlay.visibility = View.VISIBLE
         overlay.invalidate()
     }
 
-    fun hide(source: View? = null, delayed: Boolean = false) {
+    fun hide(source: View? = null, animate: Boolean = false) {
         if (text == null || (source != null && source !== owner)) return
-        anchor.removeCallbacks(hideRunnable)
-        if (delayed) {
-            anchor.postDelayed(hideRunnable, LINGER)
+        if (!animate) {
+            finish()
             return
         }
-        text = null
-        owner = null
-        overlay.visibility = View.INVISIBLE
+        if (isLeaving) return
+        isLeaving = true
+        if (KeyVariants.previewLingers) {
+            anchor.postDelayed(lingerRunnable, LINGER)
+            return
+        }
+        val visible = SystemClock.uptimeMillis() - shownAt
+        if (visible < KeyTiming.PREVIEW_MIN_VISIBLE) anchor.postDelayed(exitRunnable, KeyTiming.PREVIEW_MIN_VISIBLE - visible) else exit.start()
+    }
+
+    fun prewarm() {
+        if (popup.isShowing || !canShow()) return
+        anchor.getLocationInWindow(anchorLocation)
+        placeWindow(anchorLocation[0] + gutter, anchorLocation[1] - extra, baseWidth, baseHeight)
     }
 
     fun dismiss() {
-        anchor.removeCallbacks(hideRunnable)
+        finish()
+        if (popup.isShowing) popup.dismiss()
+    }
+
+    private fun canShow(): Boolean = anchor.windowToken != null && anchor.windowVisibility == View.VISIBLE && anchor.width > 0
+
+    private fun applyExit(progress: Float) {
+        val scale = 1f - (1f - EXIT_SCALE) * exitInterpolator.getInterpolation(progress)
+        overlay.alpha = 1f - progress
+        overlay.scaleX = scale
+        overlay.scaleY = scale
+    }
+
+    private fun stopLeaving() {
+        if (!isLeaving) return
+        isLeaving = false
+        anchor.removeCallbacks(exitRunnable)
+        anchor.removeCallbacks(lingerRunnable)
+        exit.cancel()
+        applyExit(0f)
+    }
+
+    private fun finish() {
+        stopLeaving()
         text = null
         owner = null
         overlay.visibility = View.INVISIBLE
-        if (popup.isShowing) popup.dismiss()
     }
 
     private fun placeWindow(x: Int, y: Int, width: Int, height: Int): Boolean {
@@ -147,6 +211,7 @@ class KeyPreview(private val anchor: View) {
 
     private companion object {
         const val LINGER = 70L
+        const val EXIT_SCALE = 0.94f
         const val ZOOM = 1.6f
         const val MAX_SCALE = 2f
     }

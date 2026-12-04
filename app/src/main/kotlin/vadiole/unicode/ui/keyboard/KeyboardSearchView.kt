@@ -6,7 +6,6 @@ import android.graphics.Rect
 import android.graphics.drawable.InsetDrawable
 import android.util.TypedValue
 import android.view.Gravity
-import android.view.HapticFeedbackConstants
 import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -76,7 +75,7 @@ class KeyboardSearchView(
 
     private val cellDelegate = object : SearchResultCell.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
-            source.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            KeyFeedback.press(source)
             delegate.onChar(codePoint)
         }
 
