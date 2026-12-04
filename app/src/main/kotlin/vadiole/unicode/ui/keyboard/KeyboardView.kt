@@ -390,6 +390,7 @@ class KeyboardView(
     private var shownPanel: Panel? = null
     private var enterDescription: CharSequence = context.getString(R.string.keyboard_enter)
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
+    private val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener { if (showsHint) adapter.notifyItemChanged(0) }
     private var isSearchEnsured = false
     private val loader = DotsLoader(context)
     private var isBlocksOpen = false
@@ -1212,6 +1213,7 @@ class KeyboardView(
         super.onAttachedToWindow()
         favoriteRepository.addListener(favoritesListener)
         stylesController.listener = stylesListener
+        accessibility.addTouchExplorationStateChangeListener(touchExplorationListener)
         requestApplyInsets()
     }
 
@@ -1224,6 +1226,7 @@ class KeyboardView(
     override fun onDetachedFromWindow() {
         favoriteRepository.removeListener(favoritesListener)
         if (stylesController.listener === stylesListener) stylesController.listener = null
+        accessibility.removeTouchExplorationStateChangeListener(touchExplorationListener)
         keyPreview.dismiss()
         reset()
         super.onDetachedFromWindow()
