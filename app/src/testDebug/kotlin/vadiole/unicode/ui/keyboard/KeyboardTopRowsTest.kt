@@ -1,6 +1,7 @@
 package vadiole.unicode.ui.keyboard
 
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -140,5 +141,25 @@ class KeyboardTopRowsTest {
     @Test
     fun hintStaysAwayWhenNotAsked() {
         assertFalse(compose().showsHint)
+    }
+
+    @Test
+    fun aHeldFavoriteIsFoundInItsFavoritesCell() {
+        assertEquals(9, KeyboardTopRows.locate(7, favorites = IntArray(10) { it - 2 }, recents = intArrayOf(7), favoriteRows = 2, spanCount = 8))
+    }
+
+    @Test
+    fun aHeldRecentIsFoundBelowTheFavoritesRows() {
+        assertEquals(2 * 8 + 3, KeyboardTopRows.locate(7, favorites = intArrayOf(1, 2), recents = intArrayOf(4, 5, 6, 7), favoriteRows = 2, spanCount = 8))
+    }
+
+    @Test
+    fun aHeldRecentSitsBelowTheHintRow() {
+        assertEquals(8 + 1, KeyboardTopRows.locate(7, favorites = IntArray(0), recents = intArrayOf(4, 7), favoriteRows = 1, spanCount = 8))
+    }
+
+    @Test
+    fun aHeldCharacterThatLeftTheTopRowsIsNotFound() {
+        assertEquals(-1, KeyboardTopRows.locate(7, favorites = intArrayOf(1), recents = intArrayOf(4), favoriteRows = 1, spanCount = 8))
     }
 }

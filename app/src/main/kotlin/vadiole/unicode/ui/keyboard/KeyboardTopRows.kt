@@ -26,6 +26,13 @@ object KeyboardTopRows {
         return Result(shownFavorites, shownRecents, isSuggested = false, showsHint)
     }
 
+    fun locate(codePoint: Int, favorites: IntArray, recents: IntArray, favoriteRows: Int, spanCount: Int): Int {
+        val favorite = favorites.indexOf(codePoint)
+        if (favorite >= 0) return favorite
+        val recent = recents.indexOf(codePoint)
+        return if (recent < 0) -1 else favoriteRows * spanCount + recent
+    }
+
     private fun filter(codePoints: IntArray, filter: CodePointFilter, excluded: IntArray?, limit: Int): IntArray {
         val out = IntArray(minOf(codePoints.size, maxOf(0, limit)))
         var count = 0

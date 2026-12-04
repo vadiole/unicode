@@ -107,6 +107,15 @@ class KeyboardView(
 
     private val keyPreview = KeyPreview(this)
     private val prewarmPreview = Runnable { keyPreview.prewarm() }
+    private val roll = KeyRoll()
+    private var holdOrigin: CharRow? = null
+    private var isHoldGesture = false
+    private var heldRow = -1
+    private var heldColumn = -1
+    private var heldCode = -1
+    private var lookupCode = -1
+    private var lookupChar: CharObj? = null
+    private var lookupJob: Job? = null
 
     private val rowDelegate = object : CharRow.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
@@ -115,12 +124,24 @@ class KeyboardView(
             delegate.onChar(codePoint)
         }
 
-        override fun onPress(source: View, label: String, isAbbreviation: Boolean, centerX: Float, charSize: Float, inkScale: Float) {
+        override fun onPress(source: View) {
             if (KeyVariants.cellHapticOnDown) KeyFeedback.press(source)
-            keyPreview.show(source, label, isAbbreviation, isLetter = false, centerX, 0f, charSize, inkScale)
         }
 
+        override fun onPreview(source: View, owner: View, label: String, isAbbreviation: Boolean, centerX: Float, charSize: Float, inkScale: Float) =
+            keyPreview.show(source, label, isAbbreviation, isLetter = false, centerX, 0f, charSize, inkScale, owner)
+
         override fun onPressEnd(source: View, committed: Boolean) = keyPreview.hide(source, animate = committed)
+
+        override fun canPress(source: View): Boolean = !isHoldGesture
+
+        override fun onPrefetch(codePoint: CodePoint) = lookup(codePoint.value)
+
+        override fun onHoldStart(source: CharRow, index: Int) = startHold(source, index)
+
+        override fun onHoldMove(source: CharRow, x: Float, y: Float) = moveHold(source, x, y)
+
+        override fun onHoldEnd(source: CharRow, canceled: Boolean) = if (canceled) endPeek() else liftHold()
 
         override fun favoriteState(codePoint: CodePoint, source: View): CharRow.FavoriteState = when {
             tableView.getChildAdapterPosition(source) in 0 until favoriteRows -> CharRow.FavoriteState.ON_QUIET
@@ -137,13 +158,7 @@ class KeyboardView(
             return result
         }
 
-        override fun onLongClick(codePoint: CodePoint) {
-            peekJob?.cancel()
-            peekJob = launch {
-                val char = unicodeStorage.getCharObj(codePoint) ?: return@launch
-                if (isTouching) startPeek(char, labels[codePoint])
-            }
-        }
+        override fun onLongClick(codePoint: CodePoint) = Unit
     }
 
     private val adapter = object : TableAdapter() {
@@ -158,7 +173,7 @@ class KeyboardView(
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
             if (viewType == VIEW_TYPE_HINT) return CollectionView.Cell(KeyboardHintRow(context, spanCount))
-            return CollectionView.Cell(CharRow(context, spanCount, rowDelegate, typing = true, longClickDuration = KeyTiming.hold()))
+            return CollectionView.Cell(CharRow(context, spanCount, rowDelegate, typing = true, longClickDuration = KeyTiming.hold(), roll = roll))
         }
 
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
@@ -172,12 +187,15 @@ class KeyboardView(
             row.enlargeSmallChars = enlargeSmallChars
             if (position < topRows) {
                 row.bind(topRowChars[position], labels)
-                return
+            } else {
+                val tableRow = position - topRows
+                val chars = tableController.getChars(tableRow, spanCount)
+                val count = tableController.totalChars - tableRow * spanCount
+                row.bind(if (count < spanCount) CodePointArray(chars.storage.copyOf(count)) else chars, labels)
             }
-            val tableRow = position - topRows
-            val chars = tableController.getChars(tableRow, spanCount)
-            val count = tableController.totalChars - tableRow * spanCount
-            row.bind(if (count < spanCount) CodePointArray(chars.storage.copyOf(count)) else chars, labels)
+            if (position == heldRow && heldColumn < row.cellCount && row.codePointAt(heldColumn).value == heldCode) {
+                row.setMark(heldColumn, ring = peek != Peek.HOLDING)
+            }
         }
 
         override fun onViewRecycled(holder: CollectionView.Cell) {
@@ -376,7 +394,6 @@ class KeyboardView(
     private val favoritesTitle = context.getString(R.string.favorites_title)
     private val recentsTitle = context.getString(R.string.search_recents)
     private val suggestedTitle = context.getString(R.string.keyboard_suggested)
-    private var peekJob: Job? = null
     private var isTouching = false
 
     private val tableView: TableView = TableView(context, adapter, spanCount, tableDelegate)
@@ -395,6 +412,8 @@ class KeyboardView(
                 context,
                 icon = context.getDrawable(R.drawable.ic_keyboard),
                 insets = Rect(edge, top, half, edge),
+                roll = roll,
+                flushable = false,
                 onPress = { delegate.onPreviousKeyboard() },
                 onHold = { delegate.onKeyboardPicker() },
             ).apply {
@@ -408,6 +427,7 @@ class KeyboardView(
                 context,
                 label = context.getString(R.string.keyboard_space),
                 insets = Rect(half, top, half, edge),
+                roll = roll,
                 onPress = { delegate.onSpace() },
             ).apply { contentDescription = context.getString(R.string.keyboard_space_description) },
             linearParams(0, keyHeight, weight = 1f),
@@ -418,6 +438,7 @@ class KeyboardView(
                 icon = context.getDrawable(R.drawable.ic_backspace),
                 repeats = true,
                 insets = Rect(half, top, half, edge),
+                roll = roll,
                 onPress = { delegate.onDelete() },
             ).apply { contentDescription = context.getString(R.string.keyboard_delete) },
             linearParams(squareWidth + half * 2, keyHeight),
@@ -427,6 +448,7 @@ class KeyboardView(
                 context,
                 icon = context.getDrawable(R.drawable.ic_enter),
                 insets = Rect(half, top, edge, edge),
+                roll = roll,
                 onPress = { delegate.onEnter() },
             ).apply { contentDescription = context.getString(R.string.keyboard_enter) }.also { enterKey = it },
             linearParams(squareWidth + half + edge, keyHeight),
@@ -532,17 +554,95 @@ class KeyboardView(
     fun onSearchKey(event: KeyEvent): Boolean = panel == Panel.SEARCH && searchView?.onKey(event) == true
 
     fun reset() {
-        peekJob?.cancel()
+        cancelLookup()
         isTouching = false
+        isHoldGesture = false
         isConsumingHeader = false
         endPeek(snap = true)
         stylesView?.endTouchPeek()
     }
 
-    private fun startPeek(char: CharObj, abbreviation: String?) {
+    private fun startHold(row: CharRow, index: Int) {
+        val position = tableView.getChildAdapterPosition(row)
+        if (position == RecyclerView.NO_POSITION) return
         removeCallbacks(lingerTimeout)
-        header.peek(char, abbreviation)
+        holdOrigin = row
+        isHoldGesture = true
         peek = Peek.HOLDING
+        KeyFeedback.hold(row)
+        if (KeyVariants.holdHidesPreview) keyPreview.hide(row, animate = true)
+        holdCell(row, position, index)
+    }
+
+    private fun moveHold(origin: CharRow, x: Float, y: Float) {
+        if (peek != Peek.HOLDING || origin !== holdOrigin) return
+        val tableX = (origin.left + origin.translationX + x).coerceIn(tableView.paddingLeft.toFloat(), (tableView.width - tableView.paddingRight - 1).toFloat())
+        val tableY = (origin.top + origin.translationY + y).coerceIn(0f, (tableView.height - 1).toFloat())
+        val held = tableView.findViewHolderForAdapterPosition(heldRow)?.itemView as? CharRow
+        if (held != null && held.isNearCell(heldColumn, tableX - held.left - held.translationX, tableY - held.top - held.translationY)) return
+        val target = tableView.findChildViewUnder(tableX, tableY) as? CharRow ?: return
+        val column = target.indexAt(tableX - target.left - target.translationX)
+        if (column !in 0 until target.cellCount) return
+        val position = tableView.getChildAdapterPosition(target)
+        if (position == RecyclerView.NO_POSITION || (position == heldRow && column == heldColumn)) return
+        if (!KeyVariants.holdHidesPreview) target.previewCell(column, owner = origin)
+        KeyFeedback.tick(origin)
+        holdCell(target, position, column)
+    }
+
+    private fun holdCell(row: CharRow, position: Int, column: Int) {
+        heldRow = position
+        heldColumn = column
+        heldCode = row.codePointAt(column).value
+        syncMarks()
+        lookup(heldCode)
+        val ready = lookupChar
+        if (ready != null && lookupCode == heldCode) showPeek(ready)
+    }
+
+    private fun liftHold() {
+        if (peek != Peek.HOLDING) return
+        holdOrigin?.let { keyPreview.hide(it, animate = true) }
+        holdOrigin = null
+        if (!header.isPeeking) {
+            endPeek()
+            return
+        }
+        peek = Peek.LINGERING
+        syncMarks()
+        if (userConfig.peekLingerShort) postDelayed(lingerTimeout, LINGER_SHORT)
+    }
+
+    private fun syncMarks() {
+        val ring = peek != Peek.HOLDING
+        for (index in 0 until tableView.childCount) {
+            val row = tableView.getChildAt(index) as? CharRow ?: continue
+            if (heldRow >= 0 && tableView.getChildAdapterPosition(row) == heldRow) row.setMark(heldColumn, ring) else row.clearMark()
+        }
+    }
+
+    private fun lookup(codePoint: Int) {
+        if (codePoint == lookupCode) return
+        lookupJob?.cancel()
+        lookupCode = codePoint
+        lookupChar = null
+        lookupJob = launch {
+            val char = unicodeStorage.getCharObj(CodePoint(codePoint))
+            if (lookupCode != codePoint) return@launch
+            lookupChar = char
+            if (char != null && peek == Peek.HOLDING && heldCode == codePoint) showPeek(char)
+        }
+    }
+
+    private fun cancelLookup() {
+        lookupJob?.cancel()
+        lookupJob = null
+        lookupCode = -1
+        lookupChar = null
+    }
+
+    private fun showPeek(char: CharObj) {
+        header.peek(char, labels[CodePoint(char.codePointRaw)])
         starSlot.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_AUTO
         if (starSlot.visibility == VISIBLE) {
             syncStar(animate = true)
@@ -552,11 +652,18 @@ class KeyboardView(
         }
         slotSpring.stiffness = SLOT_IN_STIFFNESS
         slotSpring.animateTo(1f)
-        KeyFeedback.hold(header)
     }
 
     private fun endPeek(snap: Boolean = false) {
         removeCallbacks(lingerTimeout)
+        holdOrigin?.let { keyPreview.hide(it) }
+        holdOrigin = null
+        if (heldRow >= 0 || heldCode >= 0) {
+            heldRow = -1
+            heldColumn = -1
+            heldCode = -1
+            syncMarks()
+        }
         if (peek != Peek.IDLE) {
             peek = Peek.IDLE
             header.endPeek()
@@ -591,7 +698,7 @@ class KeyboardView(
     }
 
     private fun toggleHeldFavorite() {
-        if (peek == Peek.IDLE) return
+        if (peek == Peek.IDLE || !header.isPeeking) return
         val codePoint = CodePoint(header.peekedCodePoint)
         if (favoriteRepository.contains(codePoint)) {
             landingCodePoint = -1
@@ -681,6 +788,7 @@ class KeyboardView(
             val start = (if (row < favoriteRows) row else row - favoriteRows) * spanCount
             CodePointArray(chars.copyOfRange(start, minOf(chars.size, start + spanCount)))
         }
+        if (heldRow >= 0) remapHeld(oldRows)
         if (!notify) return
         for (row in 0 until minOf(oldRows, topRows)) {
             if (!oldChars[row].storage.contentEquals(topRowChars[row].storage)) adapter.notifyItemChanged(row)
@@ -688,6 +796,17 @@ class KeyboardView(
         if (topRows > oldRows) adapter.notifyItemRangeInserted(oldRows, topRows - oldRows)
         if (topRows < oldRows) adapter.notifyItemRangeRemoved(topRows, oldRows - topRows)
         if (wasAtTop) tableView.scrollToPositionTop(0)
+        if (heldRow >= 0 || heldCode >= 0) syncMarks()
+    }
+
+    private fun remapHeld(oldRows: Int) {
+        if (heldRow >= oldRows) {
+            heldRow += topRows - oldRows
+            return
+        }
+        val cell = KeyboardTopRows.locate(heldCode, topFavorites, topRecents, favoriteRows, spanCount)
+        heldRow = if (cell < 0) -1 else cell / spanCount
+        heldColumn = if (cell < 0) -1 else cell % spanCount
     }
 
     private fun requestHint() {
@@ -980,6 +1099,7 @@ class KeyboardView(
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             isTouching = true
+            isHoldGesture = false
             trackDown(event)
             isConsumingHeader = startsHeaderDismiss(event)
         }
@@ -1030,7 +1150,7 @@ class KeyboardView(
                 val index = event.actionIndex
                 when (peek) {
                     Peek.PENDING -> endPeek()
-                    Peek.HOLDING -> if (isInside(keys, event.getX(index), event.getY(index))) endPeek()
+                    Peek.HOLDING -> if (!isInside(starSlot, event.getX(index), event.getY(index))) endPeek()
                     else -> Unit
                 }
             }
@@ -1038,19 +1158,18 @@ class KeyboardView(
             MotionEvent.ACTION_UP -> {
                 keyPreview.hide(animate = true)
                 isTouching = false
-                peekJob?.cancel()
+                isHoldGesture = false
                 stylesView?.endTouchPeek()
                 when (peek) {
-                    Peek.HOLDING -> peek = Peek.LINGERING
+                    Peek.HOLDING -> liftHold()
                     Peek.PENDING -> endPeek(snap = isInside(searchButton, event.x, event.y) || isInside(stylesButton, event.x, event.y))
                     else -> Unit
                 }
-                if (peek == Peek.LINGERING && userConfig.peekLingerShort) postDelayed(lingerTimeout, LINGER_SHORT)
             }
             MotionEvent.ACTION_CANCEL -> {
                 keyPreview.hide()
                 isTouching = false
-                peekJob?.cancel()
+                isHoldGesture = false
                 stylesView?.endTouchPeek()
                 endPeek()
             }

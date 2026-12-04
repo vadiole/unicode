@@ -1,9 +1,16 @@
 package vadiole.unicode.ui.keyboard
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class KeyTimingTest {
+
+    @Test
+    fun thePeekLookupStartsBeforeTheHold() {
+        assertEquals(200L, KeyTiming.PEEK_PREFETCH)
+        assertTrue(KeyTiming.PEEK_PREFETCH < KeyTiming.holdFor(400))
+    }
 
     @Test
     fun repeatStartsAfterFourHundredMillisAndTicksEveryFifty() {
