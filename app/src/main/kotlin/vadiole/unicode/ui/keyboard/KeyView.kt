@@ -155,37 +155,37 @@ class KeyView(
         invalidate()
     }
 
-    fun setLabel(text: String?, @ColorInt color: Int, inkCentered: Boolean = false, tag: Int = current.tag) {
+    fun setLabel(text: String?, @ColorInt color: Int, inkReference: String? = null, tag: Int = current.tag) {
         current.tag = tag
-        if (current.matches(text, color, inkCentered)) return
-        current.set(text, color, inkCentered)
+        if (current.matches(text, color, inkReference)) return
+        current.set(text, color, inkReference)
         measure(current)
         invalidate()
     }
 
-    fun setPreviousLabel(text: String?, @ColorInt color: Int, inkCentered: Boolean = false) {
-        if (!previous.matches(text, color, inkCentered)) {
-            previous.set(text, color, inkCentered)
+    fun setPreviousLabel(text: String?, @ColorInt color: Int, inkReference: String? = null) {
+        if (!previous.matches(text, color, inkReference)) {
+            previous.set(text, color, inkReference)
             measure(previous)
             invalidate()
         }
-        if (isCrossfading && previous.matches(current.text, current.color, current.inkCentered)) {
+        if (isCrossfading && previous.matches(current.text, current.color, current.inkReference)) {
             val visible = minOf(1f, currentAlpha() + previousAlpha())
             currentFrom = (visible - morph) / (1f - morph)
             previousFrom = 0f
         }
     }
 
-    fun crossfadeTo(tag: Int, text: String?, @ColorInt color: Int, inkCentered: Boolean) {
+    fun crossfadeTo(tag: Int, text: String?, @ColorInt color: Int, inkReference: String?) {
         val currentVisible = currentAlpha()
         val previousVisible = previousAlpha()
         when {
-            current.matches(text, color, inkCentered) -> {
+            current.matches(text, color, inkReference) -> {
                 currentFrom = currentVisible
                 previousFrom = previousVisible
             }
 
-            previous.matches(text, color, inkCentered) -> {
+            previous.matches(text, color, inkReference) -> {
                 val swap = current
                 current = previous
                 previous = swap
@@ -202,7 +202,7 @@ class KeyView(
                 } else {
                     previousFrom = previousVisible
                 }
-                current.set(text, color, inkCentered)
+                current.set(text, color, inkReference)
                 measure(current)
                 currentFrom = 0f
             }
@@ -253,19 +253,21 @@ class KeyView(
         val maxWidth = keyBounds.width() * MAX_LABEL_WIDTH
         val width = labelPaint.measureText(text)
         if (maxWidth > 0f && width > maxWidth) size = base * maxWidth / width
-        if (slot.inkCentered) {
+        val reference = slot.inkReference
+        if (reference != null) {
             if (inkTarget < 0f) {
                 labelPaint.getTextBounds(X_HEIGHT_SAMPLE, 0, 1, inkBounds)
                 inkTarget = inkBounds.height() * INK_SHARE
             }
             val target = inkTarget
             labelPaint.textSize = size
-            labelPaint.getTextBounds(text, 0, text.length, inkBounds)
+            labelPaint.getTextBounds(reference, 0, reference.length, inkBounds)
             if (inkBounds.height() > 0) size = minOf(size, size * target / inkBounds.height())
             labelPaint.textSize = size
+            labelPaint.getTextBounds(reference, 0, reference.length, inkBounds)
+            slot.dy = -inkBounds.exactCenterY()
             labelPaint.getTextBounds(text, 0, text.length, inkBounds)
             slot.dx = labelPaint.measureText(text) / 2f - inkBounds.exactCenterX()
-            slot.dy = -inkBounds.exactCenterY()
         } else {
             labelPaint.textSize = size
             slot.dx = 0f
@@ -495,20 +497,20 @@ class KeyView(
     private class LabelSlot {
         var text: String? = null
         var color = 0
-        var inkCentered = false
+        var inkReference: String? = null
         var tag = -1
         var size = 0f
         var dx = 0f
         var dy = 0f
 
-        fun set(text: String?, color: Int, inkCentered: Boolean) {
+        fun set(text: String?, color: Int, inkReference: String?) {
             this.text = text
             this.color = color
-            this.inkCentered = inkCentered
+            this.inkReference = inkReference
         }
 
-        fun matches(text: String?, color: Int, inkCentered: Boolean): Boolean =
-            text == this.text && color == this.color && inkCentered == this.inkCentered
+        fun matches(text: String?, color: Int, inkReference: String?): Boolean =
+            text == this.text && color == this.color && inkReference == this.inkReference
     }
 
     private companion object {

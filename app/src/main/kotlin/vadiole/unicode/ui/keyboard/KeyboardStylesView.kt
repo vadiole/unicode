@@ -177,6 +177,12 @@ class KeyboardStylesView(
             super.onLayout(changed, l, t, r, b)
             updateGestureExclusion()
         }
+
+        override fun addChildrenForAccessibility(outChildren: ArrayList<View>) {
+            val start = outChildren.size
+            super.addChildrenForAccessibility(outChildren)
+            outChildren.subList(start, outChildren.size).sortBy { getChildAdapterPosition(it) }
+        }
     }.apply {
         layoutManager = stripLayout
         adapter = chipsAdapter
@@ -590,11 +596,11 @@ class KeyboardStylesView(
         val isHole = labels.holes[index]
         val text = labels.texts[index]
         val color = if (isHole) secondaryColor else primaryColor
-        val inkCentered = !isHole && index < KeyboardLetters.CHARS.length && (style == LetterStyle.SUPERSCRIPT || style == LetterStyle.SUBSCRIPT)
+        val inkReference = if (!isHole && index < KeyboardLetters.CHARS.length) labels.inkReference else null
         when (slot) {
-            LABEL_CURRENT -> key.setLabel(text, color, inkCentered, style.ordinal)
-            LABEL_PREVIOUS -> key.setPreviousLabel(text, color, inkCentered)
-            else -> key.crossfadeTo(style.ordinal, text, color, inkCentered)
+            LABEL_CURRENT -> key.setLabel(text, color, inkReference, style.ordinal)
+            LABEL_PREVIOUS -> key.setPreviousLabel(text, color, inkReference)
+            else -> key.crossfadeTo(style.ordinal, text, color, inkReference)
         }
     }
 
@@ -618,10 +624,11 @@ class KeyboardStylesView(
             descriptions[i] = describe(source, map, style, isHole)
             holes[i] = isHole
         }
-        return LabelSet(texts.requireNoNulls(), descriptions.requireNoNulls(), holes).also { labelSets[slot] = it }
+        val inkReference = if (style == LetterStyle.SUPERSCRIPT || style == LetterStyle.SUBSCRIPT) LetterStyles.render(INK_REFERENCE, map) else null
+        return LabelSet(texts.requireNoNulls(), descriptions.requireNoNulls(), holes, inkReference).also { labelSets[slot] = it }
     }
 
-    private class LabelSet(val texts: Array<String>, val descriptions: Array<String>, val holes: BooleanArray)
+    private class LabelSet(val texts: Array<String>, val descriptions: Array<String>, val holes: BooleanArray, val inkReference: String?)
 
     private fun retargetStyle(style: LetterStyle) {
         val progress = styleSpring.value
@@ -813,6 +820,7 @@ class KeyboardStylesView(
     companion object {
         private const val SPECIMEN = "Aa"
         private const val SPECIMEN_SINGLE = "a"
+        private const val INK_REFERENCE = 'x'
         private const val POPUP = "|&/-'!?."
         private const val DISABLED_ALPHA = 0.38f
         private const val STRIP_PADDING = 8
