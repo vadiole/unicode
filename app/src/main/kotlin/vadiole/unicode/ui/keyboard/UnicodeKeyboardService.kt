@@ -12,6 +12,7 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.inputmethodservice.InputMethodService
 import android.os.Build
+import android.os.LocaleList
 import android.os.SystemClock
 import android.provider.Settings
 import android.text.InputType
@@ -44,6 +45,7 @@ import vadiole.unicode.ui.table.TableController
 class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private var keyboardView: KeyboardView? = null
     private var ui: Context = this
+    private var uiLocales: LocaleList? = null
     private val tableController = TableController(UnicodeApp.unicodeStorage, UnicodeApp.userConfig)
     private var isPrivateField = false
     private var needsShow = false
@@ -171,7 +173,8 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         isShowing = true
-        if (fallbackShownAt > 0 && SystemClock.elapsedRealtime() - fallbackShownAt > FRESH_CRASH_MS) setInputView(onCreateInputView())
+        val isFallbackStale = fallbackShownAt > 0 && SystemClock.elapsedRealtime() - fallbackShownAt > FRESH_CRASH_MS
+        if (isFallbackStale || !restarting && isLanguageChanged()) setInputView(onCreateInputView())
         val isIncognito = Build.VERSION.SDK_INT >= 26 && info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
         isPrivateField = isIncognito || isPassword(info.inputType)
         val view = keyboardView ?: return
@@ -360,13 +363,18 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         return getSystemService(InputMethodManager::class.java).switchToNextInputMethod(token, false)
     }
 
-    // API 33+: a per-app language reaches the app's activities but not the input method window
+    private fun appLocales(): LocaleList? =
+        if (Build.VERSION.SDK_INT >= 33) getSystemService(LocaleManager::class.java)?.applicationLocales else null
+
+    private fun isLanguageChanged(): Boolean = Build.VERSION.SDK_INT >= 33 && appLocales() != uiLocales
+
+    // API 33+: a per-app language reaches the app's activities but not the input method window, and changing it doesn't recreate the input view
     // https://developer.android.com/guide/topics/resources/app-languages
     @SuppressLint("AppBundleLocaleChanges")
     private fun localizedContext(): Context {
-        if (Build.VERSION.SDK_INT < 33) return this
-        val locales = getSystemService(LocaleManager::class.java)?.applicationLocales
-        if (locales == null || locales.isEmpty) return this
+        val locales = appLocales()
+        uiLocales = locales
+        if (Build.VERSION.SDK_INT < 33 || locales == null || locales.isEmpty) return this
         val config = Configuration(resources.configuration).apply { setLocales(locales) }
         val localized = createConfigurationContext(config).resources
         return object : ContextWrapper(this) {
