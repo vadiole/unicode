@@ -304,7 +304,8 @@ class KeyView(
             MotionEvent.ACTION_POINTER_DOWN -> {
                 if (roll != null && isPressed && !repeats && firesOnUp && flushable && !isDragging) {
                     KeyFeedback.press(this)
-                    flush()
+                    val tracking = takeTracker()
+                    if (tracking != null) tracking.onCommit() else commitPending()
                     isPending = true
                 }
             }
@@ -380,7 +381,10 @@ class KeyView(
         }
     }
 
-    internal fun dropPress() = release()
+    internal fun dropPress(animate: Boolean = false) {
+        if (animate) preview?.hide(this, animate = true)
+        release(hidePreview = !animate, fade = animate)
+    }
 
     internal fun startDrag() {
         if (isDragging || !isPressed) return
@@ -433,16 +437,24 @@ class KeyView(
     }
 
     override fun flush() {
-        takeTracker()?.let {
-            it.onCommit()
-            return
+        val tracking = takeTracker()
+        if (tracking != null) {
+            tracking.onCommit()
+        } else {
+            if (isDragging) return
+            if (!flushable) {
+                release()
+                return
+            }
+            commitPending()
+            if (!firesOnUp && !repeats) return
         }
-        if (isDragging) return
-        if (!flushable) {
-            release()
-            return
-        }
-        if (!repeats) removeCallbacks(holdRunnable)
+        preview?.hide(this, animate = true)
+        release(hidePreview = false, fade = true)
+    }
+
+    private fun commitPending() {
+        removeCallbacks(holdRunnable)
         if (isPending) {
             isPending = false
             performClick()
@@ -624,7 +636,8 @@ class KeyRoll(private val onPress: (() -> Unit)? = null) {
             return true
         }
         var next: KeyView? = null
-        for (candidate in slideKeys) {
+        for (i in 0 until slideKeys.size) {
+            val candidate = slideKeys[i]
             if (candidate.isEnabled && candidate.isShown && isNear(candidate, windowX, windowY, 0f)) {
                 next = candidate
                 break
@@ -637,7 +650,7 @@ class KeyRoll(private val onPress: (() -> Unit)? = null) {
             next.getLocationInWindow(location)
             next.adoptPress(windowX - location[0], windowY - location[1], held = active?.scrubsHold == true)
         }
-        active?.dropPress()
+        active?.dropPress(animate = next == null)
         return true
     }
 
@@ -665,7 +678,7 @@ class KeyRoll(private val onPress: (() -> Unit)? = null) {
         origin = null
         current = null
         previous?.flush()
-        if (from != null && adopted != null && adopted !== from) adopted.dropPress()
+        if (from != null && adopted != null && adopted !== from && adopted !== previous) adopted.dropPress()
     }
 
     private fun isNear(key: KeyView, windowX: Float, windowY: Float, margin: Float): Boolean {
