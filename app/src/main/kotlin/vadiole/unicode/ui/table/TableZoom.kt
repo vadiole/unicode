@@ -17,6 +17,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 import vadiole.unicode.ui.common.SpringAnimator
+import vadiole.unicode.ui.common.animatorDurationScale
 import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.dp
 
@@ -54,6 +55,9 @@ class TableZoom(
     private var pairLo = 0
     private var pairHi = 0
     private var third = -1
+    private var shownLo = -1
+    private var shownHi = -1
+    private var bandSpring = true
     private var announcePending = false
     private var pointer0 = -1
     private var pointer1 = -1
@@ -201,7 +205,7 @@ class TableZoom(
                 val focalDelta = hypot(focalX - focal0X, focalY - focal0Y)
                 if (focalDelta > touchSlop && focalDelta > 2f * spanDelta) {
                     rebaseArmed()
-                    overlay.pausePrepare()
+                    overlay.hideWarm()
                 } else if (spanDelta > touchSlop) {
                     return claim(ev)
                 }
@@ -264,6 +268,8 @@ class TableZoom(
         isDirectPair = false
         pairIndex = (if (grew) current - 1 else current).coerceIn(0, ladder.lastIndex - 1)
         third = -1
+        shownLo = -1
+        shownHi = -1
         announcePending = false
         clearSamples()
         pushHistory(ev, ev.findPointerIndex(pointer0), ev.findPointerIndex(pointer1))
@@ -294,12 +300,10 @@ class TableZoom(
         pushSample(ev.eventTime, qStartRaw)
         list.parent?.requestDisallowInterceptTouchEvent(true)
         state = PINCHING
+        overlay.settleIndex = -1
         if (isDirectPair) {
             isDirectPair = false
             pairIndex = floor(sigma).toInt().coerceIn(0, ladder.lastIndex - 1)
-            overlay.ensurePair(pairIndex, pairIndex + 1, sigma)
-            overlay.bindVisible(pairIndex, q, anchorY)
-            overlay.bindVisible(pairIndex + 1, q, anchorY)
             render()
         }
     }
@@ -353,6 +357,8 @@ class TableZoom(
             return
         }
         overlay.ensureSlot(next, sigma)
+        overlay.bindVisible(next, q, anchorY)
+        overlay.bindVisible(next, ladder.logSteps[next], anchorY)
         settleTo(next, qRaw, velocity)
     }
 
@@ -375,21 +381,38 @@ class TableZoom(
 
     private fun settleTo(index: Int, from: Float, velocity: Float) {
         state = SETTLING
-        val cap = maxOf(MAX_PROJECTION_VELOCITY, sqrt(settleStiffness(index, from)) * abs(ladder.logSteps[index] - from))
-        spring.value = from
-        spring.velocity = velocity.coerceIn(-cap, cap)
+        val shown = band(from)
+        bandSpring = shown == from
+        val slope = if (bandSpring) 1f else bandSlope(from)
+        val cap = maxOf(MAX_PROJECTION_VELOCITY, sqrt(settleStiffness(index, shown)) * abs(ladder.logSteps[index] - shown))
+        val wasRunning = spring.isRunning
+        q = shown
+        spring.value = shown
+        spring.velocity = (velocity * slope).coerceIn(-cap, cap)
         animateTo(index)
+        val durationScale = animatorDurationScale
+        if (!wasRunning && durationScale > 0f) {
+            val refreshRate = list.display?.refreshRate?.takeIf { it > 0f } ?: 60f
+            spring.advance(1.0 / refreshRate / durationScale)
+        }
     }
 
     private fun animateTo(index: Int) {
         target = index
-        spring.stiffness = settleStiffness(index, spring.value)
+        overlay.settleIndex = index
+        spring.stiffness = settleStiffness(index, q)
         spring.animateTo(ladder.logSteps[index])
         list.scheduleRefineEmoji(0L)
     }
 
+    private fun bandSlope(raw: Float): Float {
+        val overshoot = maxOf(ladder.logSteps[0] - raw, raw - ladder.logSteps[ladder.lastIndex])
+        val stretched = 1f + overshoot * BAND_SLOPE / BAND
+        return BAND_SLOPE / (stretched * stretched)
+    }
+
     private fun settleStiffness(index: Int, from: Float): Float {
-        val distance = abs(ladder.logSteps[index] - band(from))
+        val distance = abs(ladder.logSteps[index] - from)
         if (distance == 0f) return MAX_STIFFNESS
         return (SETTLE_STIFFNESS * STEP_REF / distance).coerceIn(MIN_STIFFNESS, MAX_STIFFNESS)
     }
@@ -553,6 +576,8 @@ class TableZoom(
         target = next
         q = ladder.logSteps[current]
         third = -1
+        shownLo = -1
+        shownHi = -1
         if (isDirectPair) {
             pairLo = minOf(current, next)
             pairHi = maxOf(current, next)
@@ -560,6 +585,7 @@ class TableZoom(
             pairIndex = (if (next > current) current else current - 1).coerceIn(0, ladder.lastIndex - 1)
         }
         overlay.bindVisible(current, q, anchorY)
+        overlay.bindVisible(current, ladder.logSteps[next], anchorY)
         overlay.bindVisible(next, q, anchorY)
         overlay.bindVisible(next, ladder.logSteps[next], anchorY)
         list.suppressLayout(true)
@@ -571,6 +597,7 @@ class TableZoom(
     }
 
     private fun retarget(next: Int) {
+        val previous = target
         target = next
         val sigma = sigma(q)
         if (isDirectPair && next != pairLo && next != pairHi) {
@@ -579,11 +606,28 @@ class TableZoom(
             pairLo = minOf(dominant, next)
             pairHi = maxOf(dominant, next)
         }
-        overlay.ensureSlot(next, sigma)
-        overlay.bindVisible(next, q, anchorY)
-        overlay.bindVisible(next, ladder.logSteps[next], anchorY)
+        val ahead = when {
+            isDirectPair -> next
+            next > pairIndex + 1 -> pairIndex + 2
+            next < pairIndex -> pairIndex - 1
+            else -> next
+        }
+        overlay.ensureSlot(ahead, sigma)
+        bindToward(ahead, next)
+        bindToward(previous, next)
         render()
         animateTo(next)
+    }
+
+    private fun bindToward(index: Int, toward: Int) {
+        val end = when {
+            isDirectPair -> toward
+            toward > index -> index + 1
+            toward < index -> index - 1
+            else -> index
+        }
+        overlay.bindVisible(index, q, anchorY)
+        overlay.bindVisible(index, ladder.logSteps[end], anchorY)
     }
 
     private fun render() {
@@ -605,33 +649,42 @@ class TableZoom(
         }
         third = when {
             isDirectPair -> -1
-            state == SETTLING && target != lo && target != hi -> target
+            state == SETTLING && target > hi -> hi + 1
+            state == SETTLING && target < lo -> lo - 1
             else -> speculativeThird(lo, hi, t)
         }
         val clamped = t.coerceIn(0f, 1f)
         lastT = clamped
+        val cover = if (isDirectPair) overlay.coverRange / (ladder.logSteps[hi] - ladder.logSteps[lo]) else 1f
+        val fade = if (cover > 0f && cover < 1f) (clamped / cover).coerceAtMost(1f) else clamped
         val alphaS: Float
         val alphaL: Float
         when (dissolveVariant) {
             1 -> {
-                alphaS = ((clamped - PAIR_HYSTERESIS) / (1f - 2f * PAIR_HYSTERESIS)).coerceIn(0f, 1f)
+                alphaS = ((fade - PAIR_HYSTERESIS) / (1f - 2f * PAIR_HYSTERESIS)).coerceIn(0f, 1f)
                 alphaL = 1f - alphaS
             }
             2 -> {
-                alphaS = smoothstep(0.3f, 0.7f, clamped)
+                alphaS = smoothstep(0.3f, 0.7f, fade)
                 alphaL = 1f - alphaS
             }
             3 -> {
-                val angle = smoothstep(0.2f, 0.8f, clamped) * HALF_PI
+                val angle = smoothstep(0.2f, 0.8f, fade) * HALF_PI
                 alphaS = sin(angle)
                 alphaL = cos(angle)
             }
             else -> {
-                alphaS = smoothstep(0.15f, 0.85f, clamped)
+                alphaS = smoothstep(0.15f, 0.85f, fade)
                 alphaL = 1f - alphaS
             }
         }
         overlay.render(q, lo, hi, third, sigma, alphaS, alphaL, anchorY)
+        if (lo != shownLo || hi != shownHi) {
+            shownLo = lo
+            shownHi = hi
+            overlay.bindVisible(lo, q, anchorY)
+            overlay.bindVisible(hi, q, anchorY)
+        }
     }
 
     private fun speculativeThird(lo: Int, hi: Int, t: Float) = when {
@@ -660,7 +713,7 @@ class TableZoom(
 
     private fun onSpringUpdate(value: Float) {
         if (state != SETTLING) return
-        q = band(value)
+        q = if (bandSpring) band(value) else value
         render()
     }
 

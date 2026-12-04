@@ -186,11 +186,6 @@ class CharRow(
         invalidate()
     }
 
-    fun loadDeferredSprites() {
-        spritesDeferred = false
-        restoreSprites()
-    }
-
     fun isBorrowStale(source: CharRow) = source.hasEmojiSprites && source.sprites !== sprites && hasSameChars(source)
 
     private fun hasSameChars(other: CharRow): Boolean {
@@ -240,21 +235,47 @@ class CharRow(
 
     fun sharpenEmoji(textSize: Float, sharpener: EmojiSharpener, onDone: Runnable) {
         val generation = spriteGeneration
+        val deferred = spritesDeferred
+        var hasChars = false
         sharpenChars.fill(null)
         for (index in 0 until size) {
-            if (isSprite[index]) sharpenChars[index] = labels[index]
+            val wanted = if (deferred) !isAbbreviation[index] && EmojiGlyphs.mayBeColored(chars[index]) else isSprite[index]
+            if (!wanted) continue
+            sharpenChars[index] = labels[index]
+            hasChars = true
         }
-        sharpener.render(sharpenChars, columns, textSize) { strip, ink ->
+        if (!hasChars) {
+            spritesDeferred = false
+            onDone.run()
+            return
+        }
+        sharpener.render(sharpenChars, columns, textSize) { strip, ink, colored ->
             if (generation == spriteGeneration) {
-                dropSprites()
-                sprites = strip
-                ink.copyInto(spriteInk)
-                spriteTextSize = textSize
-                isSpritePreview = false
-                invalidate()
+                if (!deferred || resolveSprites(ink, colored)) {
+                    dropSprites()
+                    sprites = strip
+                    ink.copyInto(spriteInk)
+                    spriteTextSize = textSize
+                    isSpritePreview = false
+                    invalidate()
+                }
+                spritesDeferred = false
             }
             onDone.run()
         }
+    }
+
+    private fun resolveSprites(ink: IntArray, colored: BooleanArray): Boolean {
+        var any = false
+        for (index in 0 until size) {
+            val offset = index * 4
+            val drawn = ink[offset + 2] > ink[offset] && ink[offset + 3] > ink[offset + 1]
+            isSprite[index] = drawn && EmojiGlyphs.resolveColored(chars[index], colored[index])
+            if (!isSprite[index]) continue
+            GlyphInk.load(CodePoint(chars[index]), inkBoxes, offset)
+            any = true
+        }
+        return any
     }
 
     override fun onAttachedToWindow() {

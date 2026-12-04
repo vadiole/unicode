@@ -123,13 +123,20 @@ object EmojiGlyphs {
         val known = colored.indexOfKey(codePoint)
         if (known >= 0) return true
         val cell = strip.height
-        val isColored = hasColor(strip, cell * index, cell)
+        if (pixels.size < cell * cell) pixels = IntArray(cell * cell)
+        val isColored = hasColor(strip, cell * index, cell, pixels)
         colored.put(codePoint, isColored)
         return isColored
     }
 
-    private fun hasColor(strip: Bitmap, left: Int, cell: Int): Boolean {
-        if (pixels.size < cell * cell) pixels = IntArray(cell * cell)
+    fun resolveColored(codePoint: Int, measured: Boolean): Boolean {
+        val known = colored.indexOfKey(codePoint)
+        if (known >= 0) return colored.valueAt(known)
+        colored.put(codePoint, measured)
+        return measured
+    }
+
+    fun hasColor(strip: Bitmap, left: Int, cell: Int, pixels: IntArray): Boolean {
         strip.getPixels(pixels, 0, cell, left, 0, cell, cell)
         for (index in 0 until cell * cell) {
             val pixel = pixels[index]
@@ -145,20 +152,23 @@ class EmojiSharpener {
     private val handler = Handler(thread.looper)
     private val mainHandler = Handler(Looper.getMainLooper())
     private val painter = EmojiPainter()
+    private var pixels = IntArray(0)
     private var released = false
 
-    fun render(chars: Array<String?>, count: Int, textSize: Float, onReady: (Bitmap, IntArray) -> Unit) {
+    fun render(chars: Array<String?>, count: Int, textSize: Float, onReady: (Bitmap, IntArray, BooleanArray) -> Unit) {
         handler.post {
             val cell = EmojiGlyphs.cellSize(textSize)
             val strip = Bitmap.createBitmap(cell * count, cell, Bitmap.Config.ARGB_8888)
             val ink = IntArray(count * 4)
+            val colored = BooleanArray(count)
+            if (pixels.size < cell * cell) pixels = IntArray(cell * cell)
             painter.begin(strip, textSize)
             for (index in 0 until count) {
-                val char = chars[index]
-                if (char != null) painter.draw(strip, char, index, ink)
+                val char = chars[index] ?: continue
+                if (painter.draw(strip, char, index, ink)) colored[index] = EmojiGlyphs.hasColor(strip, cell * index, cell, pixels)
             }
             painter.end()
-            mainHandler.post { if (!released) onReady(strip, ink) }
+            mainHandler.post { if (!released) onReady(strip, ink, colored) }
         }
     }
 

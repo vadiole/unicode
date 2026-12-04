@@ -88,7 +88,7 @@ class TableView(
         isSharpening = false
         sharpeningRow = null
         if (showsLayoutBounds) invalidate()
-        scheduleRefineEmoji(0L)
+        if (zoom.isSettling) refineEmoji.run() else scheduleRefineEmoji(0L)
     }
     private var sharpener: EmojiSharpener? = null
     private var isWindowShown = true

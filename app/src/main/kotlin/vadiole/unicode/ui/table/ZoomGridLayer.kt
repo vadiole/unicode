@@ -76,15 +76,6 @@ class ZoomGridLayer(context: Context) : ViewGroup(context) {
         view.layout(rowLeft, view.top, rowLeft + rowWidth, view.top + rowHeight)
     }
 
-    fun nextDeferredRow(): CharRow? {
-        for (child in 0 until childCount) {
-            if (boundRow[child] < 0) continue
-            val view = getChildAt(child) as CharRow
-            if (view.spritesDeferred) return view
-        }
-        return null
-    }
-
     private fun unbind(child: Int, view: CharRow) {
         boundRow[child] = -1
         view.recycle()
