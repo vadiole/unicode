@@ -96,9 +96,9 @@
     <string name="keyboard_suggested">Suggesties</string>
     <string name="favorites_title">Favorieten</string>
     <string name="favorite">Favoriet</string>
-    <string name="favorites_first_added">Favorieten staan bovenaan in zoeken en op het Unicode-toetsenbord.</string>
+    <string name="favorites_first_added">Favorieten staan bovenaan in zoeken en toetsenbord.</string>
     <string name="favorites_first_added_search">Favorieten staan bovenaan in zoeken.</string>
-    <string name="favorites_full_hint">Favorieten zijn vol. Verwijder er een om een nieuwe toe te voegen.</string>
+    <string name="favorites_full_hint">Favorieten zijn vol. Verwijder er eerst een.</string>
     <string name="favorites_full">Favorieten zijn vol</string>
     <string name="favorite_state">Favoriet</string>
     <string name="favorite_cell_description">%1$s, favoriet</string>

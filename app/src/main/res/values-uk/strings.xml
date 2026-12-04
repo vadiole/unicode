@@ -96,9 +96,9 @@
     <string name="keyboard_suggested">Рекомендовані</string>
     <string name="favorites_title">Вибране</string>
     <string name="favorite">Вибране</string>
-    <string name="favorites_first_added">Вибране показується першим у пошуку та на клавіатурі Unicode.</string>
-    <string name="favorites_first_added_search">Вибране показується першим у пошуку.</string>
-    <string name="favorites_full_hint">У вибраному немає місця. Видаліть один символ, щоб додати інший.</string>
+    <string name="favorites_first_added">Вибране йде першим у пошуку та на клавіатурі.</string>
+    <string name="favorites_first_added_search">Вибране йде першим у пошуку.</string>
+    <string name="favorites_full_hint">У вибраному немає місця. Видаліть один.</string>
     <string name="favorites_full">У вибраному немає місця</string>
     <string name="favorite_state">У вибраному</string>
     <string name="favorite_cell_description">%1$s, у вибраному</string>

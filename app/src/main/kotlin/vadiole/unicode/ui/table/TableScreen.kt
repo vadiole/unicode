@@ -309,11 +309,6 @@ class TableScreen(
         }
     }
 
-    private fun restoreFavoritesSprites() {
-        for (index in 0 until searchResultView.childCount) (searchResultView.getChildAt(index) as? CharRow)?.restoreSprites()
-        scheduleSharpenFavorites()
-    }
-
     private fun releaseFavoritesSprites() {
         searchResultView.removeCallbacks(sharpenFavorites)
         for (index in 0 until searchResultView.childCount) {
@@ -862,7 +857,7 @@ class TableScreen(
         val resultsVisibility = if (p <= 0f) INVISIBLE else VISIBLE
         if (resultsLayer.visibility != resultsVisibility) {
             resultsLayer.visibility = resultsVisibility
-            if (resultsVisibility == VISIBLE) restoreFavoritesSprites() else releaseFavoritesSprites()
+            if (resultsVisibility == INVISIBLE) releaseFavoritesSprites()
         }
     }
 

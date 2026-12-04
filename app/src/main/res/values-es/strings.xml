@@ -96,7 +96,7 @@
     <string name="keyboard_suggested">Sugeridos</string>
     <string name="favorites_title">Favoritos</string>
     <string name="favorite">Favorito</string>
-    <string name="favorites_first_added">Los favoritos aparecen primero en la búsqueda y en el teclado Unicode.</string>
+    <string name="favorites_first_added">Los favoritos van primero en búsqueda y teclado.</string>
     <string name="favorites_first_added_search">Los favoritos aparecen primero en la búsqueda.</string>
     <string name="favorites_full_hint">No caben más favoritos. Quita uno para añadir otro.</string>
     <string name="favorites_full">No caben más favoritos</string>

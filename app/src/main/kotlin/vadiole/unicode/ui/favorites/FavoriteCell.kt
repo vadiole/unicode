@@ -37,6 +37,7 @@ import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.TouchEffect
 import vadiole.unicode.ui.common.addSquircle
+import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.linearParams
@@ -50,7 +51,7 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
     interface Delegate {
         fun onCopy(cell: FavoriteCell)
         fun onToggle(cell: FavoriteCell, fromAccessibility: Boolean)
-        fun onHandleDown(cell: FavoriteCell)
+        fun onHandleDown(cell: FavoriteCell): Boolean
         fun canMove(cell: FavoriteCell, up: Boolean): Boolean
         fun onMove(cell: FavoriteCell, up: Boolean)
     }
@@ -70,8 +71,6 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
     private var lift = 0f
     private var follow = 0f
     private var codePoint = -1
-    private val handleExclusion = Rect()
-    private val handleExclusionRects = listOf(handleExclusion)
     private val dimSpring = SpringAnimator(DIM_STIFFNESS, minVisibleChange = 0.002f, onUpdate = { applyDim(it) })
     private val liftSpring = SpringAnimator(LIFT_STIFFNESS, minVisibleChange = 0.002f, onUpdate = { applyLift(it) })
     private val settleSpring = SpringAnimator(SETTLE_STIFFNESS, onUpdate = { translationY = it })
@@ -121,6 +120,7 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         setOnClickListener { delegate.onToggle(this@FavoriteCell, fromAccessibility = false) }
     }
+    private val handleTouch = HandleTouch(TouchEffect(maxDragPx = 8f.dp(context)))
     private val handle = IconButton(
         context,
         icon = context.getDrawable(R.drawable.ic_drag_handle)!!,
@@ -129,10 +129,7 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
         floating = false,
     ).apply {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        setOnTouchListener(HandleTouch(TouchEffect(maxDragPx = 8f.dp(context))))
-        addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
-            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) updateHandleExclusion()
-        }
+        setOnTouchListener(handleTouch)
     }
 
     init {
@@ -269,7 +266,18 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
         settleSpring.cancel()
     }
 
+    fun getHandleBounds(out: Rect) {
+        out.set(handle.left, handle.top, handle.right, handle.bottom)
+    }
+
+    fun releaseHandle() {
+        if (!handleTouch.held) return
+        handleTouch.held = false
+        handle.cancelTouches()
+    }
+
     fun reset() {
+        releaseHandle()
         dimSpring.cancel()
         liftSpring.cancel()
         settleSpring.cancel()
@@ -293,17 +301,6 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
     private fun updateInteraction() {
         isClickable = !isDimmed
         handle.isEnabled = !isDimmed
-        updateHandleExclusion()
-    }
-
-    private fun updateHandleExclusion() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
-        if (isDimmed || handle.width == 0) {
-            handle.systemGestureExclusionRects = emptyList()
-        } else {
-            handleExclusion.set(0, 0, handle.width, handle.height)
-            handle.systemGestureExclusionRects = handleExclusionRects
-        }
     }
 
     private fun applyDim(value: Float) {
@@ -339,9 +336,12 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
     }
 
     private inner class HandleTouch(private val effect: TouchEffect) : OnTouchListener {
+        var held = false
+
         override fun onTouch(view: View, event: MotionEvent): Boolean {
+            if (held && event.actionMasked == MotionEvent.ACTION_CANCEL) return true
             effect.onTouch(view, event)
-            if (event.actionMasked == MotionEvent.ACTION_DOWN) delegate.onHandleDown(this@FavoriteCell)
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) held = delegate.onHandleDown(this@FavoriteCell)
             return false
         }
     }

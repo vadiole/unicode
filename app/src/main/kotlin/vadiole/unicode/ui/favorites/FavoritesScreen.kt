@@ -2,6 +2,7 @@ package vadiole.unicode.ui.favorites
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
 import android.view.Gravity
@@ -18,6 +19,7 @@ import android.widget.Toast
 import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -67,6 +69,7 @@ class FavoritesScreen(
 
     private class Drag(val holder: RecyclerView.ViewHolder, val fromStore: Int, val isHandle: Boolean) {
         var lifted = false
+        var catchUp = false
         var settleStarted = false
     }
 
@@ -78,6 +81,14 @@ class FavoritesScreen(
     private val settleOmega = sqrt(FavoriteCell.SETTLE_STIFFNESS)
     private val tickInterval = if (Build.VERSION.SDK_INT >= 34) 17L else 30L
     private val bottomPadding = 24.dp(context)
+    private val exclusionLimit = MAX_GESTURE_EXCLUSION.dp(context).toInt()
+    private val exclusionRects = ArrayList<Rect>()
+    private val exclusionPool = ArrayList<Rect>()
+    private val handleHold = Runnable {
+        val current = drag
+        if (current != null && current.isHandle && !current.lifted) lift(current)
+    }
+    private var gestureInsetRight = 0
     private var sideInset = 0
     private var navigationInset = 0
     private var isOwnWrite = false
@@ -101,11 +112,14 @@ class FavoritesScreen(
 
         override fun onToggle(cell: FavoriteCell, fromAccessibility: Boolean) = toggle(cell, fromAccessibility)
 
-        override fun onHandleDown(cell: FavoriteCell) {
-            if (cell.isDimmed || drag != null) return
+        override fun onHandleDown(cell: FavoriteCell): Boolean {
+            if (cell.isDimmed || drag != null) return false
             startingHandleDrag = true
             touchHelper.startDrag(list.getChildViewHolder(cell))
             startingHandleDrag = false
+            if (drag?.holder?.itemView !== cell) return false
+            list.postDelayed(handleHold, ViewConfiguration.getLongPressTimeout().toLong())
+            return true
         }
 
         override fun canMove(cell: FavoriteCell, up: Boolean): Boolean {
@@ -165,10 +179,18 @@ class FavoritesScreen(
             if (paddingLeft != side || paddingRight != side || paddingBottom != bottom) setPadding(side, 0, side, bottom)
             super.onMeasure(widthSpec, heightSpec)
         }
+
+        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+            super.onLayout(changed, l, t, r, b)
+            updateHandleExclusion()
+        }
     }.apply {
         layoutManager = LinearLayoutManager(context)
         itemAnimator = moveAnimator
         adapter = this@FavoritesScreen.adapter
+        addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = updateHandleExclusion()
+        })
     }
 
     private val tick = TickHaptic(list, 0.8f)
@@ -246,14 +268,24 @@ class FavoritesScreen(
                 startSettle(current)
                 return
             }
-            val cell = viewHolder.itemView as FavoriteCell
             if (current.isHandle && !current.lifted) {
                 if (abs(dY) < touchSlop) return
                 lift(current)
-                cell.follow(dY, keepOffset = true)
-                return
             }
-            cell.follow(dY, keepOffset = false)
+            (viewHolder.itemView as FavoriteCell).follow(dY, keepOffset = current.catchUp)
+            current.catchUp = false
+        }
+
+        override fun interpolateOutOfBoundsScroll(
+            recyclerView: RecyclerView,
+            viewSize: Int,
+            viewSizeOutOfBounds: Int,
+            totalSize: Int,
+            msSinceStartScroll: Long,
+        ): Int {
+            val current = drag
+            if (current != null && current.isHandle && !current.lifted) return 0
+            return super.interpolateOutOfBoundsScroll(recyclerView, viewSize, viewSizeOutOfBounds, totalSize, msSinceStartScroll)
         }
 
         override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
@@ -308,6 +340,7 @@ class FavoritesScreen(
         setOnApplyWindowInsetsListener(this) { _, insets ->
             val bars = insets.systemBarsAndCutout
             sideInset = maxOf(bars.left, bars.right)
+            gestureInsetRight = insets.getInsets(WindowInsetsCompat.Type.systemGestures()).right
             navigationInset = bars.bottom
             emptyView.setPadding(32.dp(context) + bars.left, 0, 32.dp(context) + bars.right, bars.bottom)
             list.requestLayout()
@@ -354,6 +387,7 @@ class FavoritesScreen(
 
     override fun onDetachedFromWindow() {
         repository.removeListener(favoritesListener)
+        list.removeCallbacks(handleHold)
         velocityTracker?.recycle()
         velocityTracker = null
         super.onDetachedFromWindow()
@@ -361,6 +395,7 @@ class FavoritesScreen(
 
     private fun rebuild() {
         drag = null
+        list.removeCallbacks(handleHold)
         list.cancelTouches()
         moveAnimator.dragged = null
         moveAnimator.endAnimations()
@@ -413,6 +448,7 @@ class FavoritesScreen(
             if (fromAccessibility) announce(cell, context.getString(R.string.favorites_added))
         }
         cell.notifyAccessibilityChanged()
+        updateHandleExclusion()
     }
 
     private fun moveByAccessibility(cell: FavoriteCell, up: Boolean) {
@@ -431,7 +467,10 @@ class FavoritesScreen(
 
     private fun lift(current: Drag) {
         current.lifted = true
+        current.catchUp = current.isHandle
+        list.removeCallbacks(handleHold)
         val cell = current.holder.itemView as FavoriteCell
+        cell.releaseHandle()
         cell.cancelTouches()
         cell.liftTo(1f)
         ViewCompat.performHapticFeedback(list, HapticFeedbackConstantsCompat.DRAG_START)
@@ -449,8 +488,11 @@ class FavoritesScreen(
 
     private fun finishDrag(current: Drag) {
         drag = null
+        list.removeCallbacks(handleHold)
         if (!current.settleStarted) startSettle(current)
-        (current.holder.itemView as FavoriteCell).liftTo(0f)
+        val cell = current.holder.itemView as FavoriteCell
+        cell.releaseHandle()
+        cell.liftTo(0f)
         if (moveAnimator.dragged === current.holder) moveAnimator.dragged = null
         val position = current.holder.bindingAdapterPosition
         if (position < 1 || current.fromStore < 0) return
@@ -458,6 +500,25 @@ class FavoritesScreen(
         if (to != current.fromStore && to < repository.size && current.fromStore < repository.size) {
             write { repository.move(current.fromStore, to) }
         }
+    }
+
+    private fun updateHandleExclusion() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        exclusionRects.clear()
+        if (gestureInsetRight > 0) {
+            val edgeZone = list.width - gestureInsetRight
+            val bottom = list.height - list.paddingBottom
+            val top = maxOf(list.paddingTop, bottom - exclusionLimit)
+            for (index in 0 until list.childCount) {
+                val cell = list.getChildAt(index) as? FavoriteCell ?: continue
+                if (cell.isDimmed) continue
+                val rect = exclusionPool.getOrNull(exclusionRects.size) ?: Rect().also { exclusionPool.add(it) }
+                cell.getHandleBounds(rect)
+                rect.offset(cell.left, cell.top)
+                if (rect.right > edgeZone && rect.intersect(rect.left, top, rect.right, bottom)) exclusionRects.add(rect)
+            }
+        }
+        list.systemGestureExclusionRects = exclusionRects
     }
 
     private inline fun <T> write(block: () -> T): T {
@@ -509,6 +570,7 @@ class FavoritesScreen(
         const val TYPE_CAPTION = 0
         const val TYPE_ROW = 1
         const val MAX_SETTLE_EXTRA = 8f
+        const val MAX_GESTURE_EXCLUSION = 200f
         val NAME_LOADED = Any()
 
         fun singleCodePoint(text: String): Int {

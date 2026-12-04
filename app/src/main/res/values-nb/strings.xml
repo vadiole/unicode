@@ -96,7 +96,7 @@
     <string name="keyboard_suggested">Forslag</string>
     <string name="favorites_title">Favoritter</string>
     <string name="favorite">Favoritt</string>
-    <string name="favorites_first_added">Favoritter vises først i søk og på Unicode-tastaturet.</string>
+    <string name="favorites_first_added">Favoritter vises først i søk og på tastaturet.</string>
     <string name="favorites_first_added_search">Favoritter vises først i søk.</string>
     <string name="favorites_full_hint">Favorittene er fulle. Fjern én for å legge til en ny.</string>
     <string name="favorites_full">Favorittene er fulle</string>

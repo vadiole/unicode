@@ -108,11 +108,11 @@
     <string name="favorites_title">Favorites</string>
     <!-- Label and tooltip of the star toggle next to a character's name. TalkBack reads it with the state, for example "Favorite, on". Use the word that reads naturally before on/off. It may be the same word as favorites_title. -->
     <string name="favorite">Favorite</string>
-    <!-- Toast shown once, after the first favorite is added in the app, when the Unicode keyboard is turned on. Android cuts toasts after 2 lines, so keep it as short as the language allows. "Unicode keyboard" must match settings_keyboard. "Search" is the app's search before anything is typed. -->
-    <string name="favorites_first_added">Favorites show first in search and in the Unicode keyboard.</string>
+    <!-- Toast shown once, after the first favorite is added in the app, when the Unicode keyboard is turned on. "The keyboard" is this app's Unicode keyboard. Android cuts toasts after 2 lines, and at large text only about 45 characters fit, so keep it as short as the language allows. "Search" is the app's search before anything is typed. -->
+    <string name="favorites_first_added">Favorites show first in search and the keyboard.</string>
     <!-- The same toast, when the Unicode keyboard is not turned on. Android cuts toasts after 2 lines. "Search" is the app's search before anything is typed. -->
     <string name="favorites_first_added_search">Favorites show first in search.</string>
-    <!-- Toast in the app, and TalkBack announcement anywhere, when the limit of 200 favorites is reached. -->
+    <!-- Toast in the app, and TalkBack announcement anywhere, when the limit of 200 favorites is reached. Android cuts toasts after 2 lines, and at large text only about 45 characters fit, so keep the second sentence, which tells how to get unstuck, short. -->
     <string name="favorites_full_hint">Favorites are full. Remove one to add another.</string>
     <!-- Replaces the character name in the keyboard title, next to its code, when no more favorites can be added. Keep it as short as possible. Match the grammatical number of favorites_title. -->
     <string name="favorites_full">Favorites are full</string>

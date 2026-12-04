@@ -96,9 +96,9 @@
     <string name="keyboard_suggested">Predlagano</string>
     <string name="favorites_title">Priljubljene</string>
     <string name="favorite">Priljubljeno</string>
-    <string name="favorites_first_added">Priljubljeni znaki so prikazani prvi pri iskanju in na tipkovnici Unicode.</string>
+    <string name="favorites_first_added">Priljubljeni znaki so prvi pri iskanju in na tipkovnici.</string>
     <string name="favorites_first_added_search">Priljubljeni znaki so prikazani prvi pri iskanju.</string>
-    <string name="favorites_full_hint">Priljubljene so polne. Odstranite enega, da dodate drugega.</string>
+    <string name="favorites_full_hint">Priljubljene so polne. Najprej odstranite enega.</string>
     <string name="favorites_full">Priljubljene so polne</string>
     <string name="favorite_state">Med priljubljenimi</string>
     <string name="favorite_cell_description">%1$s, med priljubljenimi</string>

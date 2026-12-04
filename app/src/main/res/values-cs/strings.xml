@@ -96,7 +96,7 @@
     <string name="keyboard_suggested">Navrhované</string>
     <string name="favorites_title">Oblíbené</string>
     <string name="favorite">Oblíbené</string>
-    <string name="favorites_first_added">Oblíbené se zobrazují jako první ve vyhledávání a na klávesnici Unicode.</string>
+    <string name="favorites_first_added">Oblíbené jsou první ve vyhledávání i na klávesnici.</string>
     <string name="favorites_first_added_search">Oblíbené se zobrazují jako první ve vyhledávání.</string>
     <string name="favorites_full_hint">Oblíbené jsou plné. Než přidáš další, jeden odeber.</string>
     <string name="favorites_full">Oblíbené jsou plné</string>

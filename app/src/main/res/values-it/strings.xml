@@ -96,9 +96,9 @@
     <string name="keyboard_suggested">Suggeriti</string>
     <string name="favorites_title">Preferiti</string>
     <string name="favorite">Preferito</string>
-    <string name="favorites_first_added">I preferiti compaiono per primi nella ricerca e nella tastiera Unicode.</string>
+    <string name="favorites_first_added">I preferiti compaiono per primi in ricerca e tastiera.</string>
     <string name="favorites_first_added_search">I preferiti compaiono per primi nella ricerca.</string>
-    <string name="favorites_full_hint">I preferiti sono al completo. Rimuovine uno per aggiungerne un altro.</string>
+    <string name="favorites_full_hint">Preferiti al completo. Prima rimuovine uno.</string>
     <string name="favorites_full">Preferiti al completo</string>
     <string name="favorite_state">Preferito</string>
     <string name="favorite_cell_description">%1$s, preferito</string>

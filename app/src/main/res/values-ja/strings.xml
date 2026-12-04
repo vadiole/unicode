@@ -96,9 +96,9 @@
     <string name="keyboard_suggested">おすすめ</string>
     <string name="favorites_title">お気に入り</string>
     <string name="favorite">お気に入り</string>
-    <string name="favorites_first_added">お気に入りは検索と Unicode キーボードの先頭に表示されます。</string>
-    <string name="favorites_first_added_search">お気に入りは検索の先頭に表示されます。</string>
-    <string name="favorites_full_hint">お気に入りがいっぱいです。追加するには、いずれかを削除してください。</string>
+    <string name="favorites_first_added">お気に入りが検索とキーボードの先頭に並びます。</string>
+    <string name="favorites_first_added_search">お気に入りが検索の先頭に並びます。</string>
+    <string name="favorites_full_hint">お気に入りがいっぱいです。1つ削除してください。</string>
     <string name="favorites_full">お気に入りがいっぱい</string>
     <string name="favorite_state">お気に入り</string>
     <string name="favorite_cell_description">%1$s、お気に入り</string>

@@ -96,9 +96,9 @@
     <string name="keyboard_suggested">Suggestions</string>
     <string name="favorites_title">Favoris</string>
     <string name="favorite">Favori</string>
-    <string name="favorites_first_added">Les favoris apparaissent en premier dans la recherche et sur le clavier Unicode.</string>
-    <string name="favorites_first_added_search">Les favoris apparaissent en premier dans la recherche.</string>
-    <string name="favorites_full_hint">La liste des favoris est pleine. Retirez-en un pour en ajouter un autre.</string>
+    <string name="favorites_first_added">Les favoris sont en tête de la recherche et du clavier.</string>
+    <string name="favorites_first_added_search">Les favoris sont en tête de la recherche.</string>
+    <string name="favorites_full_hint">Liste des favoris pleine. Retirez-en d\'abord un.</string>
     <string name="favorites_full">Liste des favoris pleine</string>
     <string name="favorite_state">Favori</string>
     <string name="favorite_cell_description">%1$s, favori</string>

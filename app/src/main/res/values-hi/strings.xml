@@ -96,7 +96,7 @@
     <string name="keyboard_suggested">सुझाए गए</string>
     <string name="favorites_title">पसंदीदा</string>
     <string name="favorite">पसंदीदा</string>
-    <string name="favorites_first_added">पसंदीदा वर्ण खोज और Unicode कीबोर्ड में सबसे पहले दिखते हैं।</string>
+    <string name="favorites_first_added">पसंदीदा वर्ण खोज और कीबोर्ड में सबसे पहले दिखते हैं।</string>
     <string name="favorites_first_added_search">पसंदीदा वर्ण खोज में सबसे पहले दिखते हैं।</string>
     <string name="favorites_full_hint">पसंदीदा भर गए हैं। नया जोड़ने के लिए कोई एक हटाएँ।</string>
     <string name="favorites_full">पसंदीदा भर गए हैं</string>

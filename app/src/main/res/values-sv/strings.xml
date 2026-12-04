@@ -96,9 +96,9 @@
     <string name="keyboard_suggested">Förslag</string>
     <string name="favorites_title">Favoriter</string>
     <string name="favorite">Favorit</string>
-    <string name="favorites_first_added">Favoriter visas först i sökningen och på Unicode-tangentbordet.</string>
+    <string name="favorites_first_added">Favoriter visas först i sökning och tangentbord.</string>
     <string name="favorites_first_added_search">Favoriter visas först i sökningen.</string>
-    <string name="favorites_full_hint">Favoriterna är fulla. Ta bort en för att lägga till en ny.</string>
+    <string name="favorites_full_hint">Favoriterna är fulla. Ta bort en först.</string>
     <string name="favorites_full">Favoriterna är fulla</string>
     <string name="favorite_state">Favorit</string>
     <string name="favorite_cell_description">%1$s, favorit</string>

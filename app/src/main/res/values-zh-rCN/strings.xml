@@ -96,7 +96,7 @@
     <string name="keyboard_suggested">推荐</string>
     <string name="favorites_title">收藏</string>
     <string name="favorite">收藏</string>
-    <string name="favorites_first_added">收藏会显示在搜索和 Unicode 键盘的最前面。</string>
+    <string name="favorites_first_added">收藏会显示在搜索和键盘的最前面。</string>
     <string name="favorites_first_added_search">收藏会显示在搜索的最前面。</string>
     <string name="favorites_full_hint">收藏已满。请先移除一个，再添加新的。</string>
     <string name="favorites_full">收藏已满</string>

@@ -96,7 +96,7 @@
     <string name="keyboard_suggested">Önerilenler</string>
     <string name="favorites_title">Favoriler</string>
     <string name="favorite">Favori</string>
-    <string name="favorites_first_added">Favoriler aramada ve Unicode klavyesinde en başta görünür.</string>
+    <string name="favorites_first_added">Favoriler aramada ve klavyede en başta görünür.</string>
     <string name="favorites_first_added_search">Favoriler aramada en başta görünür.</string>
     <string name="favorites_full_hint">Favoriler dolu. Yenisini eklemek için birini kaldırın.</string>
     <string name="favorites_full">Favoriler dolu</string>
