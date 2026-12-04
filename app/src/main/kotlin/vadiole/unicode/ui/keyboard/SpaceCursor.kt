@@ -134,14 +134,14 @@ internal object CursorMath {
         return strongRtl(codePoint) ?: current
     }
 
-    fun endsRtl(text: CharSequence, current: Boolean): Boolean {
+    fun endsRtl(text: CharSequence): Boolean? {
         var index = text.length
         while (index > 0) {
             val codePoint = Character.codePointBefore(text, index)
             index -= Character.charCount(codePoint)
             strongRtl(codePoint)?.let { return it }
         }
-        return current
+        return null
     }
 
     private fun strongRtl(codePoint: Int): Boolean? = when (Character.getDirectionality(codePoint)) {
@@ -160,11 +160,17 @@ internal class CursorGate(private val settle: Long) {
     private var sentFromEnd = false
     private var arrival = 0
     private var endForward = 0
+    private var typedForward = 0
 
     fun reset() {
         isAwaiting = false
         arrival = 0
         endForward = 0
+        typedForward = 0
+    }
+
+    fun onTyped(rtl: Boolean) {
+        typedForward = if (rtl) -1 else 1
     }
 
     fun onSelection(start: Int, end: Int) {
@@ -195,7 +201,8 @@ internal class CursorGate(private val settle: Long) {
         if (!CursorMath.isAtEnd(after, start, end)) return CursorMath.allows(right != isRtl, after, start, end)
         if (start == 0) return false
         if (endForward == 0) endForward = arrival
-        return endForward == 0 || right != (endForward > 0)
+        val forward = if (endForward != 0) endForward else typedForward
+        return forward == 0 || right != (forward > 0)
     }
 
     fun onSent(right: Boolean, after: CharSequence?, start: Int, end: Int, now: Long) {

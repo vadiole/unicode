@@ -119,10 +119,11 @@ class CursorMathTest {
 
     @Test
     fun typedTextSetsTheDirectionFromItsLastStrongCharacter() {
-        assertFalse(CursorMath.endsRtl("שלום abc 😀", current = true))
-        assertTrue(CursorMath.endsRtl("abc שלום!", current = false))
-        assertFalse(CursorMath.endsRtl("\uD835\uDC00", current = true))
-        assertTrue(CursorMath.endsRtl("😀 ", current = true))
+        assertEquals(false, CursorMath.endsRtl("שלום abc 😀"))
+        assertEquals(true, CursorMath.endsRtl("abc שלום!"))
+        assertEquals(false, CursorMath.endsRtl("\uD835\uDC00"))
+        assertEquals(null, CursorMath.endsRtl("😀 "))
+        assertEquals(null, CursorMath.endsRtl(""))
     }
 
     @Test
@@ -135,11 +136,58 @@ class CursorMathTest {
     }
 
     @Test
-    fun theEndOfTheTextLetsBothArrowsTryUntilTheFieldAnswers() {
+    fun withNothingTypedTheEndLetsBothArrowsTryUntilTheFieldAnswers() {
         val gate = CursorGate(settle = 150L)
         assertTrue(gate.allows(right = true, after = "", start = 5, end = 5, isRtl = false))
         assertTrue(gate.allows(right = false, after = "", start = 5, end = 5, isRtl = false))
         assertTrue(gate.allows(right = true, after = "", start = 5, end = 5, isRtl = true))
+    }
+
+    @Test
+    fun afterTypingLtrTheEndBlocksTheRightArrow() {
+        val gate = CursorGate(settle = 150L)
+        gate.onTyped(rtl = false)
+        gate.onSelection(5, 5)
+        assertFalse(gate.allows(right = true, after = "", start = 5, end = 5, isRtl = false))
+        assertTrue(gate.allows(right = false, after = "", start = 5, end = 5, isRtl = false))
+    }
+
+    @Test
+    fun afterTypingRtlTheEndBlocksTheLeftArrow() {
+        val gate = CursorGate(settle = 150L)
+        gate.onTyped(rtl = true)
+        gate.onSelection(5, 5)
+        assertFalse(gate.allows(right = false, after = "", start = 5, end = 5, isRtl = true))
+        assertTrue(gate.allows(right = true, after = "", start = 5, end = 5, isRtl = true))
+    }
+
+    @Test
+    fun aWrongTypedGuessRecoversAfterOneStall() {
+        val gate = CursorGate(settle = 150L)
+        gate.onTyped(rtl = true)
+        assertTrue(gate.allows(right = true, after = "", start = 5, end = 5, isRtl = true))
+        gate.onSent(right = true, after = "", start = 5, end = 5, now = 0L)
+        assertTrue(gate.stalled(151L))
+        assertFalse(gate.allows(right = true, after = "", start = 5, end = 5, isRtl = true))
+        assertTrue(gate.allows(right = false, after = "", start = 5, end = 5, isRtl = true))
+    }
+
+    @Test
+    fun whatTheFieldTaughtOutranksTheTypedGuess() {
+        val gate = CursorGate(settle = 150L)
+        gate.onSent(right = true, after = "a", start = 4, end = 4, now = 0L)
+        gate.onSelection(5, 5)
+        gate.onTyped(rtl = true)
+        assertFalse(gate.allows(right = true, after = "", start = 5, end = 5, isRtl = true))
+        assertTrue(gate.allows(right = false, after = "", start = 5, end = 5, isRtl = true))
+    }
+
+    @Test
+    fun aNewFieldForgetsWhatWasTyped() {
+        val gate = CursorGate(settle = 150L)
+        gate.onTyped(rtl = false)
+        gate.reset()
+        assertTrue(gate.allows(right = true, after = "", start = 5, end = 5, isRtl = false))
     }
 
     @Test

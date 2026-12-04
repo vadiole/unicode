@@ -293,8 +293,11 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     override fun onDelete() = stylesController.deleteBefore()
 
     private fun wrote(text: String, isWritten: Boolean): Boolean {
-        if (isWritten) isCursorRtl = CursorMath.endsRtl(text, isCursorRtl)
-        return isWritten
+        if (!isWritten) return false
+        val rtl = CursorMath.endsRtl(text) ?: return true
+        isCursorRtl = rtl
+        cursorGate.onTyped(rtl)
+        return true
     }
 
     // An arrow key moves a whole grapheme, and the app applies it in a message posted after our next read, so each step waits for the selection the last one caused
