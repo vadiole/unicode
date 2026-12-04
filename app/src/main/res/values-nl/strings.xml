@@ -82,7 +82,7 @@
     <string name="keyboard_setup_selected">Geselecteerd</string>
     <string name="keyboard_setup_try">Typ hier om het te proberen</string>
     <string name="keyboard_setup_on">Aan</string>
-    <string name="keyboard_setup_note">Android toont deze waarschuwing bij elk toetsenbord. Unicode leest de tekst in het veld waarin je typt niet en heeft geen internettoegang.</string>
+    <string name="keyboard_setup_note">Android toont deze waarschuwing bij elk toetsenbord. Unicode leest alleen het teken na de cursor, en alleen terwijl je de cursor met de spatiebalk verplaatst. Het heeft geen internettoegang.</string>
     <string name="keyboard_setup_tips">Houd een teken ingedrukt om de naam en code te zien. Tik op de ster die verschijnt om het aan je favorieten toe te voegen. Tik op de bloknaam om een ander blok te kiezen.</string>
     <string name="keyboard_setup_styles">Tik op Aa naast zoeken om in letterstijlen te typen, zoals vet of handschrift. Gestileerde letters zijn aparte Unicode-tekens, dus schermlezers spellen ze misschien of slaan ze over, en zoeken in andere apps vindt ze mogelijk niet.</string>
     <string name="keyboard_setup_come_back">Ga terug naar Unicode met de toets om van toetsenbord te wisselen op je andere toetsenbord of met ‘Toetsenbord wisselen’ hierboven.</string>

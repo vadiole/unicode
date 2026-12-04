@@ -95,8 +95,8 @@
     <string name="keyboard_setup_try">Type here to try it</string>
     <!-- Value next to a row when the Unicode keyboard is turned on in Android settings -->
     <string name="keyboard_setup_on">On</string>
-    <!-- Answers the warning Android shows when the user turns on any keyboard -->
-    <string name="keyboard_setup_note">Android shows this warning for every keyboard. Unicode doesn\'t read the text in the field you\'re typing in, and it has no internet access.</string>
+    <!-- Answers the warning Android shows when the user turns on any keyboard. While the user drags or holds the space bar to move the cursor, the keyboard reads the one character after the cursor so it stops at the end of the text; it reads nothing else. -->
+    <string name="keyboard_setup_note">Android shows this warning for every keyboard. Unicode reads only the character after the cursor, and only while you move the cursor with the space bar. It has no internet access.</string>
     <!-- While a character is held, a star appears in the keyboard header next to the search button, and stays after lifting until the next touch. 'The star' is the star-shaped icon. Translate it as the shape, not as 'favorite'. The block name is the keyboard title, tapping it opens the block list. -->
     <string name="keyboard_setup_tips">Touch &amp; hold a character to see its name and code. Tap the star that appears to add it to favorites. Tap the block name to choose another block.</string>
     <!-- Footnote on the keyboard setup screen, after the tips. Aa is what the button next to the search icon at the top of the keyboard shows: keep "Aa" as is. "Letter styles" is that button's name (keyboard_styles): use the same words, in lowercase if your language allows. "Search in other apps" means search in the apps where people paste or send the text. -->

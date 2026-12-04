@@ -337,6 +337,7 @@ class KeyboardStylesView(
             ).apply {
                 contentDescription = context.getString(R.string.keyboard_space_description)
                 onDown = { controller.keyDown(' ') }
+                dragTracker = SpaceCursor(this, roll) { steps -> delegate.onMoveCursor(steps) }
             },
             linearParams(0, keyHeight, weight = 1f),
         )
@@ -817,6 +818,7 @@ class KeyboardStylesView(
         fun onPreviousKeyboard()
         fun onKeyboardPicker()
         fun onFindInTable(codePoint: Int)
+        fun onMoveCursor(steps: Int): Int
         fun onPeek(codePoint: Int, key: KeyView)
         fun onPeekEnd()
         fun onOpenPopup(key: KeyView, sources: String, labels: Array<String>, textSize: Float)

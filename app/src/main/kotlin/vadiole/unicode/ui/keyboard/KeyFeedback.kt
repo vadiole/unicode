@@ -40,6 +40,8 @@ internal object KeyVariants {
         private set
     var holdHidesPreview = false
         private set
+    var spaceHold = 0
+        private set
 
     fun load(userConfig: UserConfig) {
         if (!BuildConfig.PROTOTYPES) return
@@ -48,5 +50,6 @@ internal object KeyVariants {
         previewLingers = userConfig.prototype(Prototype.PreviewExit) == 1
         favoritesHintAlways = userConfig.prototype(Prototype.FavoritesHint) == 1
         holdHidesPreview = userConfig.prototype(Prototype.HoldPreview) == 1
+        spaceHold = userConfig.prototype(Prototype.SpaceHold)
     }
 }

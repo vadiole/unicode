@@ -15,6 +15,7 @@ import android.os.Build
 import android.os.LocaleList
 import android.os.SystemClock
 import android.provider.Settings
+import android.text.TextUtils
 import android.text.InputType
 import android.util.Log
 import android.util.SparseBooleanArray
@@ -28,9 +29,11 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
+import androidx.core.os.ConfigurationCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.updatePadding
+import kotlin.math.abs
 import vadiole.unicode.FRESH_CRASH_MS
 import vadiole.unicode.R
 import vadiole.unicode.UncaughtExceptionHandler
@@ -53,6 +56,9 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private var isBackConsumed = false
     private val consumedKeys = SparseBooleanArray()
     private var backCallback: Any? = null
+    private var isCursorRtl = false
+    private var cursorPending = 0
+    private var cursorSentAt = 0L
     private val output = object : LetterStylesController.Output {
         override fun compose(text: String): Boolean = currentInputConnection?.setComposingText(text, 1) == true
         override fun finish() {
@@ -158,6 +164,8 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     override fun onStartInput(attribute: EditorInfo, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
         stylesController.startSession(attribute.initialSelStart, attribute.initialSelEnd, restarting)
+        isCursorRtl = TextUtils.getLayoutDirectionFromLocale(ConfigurationCompat.getLocales(Resources.getSystem().configuration)[0]) == View.LAYOUT_DIRECTION_RTL
+        cursorPending = 0
     }
 
     override fun onFinishInput() {
@@ -168,6 +176,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         stylesController.updateSelection(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        if (cursorPending > 0) cursorPending--
     }
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
@@ -282,6 +291,26 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     }
 
     override fun onDelete() = stylesController.deleteBefore()
+
+    override fun onMoveCursor(steps: Int): Int {
+        val connection = currentInputConnection ?: return 0
+        stylesController.finishRun()
+        val now = SystemClock.uptimeMillis()
+        if (now - cursorSentAt > CURSOR_SETTLE) cursorPending = 0
+        val right = steps > 0
+        var sent = 0
+        while (sent < abs(steps)) {
+            val after = connection.getTextAfterCursor(1, 0)
+            isCursorRtl = CursorMath.isRtl(after, isCursorRtl)
+            val forward = right != isCursorRtl
+            if (!CursorMath.allows(forward, after, stylesController.selectionStart, stylesController.selectionEnd, cursorPending)) break
+            sendDownUpKeyEvents(if (right) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT)
+            cursorPending++
+            sent++
+        }
+        if (sent > 0) cursorSentAt = now
+        return sent
+    }
 
     private fun deleteBeforeCursor() {
         val connection = currentInputConnection ?: return
@@ -410,6 +439,8 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     }
 
     companion object {
+        private const val CURSOR_SETTLE = 150L
+
         @Volatile
         var isAlive = false
             private set

@@ -82,7 +82,7 @@
     <string name="keyboard_setup_selected">Vybráno</string>
     <string name="keyboard_setup_try">Napiš sem něco na zkoušku</string>
     <string name="keyboard_setup_on">Zapnuto</string>
-    <string name="keyboard_setup_note">Android toto upozornění zobrazuje u každé klávesnice. Unicode nečte text v poli, do kterého píšeš, a nemá přístup k internetu.</string>
+    <string name="keyboard_setup_note">Android toto upozornění zobrazuje u každé klávesnice. Unicode čte jen znak za kurzorem, a to jen ve chvíli, kdy posouváš kurzor mezerníkem. Nemá přístup k internetu.</string>
     <string name="keyboard_setup_tips">Podržením znaku zobrazíš jeho název a kód. Klepnutím na hvězdičku, která se objeví, ho přidáš do oblíbených. Klepnutím na název bloku vybereš jiný blok.</string>
     <string name="keyboard_setup_styles">Klepnutím na Aa vedle vyhledávání můžeš psát styly písma, třeba tučně nebo psacím písmem. Stylizovaná písmena jsou samostatné znaky Unicode, takže je čtečky obrazovky můžou hláskovat nebo přeskočit a vyhledávání v jiných aplikacích je nemusí najít.</string>
     <string name="keyboard_setup_come_back">Zpět na Unicode se dostaneš klávesou pro přepnutí klávesnice na druhé klávesnici nebo přes „Přepnout klávesnici“ výše.</string>

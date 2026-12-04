@@ -9,4 +9,5 @@ enum class Prototype(val key: String, val title: String, vararg val options: Str
     PreviewExit("previewExit", "Key preview on lift", "Fades 53 ms", "Stays 70 ms"),
     HoldPreview("holdPreview", "Key preview while holding", "Stays", "Hides"),
     FavoritesHint("favoritesHint", "Keyboard favorites hint", "Until first favorite", "Whenever empty"),
+    SpaceHold("spaceHold", "Space hold for cursor", "500 ms", "300 ms", "750 ms"),
 }

@@ -82,7 +82,7 @@
     <string name="keyboard_setup_selected">Valgt</string>
     <string name="keyboard_setup_try">Skriv her for å prøve det</string>
     <string name="keyboard_setup_on">På</string>
-    <string name="keyboard_setup_note">Android viser denne advarselen for alle tastaturer. Unicode leser ikke teksten i feltet du skriver i, og har ikke tilgang til nettet.</string>
+    <string name="keyboard_setup_note">Android viser denne advarselen for alle tastaturer. Unicode leser bare tegnet etter markøren, og bare mens du flytter markøren med mellomromstasten. Det har ikke tilgang til nettet.</string>
     <string name="keyboard_setup_tips">Trykk og hold på et tegn for å se navnet og koden. Trykk på stjernen som vises, for å legge det til i favoritter. Trykk på blokknavnet for å velge en annen blokk.</string>
     <string name="keyboard_setup_styles">Trykk på Aa ved siden av søk for å skrive med bokstavstiler, for eksempel fet eller håndskrift. Bokstaver med stil er egne Unicode-tegn, så skjermlesere kan stave dem eller hoppe over dem, og søk i andre apper finner dem kanskje ikke.</string>
     <string name="keyboard_setup_come_back">For å gå tilbake til Unicode bruker du tasten for å bytte tastatur på det andre tastaturet, eller «Bytt tastatur» ovenfor.</string>

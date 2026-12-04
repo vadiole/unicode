@@ -82,7 +82,7 @@
     <string name="keyboard_setup_selected">Wybrana</string>
     <string name="keyboard_setup_try">Wpisz coś tutaj, aby ją wypróbować</string>
     <string name="keyboard_setup_on">Włączona</string>
-    <string name="keyboard_setup_note">Android pokazuje to ostrzeżenie przy każdej klawiaturze. Unicode nie odczytuje tekstu w polu, w którym piszesz, i nie ma dostępu do internetu.</string>
+    <string name="keyboard_setup_note">Android pokazuje to ostrzeżenie przy każdej klawiaturze. Unicode odczytuje tylko znak za kursorem i tylko wtedy, gdy przesuwasz kursor spacją. Nie ma dostępu do internetu.</string>
     <string name="keyboard_setup_tips">Przytrzymaj znak, aby zobaczyć jego nazwę i kod. Dotknij gwiazdki, która się pojawi, aby dodać go do ulubionych. Dotknij nazwy bloku, aby wybrać inny blok.</string>
     <string name="keyboard_setup_styles">Dotknij Aa obok wyszukiwania, aby pisać stylami liter, na przykład pogrubionym lub odręcznym. Stylizowane litery to osobne znaki Unicode, więc czytniki ekranu mogą je literować lub pomijać, a wyszukiwanie w innych aplikacjach może ich nie znaleźć.</string>
     <string name="keyboard_setup_come_back">Aby wrócić do Unicode, użyj klawisza zmiany klawiatury na drugiej klawiaturze lub opcji „Zmień klawiaturę” powyżej.</string>

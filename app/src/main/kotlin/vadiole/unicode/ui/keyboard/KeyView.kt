@@ -9,6 +9,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -52,6 +53,7 @@ class KeyView(
     var onAccessibilityClick: (() -> Unit)? = null
     var onHoldEnd: (() -> Unit)? = null
     var onAccessibilityFocusCleared: (() -> Unit)? = null
+    var dragTracker: DragTracker? = null
     var touchX = 0f
         private set
     var touchY = 0f
@@ -99,6 +101,7 @@ class KeyView(
     private var isDown = false
     private var isHeld = false
     private var isPending = false
+    private var isDragging = false
     var isRepeating = false
         private set
     private var repeatTick = 0
@@ -110,7 +113,12 @@ class KeyView(
                 postDelayed(this, KeyTiming.REPEAT_INTERVAL)
             } else {
                 isHeld = true
-                if (holdHaptic) performLongClick() else onHold?.invoke()
+                val drag = dragTracker
+                when {
+                    drag != null -> drag.onHold()
+                    holdHaptic -> performLongClick()
+                    else -> onHold?.invoke()
+                }
             }
         }
     }
@@ -289,11 +297,12 @@ class KeyView(
                 touchY = event.y
                 roll?.press(this)
                 KeyFeedback.press(this)
+                dragTracker?.onDown(event.x, event.y)
                 beginPress()
             }
 
             MotionEvent.ACTION_POINTER_DOWN -> {
-                if (roll != null && isPressed && !repeats && firesOnUp && flushable) {
+                if (roll != null && isPressed && !repeats && firesOnUp && flushable && !isDragging) {
                     KeyFeedback.press(this)
                     flush()
                     isPending = true
@@ -304,8 +313,10 @@ class KeyView(
                 touchX = event.x
                 touchY = event.y
                 val tracking = tracker
+                val drag = dragTracker
                 when {
                     tracking != null -> tracking.onMove(event.x, event.y)
+                    drag != null && isPressed && drag.onMove(event.x, event.y) -> Unit
                     roll?.slide(this, event.x, event.y) == true -> Unit
                     isPressed && !isRepeating && isOutside(event.x, event.y, touchSlop.toFloat()) -> release()
                 }
@@ -335,8 +346,8 @@ class KeyView(
         if (repeats) {
             repeatTick = 0
             postDelayed(holdRunnable, KeyTiming.REPEAT_START)
-        } else if (onHold != null) {
-            postDelayed(holdRunnable, holdDelay)
+        } else if (onHold != null || dragTracker != null) {
+            postDelayed(holdRunnable, dragTracker?.holdDelay ?: holdDelay)
         }
     }
 
@@ -371,6 +382,14 @@ class KeyView(
 
     internal fun dropPress() = release()
 
+    internal fun startDrag() {
+        if (isDragging || !isPressed) return
+        isDragging = true
+        isPending = false
+        removeCallbacks(holdRunnable)
+        roll?.release(this)
+    }
+
     internal fun liftPress() = lift()
 
     internal fun slideMove(x: Float, y: Float) {
@@ -387,6 +406,7 @@ class KeyView(
 
     override fun performClick(): Boolean {
         super.performClick()
+        roll?.committed()
         onPress()
         return true
     }
@@ -417,6 +437,7 @@ class KeyView(
             it.onCommit()
             return
         }
+        if (isDragging) return
         if (!flushable) {
             release()
             return
@@ -451,6 +472,8 @@ class KeyView(
         roll?.release(this)
         removeCallbacks(holdRunnable)
         endHold()
+        isDragging = false
+        dragTracker?.onEnd()
         if (isDown) {
             isDown = false
             onRelease?.invoke()
@@ -503,6 +526,14 @@ class KeyView(
         canvas.drawText(text, keyBounds.exactCenterX() + slot.dx, keyBounds.exactCenterY() + slot.dy, labelPaint)
     }
 
+    interface DragTracker {
+        val holdDelay: Long
+        fun onDown(x: Float, y: Float)
+        fun onHold()
+        fun onMove(x: Float, y: Float): Boolean
+        fun onEnd()
+    }
+
     interface HoldTracker {
         fun onMove(x: Float, y: Float)
         fun onCommit()
@@ -542,6 +573,8 @@ interface Rollable {
 }
 
 class KeyRoll(private val onPress: (() -> Unit)? = null) {
+    var lastCommit = 0L
+        private set
     private var held: Rollable? = null
     private val slideKeys = ArrayList<KeyView>()
     private var origin: KeyView? = null
@@ -557,6 +590,10 @@ class KeyRoll(private val onPress: (() -> Unit)? = null) {
 
     fun release(item: Rollable) {
         if (held === item) held = null
+    }
+
+    fun committed() {
+        lastCommit = SystemClock.uptimeMillis()
     }
 
     fun flush() {
@@ -648,6 +685,7 @@ internal object KeyTiming {
     const val PREVIEW_EXIT = 53L
     const val PREVIEW_MIN_VISIBLE = 50L
     const val PEEK_PREFETCH = 200L
+    private val SPACE_HOLDS = longArrayOf(500L, 300L, 750L)
     private const val HOLD = 300L
     private const val SLOW_HOLD = 1000
     private const val FAST_AFTER = 20
@@ -655,6 +693,8 @@ internal object KeyTiming {
     fun hold(): Long = holdFor(ViewConfiguration.getLongPressTimeout())
 
     fun holdFor(systemTimeout: Int): Long = if (systemTimeout >= SLOW_HOLD) systemTimeout.toLong() else HOLD
+
+    fun spaceHold(option: Int, systemTimeout: Int): Long = maxOf(SPACE_HOLDS[option.coerceIn(0, SPACE_HOLDS.lastIndex)], holdFor(systemTimeout))
 
     fun repeatCount(tick: Int): Int = if (tick < FAST_AFTER) 1 else 2
 }

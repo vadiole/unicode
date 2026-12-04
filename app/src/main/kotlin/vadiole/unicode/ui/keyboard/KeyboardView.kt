@@ -120,6 +120,7 @@ class KeyboardView(
     private val rowDelegate = object : CharRow.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
             if (!KeyVariants.cellHapticOnDown) KeyFeedback.press(source)
+            roll.committed()
             endPeek()
             delegate.onChar(codePoint)
         }
@@ -350,6 +351,7 @@ class KeyboardView(
         override fun onPreviousKeyboard() = delegate.onPreviousKeyboard()
         override fun onKeyboardPicker() = delegate.onKeyboardPicker()
         override fun onFindInTable(codePoint: Int) = findInTable(codePoint)
+        override fun onMoveCursor(steps: Int): Int = delegate.onMoveCursor(steps)
 
         override fun onPeek(codePoint: Int, key: KeyView) {
             stylesPeekJob?.cancel()
@@ -429,7 +431,10 @@ class KeyboardView(
                 insets = Rect(half, top, half, edge),
                 roll = roll,
                 onPress = { delegate.onSpace() },
-            ).apply { contentDescription = context.getString(R.string.keyboard_space_description) },
+            ).apply {
+                contentDescription = context.getString(R.string.keyboard_space_description)
+                dragTracker = SpaceCursor(this, roll) { steps -> delegate.onMoveCursor(steps) }
+            },
             linearParams(0, keyHeight, weight = 1f),
         )
         addView(
@@ -1223,6 +1228,7 @@ class KeyboardView(
     interface Delegate {
         fun onChar(codePoint: CodePoint)
         fun onSpace()
+        fun onMoveCursor(steps: Int): Int
         fun onDelete()
         fun onEnter()
         fun onPreviousKeyboard()
