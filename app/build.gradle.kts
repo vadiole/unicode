@@ -15,6 +15,7 @@ android {
         versionCode = 177
         versionName = "1.10.1"
         buildConfigField("String", "UNICODE_VERSION", "\"18.0.0\"")
+        buildConfigField("boolean", "PROTOTYPES", "false")
         base.archivesName.set("unicode-v$versionName")
     }
 
@@ -49,6 +50,7 @@ android {
             isMinifyEnabled = false
             isShrinkResources = false
             proguardFiles("proguard-rules.pro")
+            buildConfigField("boolean", "PROTOTYPES", "true")
         }
 
         release {
@@ -63,6 +65,7 @@ android {
             initWith(getByName("release"))
             applicationIdSuffix = ".alpha"
             signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("boolean", "PROTOTYPES", "true")
         }
     }
 

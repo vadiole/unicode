@@ -78,6 +78,11 @@ class IconButton(
         setOnTouchListener(TouchEffect(maxDragPx = 8f.dp(context)))
     }
 
+    fun setAltIconColor(color: Int) {
+        altIcon?.setTint(color)
+        invalidate()
+    }
+
     fun animateIconProgress(target: Float) {
         val spring = progressSpring ?: SpringAnimator(PROGRESS_STIFFNESS, minVisibleChange = 0.002f, onUpdate = { iconProgress = it })
             .also { progressSpring = it }

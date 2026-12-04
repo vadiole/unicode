@@ -8,14 +8,17 @@ import android.os.SystemClock
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.Toast
+import vadiole.unicode.BuildConfig
 import vadiole.unicode.R
 import java.text.NumberFormat
 import vadiole.unicode.UnicodeApp.Companion.favoriteRepository
 import vadiole.unicode.UnicodeApp.Companion.recentRepository
 import vadiole.unicode.data.config.FavoriteRepository
+import vadiole.unicode.data.config.Prototype
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.ActionCell
 import vadiole.unicode.ui.common.PathRevealLayout
+import vadiole.unicode.ui.common.PrototypeCell
 import vadiole.unicode.ui.common.SliderCell
 import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.dp
@@ -160,6 +163,11 @@ class SettingsScreen(
                 onClick = { delegate.onAbout() }
             },
         )))
+        if (BuildConfig.PROTOTYPES) {
+            add(SettingsGroup(context, Prototype.entries.map { prototype ->
+                PrototypeCell(context, prototype, userConfig.prototype(prototype)) { option -> userConfig.setPrototype(prototype, option) }
+            }), marginTop = 32.dp(context))
+        }
     }
 
     init {

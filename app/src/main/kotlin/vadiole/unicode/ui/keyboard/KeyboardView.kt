@@ -189,7 +189,6 @@ class KeyboardView(
         size = STAR_WIDTH.dp(context),
         floating = false,
         altIcon = context.getDrawable(R.drawable.ic_star_filled)!!,
-        altIconColor = context.getColor(if (userConfig.favoritesGold) R.color.favoriteGold else R.color.windowTextPrimary),
     ).apply {
         checkable = true
         showsTooltip = false
@@ -458,6 +457,7 @@ class KeyboardView(
         header.title = titleOf(0) ?: tableController.getBlock(0)?.name.orEmpty()
     }
 
+        starButton.setAltIconColor(context.getColor(if (userConfig.favoritesGold) R.color.favoriteGold else R.color.windowTextPrimary))
     fun setEnterAction(description: CharSequence) {
         enterDescription = description
         enterKey.contentDescription = description

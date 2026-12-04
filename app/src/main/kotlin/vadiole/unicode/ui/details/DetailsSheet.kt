@@ -135,7 +135,6 @@ class DetailsSheet(
         altIcon = context.getDrawable(R.drawable.ic_star_filled)!!,
         size = 48.dp(context),
         floating = false,
-        altIconColor = context.getColor(if (userConfig.favoritesGold) R.color.favoriteGold else R.color.windowTextPrimary),
     ).apply {
         layoutParams = linearParams(
             wrapContent, wrapContent, gravity = Gravity.CENTER_VERTICAL, marginTop = -starOverhang, marginBottom = -starOverhang,
@@ -572,6 +571,7 @@ class DetailsSheet(
 
     fun bind(codePoint: CodePoint, abbreviations: Map<CodePoint, String>) {
         boundCodePoint = codePoint.value
+        star.setAltIconColor(context.getColor(if (userConfig.favoritesGold) R.color.favoriteGold else R.color.windowTextPrimary))
         syncStar(animate = false)
         launch { bindInfo(codePoint, abbreviations) }
     }

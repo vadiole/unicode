@@ -184,7 +184,7 @@ class TableScreen(
     private var isShowingRecents = false
     private var pendingRecentsScroll = false
     private var emptySearch = SearchController.EmptySearch.EMPTY
-    private val favoritesAsList = userConfig.favoritesListRows
+    private var favoritesAsList = userConfig.favoritesListRows
     private var favoritesExpanded = false
     private var favoritesTruncated = false
     private var favoriteRows: Array<CodePointArray> = emptyArray()
@@ -1034,6 +1034,10 @@ class TableScreen(
         pendingRecentsScroll = false
         topBar.setSearchShown(!searchAtTop)
         favoritesExpanded = false
+        if (favoritesAsList != userConfig.favoritesListRows) {
+            favoritesAsList = !favoritesAsList
+            boundRecents = false
+        }
         searchController.reset()
         updateSearchResults()
         searchResultView.scrollToPosition(0)

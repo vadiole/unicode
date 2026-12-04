@@ -25,9 +25,7 @@ class UserConfig(context: Context) {
         private const val key_dockScroll = "dockScroll"
         private const val key_tableCharacterScale = "tableCharacterScale"
         private const val key_enlargeSmallChars = "enlargeSmallChars"
-        private const val key_peekLingerShort = "peekLingerShort"
-        private const val key_favoritesListRows = "favoritesListRows"
-        private const val key_favoritesGold = "favoritesGold"
+        const val PROTOTYPE_PREFIX = "prototype."
         private const val key_keyboardStyle = "keyboardStyle"
     }
 
@@ -138,14 +136,21 @@ class UserConfig(context: Context) {
             editor.putBoolean(key_enlargeSmallChars, value).apply()
         }
 
+    fun prototype(prototype: Prototype): Int =
+        if (BuildConfig.PROTOTYPES) sharedPreferences.getInt(PROTOTYPE_PREFIX + prototype.key, 0) else 0
+
+    fun setPrototype(prototype: Prototype, option: Int) {
+        if (BuildConfig.PROTOTYPES) editor.putInt(PROTOTYPE_PREFIX + prototype.key, option).apply()
+    }
+
     val peekLingerShort: Boolean
-        get() = sharedPreferences.getBoolean(key_peekLingerShort, false)
+        get() = prototype(Prototype.PeekLinger) == 1
 
     val favoritesListRows: Boolean
-        get() = sharedPreferences.getBoolean(key_favoritesListRows, false)
+        get() = prototype(Prototype.FavoritesInSearch) == 1
 
     val favoritesGold: Boolean
-        get() = sharedPreferences.getBoolean(key_favoritesGold, false)
+        get() = prototype(Prototype.FavoriteStar) == 1
 
     var keyboardStyle: String
         get() = sharedPreferences.getString(key_keyboardStyle, "bold") ?: "bold"
