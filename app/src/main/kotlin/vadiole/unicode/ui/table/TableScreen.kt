@@ -97,6 +97,7 @@ class TableScreen(
     private val blockSelectorDelegate = object : BlockSelectorView.Delegate {
         override fun onBlockSelected(block: Block) {
             popup?.dismiss()
+            zoom.finishNow()
             tableView.scrollToPositionTop((tableController.getPosition(block) / spanCount) + 1)
         }
     }
@@ -349,6 +350,12 @@ class TableScreen(
         override val totalChars: Int
             get() = tableController.totalChars
 
+        override val characterScale: Float
+            get() = this@TableScreen.characterScale
+
+        override val enlargeSmallChars: Boolean
+            get() = this@TableScreen.enlargeSmallChars
+
         override fun canZoom(): Boolean {
             return tableController.totalChars > 0 &&
                 tableAdapter.itemCount > 0 &&
@@ -380,12 +387,13 @@ class TableScreen(
             }
         }
     }
-    private val zoom = TableZoom(tableView, ladder, zoomHost)
+    private val zoomOverlay = ZoomOverlay(context)
+    private val zoom = TableZoom(tableView, zoomOverlay, ladder, zoomHost)
     private var zoomInActionId = View.NO_ID
     private var zoomOutActionId = View.NO_ID
     private var searchProgress = 0f
     private val fastScrollDelegate = object : FastScrollView.Delegate {
-        override fun onFastScrollStart() = Unit
+        override fun onFastScrollStart() = zoom.finishNow()
 
         override fun onFastScroll(progress: Float, precisionLevel: Int) {
             tableView.scrollToProgress(linearProgress(progress), precisionLevel)
@@ -448,6 +456,7 @@ class TableScreen(
 
     init {
         tableView.zoom = zoom
+        zoomOverlay.configure(ladder, tableController, tableView, zoomHost)
         updateZoomActions()
         fastScrollView = FastScrollView(context, fastScrollDelegate)
         searchFastScrollView = FastScrollView(context, searchFastScrollDelegate).apply {
@@ -502,6 +511,7 @@ class TableScreen(
         contentContainer.addView(tableLayer, frameParams(matchParent, matchParent))
         contentContainer.addView(resultsLayer, frameParams(matchParent, matchParent))
         tableLayer.addView(tableView, frameParams(matchParent, matchParent))
+        tableLayer.addView(zoomOverlay, frameParams(matchParent, matchParent))
         tableLayer.addView(fastScrollView, frameParams(matchParent, matchParent))
         tableLayer.addView(tableDim, frameParams(matchParent, matchParent))
         tableLayer.addView(loader, frameParams(matchParent, matchParent))
@@ -520,6 +530,7 @@ class TableScreen(
             loader.visibility = VISIBLE
         } else if (tableController.loadCache()) {
             tableAdapter.notifyDataSetChanged()
+            zoomOverlay.scheduleRows()
             scrollToCodePoint(userConfig.tableScrollCodePoint, userConfig.tableScrollOffset)
             if (tableController.needsRevalidation()) reloadChars(background = true)
         } else {
@@ -529,11 +540,14 @@ class TableScreen(
                 loader.visibility = VISIBLE
                 val loaderShownAt = SystemClock.uptimeMillis()
                 tableController.loadPreview(scrollCodePoint)
+                zoom.finishNow()
                 tableAdapter.notifyDataSetChanged()
+                zoomOverlay.scheduleRows()
                 scrollToCodePoint(scrollCodePoint, userConfig.tableScrollOffset)
                 hideLoader(loaderShownAt)
                 tableController.loadChars()
                 if (showAll != userConfig.showUnsupportedChars) return@launch
+                zoom.finishNow()
                 tableAdapter.notifyDataSetChanged()
                 loadBlocks()
             }
@@ -570,6 +584,7 @@ class TableScreen(
 
     fun setSearchAtTop(atTop: Boolean) {
         if (searchAtTop == atTop) return
+        zoom.finishNow()
         hideSearch()
         (searchBar.parent as ViewGroup).removeView(searchBar)
         searchAtTop = atTop
@@ -592,6 +607,7 @@ class TableScreen(
 
     fun setDockEnabled(enabled: Boolean) {
         if (isDockEnabled == enabled) return
+        zoom.finishNow()
         isDockEnabled = enabled
         flyOverlay.cancelAll()
         dockView.visibility = if (enabled) VISIBLE else GONE
@@ -599,6 +615,7 @@ class TableScreen(
     }
 
     fun saveState() {
+        zoom.finishNow(forceReveal = true)
         if (tableView.firstVisibleRow >= 0 && tableController.tableChars.isNotEmpty()) {
             userConfig.tableScrollCodePoint = firstVisibleCodePoint()
             userConfig.tableScrollOffset = tableView.firstVisibleRowOffset
@@ -615,6 +632,7 @@ class TableScreen(
     }
 
     private fun updateContentInsets() {
+        zoom.finishNow()
         val dockChrome = if (isDockEnabled) dockView.chromeHeight else 0
         val bottomPadding = if (isDockEnabled) 0 else navigationInset
         if (bottomContainer.paddingBottom != bottomPadding) bottomContainer.setPadding(0, 0, 0, bottomPadding)
@@ -655,6 +673,7 @@ class TableScreen(
     }
 
     private fun applySearchProgress(p: Float) {
+        if (p > 0f) zoom.finishNow()
         searchProgress = p
         applyTopSearchProgress(if (searchAtTop) p else 0f)
         val scaleProgress = if (searchAtTop) 0f else p
@@ -730,6 +749,7 @@ class TableScreen(
     }
 
     override fun onDetachedFromWindow() {
+        zoom.finishNow()
         searchController.cancel()
         fastScrollGestureRouter.cancel()
         super.onDetachedFromWindow()
@@ -747,6 +767,7 @@ class TableScreen(
             }
         }
 
+        zoom.finishNow()
         setMainScrollerHidden(true)
         if (popup.isShowing) {
             popup.reopen()
@@ -819,6 +840,7 @@ class TableScreen(
             if (background) tableController.awaitSearch()
             val chars = tableController.tableChars
             if (!tableController.loadChars(background)) return@launch
+            zoom.finishNow()
             val topCodePoint = firstVisibleCodePoint(chars)
             val topOffset = tableView.firstVisibleRowOffset
             tableAdapter.notifyDataSetChanged()
@@ -873,6 +895,7 @@ class TableScreen(
     }
 
     fun setCharacterScale(value: Float) {
+        zoom.finishNow()
         characterScale = value
         forEachRow { it.characterScale = value }
         tableView.onCharacterScaleChanged()
@@ -883,6 +906,7 @@ class TableScreen(
     }
 
     fun setEnlargeSmallChars(enabled: Boolean) {
+        zoom.finishNow()
         enlargeSmallChars = enabled
         forEachRow { it.enlargeSmallChars = enabled }
     }
@@ -921,6 +945,7 @@ class TableScreen(
     }
 
     fun scrollToChar(codePoint: CodePoint) {
+        zoom.finishNow()
         val position = tableController.tableChars.binarySearch(codePoint)
         if (position < 0) return
         tableView.scrollToPositionInCenter(position / spanCount, position % spanCount)

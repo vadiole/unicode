@@ -251,6 +251,12 @@ class CharRow(
         dropSprites()
     }
 
+    fun recycle() {
+        releaseSprites()
+        hasEmojiCandidates = false
+        size = 0
+    }
+
     fun restoreSprites() {
         if (hasEmojiCandidates && spriteTextSize == 0f) {
             loadSprites(charSize * PREVIEW_SCALE)

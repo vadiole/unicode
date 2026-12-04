@@ -25,6 +25,9 @@ class TableView(
     var spanCount = defaultColumns
     lateinit var zoom: TableZoom
     var revealPending = false
+    var isZoomArmed = false
+    private var pendingRow = -1
+    private var pendingRowOffset = 0
     private var wheelZoom = 0f
     private val tableLayoutManager = object : LinearLayoutManager(context) {
         override fun calculateExtraLayoutSpace(state: State, extraLayoutSpace: IntArray) {
@@ -94,6 +97,7 @@ class TableView(
     private val readoutRadius = 6f.dp(context)
 
     override fun onDetachedFromWindow() {
+        zoom.finishNow(forceReveal = true)
         super.onDetachedFromWindow()
         removeCallbacks(refineEmoji)
         sharpener?.release()
@@ -102,7 +106,7 @@ class TableView(
         sharpeningRow = null
     }
 
-    private fun canSharpen() = !isAdjustingScale && (scrollState == SCROLL_STATE_IDLE || rowsPerSecond <= FAST_ROWS_PER_SECOND)
+    private fun canSharpen() = !isAdjustingScale && !isZoomArmed && (scrollState == SCROLL_STATE_IDLE || rowsPerSecond <= FAST_ROWS_PER_SECOND)
 
     private fun isRowVisible(row: View) = row.bottom > paddingTop && row.top < height - paddingBottom
 
@@ -110,6 +114,7 @@ class TableView(
         super.onWindowVisibilityChanged(visibility)
         val shown = visibility == VISIBLE
         if (shown == isWindowShown) return
+        if (!shown) zoom.finishNow(forceReveal = true)
         isWindowShown = shown
         if (shown) {
             for (index in 0 until childCount) (getChildAt(index) as CharRow).restoreSprites()
@@ -119,6 +124,22 @@ class TableView(
             for (index in 0 until childCount) (getChildAt(index) as CharRow).releaseSprites()
             EmojiGlyphs.clearFree()
         }
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        zoom.finishNow()
+        super.onSizeChanged(w, h, oldw, oldh)
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent) = zoom.onTouchEvent(ev) || super.dispatchTouchEvent(ev)
+
+    fun dispatchToList(ev: MotionEvent) = super.dispatchTouchEvent(ev)
+
+    fun rowAt(position: Int) = tableLayoutManager.findViewByPosition(position) as? CharRow
+
+    fun onZoomFinished() {
+        isZoomArmed = false
+        scheduleRefineEmoji(SHARPEN_DELAY)
     }
 
     override fun dispatchDraw(canvas: Canvas) {
@@ -176,6 +197,7 @@ class TableView(
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         super.onLayout(changed, l, t, r, b)
+        pendingRow = -1
         if (revealPending) zoom.reveal()
         if (scrollState == SCROLL_STATE_IDLE && !isAdjustingScale) scheduleRefineEmoji(SHARPEN_DELAY)
     }
@@ -221,6 +243,7 @@ class TableView(
     fun scrollToProgress(progress: Float, precisionLevel: Int) {
         val itemCount = adapter.itemCount
         if (itemCount <= 0) return
+        pendingRow = -1
         if (precisionLevel == 2) {
             val range = computeVerticalScrollRange()
             val extent = computeVerticalScrollExtent()
@@ -248,14 +271,16 @@ class TableView(
     }
 
     fun scrollToPositionTop(row: Int, offset: Int = 0) {
+        pendingRow = row
+        pendingRowOffset = offset
         tableLayoutManager.scrollToPositionWithOffset(row, offset)
     }
 
     val firstVisibleRow: Int
-        get() = tableLayoutManager.findFirstVisibleItemPosition()
+        get() = if (pendingRow >= 0) pendingRow else tableLayoutManager.findFirstVisibleItemPosition()
 
     val firstVisibleRowOffset: Int
-        get() = tableLayoutManager.findViewByPosition(firstVisibleRow)?.let { it.top - paddingTop } ?: 0
+        get() = if (pendingRow >= 0) pendingRowOffset else tableLayoutManager.findViewByPosition(firstVisibleRow)?.let { it.top - paddingTop } ?: 0
 
     private companion object {
         const val SPEED_WINDOW = 100L
