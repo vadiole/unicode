@@ -26,7 +26,9 @@ internal class SpaceCursor(
     private var downTime = 0L
     private var isAfterCommit = false
     private var anchorX = 0f
+    private var lastX = 0f
     private var isActive = false
+    private val retry = Runnable { if (isActive) step(lastX) }
 
     override val holdDelay: Long
         get() = KeyTiming.spaceHold(KeyVariants.spaceHold, ViewConfiguration.getLongPressTimeout())
@@ -51,14 +53,25 @@ internal class SpaceCursor(
             if (isAfterCommit && SystemClock.uptimeMillis() - downTime < FAST_TYPING_WINDOW) return false
             enter(if (dx > 0f) x - stepDistance else x + stepDistance)
         }
-        val steps = CursorMath.steps(x - anchorX, stepDistance)
-        if (steps == 0) return true
-        anchorX += steps * stepDistance
-        if (mover.move(steps) != 0) KeyFeedback.tick(key)
+        step(x)
         return true
     }
 
+    private fun step(x: Float) {
+        lastX = x
+        key.removeCallbacks(retry)
+        val steps = CursorMath.steps(x - anchorX, stepDistance)
+        if (steps == 0) return
+        val result = mover.move(steps)
+        val sent = CursorMath.sent(result)
+        val consumed = if (CursorMath.hitEdge(result)) steps else if (steps > 0) sent else -sent
+        anchorX = CursorMath.anchor(anchorX + consumed * stepDistance, x, stepDistance)
+        if (sent != 0) KeyFeedback.tick(key)
+        if (consumed != steps) key.postOnAnimation(retry)
+    }
+
     override fun onEnd() {
+        key.removeCallbacks(retry)
         if (!isActive) return
         isActive = false
         crossfade(TAG_SPACE, spaceLabel)
@@ -94,23 +107,69 @@ internal class SpaceCursor(
 
 internal object CursorMath {
     const val MAX_STEPS = 4
+    private const val EDGE = 1 shl 8
 
     fun steps(distance: Float, step: Float): Int = (distance / step).toInt().coerceIn(-MAX_STEPS, MAX_STEPS)
 
-    fun allows(forward: Boolean, after: CharSequence?, start: Int, end: Int, pending: Int): Boolean {
-        val collapses = start >= 0 && start != end && pending == 0
+    fun anchor(anchor: Float, x: Float, step: Float): Float = anchor.coerceIn(x - MAX_STEPS * step, x + MAX_STEPS * step)
+
+    fun edge(sent: Int): Int = sent or EDGE
+
+    fun sent(result: Int): Int = result and (EDGE - 1)
+
+    fun hitEdge(result: Int): Boolean = result and EDGE != 0
+
+    fun allows(forward: Boolean, after: CharSequence?, start: Int, end: Int): Boolean {
+        val collapses = start >= 0 && start != end
         if (forward) return after == null || after.isNotEmpty() || collapses
-        if (start < 0 || collapses) return true
-        val position = if (start != end) start - pending + 1 else start - pending
-        return position > 0
+        return start != 0 || end != 0
     }
 
     fun isRtl(after: CharSequence?, current: Boolean): Boolean {
         if (after.isNullOrEmpty()) return current
-        return when (Character.getDirectionality(after[0])) {
-            Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> true
-            Character.DIRECTIONALITY_LEFT_TO_RIGHT -> false
-            else -> current
+        return strongRtl(Character.codePointAt(after, 0)) ?: current
+    }
+
+    fun endsRtl(text: CharSequence, current: Boolean): Boolean {
+        var index = text.length
+        while (index > 0) {
+            val codePoint = Character.codePointBefore(text, index)
+            index -= Character.charCount(codePoint)
+            strongRtl(codePoint)?.let { return it }
         }
+        return current
+    }
+
+    private fun strongRtl(codePoint: Int): Boolean? = when (Character.getDirectionality(codePoint)) {
+        Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> true
+        Character.DIRECTIONALITY_LEFT_TO_RIGHT -> false
+        else -> null
+    }
+}
+
+internal class CursorGate(private val settle: Long) {
+    private var fromStart = -1
+    private var fromEnd = -1
+    private var sentAt = 0L
+    private var isAwaiting = false
+
+    fun reset() {
+        isAwaiting = false
+    }
+
+    fun onSelection(start: Int, end: Int) {
+        if (start != fromStart || end != fromEnd) isAwaiting = false
+    }
+
+    fun canSend(now: Long): Boolean {
+        if (isAwaiting && now - sentAt > settle) isAwaiting = false
+        return !isAwaiting
+    }
+
+    fun onSent(start: Int, end: Int, now: Long) {
+        sentAt = now
+        fromStart = start
+        fromEnd = end
+        isAwaiting = start >= 0
     }
 }

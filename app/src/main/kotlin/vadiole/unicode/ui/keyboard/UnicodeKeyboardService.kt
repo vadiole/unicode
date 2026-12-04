@@ -57,15 +57,14 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private val consumedKeys = SparseBooleanArray()
     private var backCallback: Any? = null
     private var isCursorRtl = false
-    private var cursorPending = 0
-    private var cursorSentAt = 0L
+    private val cursorGate = CursorGate(CURSOR_SETTLE)
     private val output = object : LetterStylesController.Output {
-        override fun compose(text: String): Boolean = currentInputConnection?.setComposingText(text, 1) == true
+        override fun compose(text: String): Boolean = wrote(text, currentInputConnection?.setComposingText(text, 1) == true)
         override fun finish() {
             currentInputConnection?.finishComposingText()
         }
 
-        override fun commit(text: String): Boolean = currentInputConnection?.commitText(text, 1) == true
+        override fun commit(text: String): Boolean = wrote(text, currentInputConnection?.commitText(text, 1) == true)
         override fun deleteBefore() = deleteBeforeCursor()
         override fun enter() = performEnter()
         override fun capsFlags(): Int {
@@ -165,7 +164,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         super.onStartInput(attribute, restarting)
         stylesController.startSession(attribute.initialSelStart, attribute.initialSelEnd, restarting)
         isCursorRtl = TextUtils.getLayoutDirectionFromLocale(ConfigurationCompat.getLocales(Resources.getSystem().configuration)[0]) == View.LAYOUT_DIRECTION_RTL
-        cursorPending = 0
+        cursorGate.reset()
     }
 
     override fun onFinishInput() {
@@ -176,7 +175,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         stylesController.updateSelection(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
-        if (cursorPending > 0) cursorPending--
+        cursorGate.onSelection(newSelStart, newSelEnd)
     }
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
@@ -292,23 +291,31 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
     override fun onDelete() = stylesController.deleteBefore()
 
+    private fun wrote(text: String, isWritten: Boolean): Boolean {
+        if (isWritten) isCursorRtl = CursorMath.endsRtl(text, isCursorRtl)
+        return isWritten
+    }
+
+    // An arrow key moves a whole grapheme, and the app applies it in a message posted after our next read, so each step waits for the selection the last one caused
+    // https://cs.android.com/android/platform/superproject/main/+/main:frameworks/base/core/java/android/view/ViewRootImpl.java (dispatchKeyFromIme)
     override fun onMoveCursor(steps: Int): Int {
-        val connection = currentInputConnection ?: return 0
+        val connection = currentInputConnection ?: return CursorMath.edge(0)
         stylesController.finishRun()
         val now = SystemClock.uptimeMillis()
-        if (now - cursorSentAt > CURSOR_SETTLE) cursorPending = 0
         val right = steps > 0
         var sent = 0
         while (sent < abs(steps)) {
+            if (!cursorGate.canSend(now)) return sent
+            val start = stylesController.selectionStart
+            val end = stylesController.selectionEnd
             val after = connection.getTextAfterCursor(1, 0)
             isCursorRtl = CursorMath.isRtl(after, isCursorRtl)
             val forward = right != isCursorRtl
-            if (!CursorMath.allows(forward, after, stylesController.selectionStart, stylesController.selectionEnd, cursorPending)) break
+            if (!CursorMath.allows(forward, after, start, end)) return CursorMath.edge(sent)
             sendDownUpKeyEvents(if (right) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT)
-            cursorPending++
+            cursorGate.onSent(start, end, now)
             sent++
         }
-        if (sent > 0) cursorSentAt = now
         return sent
     }
 
