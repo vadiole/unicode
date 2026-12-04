@@ -172,7 +172,6 @@ class TableScreen(
         }
     }
     private val favoritesListener = FavoriteRepository.Listener { reloadRecentsInPlace() }
-    private var favoritesSharpener: EmojiSharpener? = null
     private var isSharpeningFavorites = false
     private val sharpenFavorites = Runnable { sharpenNextFavoritesRow() }
     private val favoritesSharpened = Runnable {
@@ -296,15 +295,14 @@ class TableScreen(
     }
 
     private fun sharpenNextFavoritesRow() {
-        if (isSharpeningFavorites || resultsLayer.visibility != VISIBLE) return
+        if (isSharpeningFavorites || resultsLayer.visibility != VISIBLE || windowVisibility != VISIBLE) return
         if (searchResultView.scrollState != RecyclerView.SCROLL_STATE_IDLE) return
         for (index in 0 until searchResultView.childCount) {
             val row = searchResultView.getChildAt(index) as? CharRow ?: continue
             if (!row.hasEmojiSprites || row.spriteTextSize == row.charSize) continue
             if (row.bottom <= 0 || row.top >= searchResultView.height) continue
-            val sharpener = favoritesSharpener ?: EmojiSharpener().also { favoritesSharpener = it }
             isSharpeningFavorites = true
-            row.sharpenEmoji(row.charSize, sharpener, favoritesSharpened)
+            row.sharpenEmoji(row.charSize, tableView.emojiSharpener, favoritesSharpened)
             return
         }
     }
@@ -316,6 +314,13 @@ class TableScreen(
             row.releaseSprites()
             row.invalidate()
         }
+    }
+
+    private fun restoreFavoritesSprites() {
+        for (index in 0 until searchResultView.childCount) {
+            (searchResultView.getChildAt(index) as? CharRow)?.restoreSprites()
+        }
+        scheduleSharpenFavorites()
     }
 
     private class EmptySearchItems(
@@ -883,13 +888,22 @@ class TableScreen(
         favoriteRepository.addListener(favoritesListener)
     }
 
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (resultsLayer.visibility != VISIBLE) return
+        if (visibility == VISIBLE) {
+            restoreFavoritesSprites()
+        } else {
+            releaseFavoritesSprites()
+            EmojiGlyphs.clearFree()
+        }
+    }
+
     override fun onDetachedFromWindow() {
         favoriteRepository.removeListener(favoritesListener)
         searchController.cancel()
         fastScrollGestureRouter.cancel()
         searchResultView.removeCallbacks(sharpenFavorites)
-        favoritesSharpener?.release()
-        favoritesSharpener = null
         isSharpeningFavorites = false
         super.onDetachedFromWindow()
     }

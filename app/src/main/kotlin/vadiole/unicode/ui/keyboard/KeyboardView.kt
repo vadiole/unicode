@@ -792,10 +792,17 @@ class KeyboardView(
             true
         } else {
             beforeDispatch(event)
-            super.dispatchTouchEvent(event)
+            super.dispatchTouchEvent(event) || keepsUnclaimedDown(event)
         }
         if (topRowsDirty && !isTouching) applyTopRowsChange()
         return handled
+    }
+
+    private fun keepsUnclaimedDown(event: MotionEvent): Boolean {
+        if (event.actionMasked != MotionEvent.ACTION_DOWN) return false
+        if (peek == Peek.PENDING) return true
+        isTouching = false
+        return false
     }
 
     private fun startsHeaderDismiss(event: MotionEvent): Boolean =
