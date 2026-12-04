@@ -84,6 +84,7 @@ class FavoritesScreen(
     private val exclusionLimit = MAX_GESTURE_EXCLUSION.dp(context).toInt()
     private val exclusionRects = ArrayList<Rect>()
     private val exclusionPool = ArrayList<Rect>()
+    private val bottomFirst = Comparator<Rect> { a, b -> b.bottom - a.bottom }
     private val handleHold = Runnable {
         val current = drag
         if (current != null && current.isHandle && !current.lifted) lift(current)
@@ -459,6 +460,7 @@ class FavoritesScreen(
         val from = storeIndex(position)
         rows.add(target - 1, rows.removeAt(position - 1))
         adapter.notifyItemMoved(position, target)
+        list.scrollToPosition(target)
         val to = storeIndex(target)
         write { repository.move(from, to) }
         announce(cell, context.getString(R.string.favorites_position, to + 1, rows.count { !it.dimmed }))
@@ -507,16 +509,23 @@ class FavoritesScreen(
         exclusionRects.clear()
         if (gestureInsetRight > 0) {
             val edgeZone = list.width - gestureInsetRight
-            val bottom = list.height - list.paddingBottom
-            val top = maxOf(list.paddingTop, bottom - exclusionLimit)
             for (index in 0 until list.childCount) {
                 val cell = list.getChildAt(index) as? FavoriteCell ?: continue
                 if (cell.isDimmed) continue
                 val rect = exclusionPool.getOrNull(exclusionRects.size) ?: Rect().also { exclusionPool.add(it) }
                 cell.getHandleBounds(rect)
                 rect.offset(cell.left, cell.top)
-                if (rect.right > edgeZone && rect.intersect(rect.left, top, rect.right, bottom)) exclusionRects.add(rect)
+                if (rect.right > edgeZone && rect.intersect(rect.left, 0, rect.right, list.height)) exclusionRects.add(rect)
             }
+            exclusionRects.sortWith(bottomFirst)
+            var remaining = exclusionLimit
+            var kept = 0
+            while (kept < exclusionRects.size && remaining > 0) {
+                val rect = exclusionRects[kept++]
+                if (rect.height() > remaining) rect.top = rect.bottom - remaining
+                remaining -= rect.height()
+            }
+            while (exclusionRects.size > kept) exclusionRects.removeAt(exclusionRects.lastIndex)
         }
         list.systemGestureExclusionRects = exclusionRects
     }
