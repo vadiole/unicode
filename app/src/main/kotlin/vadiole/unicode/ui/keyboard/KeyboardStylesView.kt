@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.os.Build
-import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -740,7 +739,6 @@ class KeyboardStylesView(
         if (old >= 0) chipsAdapter.notifyItemChanged(old, PAYLOAD_SELECTION)
         chipsAdapter.notifyItemChanged(position, PAYLOAD_SELECTION)
         refresh(relabelsPrevious = false)
-        cell.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         revealChip(cell)
     }
 
