@@ -102,6 +102,7 @@ class KeyView(
     private var isHeld = false
     private var isPending = false
     private var isDragging = false
+    private var activePointer = MotionEvent.INVALID_POINTER_ID
     var isRepeating = false
         private set
     private var repeatTick = 0
@@ -293,6 +294,7 @@ class KeyView(
         if (!isEnabled) return false
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                activePointer = event.getPointerId(0)
                 touchX = event.x
                 touchY = event.y
                 roll?.press(this)
@@ -307,25 +309,39 @@ class KeyView(
                     val tracking = takeTracker()
                     if (tracking != null) tracking.onCommit() else commitPending()
                     isPending = true
+                    val pointer = event.actionIndex
+                    activePointer = event.getPointerId(pointer)
+                    touchX = event.getX(pointer)
+                    touchY = event.getY(pointer)
+                    dragTracker?.onDown(touchX, touchY)
                 }
             }
 
             MotionEvent.ACTION_MOVE -> {
-                touchX = event.x
-                touchY = event.y
+                val pointer = event.findPointerIndex(activePointer)
+                if (pointer < 0) return true
+                val x = event.getX(pointer)
+                val y = event.getY(pointer)
+                touchX = x
+                touchY = y
                 val tracking = tracker
                 val drag = dragTracker
                 when {
-                    tracking != null -> tracking.onMove(event.x, event.y)
-                    drag != null && isPressed && drag.onMove(event.x, event.y) -> Unit
-                    roll?.slide(this, event.x, event.y) == true -> Unit
-                    isPressed && !isRepeating && isOutside(event.x, event.y, touchSlop.toFloat()) -> release()
+                    tracking != null -> tracking.onMove(x, y)
+                    drag != null && isPressed && drag.onMove(x, y) -> Unit
+                    roll?.slide(this, x, y) == true -> Unit
+                    isPressed && !isRepeating && isOutside(x, y, touchSlop.toFloat()) -> release()
                 }
             }
 
-            MotionEvent.ACTION_UP -> if (roll?.slideUp(this) != true) lift()
+            MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_UP -> {
+                if (event.getPointerId(event.actionIndex) != activePointer) return true
+                activePointer = MotionEvent.INVALID_POINTER_ID
+                if (roll?.slideUp(this) != true) lift()
+            }
 
             MotionEvent.ACTION_CANCEL -> {
+                activePointer = MotionEvent.INVALID_POINTER_ID
                 roll?.slideCancel(this)
                 release()
             }
