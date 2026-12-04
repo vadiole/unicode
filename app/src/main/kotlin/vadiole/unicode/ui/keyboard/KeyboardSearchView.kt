@@ -114,12 +114,15 @@ class KeyboardSearchView(
         size = 44.dp(context),
         iconColor = context.getColor(R.color.windowTextSecondary),
         floating = false,
+        pressScale = false,
     ).apply {
         contentDescription = context.getString(R.string.keyboard_clear)
         visibility = INVISIBLE
         setOnClickListener { setQuery("") }
     }
-    private val resultsView = CollectionView(context).apply {
+    private val resultsView = object : CollectionView(context) {
+        override fun shouldDelayChildPressedState() = false
+    }.apply {
         layoutManager = LinearLayoutManager(context)
         clipChildren = true
         adapter = this@KeyboardSearchView.adapter

@@ -80,6 +80,7 @@ class KeyboardStylesView(
         icon = context.getDrawable(R.drawable.ic_find_in_table)!!,
         size = 44.dp(context),
         floating = false,
+        pressScale = false,
     ).apply {
         contentDescription = context.getString(R.string.details_find_in_table)
         setOnClickListener { findInTable() }

@@ -23,6 +23,7 @@ class IconButton(
     altIcon: Drawable? = null,
     surfaceShadow: Drawable? = null,
     altIconColor: Int = iconColor,
+    pressScale: Boolean = true,
 ) : View(context) {
 
     private val currentIcon: Drawable = icon.mutate().apply {
@@ -75,7 +76,7 @@ class IconButton(
         minimumWidth = size
         minimumHeight = size
         updateBackgroundInset()
-        setOnTouchListener(TouchEffect(maxDragPx = 8f.dp(context)))
+        if (pressScale) setOnTouchListener(TouchEffect(maxDragPx = 8f.dp(context)))
     }
 
     fun setAltIconColor(color: Int) {

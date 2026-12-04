@@ -74,6 +74,8 @@ class KeyboardBlocksView(
         if (index >= 0) postDelayed(pressCurrent, CURRENT_RIPPLE_DELAY)
     }
 
+    override fun shouldDelayChildPressedState() = false
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean =
         (isInteractive || event.actionMasked == MotionEvent.ACTION_CANCEL) && super.dispatchTouchEvent(event)
 

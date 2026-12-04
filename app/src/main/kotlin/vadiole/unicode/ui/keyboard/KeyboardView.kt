@@ -190,6 +190,7 @@ class KeyboardView(
         icon = context.getDrawable(R.drawable.ic_star)!!,
         size = STAR_WIDTH.dp(context),
         floating = false,
+        pressScale = false,
         altIcon = context.getDrawable(R.drawable.ic_star_filled)!!,
     ).apply {
         checkable = true
@@ -268,6 +269,7 @@ class KeyboardView(
         icon = context.getDrawable(R.drawable.ic_search)!!,
         size = 44.dp(context),
         floating = false,
+        pressScale = false,
     ).apply {
         contentDescription = context.getString(R.string.search_title)
         setOnClickListener { setPanel(Panel.SEARCH) }
@@ -277,6 +279,7 @@ class KeyboardView(
         icon = context.getDrawable(R.drawable.ic_letter_styles)!!,
         size = 44.dp(context),
         floating = false,
+        pressScale = false,
     ).apply {
         contentDescription = context.getString(R.string.keyboard_styles)
         setOnClickListener { setPanel(Panel.STYLES) }
