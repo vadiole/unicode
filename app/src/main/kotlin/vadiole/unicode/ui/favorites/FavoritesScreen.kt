@@ -1,0 +1,492 @@
+package vadiole.unicode.ui.favorites
+
+import android.content.Context
+import android.graphics.Canvas
+import android.os.Build
+import android.os.SystemClock
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.VelocityTracker
+import android.view.ViewConfiguration
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityManager
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.core.view.HapticFeedbackConstantsCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener
+import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import kotlin.math.E
+import kotlin.math.abs
+import kotlin.math.sign
+import kotlin.math.sqrt
+import kotlinx.coroutines.launch
+import vadiole.unicode.R
+import vadiole.unicode.UnicodeApp.Companion.unicodeStorage
+import vadiole.unicode.data.CodePoint
+import vadiole.unicode.data.config.FavoriteList
+import vadiole.unicode.data.config.FavoriteRepository
+import vadiole.unicode.data.config.UserConfig
+import vadiole.unicode.data.worker
+import vadiole.unicode.ui.common.CollectionView
+import vadiole.unicode.ui.common.Screen
+import vadiole.unicode.ui.common.SettingsTopBar
+import vadiole.unicode.ui.common.TEXT_BODY
+import vadiole.unicode.ui.common.TEXT_SECONDARY
+import vadiole.unicode.ui.common.TEXT_TITLE
+import vadiole.unicode.ui.common.TickHaptic
+import vadiole.unicode.ui.common.cancelTouches
+import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.fontRegular
+import vadiole.unicode.ui.common.fontSemibold
+import vadiole.unicode.ui.common.frameParams
+import vadiole.unicode.ui.common.linearParams
+import vadiole.unicode.ui.common.matchParent
+import vadiole.unicode.ui.common.maxContentWidth
+import vadiole.unicode.ui.common.systemBarsAndCutout
+import vadiole.unicode.ui.common.toClipboard
+import vadiole.unicode.ui.common.wrapContent
+import vadiole.unicode.ui.settings.KeyboardStatus
+
+class FavoritesScreen(
+    context: Context,
+    private val repository: FavoriteRepository,
+    userConfig: UserConfig,
+    private val abbreviations: () -> Map<CodePoint, String>,
+    onBack: () -> Unit,
+) : Screen(context) {
+
+    private class Row(val text: String, val codePoint: Int) {
+        var dimmed = false
+    }
+
+    private class Drag(val holder: RecyclerView.ViewHolder, val fromStore: Int, val isHandle: Boolean) {
+        var lifted = false
+        var settleStarted = false
+    }
+
+    private val rows = ArrayList<Row>()
+    private val gold = userConfig.favoritesGold
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private val maxContentWidth = maxContentWidth(context)
+    private val maxSettleExtra = MAX_SETTLE_EXTRA.dp(context)
+    private val settleOmega = sqrt(FavoriteCell.SETTLE_STIFFNESS)
+    private val tickInterval = if (Build.VERSION.SDK_INT >= 34) 17L else 30L
+    private val bottomPadding = 24.dp(context)
+    private var sideInset = 0
+    private var navigationInset = 0
+    private var isOwnWrite = false
+    private var drag: Drag? = null
+    private var startingHandleDrag = false
+    private var velocityTracker: VelocityTracker? = null
+    private var releaseVelocity = 0f
+    private var lastTickTime = 0L
+    private var toast: Toast? = null
+    private val favoritesListener = FavoriteRepository.Listener { if (!isOwnWrite) rebuild() }
+
+    private val cellDelegate: FavoriteCell.Delegate = object : FavoriteCell.Delegate {
+        override fun onCopy(cell: FavoriteCell) {
+            if (cell.isDimmed) return
+            val text = cell.text
+            context.toClipboard("Unicode", text)
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                showToast(context.getString(R.string.toast_copied_to_clipboard, text), Toast.LENGTH_SHORT)
+            }
+        }
+
+        override fun onToggle(cell: FavoriteCell, fromAccessibility: Boolean) = toggle(cell, fromAccessibility)
+
+        override fun onHandleDown(cell: FavoriteCell) {
+            if (cell.isDimmed || drag != null) return
+            startingHandleDrag = true
+            touchHelper.startDrag(list.getChildViewHolder(cell))
+            startingHandleDrag = false
+        }
+
+        override fun canMove(cell: FavoriteCell, up: Boolean): Boolean {
+            val position = positionOf(cell)
+            return position > 0 && !rows[position - 1].dimmed && neighbour(position, up) > 0
+        }
+
+        override fun onMove(cell: FavoriteCell, up: Boolean) = moveByAccessibility(cell, up)
+    }
+
+    private val adapter: CollectionView.Adapter = object : CollectionView.Adapter() {
+        override fun getItemCount(): Int = if (rows.isEmpty()) 0 else rows.size + 1
+
+        override fun getItemViewType(position: Int): Int = if (position == 0) TYPE_CAPTION else TYPE_ROW
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
+            if (viewType == TYPE_ROW) return CollectionView.Cell(FavoriteCell(context, gold, cellDelegate))
+            return CollectionView.Cell(TextView(context).apply {
+                layoutParams = RecyclerView.LayoutParams(matchParent, wrapContent)
+                setPadding(64.dp(context), 12.dp(context), 16.dp(context), 8.dp(context))
+                textSize = TEXT_SECONDARY
+                typeface = fontRegular
+                includeFontPadding = false
+                setTextColor(context.getColor(R.color.windowTextSecondary))
+                setText(R.string.favorites_hint)
+                importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+            })
+        }
+
+        override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
+            val cell = holder.itemView as? FavoriteCell ?: return
+            val row = rows[position - 1]
+            val name = if (row.codePoint >= 0) unicodeStorage.loadedData?.name(row.codePoint) else null
+            val abbreviation = if (row.codePoint >= 0) abbreviations()[CodePoint(row.codePoint)] else null
+            cell.bind(row.text, row.codePoint, name, abbreviation, row.dimmed)
+        }
+
+        override fun onViewRecycled(holder: CollectionView.Cell) {
+            (holder.itemView as? FavoriteCell)?.reset()
+        }
+    }
+
+    private val moveAnimator = FavoritesMoveAnimator()
+
+    private val list: CollectionView = object : CollectionView(context) {
+        override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+            val side = maxOf(sideInset, (MeasureSpec.getSize(widthSpec) - maxContentWidth) / 2)
+            val bottom = bottomPadding + navigationInset
+            if (paddingLeft != side || paddingRight != side || paddingBottom != bottom) setPadding(side, 0, side, bottom)
+            super.onMeasure(widthSpec, heightSpec)
+        }
+    }.apply {
+        layoutManager = LinearLayoutManager(context)
+        itemAnimator = moveAnimator
+        adapter = this@FavoritesScreen.adapter
+    }
+
+    private val tick = TickHaptic(list, 0.8f)
+
+    private val touchCallback: ItemTouchHelper.Callback = object : ItemTouchHelper.Callback() {
+        override fun getMovementFlags(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder): Int {
+            val position = viewHolder.bindingAdapterPosition
+            if (position < 1 || rows[position - 1].dimmed) return 0
+            return makeMovementFlags(ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0)
+        }
+
+        override fun isLongPressDragEnabled() = true
+
+        override fun isItemViewSwipeEnabled() = false
+
+        override fun canDropOver(recyclerView: RecyclerView, current: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder) =
+            target.bindingAdapterPosition > 0
+
+        override fun onMove(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder): Boolean {
+            val from = viewHolder.bindingAdapterPosition
+            val to = target.bindingAdapterPosition
+            if (from < 1 || to < 1) return false
+            rows.add(to - 1, rows.removeAt(from - 1))
+            adapter.notifyItemMoved(from, to)
+            return true
+        }
+
+        override fun onMoved(
+            recyclerView: RecyclerView,
+            viewHolder: RecyclerView.ViewHolder,
+            fromPos: Int,
+            target: RecyclerView.ViewHolder,
+            toPos: Int,
+            x: Int,
+            y: Int,
+        ) {
+            super.onMoved(recyclerView, viewHolder, fromPos, target, toPos, x, y)
+            val now = SystemClock.uptimeMillis()
+            if (now - lastTickTime >= tickInterval) {
+                lastTickTime = now
+                tick.perform()
+            }
+        }
+
+        override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) = Unit
+
+        override fun onSelectedChanged(viewHolder: RecyclerView.ViewHolder?, actionState: Int) {
+            if (actionState != ItemTouchHelper.ACTION_STATE_DRAG || viewHolder == null) return
+            drag?.let(::finishDrag)
+            val position = viewHolder.bindingAdapterPosition
+            if (position < 1) return
+            val next = Drag(viewHolder, storeIndex(position), startingHandleDrag)
+            drag = next
+            releaseVelocity = 0f
+            moveAnimator.endAnimation(viewHolder)
+            moveAnimator.dragged = viewHolder
+            if (!next.isHandle) lift(next)
+        }
+
+        override fun onChildDraw(
+            c: Canvas,
+            recyclerView: RecyclerView,
+            viewHolder: RecyclerView.ViewHolder,
+            dX: Float,
+            dY: Float,
+            actionState: Int,
+            isCurrentlyActive: Boolean,
+        ) {
+            val current = drag ?: return
+            if (current.holder !== viewHolder || current.settleStarted) return
+            if (!isCurrentlyActive) {
+                startSettle(current)
+                return
+            }
+            if (current.isHandle && !current.lifted) {
+                if (abs(dY) < touchSlop) {
+                    viewHolder.itemView.translationY = 0f
+                    return
+                }
+                lift(current)
+            }
+            viewHolder.itemView.translationY = dY
+        }
+
+        override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
+            val current = drag ?: return
+            if (current.holder === viewHolder) finishDrag(current)
+        }
+
+        override fun getAnimationDuration(recyclerView: RecyclerView, animationType: Int, animateDx: Float, animateDy: Float) = 0L
+    }
+
+    private val touchHelper = ItemTouchHelper(touchCallback)
+
+    private val emptyBody = TextView(context).apply {
+        textSize = TEXT_BODY
+        typeface = fontRegular
+        gravity = Gravity.CENTER_HORIZONTAL
+        maxWidth = 320.dp(context)
+        setTextColor(context.getColor(R.color.windowTextSecondary))
+    }
+    private val emptyView = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        setPadding(32.dp(context), 0, 32.dp(context), 0)
+        visibility = GONE
+        addView(ImageView(context).apply {
+            setImageResource(R.drawable.ic_star)
+            imageTintList = context.getColorStateList(R.color.windowTextSecondary)
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, linearParams(48.dp(context), 48.dp(context)))
+        addView(TextView(context).apply {
+            textSize = TEXT_TITLE
+            typeface = fontSemibold
+            gravity = Gravity.CENTER_HORIZONTAL
+            setTextColor(context.getColor(R.color.windowTextPrimary))
+            setText(R.string.favorites_empty_title)
+        }, linearParams(wrapContent, wrapContent, marginTop = 16.dp(context)))
+        addView(emptyBody, linearParams(wrapContent, wrapContent, marginTop = 8.dp(context)))
+    }
+
+    init {
+        setBackgroundColor(context.getColor(R.color.layer0))
+        touchHelper.attachToRecyclerView(list)
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(SettingsTopBar(context, context.getString(R.string.favorites_title), onBack), linearParams(matchParent, wrapContent))
+            addView(FrameLayout(context).apply {
+                addView(list, frameParams(matchParent, matchParent))
+                addView(emptyView, frameParams(matchParent, matchParent))
+            }, linearParams(matchParent, 0, weight = 1f))
+        }, frameParams(matchParent, matchParent))
+        setOnApplyWindowInsetsListener(this) { _, insets ->
+            val bars = insets.systemBarsAndCutout
+            sideInset = maxOf(bars.left, bars.right)
+            navigationInset = bars.bottom
+            emptyView.setPadding(32.dp(context) + bars.left, 0, 32.dp(context) + bars.right, bars.bottom)
+            list.requestLayout()
+            insets
+        }
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        val tracker = velocityTracker ?: VelocityTracker.obtain().also { velocityTracker = it }
+        val action = event.actionMasked
+        if (action == MotionEvent.ACTION_DOWN) tracker.clear()
+        val offsetX = event.rawX - event.x
+        val offsetY = event.rawY - event.y
+        event.offsetLocation(offsetX, offsetY)
+        tracker.addMovement(event)
+        event.offsetLocation(-offsetX, -offsetY)
+        if ((action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) && drag != null) {
+            tracker.computeCurrentVelocity(1000)
+            releaseVelocity = tracker.yVelocity
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        repository.addListener(favoritesListener)
+        rebuild()
+        if (unicodeStorage.loadedData == null) {
+            launch {
+                worker { unicodeStorage.data() }
+                if (rows.isNotEmpty()) adapter.notifyItemRangeChanged(1, rows.size)
+            }
+        }
+    }
+
+    override fun onDetachedFromWindow() {
+        repository.removeListener(favoritesListener)
+        velocityTracker?.recycle()
+        velocityTracker = null
+        super.onDetachedFromWindow()
+    }
+
+    private fun rebuild() {
+        drag = null
+        list.cancelTouches()
+        moveAnimator.dragged = null
+        moveAnimator.endAnimations()
+        for (index in 0 until list.childCount) (list.getChildAt(index) as? FavoriteCell)?.reset()
+        rows.clear()
+        for (text in repository.entries()) rows.add(Row(text, singleCodePoint(text)))
+        adapter.notifyDataSetChanged()
+        updateEmptyState()
+    }
+
+    private fun updateEmptyState() {
+        val empty = rows.isEmpty()
+        emptyView.visibility = if (empty) VISIBLE else GONE
+        if (!empty) return
+        val body = when {
+            context.getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled -> R.string.favorites_empty_body_talkback
+            KeyboardStatus.isEnabled(context) -> R.string.favorites_empty_body
+            else -> R.string.favorites_empty_body_app
+        }
+        emptyBody.setText(body)
+    }
+
+    private fun toggle(cell: FavoriteCell, fromAccessibility: Boolean) {
+        drag?.let(::finishDrag)
+        val position = positionOf(cell)
+        if (position < 1) return
+        val row = rows[position - 1]
+        if (!row.dimmed) {
+            if (write { repository.remove(row.text) } < 0) {
+                rebuild()
+                return
+            }
+            row.dimmed = true
+            cell.setDimmed(true)
+            if (fromAccessibility) announce(cell, context.getString(R.string.favorites_removed))
+        } else {
+            val result = write { repository.insert(row.text, storeIndex(position)) }
+            if (result == FavoriteList.FULL) {
+                cell.star.shake()
+                showToast(context.getString(R.string.favorites_full_hint), Toast.LENGTH_LONG)
+                return
+            }
+            if (result < 0) {
+                rebuild()
+                return
+            }
+            row.dimmed = false
+            cell.setDimmed(false)
+            cell.star.pop()
+            if (fromAccessibility) announce(cell, context.getString(R.string.favorites_added))
+        }
+        cell.notifyAccessibilityChanged()
+    }
+
+    private fun moveByAccessibility(cell: FavoriteCell, up: Boolean) {
+        val position = positionOf(cell)
+        if (position < 1 || drag != null) return
+        val target = neighbour(position, up)
+        if (target < 1) return
+        val from = storeIndex(position)
+        rows.add(target - 1, rows.removeAt(position - 1))
+        adapter.notifyItemMoved(position, target)
+        val to = storeIndex(target)
+        write { repository.move(from, to) }
+        announce(cell, context.getString(R.string.favorites_position, to + 1, rows.count { !it.dimmed }))
+        cell.notifyAccessibilityChanged()
+    }
+
+    private fun lift(current: Drag) {
+        current.lifted = true
+        val cell = current.holder.itemView as FavoriteCell
+        cell.cancelTouches()
+        cell.liftTo(1f)
+        ViewCompat.performHapticFeedback(cell, HapticFeedbackConstantsCompat.DRAG_START)
+    }
+
+    private fun startSettle(current: Drag) {
+        current.settleStarted = true
+        val cell = current.holder.itemView as FavoriteCell
+        val from = cell.translationY
+        val velocity = if (current.lifted) releaseVelocity else 0f
+        val away = from == 0f || sign(velocity) == sign(from)
+        val limit = if (away) settleOmega * E.toFloat() * maxSettleExtra else settleOmega * abs(from)
+        cell.settle(from, velocity.coerceIn(-limit, limit))
+    }
+
+    private fun finishDrag(current: Drag) {
+        drag = null
+        if (!current.settleStarted) startSettle(current)
+        (current.holder.itemView as FavoriteCell).liftTo(0f)
+        if (moveAnimator.dragged === current.holder) moveAnimator.dragged = null
+        val position = current.holder.bindingAdapterPosition
+        if (position < 1 || current.fromStore < 0) return
+        val to = storeIndex(position)
+        if (to != current.fromStore && to < repository.size && current.fromStore < repository.size) {
+            write { repository.move(current.fromStore, to) }
+        }
+    }
+
+    private inline fun <T> write(block: () -> T): T {
+        isOwnWrite = true
+        try {
+            return block()
+        } finally {
+            isOwnWrite = false
+        }
+    }
+
+    private fun storeIndex(position: Int): Int {
+        var index = position - 1
+        for (i in 0 until position - 1) if (rows[i].dimmed) index--
+        return index
+    }
+
+    private fun neighbour(position: Int, up: Boolean): Int {
+        var target = if (up) position - 1 else position + 1
+        while (target in 1..rows.size) {
+            if (!rows[target - 1].dimmed) return target
+            target += if (up) -1 else 1
+        }
+        return -1
+    }
+
+    private fun positionOf(cell: FavoriteCell): Int {
+        if (cell.parent !== list) return -1
+        return list.getChildViewHolder(cell).bindingAdapterPosition
+    }
+
+    private fun announce(cell: FavoriteCell, text: String) {
+        @Suppress("DEPRECATION")
+        cell.announceForAccessibility(text)
+    }
+
+    private fun showToast(text: String, duration: Int) {
+        toast?.cancel()
+        toast = Toast.makeText(context, text, duration).also { it.show() }
+    }
+
+    private companion object {
+        const val TYPE_CAPTION = 0
+        const val TYPE_ROW = 1
+        const val MAX_SETTLE_EXTRA = 8f
+
+        fun singleCodePoint(text: String): Int {
+            if (text.isEmpty()) return -1
+            val codePoint = text.codePointAt(0)
+            return if (Character.charCount(codePoint) == text.length) codePoint else -1
+        }
+    }
+}

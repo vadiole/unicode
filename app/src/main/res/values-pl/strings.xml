@@ -106,4 +106,17 @@
     <string name="favorites_remove">Usuń z ulubionych</string>
     <string name="favorites_added">Dodano do ulubionych</string>
     <string name="favorites_removed">Usunięto z ulubionych</string>
+    <string name="favorites_edit">Edytuj</string>
+    <string name="favorites_edit_description">Edytuj ulubione</string>
+    <string name="favorites_show_all">Pokaż wszystkie</string>
+    <string name="favorites_show_all_description">Pokaż wszystkie ulubione</string>
+    <string name="favorites_hint">Dotknij, aby skopiować. Przeciągnij, aby zmienić kolejność.</string>
+    <string name="favorites_empty_title">Nie masz jeszcze ulubionych</string>
+    <string name="favorites_empty_body">Otwórz znak i dotknij gwiazdki obok jego nazwy. Na klawiaturze Unicode przytrzymaj znak, a potem dotknij gwiazdki.</string>
+    <string name="favorites_empty_body_app">Otwórz znak i dotknij gwiazdki obok jego nazwy.</string>
+    <string name="favorites_empty_body_talkback">Otwórz znak i włącz Ulubione obok jego nazwy albo użyj akcji Dodaj do ulubionych na dowolnym znaku.</string>
+    <string name="favorites_removed_state">Usunięto z ulubionych</string>
+    <string name="favorites_move_up">Przenieś w górę</string>
+    <string name="favorites_move_down">Przenieś w dół</string>
+    <string name="favorites_position">%1$d z %2$d</string>
 </resources>

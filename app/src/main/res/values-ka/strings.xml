@@ -106,4 +106,17 @@
     <string name="favorites_remove">რჩეულებიდან წაშლა</string>
     <string name="favorites_added">დაემატა რჩეულებს</string>
     <string name="favorites_removed">წაიშალა რჩეულებიდან</string>
+    <string name="favorites_edit">რედაქტირება</string>
+    <string name="favorites_edit_description">რჩეულების რედაქტირება</string>
+    <string name="favorites_show_all">ყველას ჩვენება</string>
+    <string name="favorites_show_all_description">ყველა რჩეულის ჩვენება</string>
+    <string name="favorites_hint">შეეხეთ კოპირებისთვის. გადაათრიეთ რიგის შესაცვლელად.</string>
+    <string name="favorites_empty_title">რჩეულები ჯერ არ არის</string>
+    <string name="favorites_empty_body">გახსენით სიმბოლო და შეეხეთ ვარსკვლავს მისი სახელის გვერდით. Unicode კლავიატურაზე ხანგრძლივად შეეხეთ სიმბოლოს, შემდეგ კი ვარსკვლავს.</string>
+    <string name="favorites_empty_body_app">გახსენით სიმბოლო და შეეხეთ ვარსკვლავს მისი სახელის გვერდით.</string>
+    <string name="favorites_empty_body_talkback">გახსენით სიმბოლო და ჩართეთ „რჩეული“ მისი სახელის გვერდით, ან გამოიყენეთ მოქმედება „რჩეულებში დამატება“ ნებისმიერ სიმბოლოზე.</string>
+    <string name="favorites_removed_state">წაიშალა რჩეულებიდან</string>
+    <string name="favorites_move_up">ზემოთ გადატანა</string>
+    <string name="favorites_move_down">ქვემოთ გადატანა</string>
+    <string name="favorites_position">%1$d %2$d-დან</string>
 </resources>

@@ -106,4 +106,17 @@
     <string name="favorites_remove">Удалить из избранного</string>
     <string name="favorites_added">Добавлено в избранное</string>
     <string name="favorites_removed">Удалено из избранного</string>
+    <string name="favorites_edit">Изменить</string>
+    <string name="favorites_edit_description">Изменить избранное</string>
+    <string name="favorites_show_all">Показать все</string>
+    <string name="favorites_show_all_description">Показать всё избранное</string>
+    <string name="favorites_hint">Нажатие копирует, перетаскивание меняет порядок.</string>
+    <string name="favorites_empty_title">Пока нет избранного</string>
+    <string name="favorites_empty_body">Откройте символ и нажмите на звёздочку рядом с его названием. На клавиатуре Unicode нажмите и удерживайте символ, затем нажмите на звёздочку.</string>
+    <string name="favorites_empty_body_app">Откройте символ и нажмите на звёздочку рядом с его названием.</string>
+    <string name="favorites_empty_body_talkback">Откройте символ и включите «Избранное» рядом с его названием или используйте действие «Добавить в избранное» на любом символе.</string>
+    <string name="favorites_removed_state">Удалено из избранного</string>
+    <string name="favorites_move_up">Переместить вверх</string>
+    <string name="favorites_move_down">Переместить вниз</string>
+    <string name="favorites_position">%1$d из %2$d</string>
 </resources>

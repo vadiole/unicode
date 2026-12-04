@@ -200,6 +200,6 @@ class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider
     }
 }
 
-private fun spokenName(codePoint: Int): String =
+internal fun spokenName(codePoint: Int): String =
     UnicodeApp.unicodeStorage.loadedData?.name(codePoint)?.lowercase(Locale.ROOT)
         ?: "U+" + Integer.toHexString(codePoint).uppercase(Locale.ROOT).padStart(4, '0')

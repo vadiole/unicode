@@ -193,6 +193,7 @@ class KeyboardView(
         size = STAR_WIDTH.dp(context),
         floating = false,
         altIcon = context.getDrawable(R.drawable.ic_star_filled)!!,
+        altIconColor = context.getColor(if (userConfig.favoritesGold) R.color.favoriteGold else R.color.windowTextPrimary),
     ).apply {
         checkable = true
         contentDescription = context.getString(R.string.favorite)

@@ -16,5 +16,6 @@
     <color name="windowDivider">#53545558</color>
     <color name="floatingBorder">#26FFFFFF</color>
     <color name="searchFieldCursor">#FF4498F2</color>
+    <color name="favoriteGold">#FFFFC733</color>
     <color name="searchMatchHighlight">#3DFFFFFF</color>
 </resources>

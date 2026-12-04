@@ -178,14 +178,25 @@ class TableScreen(
     private var isShowingRecents = false
     private var pendingRecentsScroll = false
     private var emptySearch = SearchController.EmptySearch.EMPTY
+    private val favoritesAsList = userConfig.favoritesListRows
+    private var favoritesExpanded = false
+    private var favoritesTruncated = false
     private var favoriteRows: Array<CodePointArray> = emptyArray()
+    private var favoriteList = IntArray(0)
+    private val showAllFavorites = OnClickListener { expandFavorites() }
+    private val editFavorites = OnClickListener {
+        hideKeyboard()
+        delegate.onEditFavorites()
+    }
     private var pendingFocusSource: CharRow? = null
     private var pendingFocusPosition = -1
     private var pendingFocusColumn = 0
+    private val favoriteItems: Int
+        get() = if (favoritesAsList) favoriteList.size else favoriteRows.size
     private val favoritesItemCount: Int
-        get() = if (favoriteRows.isEmpty()) 0 else favoriteRows.size + 1
+        get() = if (favoriteItems == 0) 0 else favoriteItems + 1
     private val recentsHeaderCount: Int
-        get() = if (emptySearch.recents.isNotEmpty() && (searchAtTop || favoriteRows.isNotEmpty())) 1 else 0
+        get() = if (emptySearch.recents.isNotEmpty() && (searchAtTop || favoriteItems > 0)) 1 else 0
     private val areRecentsDisplayed: Boolean
         get() = isShowingRecents && emptySearch.recents.isNotEmpty()
     private val onMoreResults: (Int) -> Unit = { updateSearchResults() }
@@ -195,7 +206,7 @@ class TableScreen(
             val favorites = favoritesItemCount
             return when {
                 position == 0 && favorites > 0 -> VIEW_TYPE_HEADER
-                position < favorites -> VIEW_TYPE_FAVORITES
+                position < favorites -> if (favoritesAsList) VIEW_TYPE_RESULT else VIEW_TYPE_FAVORITES
                 position == favorites && recentsHeaderCount > 0 -> VIEW_TYPE_HEADER
                 else -> VIEW_TYPE_RESULT
             }
@@ -223,8 +234,18 @@ class TableScreen(
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
             when (holder.itemViewType) {
                 VIEW_TYPE_HEADER -> {
-                    val title = if (position == 0 && favoriteRows.isNotEmpty()) R.string.favorites_title else R.string.search_recents
-                    (holder.itemView as SearchHeaderCell).setText(title)
+                    val header = holder.itemView as SearchHeaderCell
+                    if (position == 0 && favoriteItems > 0) {
+                        header.setText(R.string.favorites_title)
+                        if (favoritesTruncated) {
+                            header.setAction(R.string.favorites_show_all, R.string.favorites_show_all_description, showAllFavorites)
+                        } else {
+                            header.setAction(R.string.favorites_edit, R.string.favorites_edit_description, editFavorites)
+                        }
+                    } else {
+                        header.setText(R.string.search_recents)
+                        header.clearAction()
+                    }
                 }
                 VIEW_TYPE_FAVORITES -> {
                     val row = holder.itemView as CharRow
@@ -235,7 +256,9 @@ class TableScreen(
                 }
                 else -> {
                     val view = holder.itemView as SearchResultCell
-                    if (isShowingRecents) {
+                    if (isShowingRecents && position < favoritesItemCount) {
+                        view.bind(searchController.favoriteResult(favoriteList[position - 1]), tableController.abbreviations, null)
+                    } else if (isShowingRecents) {
                         val index = position - favoritesItemCount - recentsHeaderCount
                         view.bind(emptySearch.recents[index], tableController.abbreviations, null)
                     } else {
@@ -253,7 +276,7 @@ class TableScreen(
         }
     }
     private val searchDividerSkip = CollectionItemDecoration.DividerSkip { position ->
-        isShowingRecents && favoriteRows.isNotEmpty() && position in 0 until searchAdapter.itemCount &&
+        isShowingRecents && favoriteItems > 0 && position in 0 until searchAdapter.itemCount &&
             when (searchAdapter.getItemViewType(position)) {
                 VIEW_TYPE_HEADER -> true
                 VIEW_TYPE_FAVORITES -> position < favoriteRows.size
@@ -271,11 +294,31 @@ class TableScreen(
         val next = searchController.emptySearch
         if (next === emptySearch) return
         emptySearch = next
-        val favorites = next.favorites
-        favoriteRows = Array((favorites.size + spanCount - 1) / spanCount) { row ->
+        chunkFavorites()
+    }
+
+    private fun chunkFavorites() {
+        val favorites = emptySearch.favorites
+        if (favoritesAsList) {
+            favoritesTruncated = !favoritesExpanded && favorites.size > COLLAPSED_FAVORITE_ROWS
+            favoriteList = if (favoritesTruncated) favorites.copyOf(COLLAPSED_FAVORITE_ROWS) else favorites
+            return
+        }
+        val total = (favorites.size + spanCount - 1) / spanCount
+        favoritesTruncated = !favoritesExpanded && total > COLLAPSED_FAVORITE_ROWS
+        favoriteRows = Array(if (favoritesTruncated) COLLAPSED_FAVORITE_ROWS else total) { row ->
             val start = row * spanCount
             CodePointArray(favorites.copyOfRange(start, minOf(favorites.size, start + spanCount)))
         }
+    }
+
+    private fun expandFavorites() {
+        if (!isShowingRecents || !favoritesTruncated) return
+        val before = favoriteItems
+        favoritesExpanded = true
+        chunkFavorites()
+        searchAdapter.notifyItemChanged(0)
+        searchAdapter.notifyItemRangeInserted(1 + before, favoriteItems - before)
     }
 
     private fun clearPendingFocus() {
@@ -874,7 +917,7 @@ class TableScreen(
 
     private fun updateSearchResults() {
         syncEmptySearch()
-        topBar.setSearchRecents(!searchAtTop && areRecentsDisplayed && favoriteRows.isEmpty())
+        topBar.setSearchRecents(!searchAtTop && areRecentsDisplayed && favoriteItems == 0)
         searchAdapter.notifyDataSetChanged()
         noResultsView.visibility = if (!isShowingRecents && searchController.resultCount == 0) VISIBLE else GONE
         if (pendingFocusSource != null) keepPendingFocus()
@@ -885,6 +928,7 @@ class TableScreen(
         isShowingRecents = true
         pendingRecentsScroll = false
         topBar.setSearchShown(!searchAtTop)
+        favoritesExpanded = false
         searchController.reset()
         updateSearchResults()
         searchResultView.scrollToPosition(0)
@@ -898,6 +942,7 @@ class TableScreen(
 
     private fun hideSearchInternal() {
         clearPendingFocus()
+        favoritesExpanded = false
         topBar.setSearchShown(false)
         searchJob?.cancel()
         searchController.cancel()
@@ -988,6 +1033,7 @@ class TableScreen(
         const val VIEW_TYPE_RESULT = 0
         const val VIEW_TYPE_HEADER = 1
         const val VIEW_TYPE_FAVORITES = 2
+        const val COLLAPSED_FAVORITE_ROWS = 3
         const val DEBUG_LOADER = "debug.loader"
         const val LOADER_MIN_DURATION = 300L
         const val LOADER_FADE_DURATION = 120L
@@ -1003,5 +1049,7 @@ class TableScreen(
         fun onSearchHidden()
 
         fun onSettingsClick()
+
+        fun onEditFavorites()
     }
 }

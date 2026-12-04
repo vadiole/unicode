@@ -106,4 +106,17 @@
     <string name="favorites_remove">Verwijderen uit favorieten</string>
     <string name="favorites_added">Toegevoegd aan favorieten</string>
     <string name="favorites_removed">Verwijderd uit favorieten</string>
+    <string name="favorites_edit">Bewerken</string>
+    <string name="favorites_edit_description">Favorieten bewerken</string>
+    <string name="favorites_show_all">Alles tonen</string>
+    <string name="favorites_show_all_description">Alle favorieten tonen</string>
+    <string name="favorites_hint">Tik om te kopiëren. Sleep om te ordenen.</string>
+    <string name="favorites_empty_title">Nog geen favorieten</string>
+    <string name="favorites_empty_body">Open een teken en tik op de ster naast de naam. Houd op het Unicode-toetsenbord een teken ingedrukt en tik dan op de ster.</string>
+    <string name="favorites_empty_body_app">Open een teken en tik op de ster naast de naam.</string>
+    <string name="favorites_empty_body_talkback">Open een teken en zet Favoriet naast de naam aan, of gebruik de actie Toevoegen aan favorieten op een willekeurig teken.</string>
+    <string name="favorites_removed_state">Verwijderd uit favorieten</string>
+    <string name="favorites_move_up">Omhoog verplaatsen</string>
+    <string name="favorites_move_down">Omlaag verplaatsen</string>
+    <string name="favorites_position">%1$d van %2$d</string>
 </resources>

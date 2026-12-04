@@ -9,7 +9,10 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.Toast
 import vadiole.unicode.R
+import java.text.NumberFormat
+import vadiole.unicode.UnicodeApp.Companion.favoriteRepository
 import vadiole.unicode.UnicodeApp.Companion.recentRepository
+import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.ActionCell
 import vadiole.unicode.ui.common.PathRevealLayout
@@ -44,6 +47,7 @@ class SettingsScreen(
         fun onTableRevealEnded()
         fun onAbout()
         fun onKeyboard()
+        fun onFavorites()
     }
 
     private val revealLayout = PathRevealLayout(context).apply {
@@ -108,6 +112,13 @@ class SettingsScreen(
         isEnabled = userConfig.recentsEnabled
     }
 
+    private val numberFormat = NumberFormat.getInstance()
+    private val favoritesCell = ActionCell(context, context.getString(R.string.favorites_title)).apply {
+        setChevron()
+        onClick = { delegate.onFavorites() }
+    }
+    private val favoritesListener = FavoriteRepository.Listener { updateFavoritesCount() }
+
     private val keyboardCell = ActionCell(context, context.getString(R.string.settings_keyboard)).apply {
         setChevron()
         onClick = { delegate.onKeyboard() }
@@ -132,6 +143,7 @@ class SettingsScreen(
             add(characterSizeCell)
         }), marginBottom = -characterSizeCell.touchBelow)
         add(SettingsGroup(context, listOf(
+            favoritesCell,
             ToggleCell(context, context.getString(R.string.settings_save_recents), userConfig.recentsEnabled) { checked ->
                 userConfig.recentsEnabled = checked
                 clearRecentsCell.isEnabled = checked
@@ -192,7 +204,14 @@ class SettingsScreen(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        favoriteRepository.addListener(favoritesListener)
+        updateFavoritesCount()
         updateKeyboardState()
+    }
+
+    private fun updateFavoritesCount() {
+        val count = favoriteRepository.size
+        favoritesCell.value = if (count > 0) numberFormat.format(count) else null
     }
 
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
@@ -210,6 +229,7 @@ class SettingsScreen(
     }
 
     override fun onDetachedFromWindow() {
+        favoriteRepository.removeListener(favoritesListener)
         removeCallbacks(restoreReveal)
         if (adjustingSize) userConfig.tableCharacterScale = characterSizeCell.slider.value
         super.onDetachedFromWindow()

@@ -28,6 +28,7 @@ import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.details.DetailsSheet
+import vadiole.unicode.ui.favorites.FavoritesScreen
 import androidx.core.view.isVisible
 import vadiole.unicode.ui.keyboard.UnicodeKeyboardService
 import vadiole.unicode.ui.settings.AboutScreen
@@ -75,6 +76,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
         private const val SCREEN_SETTINGS = 1
         private const val SCREEN_ABOUT = 2
         private const val SCREEN_KEYBOARD = 3
+        private const val SCREEN_FAVORITES = 4
     }
     private var touchDownX = -1f
     private var touchDownY = -1f
@@ -108,6 +110,10 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
         override fun onSettingsClick() {
             showSettings()
         }
+
+        override fun onEditFavorites() {
+            showFavorites()
+        }
     }
     private val tableScreen = TableScreen(context, tableController, searchController, dockController, tableDelegate)
     private val screenContainer = FrameLayout(context)
@@ -123,6 +129,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
         override fun onTableRevealEnded() = nav.endPeek()
         override fun onAbout() = showAbout()
         override fun onKeyboard() = showKeyboardSetup()
+        override fun onFavorites() = showFavorites()
     }
     private val dimView = View(context).apply {
         layoutParams = frameParams(matchParent, matchParent)
@@ -219,6 +226,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
             is SettingsScreen -> SCREEN_SETTINGS
             is AboutScreen -> SCREEN_ABOUT
             is KeyboardSetupScreen -> SCREEN_KEYBOARD
+            is FavoritesScreen -> SCREEN_FAVORITES
             else -> null
         }
     }.toIntArray()
@@ -229,6 +237,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
                 SCREEN_SETTINGS -> showSettings(animate = false)
                 SCREEN_ABOUT -> showAbout(animate = false)
                 SCREEN_KEYBOARD -> showKeyboardSetup(animate = false)
+                SCREEN_FAVORITES -> showFavorites(animate = false)
             }
         }
     }
@@ -247,6 +256,11 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
         hideDetailsBottomSheet()
         UnicodeKeyboardService.enable(context)
         pushScreen(KeyboardSetupScreen(context) { hideSettings() }, animate)
+    }
+
+    private fun showFavorites(animate: Boolean = true) {
+        if (nav.current() is FavoritesScreen) return
+        pushScreen(FavoritesScreen(context, favoriteRepository, userConfig, { tableController.abbreviations }) { hideSettings() }, animate)
     }
 
     private fun pushScreen(screen: Screen, animate: Boolean) {

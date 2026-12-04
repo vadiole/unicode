@@ -26,6 +26,8 @@ class UserConfig(context: Context) {
         private const val key_tableCharacterScale = "tableCharacterScale"
         private const val key_enlargeSmallChars = "enlargeSmallChars"
         private const val key_peekLingerShort = "peekLingerShort"
+        private const val key_favoritesListRows = "favoritesListRows"
+        private const val key_favoritesGold = "favoritesGold"
     }
 
     private val sharedPreferences = context.getSharedPreferences("unicode", Context.MODE_PRIVATE)
@@ -137,6 +139,12 @@ class UserConfig(context: Context) {
 
     val peekLingerShort: Boolean
         get() = sharedPreferences.getBoolean(key_peekLingerShort, false)
+
+    val favoritesListRows: Boolean
+        get() = sharedPreferences.getBoolean(key_favoritesListRows, false)
+
+    val favoritesGold: Boolean
+        get() = sharedPreferences.getBoolean(key_favoritesGold, false)
 
     var dockEnabled: Boolean
         get() = sharedPreferences.getBoolean(key_dockEnabled, true)

@@ -106,4 +106,17 @@
     <string name="favorites_remove">Odstrani iz priljubljenih</string>
     <string name="favorites_added">Dodano med priljubljene</string>
     <string name="favorites_removed">Odstranjeno iz priljubljenih</string>
+    <string name="favorites_edit">Uredi</string>
+    <string name="favorites_edit_description">Uredi priljubljene</string>
+    <string name="favorites_show_all">Pokaži vse</string>
+    <string name="favorites_show_all_description">Pokaži vse priljubljene</string>
+    <string name="favorites_hint">Tapnite za kopiranje. Povlecite za razvrščanje.</string>
+    <string name="favorites_empty_title">Še ni priljubljenih</string>
+    <string name="favorites_empty_body">Odprite znak in tapnite zvezdico ob njegovem imenu. Na tipkovnici Unicode pridržite znak, nato tapnite zvezdico.</string>
+    <string name="favorites_empty_body_app">Odprite znak in tapnite zvezdico ob njegovem imenu.</string>
+    <string name="favorites_empty_body_talkback">Odprite znak in vklopite Priljubljeno ob njegovem imenu ali na katerem koli znaku uporabite dejanje Dodaj med priljubljene.</string>
+    <string name="favorites_removed_state">Odstranjeno iz priljubljenih</string>
+    <string name="favorites_move_up">Premakni gor</string>
+    <string name="favorites_move_down">Premakni dol</string>
+    <string name="favorites_position">%1$d od %2$d</string>
 </resources>

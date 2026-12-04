@@ -116,6 +116,8 @@ class SearchController(
         return synchronized(highlighter) { highlighter.highlight(text, current.tokens) }
     }
 
+    fun favoriteResult(codePoint: Int): SearchResult = SearchResult(CodePoint(codePoint), unicodeStorage.data().name(codePoint).orEmpty())
+
     fun result(position: Int): SearchResult {
         val codePoint = results.codePoints[position]
         val name = unicodeStorage.data().name(codePoint).orEmpty()

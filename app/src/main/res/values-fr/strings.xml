@@ -106,4 +106,17 @@
     <string name="favorites_remove">Retirer des favoris</string>
     <string name="favorites_added">Ajouté aux favoris</string>
     <string name="favorites_removed">Retiré des favoris</string>
+    <string name="favorites_edit">Modifier</string>
+    <string name="favorites_edit_description">Modifier les favoris</string>
+    <string name="favorites_show_all">Tout afficher</string>
+    <string name="favorites_show_all_description">Afficher tous les favoris</string>
+    <string name="favorites_hint">Touchez pour copier. Faites glisser pour réorganiser.</string>
+    <string name="favorites_empty_title">Aucun favori pour l\'instant</string>
+    <string name="favorites_empty_body">Ouvrez un caractère et touchez l\'étoile à côté de son nom. Sur le clavier Unicode, appuyez de manière prolongée sur un caractère, puis touchez l\'étoile.</string>
+    <string name="favorites_empty_body_app">Ouvrez un caractère et touchez l\'étoile à côté de son nom.</string>
+    <string name="favorites_empty_body_talkback">Ouvrez un caractère et activez Favori à côté de son nom, ou utilisez l\'action Ajouter aux favoris sur n\'importe quel caractère.</string>
+    <string name="favorites_removed_state">Retiré des favoris</string>
+    <string name="favorites_move_up">Déplacer vers le haut</string>
+    <string name="favorites_move_down">Déplacer vers le bas</string>
+    <string name="favorites_position">%1$d sur %2$d</string>
 </resources>

@@ -106,4 +106,17 @@
     <string name="favorites_remove">Αφαίρεση από τα αγαπημένα</string>
     <string name="favorites_added">Προστέθηκε στα αγαπημένα</string>
     <string name="favorites_removed">Αφαιρέθηκε από τα αγαπημένα</string>
+    <string name="favorites_edit">Επεξεργασία</string>
+    <string name="favorites_edit_description">Επεξεργασία αγαπημένων</string>
+    <string name="favorites_show_all">Εμφάνιση όλων</string>
+    <string name="favorites_show_all_description">Εμφάνιση όλων των αγαπημένων</string>
+    <string name="favorites_hint">Πατήστε για αντιγραφή. Σύρετε για αναδιάταξη.</string>
+    <string name="favorites_empty_title">Δεν υπάρχουν ακόμα αγαπημένα</string>
+    <string name="favorites_empty_body">Ανοίξτε έναν χαρακτήρα και πατήστε το αστέρι δίπλα στο όνομά του. Στο πληκτρολόγιο Unicode, πατήστε παρατεταμένα έναν χαρακτήρα και, στη συνέχεια, πατήστε το αστέρι.</string>
+    <string name="favorites_empty_body_app">Ανοίξτε έναν χαρακτήρα και πατήστε το αστέρι δίπλα στο όνομά του.</string>
+    <string name="favorites_empty_body_talkback">Ανοίξτε έναν χαρακτήρα και ενεργοποιήστε την επιλογή Αγαπημένο δίπλα στο όνομά του ή χρησιμοποιήστε την ενέργεια Προσθήκη στα αγαπημένα σε οποιονδήποτε χαρακτήρα.</string>
+    <string name="favorites_removed_state">Αφαιρέθηκε από τα αγαπημένα</string>
+    <string name="favorites_move_up">Μετακίνηση προς τα πάνω</string>
+    <string name="favorites_move_down">Μετακίνηση προς τα κάτω</string>
+    <string name="favorites_position">%1$d από %2$d</string>
 </resources>

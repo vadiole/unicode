@@ -106,4 +106,17 @@
     <string name="favorites_remove">Fjern fra favoritter</string>
     <string name="favorites_added">Føjet til favoritter</string>
     <string name="favorites_removed">Fjernet fra favoritter</string>
+    <string name="favorites_edit">Rediger</string>
+    <string name="favorites_edit_description">Rediger favoritter</string>
+    <string name="favorites_show_all">Vis alle</string>
+    <string name="favorites_show_all_description">Vis alle favoritter</string>
+    <string name="favorites_hint">Tryk for at kopiere. Træk for at flytte.</string>
+    <string name="favorites_empty_title">Ingen favoritter endnu</string>
+    <string name="favorites_empty_body">Åbn et tegn, og tryk på stjernen ud for dets navn. Hold fingeren på et tegn på Unicode-tastaturet, og tryk derefter på stjernen.</string>
+    <string name="favorites_empty_body_app">Åbn et tegn, og tryk på stjernen ud for dets navn.</string>
+    <string name="favorites_empty_body_talkback">Åbn et tegn, og slå Favorit til ud for dets navn, eller brug handlingen Føj til favoritter på et hvilket som helst tegn.</string>
+    <string name="favorites_removed_state">Fjernet fra favoritter</string>
+    <string name="favorites_move_up">Flyt op</string>
+    <string name="favorites_move_down">Flyt ned</string>
+    <string name="favorites_position">%1$d af %2$d</string>
 </resources>

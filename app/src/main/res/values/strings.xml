@@ -128,4 +128,30 @@
     <string name="favorites_added">Added to favorites</string>
     <!-- Spoken only by TalkBack, right after removing. Never shown. The implied subject is the character just acted on. In languages with gender, use the form for this app's word for character, or an impersonal form, and use the same choice in favorites_added and favorites_removed_state. -->
     <string name="favorites_removed">Removed from favorites</string>
+    <!-- Text button on the Favorites header in search. It opens the screen where favorites are reordered and removed. -->
+    <string name="favorites_edit">Edit</string>
+    <!-- Spoken by TalkBack for the Edit button above. -->
+    <string name="favorites_edit_description">Edit favorites</string>
+    <!-- Text button on the Favorites header in search, shown instead of Edit when not all favorites fit in the first rows. Tapping it shows the rest of the favorites right there in the list. Then the button becomes Edit. Keep it short. -->
+    <string name="favorites_show_all">Show all</string>
+    <!-- Spoken by TalkBack for the Show all button above. -->
+    <string name="favorites_show_all_description">Show all favorites</string>
+    <!-- One line of small text above the list on the Favorites screen. Tapping a row copies its character, and dragging a row moves it. Keep it as short as the language allows so it fits one line on a phone. It may wrap at large text sizes. -->
+    <string name="favorites_hint">Tap to copy. Drag to reorder.</string>
+    <!-- Title of the Favorites screen when it is empty. -->
+    <string name="favorites_empty_title">No favorites yet</string>
+    <!-- Body of the empty Favorites screen, shown only when the Unicode keyboard is turned on. "Open a character" means opening its details sheet. "The star" is the star-shaped icon. Translate it as the shape, not as "favorite". "Unicode keyboard" must match settings_keyboard. -->
+    <string name="favorites_empty_body">Open a character and tap the star next to its name. In the Unicode keyboard, touch &amp; hold a character, then tap the star.</string>
+    <!-- Body of the empty Favorites screen when the Unicode keyboard is not turned on. "Open a character" means opening its details sheet. "The star" is the star-shaped icon. Translate it as the shape, not as "favorite". Use the same wording as the first sentence of favorites_empty_body. -->
+    <string name="favorites_empty_body_app">Open a character and tap the star next to its name.</string>
+    <!-- Body of the empty Favorites screen, shown only while TalkBack is on. "Favorite" must match the string favorite, and "Add to favorites" must match favorites_add. -->
+    <string name="favorites_empty_body_talkback">Open a character and turn on Favorite next to its name, or use the Add to favorites action on any character.</string>
+    <!-- TalkBack state of a row on the Favorites screen whose character was just removed and can still be added back. Never shown. The implied subject is the character, as in favorites_removed. -->
+    <string name="favorites_removed_state">Removed from favorites</string>
+    <!-- TalkBack action that moves a favorite one place earlier in the list. -->
+    <string name="favorites_move_up">Move up</string>
+    <!-- TalkBack action that moves a favorite one place later in the list. -->
+    <string name="favorites_move_down">Move down</string>
+    <!-- Spoken only by TalkBack after Move up or Move down. %1$d is the row's new position and %2$d the number of favorites, for example "3 of 12". -->
+    <string name="favorites_position">%1$d of %2$d</string>
 </resources>

@@ -22,13 +22,14 @@ class IconButton(
     private val floating: Boolean = true,
     altIcon: Drawable? = null,
     surfaceShadow: Drawable? = null,
+    altIconColor: Int = iconColor,
 ) : View(context) {
 
     private val currentIcon: Drawable = icon.mutate().apply {
         setTint(iconColor)
     }
     private val altIcon: Drawable? = altIcon?.mutate()?.apply {
-        setTint(iconColor)
+        setTint(altIconColor)
     }
     private val surfaceDrawable = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.circle(), surfaceShadow)
     private val rippleMask = ShapeDrawable(OvalShape())

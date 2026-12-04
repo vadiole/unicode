@@ -106,4 +106,17 @@
     <string name="favorites_remove">Ta bort från favoriter</string>
     <string name="favorites_added">Tillagt i favoriter</string>
     <string name="favorites_removed">Borttaget från favoriter</string>
+    <string name="favorites_edit">Redigera</string>
+    <string name="favorites_edit_description">Redigera favoriter</string>
+    <string name="favorites_show_all">Visa alla</string>
+    <string name="favorites_show_all_description">Visa alla favoriter</string>
+    <string name="favorites_hint">Tryck för att kopiera. Dra för att ändra ordning.</string>
+    <string name="favorites_empty_title">Inga favoriter än</string>
+    <string name="favorites_empty_body">Öppna ett tecken och tryck på stjärnan bredvid namnet. På Unicode-tangentbordet trycker du länge på ett tecken och sedan på stjärnan.</string>
+    <string name="favorites_empty_body_app">Öppna ett tecken och tryck på stjärnan bredvid namnet.</string>
+    <string name="favorites_empty_body_talkback">Öppna ett tecken och slå på Favorit bredvid namnet, eller använd åtgärden Lägg till i favoriter på valfritt tecken.</string>
+    <string name="favorites_removed_state">Borttaget från favoriter</string>
+    <string name="favorites_move_up">Flytta upp</string>
+    <string name="favorites_move_down">Flytta ned</string>
+    <string name="favorites_position">%1$d av %2$d</string>
 </resources>

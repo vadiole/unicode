@@ -106,4 +106,17 @@
     <string name="favorites_remove">从收藏中移除</string>
     <string name="favorites_added">已添加到收藏</string>
     <string name="favorites_removed">已从收藏中移除</string>
+    <string name="favorites_edit">编辑</string>
+    <string name="favorites_edit_description">编辑收藏</string>
+    <string name="favorites_show_all">显示全部</string>
+    <string name="favorites_show_all_description">显示全部收藏</string>
+    <string name="favorites_hint">点按可复制，拖动可排序。</string>
+    <string name="favorites_empty_title">暂无收藏</string>
+    <string name="favorites_empty_body">打开一个字符，点按其名称旁的星标。在 Unicode 键盘中，长按字符，然后点按星标。</string>
+    <string name="favorites_empty_body_app">打开一个字符，点按其名称旁的星标。</string>
+    <string name="favorites_empty_body_talkback">打开一个字符并开启其名称旁的“收藏”，或对任意字符使用“添加到收藏”操作。</string>
+    <string name="favorites_removed_state">已从收藏中移除</string>
+    <string name="favorites_move_up">上移</string>
+    <string name="favorites_move_down">下移</string>
+    <string name="favorites_position">第 %1$d 项，共 %2$d 项</string>
 </resources>
