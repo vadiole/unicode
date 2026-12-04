@@ -40,7 +40,7 @@ import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
-import vadiole.unicode.ui.common.navigationBars
+import vadiole.unicode.ui.common.systemBarsAndCutout
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.table.CharRow
 import vadiole.unicode.ui.table.TableAdapter
@@ -296,7 +296,9 @@ class KeyboardView(
         column.addView(stage, linearParams(matchParent, wrapContent))
         addView(column, frameParams(matchParent, wrapContent, gravity = Gravity.CENTER_HORIZONTAL))
         ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
-            updatePadding(bottom = insets.navigationBars.bottom)
+            val bars = insets.systemBarsAndCutout
+            val side = maxOf(bars.left, bars.right)
+            updatePadding(left = side, right = side, bottom = bars.bottom)
             insets
         }
         ensureTable()

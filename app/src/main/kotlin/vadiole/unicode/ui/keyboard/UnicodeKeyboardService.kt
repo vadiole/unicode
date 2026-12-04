@@ -31,7 +31,7 @@ import vadiole.unicode.data.CodePoint
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.isDarkMode
-import vadiole.unicode.ui.common.navigationBars
+import vadiole.unicode.ui.common.systemBarsAndCutout
 import vadiole.unicode.ui.table.TableController
 
 class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
@@ -79,7 +79,8 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         val gap = 8.dp(context)
         addView(key, frameParams(52.dp(context), 46.dp(context), Gravity.START or Gravity.BOTTOM, gap, gap, gap, gap))
         ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
-            view.updatePadding(bottom = insets.navigationBars.bottom)
+            val bars = insets.systemBarsAndCutout
+            view.updatePadding(left = bars.left, right = bars.right, bottom = bars.bottom)
             insets
         }
     }
