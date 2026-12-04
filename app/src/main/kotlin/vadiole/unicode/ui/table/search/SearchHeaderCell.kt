@@ -7,10 +7,13 @@ import android.graphics.drawable.InsetDrawable
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.StringRes
+import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.recyclerview.widget.RecyclerView
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.SquircleDrawable
@@ -49,6 +52,12 @@ class SearchHeaderCell(context: Context) : LinearLayout(context) {
         isClickable = true
         isFocusable = true
         visibility = GONE
+        ViewCompat.setAccessibilityDelegate(this, object : AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.className = Button::class.java.name
+            }
+        })
     }
     private val plainHeight = 40.dp(context)
     private val actionHeight = 44.dp(context)

@@ -110,7 +110,7 @@
     <string name="favorites_edit_description">Επεξεργασία αγαπημένων</string>
     <string name="favorites_show_all">Εμφάνιση όλων</string>
     <string name="favorites_show_all_description">Εμφάνιση όλων των αγαπημένων</string>
-    <string name="favorites_hint">Πατήστε για αντιγραφή. Σύρετε για αναδιάταξη.</string>
+    <string name="favorites_hint">Πάτημα: αντιγραφή. Σύρσιμο: αναδιάταξη.</string>
     <string name="favorites_empty_title">Δεν υπάρχουν ακόμα αγαπημένα</string>
     <string name="favorites_empty_body">Ανοίξτε έναν χαρακτήρα και πατήστε το αστέρι δίπλα στο όνομά του. Στο πληκτρολόγιο Unicode, πατήστε παρατεταμένα έναν χαρακτήρα και, στη συνέχεια, πατήστε το αστέρι.</string>
     <string name="favorites_empty_body_app">Ανοίξτε έναν χαρακτήρα και πατήστε το αστέρι δίπλα στο όνομά του.</string>

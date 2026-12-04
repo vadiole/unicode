@@ -110,7 +110,7 @@
     <string name="favorites_edit_description">Edytuj ulubione</string>
     <string name="favorites_show_all">Pokaż wszystkie</string>
     <string name="favorites_show_all_description">Pokaż wszystkie ulubione</string>
-    <string name="favorites_hint">Dotknij, aby skopiować. Przeciągnij, aby zmienić kolejność.</string>
+    <string name="favorites_hint">Dotknięcie kopiuje, przeciągnięcie przenosi.</string>
     <string name="favorites_empty_title">Nie masz jeszcze ulubionych</string>
     <string name="favorites_empty_body">Otwórz znak i dotknij gwiazdki obok jego nazwy. Na klawiaturze Unicode przytrzymaj znak, a potem dotknij gwiazdki.</string>
     <string name="favorites_empty_body_app">Otwórz znak i dotknij gwiazdki obok jego nazwy.</string>

@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.InsetDrawable
 import android.os.Build
@@ -67,9 +68,14 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
     private val moveDownLabel = context.getString(R.string.favorites_move_down)
     private val removedState = context.getString(R.string.favorites_removed_state)
     private var lift = 0f
+    private var follow = 0f
+    private var codePoint = -1
+    private val handleExclusion = Rect()
+    private val handleExclusionRects = listOf(handleExclusion)
     private val dimSpring = SpringAnimator(DIM_STIFFNESS, minVisibleChange = 0.002f, onUpdate = { applyDim(it) })
     private val liftSpring = SpringAnimator(LIFT_STIFFNESS, minVisibleChange = 0.002f, onUpdate = { applyLift(it) })
     private val settleSpring = SpringAnimator(SETTLE_STIFFNESS, onUpdate = { translationY = it })
+    private val catchUpSpring = SpringAnimator(SETTLE_STIFFNESS, onUpdate = { translationY = follow + it })
 
     var text = ""
         private set
@@ -124,6 +130,9 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
     ).apply {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         setOnTouchListener(HandleTouch(TouchEffect(maxDragPx = 8f.dp(context))))
+        addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) updateHandleExclusion()
+        }
     }
 
     init {
@@ -132,6 +141,7 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
         minimumHeight = 56.dp(context)
         setPadding(inset * 2, 0, inset, 0)
         setWillNotDraw(false)
+        isHapticFeedbackEnabled = false
         val mask = SquircleDrawable(radius.toInt()).apply { colors = ColorStateList.valueOf(Color.WHITE) }
         foreground = InsetDrawable(context.rippleDrawable(mask = mask), inset, 0, inset, 0)
         isFocusable = true
@@ -177,14 +187,13 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
 
     fun bind(text: String, codePoint: Int, name: String?, abbreviation: String?, dimmed: Boolean) {
         this.text = text
+        this.codePoint = codePoint
         glyph.text = if (codePoint >= 0 && isMark(codePoint)) BlockList.MARK_BASE + text else text
         glyph.abbreviation = abbreviation
         if (codePoint >= 0) {
-            this.name.text = name.orEmpty()
-            this.name.visibility = if (name.isNullOrEmpty()) GONE else VISIBLE
+            updateName(name)
             code.text = codeLabel(codePoint)
             code.visibility = VISIBLE
-            contentDescription = spokenName(codePoint)
         } else {
             this.name.text = text
             this.name.visibility = VISIBLE
@@ -196,6 +205,17 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
         applyDim(if (dimmed) 1f else 0f)
         star.snapIconProgress(if (dimmed) 0f else 1f)
         updateInteraction()
+    }
+
+    fun updateName(name: String?) {
+        if (codePoint < 0) return
+        this.name.text = name.orEmpty()
+        this.name.visibility = when {
+            name == null -> INVISIBLE
+            name.isEmpty() -> GONE
+            else -> VISIBLE
+        }
+        contentDescription = spokenName(codePoint)
     }
 
     fun setDimmed(dimmed: Boolean) {
@@ -212,9 +232,35 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
         liftSpring.animateTo(target)
     }
 
-    fun settle(from: Float, velocity: Float) {
+    val motionVelocity: Float
+        get() = when {
+            settleSpring.isRunning -> settleSpring.velocity
+            catchUpSpring.isRunning -> catchUpSpring.velocity
+            else -> 0f
+        }
+
+    fun grab(velocity: Float) {
         settleSpring.cancel()
-        settleSpring.value = from
+        follow = 0f
+        catchUpSpring.value = translationY
+        catchUpSpring.velocity = velocity
+        catchUpSpring.animateTo(0f)
+    }
+
+    fun follow(dy: Float, keepOffset: Boolean) {
+        if (keepOffset) {
+            catchUpSpring.value = translationY - dy
+            catchUpSpring.animateTo(0f)
+        }
+        follow = dy
+        translationY = dy + if (catchUpSpring.isRunning) catchUpSpring.value else 0f
+    }
+
+    fun settle(velocity: Float) {
+        catchUpSpring.cancel()
+        follow = 0f
+        settleSpring.cancel()
+        settleSpring.value = translationY
         settleSpring.velocity = velocity
         settleSpring.animateTo(0f)
     }
@@ -227,6 +273,9 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
         dimSpring.cancel()
         liftSpring.cancel()
         settleSpring.cancel()
+        catchUpSpring.cancel()
+        star.stopImpulses()
+        follow = 0f
         applyLift(0f)
         translationY = 0f
     }
@@ -244,6 +293,17 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
     private fun updateInteraction() {
         isClickable = !isDimmed
         handle.isEnabled = !isDimmed
+        updateHandleExclusion()
+    }
+
+    private fun updateHandleExclusion() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        if (isDimmed || handle.width == 0) {
+            handle.systemGestureExclusionRects = emptyList()
+        } else {
+            handleExclusion.set(0, 0, handle.width, handle.height)
+            handle.systemGestureExclusionRects = handleExclusionRects
+        }
     }
 
     private fun applyDim(value: Float) {

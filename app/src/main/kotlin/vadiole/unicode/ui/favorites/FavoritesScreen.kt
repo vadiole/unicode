@@ -138,9 +138,17 @@ class FavoritesScreen(
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
             val cell = holder.itemView as? FavoriteCell ?: return
             val row = rows[position - 1]
-            val name = if (row.codePoint >= 0) unicodeStorage.loadedData?.name(row.codePoint) else null
             val abbreviation = if (row.codePoint >= 0) abbreviations()[CodePoint(row.codePoint)] else null
-            cell.bind(row.text, row.codePoint, name, abbreviation, row.dimmed)
+            cell.bind(row.text, row.codePoint, nameOf(row.codePoint), abbreviation, row.dimmed)
+        }
+
+        override fun onBindViewHolder(holder: CollectionView.Cell, position: Int, payloads: MutableList<Any>) {
+            val cell = holder.itemView as? FavoriteCell
+            if (cell != null && payloads.isNotEmpty() && payloads.all { it === NAME_LOADED }) {
+                cell.updateName(nameOf(rows[position - 1].codePoint))
+            } else {
+                super.onBindViewHolder(holder, position, payloads)
+            }
         }
 
         override fun onViewRecycled(holder: CollectionView.Cell) {
@@ -215,8 +223,11 @@ class FavoritesScreen(
             val next = Drag(viewHolder, storeIndex(position), startingHandleDrag)
             drag = next
             releaseVelocity = 0f
-            moveAnimator.endAnimation(viewHolder)
+            velocityTracker?.clear()
+            val cell = viewHolder.itemView as FavoriteCell
+            val velocity = moveAnimator.handOff(viewHolder) + cell.motionVelocity
             moveAnimator.dragged = viewHolder
+            cell.grab(velocity)
             if (!next.isHandle) lift(next)
         }
 
@@ -235,14 +246,14 @@ class FavoritesScreen(
                 startSettle(current)
                 return
             }
+            val cell = viewHolder.itemView as FavoriteCell
             if (current.isHandle && !current.lifted) {
-                if (abs(dY) < touchSlop) {
-                    viewHolder.itemView.translationY = 0f
-                    return
-                }
+                if (abs(dY) < touchSlop) return
                 lift(current)
+                cell.follow(dY, keepOffset = true)
+                return
             }
-            viewHolder.itemView.translationY = dY
+            cell.follow(dY, keepOffset = false)
         }
 
         override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
@@ -278,6 +289,7 @@ class FavoritesScreen(
             gravity = Gravity.CENTER_HORIZONTAL
             setTextColor(context.getColor(R.color.windowTextPrimary))
             setText(R.string.favorites_empty_title)
+            ViewCompat.setAccessibilityHeading(this, true)
         }, linearParams(wrapContent, wrapContent, marginTop = 16.dp(context)))
         addView(emptyBody, linearParams(wrapContent, wrapContent, marginTop = 8.dp(context)))
     }
@@ -304,19 +316,28 @@ class FavoritesScreen(
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        val dragging = drag != null
+        if (dragging) {
+            val tracker = track(event)
+            val action = event.actionMasked
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                tracker.computeCurrentVelocity(1000)
+                releaseVelocity = tracker.yVelocity
+            }
+        }
+        val handled = super.dispatchTouchEvent(event)
+        if (!dragging && drag != null) track(event)
+        return handled
+    }
+
+    private fun track(event: MotionEvent): VelocityTracker {
         val tracker = velocityTracker ?: VelocityTracker.obtain().also { velocityTracker = it }
-        val action = event.actionMasked
-        if (action == MotionEvent.ACTION_DOWN) tracker.clear()
         val offsetX = event.rawX - event.x
         val offsetY = event.rawY - event.y
         event.offsetLocation(offsetX, offsetY)
         tracker.addMovement(event)
         event.offsetLocation(-offsetX, -offsetY)
-        if ((action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) && drag != null) {
-            tracker.computeCurrentVelocity(1000)
-            releaseVelocity = tracker.yVelocity
-        }
-        return super.dispatchTouchEvent(event)
+        return tracker
     }
 
     override fun onAttachedToWindow() {
@@ -326,7 +347,7 @@ class FavoritesScreen(
         if (unicodeStorage.loadedData == null) {
             launch {
                 worker { unicodeStorage.data() }
-                if (rows.isNotEmpty()) adapter.notifyItemRangeChanged(1, rows.size)
+                if (rows.isNotEmpty()) adapter.notifyItemRangeChanged(1, rows.size, NAME_LOADED)
             }
         }
     }
@@ -413,17 +434,17 @@ class FavoritesScreen(
         val cell = current.holder.itemView as FavoriteCell
         cell.cancelTouches()
         cell.liftTo(1f)
-        ViewCompat.performHapticFeedback(cell, HapticFeedbackConstantsCompat.DRAG_START)
+        ViewCompat.performHapticFeedback(list, HapticFeedbackConstantsCompat.DRAG_START)
     }
 
     private fun startSettle(current: Drag) {
         current.settleStarted = true
         val cell = current.holder.itemView as FavoriteCell
         val from = cell.translationY
-        val velocity = if (current.lifted) releaseVelocity else 0f
+        val velocity = cell.motionVelocity + if (current.lifted) releaseVelocity else 0f
         val away = from == 0f || sign(velocity) == sign(from)
         val limit = if (away) settleOmega * E.toFloat() * maxSettleExtra else settleOmega * abs(from)
-        cell.settle(from, velocity.coerceIn(-limit, limit))
+        cell.settle(velocity.coerceIn(-limit, limit))
     }
 
     private fun finishDrag(current: Drag) {
@@ -446,6 +467,12 @@ class FavoritesScreen(
         } finally {
             isOwnWrite = false
         }
+    }
+
+    private fun nameOf(codePoint: Int): String? {
+        if (codePoint < 0) return null
+        val data = unicodeStorage.loadedData ?: return null
+        return data.name(codePoint).orEmpty()
     }
 
     private fun storeIndex(position: Int): Int {
@@ -482,6 +509,7 @@ class FavoritesScreen(
         const val TYPE_CAPTION = 0
         const val TYPE_ROW = 1
         const val MAX_SETTLE_EXTRA = 8f
+        val NAME_LOADED = Any()
 
         fun singleCodePoint(text: String): Int {
             if (text.isEmpty()) return -1

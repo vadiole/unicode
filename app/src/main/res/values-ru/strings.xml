@@ -110,7 +110,7 @@
     <string name="favorites_edit_description">Изменить избранное</string>
     <string name="favorites_show_all">Показать все</string>
     <string name="favorites_show_all_description">Показать всё избранное</string>
-    <string name="favorites_hint">Нажатие копирует, перетаскивание меняет порядок.</string>
+    <string name="favorites_hint">Нажатие копирует, перетаскивание двигает.</string>
     <string name="favorites_empty_title">Пока нет избранного</string>
     <string name="favorites_empty_body">Откройте символ и нажмите на звёздочку рядом с его названием. На клавиатуре Unicode нажмите и удерживайте символ, затем нажмите на звёздочку.</string>
     <string name="favorites_empty_body_app">Откройте символ и нажмите на звёздочку рядом с его названием.</string>

@@ -63,6 +63,11 @@ class IconButton(
 
     var checkable = false
     var isChecked = false
+    var showsTooltip = true
+        set(value) {
+            field = value
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) tooltipText = if (value) contentDescription else null
+        }
 
     init {
         isClickable = true
@@ -97,6 +102,13 @@ class IconButton(
         impulse(spring, iconOffsetX, shakeVelocity, 0f)
     }
 
+    fun stopImpulses() {
+        scaleSpring?.cancel()
+        offsetSpring?.cancel()
+        iconScale = 1f
+        iconOffsetX = 0f
+    }
+
     private fun impulse(spring: SpringAnimator, value: Float, velocity: Float, target: Float) {
         if (!spring.isRunning) spring.value = value
         spring.velocity += velocity
@@ -125,7 +137,7 @@ class IconButton(
 
     override fun setContentDescription(contentDescription: CharSequence?) {
         super.setContentDescription(contentDescription)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) tooltipText = contentDescription
+        if (showsTooltip && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) tooltipText = contentDescription
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -203,10 +215,7 @@ class IconButton(
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         progressSpring?.let { if (it.isRunning) snapIconProgress(it.target) }
-        scaleSpring?.cancel()
-        offsetSpring?.cancel()
-        iconScale = 1f
-        iconOffsetX = 0f
+        stopImpulses()
     }
 
     private fun drawIcon(canvas: Canvas) {

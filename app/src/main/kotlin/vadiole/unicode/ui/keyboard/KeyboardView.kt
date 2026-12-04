@@ -196,6 +196,7 @@ class KeyboardView(
         altIconColor = context.getColor(if (userConfig.favoritesGold) R.color.favoriteGold else R.color.windowTextPrimary),
     ).apply {
         checkable = true
+        showsTooltip = false
         contentDescription = context.getString(R.string.favorite)
         setOnClickListener { toggleHeldFavorite() }
     }

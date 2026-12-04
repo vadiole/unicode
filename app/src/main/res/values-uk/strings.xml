@@ -110,7 +110,7 @@
     <string name="favorites_edit_description">Змінити вибране</string>
     <string name="favorites_show_all">Показати все</string>
     <string name="favorites_show_all_description">Показати все вибране</string>
-    <string name="favorites_hint">Дотик копіює, перетягування змінює порядок.</string>
+    <string name="favorites_hint">Дотик копіює, перетягування переміщує.</string>
     <string name="favorites_empty_title">Поки немає вибраного</string>
     <string name="favorites_empty_body">Відкрийте символ і торкніться зірочки біля його назви. На клавіатурі Unicode торкніться й утримуйте символ, потім торкніться зірочки.</string>
     <string name="favorites_empty_body_app">Відкрийте символ і торкніться зірочки біля його назви.</string>

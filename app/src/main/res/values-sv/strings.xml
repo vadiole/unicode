@@ -110,7 +110,7 @@
     <string name="favorites_edit_description">Redigera favoriter</string>
     <string name="favorites_show_all">Visa alla</string>
     <string name="favorites_show_all_description">Visa alla favoriter</string>
-    <string name="favorites_hint">Tryck för att kopiera. Dra för att ändra ordning.</string>
+    <string name="favorites_hint">Tryck för att kopiera, dra för att flytta.</string>
     <string name="favorites_empty_title">Inga favoriter än</string>
     <string name="favorites_empty_body">Öppna ett tecken och tryck på stjärnan bredvid namnet. På Unicode-tangentbordet trycker du länge på ett tecken och sedan på stjärnan.</string>
     <string name="favorites_empty_body_app">Öppna ett tecken och tryck på stjärnan bredvid namnet.</string>

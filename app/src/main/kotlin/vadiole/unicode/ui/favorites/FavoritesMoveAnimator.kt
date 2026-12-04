@@ -50,14 +50,22 @@ class FavoritesMoveAnimator : SimpleItemAnimator() {
     private fun finish(move: Move) {
         if (!move.isRunning) return
         move.isRunning = false
+        moves.remove(move.holder)
         running--
         dispatchMoveFinished(move.holder)
         if (running == 0) dispatchAnimationsFinished()
     }
 
+    fun handOff(item: ViewHolder): Float {
+        val move = moves[item] ?: return 0f
+        val velocity = move.spring.velocity
+        move.spring.cancel()
+        finish(move)
+        return velocity
+    }
+
     override fun endAnimation(item: ViewHolder) {
         val move = moves[item] ?: return
-        if (!move.isRunning) return
         move.spring.cancel()
         item.itemView.translationY = 0f
         finish(move)
@@ -65,13 +73,12 @@ class FavoritesMoveAnimator : SimpleItemAnimator() {
 
     override fun endAnimations() {
         for (move in moves.values) {
-            if (!move.isRunning) continue
             move.spring.cancel()
             move.holder.itemView.translationY = 0f
-            move.isRunning = false
             running--
             dispatchMoveFinished(move.holder)
         }
+        moves.clear()
         dispatchAnimationsFinished()
     }
 
