@@ -44,6 +44,7 @@ class KeyPreview(private val anchor: View) {
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val anchorLocation = IntArray(2)
     private val sourceLocation = IntArray(2)
+    private val clearLocation = IntArray(2)
     private var text: String? = null
     private var owner: View? = null
     private var textSize = 0f
@@ -98,8 +99,9 @@ class KeyPreview(private val anchor: View) {
         cellGlyphSize: Float = 0f,
         inkScale: Float = 1f,
         owner: View = source,
-    ) {
-        if (!canShow()) return
+        keepClear: View? = null,
+    ): Boolean {
+        if (!canShow()) return false
         stopLeaving()
         val scale = (cellGlyphSize * ZOOM / glyphSize).coerceIn(1f, MAX_SCALE)
         val width = (baseWidth * scale).toInt()
@@ -116,8 +118,19 @@ class KeyPreview(private val anchor: View) {
         val minX = anchorLocation[0] + gutter
         val maxX = anchorLocation[0] + anchor.width - gutter - width
         val x = (sourceLocation[0] + centerX - width / 2f).toInt().coerceIn(minX, maxOf(minX, maxX))
-        val y = maxOf(anchorLocation[1] - extra, (sourceLocation[1] + top).toInt() - gap - height)
-        if (!placeWindow(x, y, width, height)) return
+        val ceiling = anchorLocation[1] - extra
+        var y = maxOf(ceiling, (sourceLocation[1] + top).toInt() - gap - height)
+        if (keepClear != null) {
+            keepClear.getLocationInWindow(clearLocation)
+            if (y < clearLocation[1] + keepClear.height && y + height > clearLocation[1]) {
+                y = clearLocation[1] - gap - height
+                if (y < ceiling) {
+                    hide(animate = true)
+                    return false
+                }
+            }
+        }
+        if (!placeWindow(x, y, width, height)) return false
         this.text = text
         this.owner = owner
         shownAt = SystemClock.uptimeMillis()
@@ -140,6 +153,7 @@ class KeyPreview(private val anchor: View) {
         textX = if (start < end) (sourceLocation[0] + centerX - x).coerceIn(start, end) else width / 2f
         overlay.visibility = View.VISIBLE
         overlay.invalidate()
+        return true
     }
 
     fun hide(source: View? = null, animate: Boolean = false) {

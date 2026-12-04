@@ -110,6 +110,7 @@ class KeyboardView(
     private val roll = KeyRoll()
     private var holdOrigin: CharRow? = null
     private var isHoldGesture = false
+    private var holdShowsPreview = false
     private var heldRow = -1
     private var heldColumn = -1
     private var heldCode = -1
@@ -129,8 +130,11 @@ class KeyboardView(
             if (KeyVariants.cellHapticOnDown) KeyFeedback.press(source)
         }
 
-        override fun onPreview(source: View, owner: View, label: String, isAbbreviation: Boolean, centerX: Float, charSize: Float, inkScale: Float) =
-            keyPreview.show(source, label, isAbbreviation, isLetter = false, centerX, 0f, charSize, inkScale, owner)
+        override fun onPreview(source: View, owner: View, label: String, isAbbreviation: Boolean, centerX: Float, charSize: Float, inkScale: Float) {
+            val isHold = peek == Peek.HOLDING
+            val shown = keyPreview.show(source, label, isAbbreviation, isLetter = false, centerX, 0f, charSize, inkScale, owner, keepClear = if (isHold) headerRow else null)
+            if (isHold && !shown) holdShowsPreview = false
+        }
 
         override fun onPressEnd(source: View, committed: Boolean) = keyPreview.hide(source, animate = committed)
 
@@ -576,7 +580,8 @@ class KeyboardView(
         isHoldGesture = true
         peek = Peek.HOLDING
         KeyFeedback.hold(row)
-        if (KeyVariants.holdHidesPreview) keyPreview.hide(row, animate = true)
+        holdShowsPreview = !KeyVariants.holdHidesPreview
+        if (holdShowsPreview) row.previewCell(index, owner = row) else keyPreview.hide(row, animate = true)
         holdCell(row, position, index)
     }
 
@@ -591,7 +596,7 @@ class KeyboardView(
         if (column !in 0 until target.cellCount) return
         val position = tableView.getChildAdapterPosition(target)
         if (position == RecyclerView.NO_POSITION || (position == heldRow && column == heldColumn)) return
-        if (!KeyVariants.holdHidesPreview) target.previewCell(column, owner = origin)
+        if (holdShowsPreview) target.previewCell(column, owner = origin)
         KeyFeedback.tick(origin)
         holdCell(target, position, column)
     }
