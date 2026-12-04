@@ -15,11 +15,7 @@ class UncaughtExceptionHandler(
 ) : UncaughtExceptionHandler {
 
     override fun uncaughtException(t: Thread, e: Throwable) {
-        val kind = when {
-            UnicodeApp.isAppVisible -> CrashKind.App
-            UnicodeKeyboardService.isAlive -> CrashKind.Keyboard
-            else -> CrashKind.Background
-        }
+        val kind = classifyCrash(UnicodeKeyboardService.isAlive, UnicodeApp.isAppVisible)
         val report = reportsEnabled()
         if (kind == CrashKind.Keyboard || UnicodeKeyboardService.isShowing) {
             runCatching {
@@ -63,7 +59,6 @@ class UncaughtExceptionHandler(
         private const val APP_TRACE = "stacktrace.log"
         private const val PENDING_TRACE = "pending.log"
         private const val KEYBOARD_MARKER = "keyboard.crash"
-        const val FRESH_CRASH_MS = 60_000L
 
         private fun stackTraceDir(context: Context) = File(context.cacheDir, "stacktrace")
 
@@ -72,8 +67,7 @@ class UncaughtExceptionHandler(
             if (!marker.exists()) return false
             val crashedAt = runCatching { marker.readText().trim().toLong() }.getOrDefault(0L)
             marker.delete()
-            val age = System.currentTimeMillis() - crashedAt
-            return crashedAt > 0 && age in 0 until FRESH_CRASH_MS
+            return isFreshCrash(crashedAt, System.currentTimeMillis())
         }
 
         fun reportPendingCrash(context: Context, reportsDisabled: Boolean) {
@@ -101,6 +95,4 @@ class UncaughtExceptionHandler(
                 "| Locales: ${ConfigurationCompat.getLocales(context.resources.configuration).toLanguageTags()}\n" +
                 "+------------------------------------------------------------+"
     }
-
-    private enum class CrashKind { App, Keyboard, Background }
 }

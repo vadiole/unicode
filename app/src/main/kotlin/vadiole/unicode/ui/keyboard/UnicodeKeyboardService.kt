@@ -22,6 +22,7 @@ import android.window.OnBackInvokedDispatcher
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.updatePadding
+import vadiole.unicode.FRESH_CRASH_MS
 import vadiole.unicode.R
 import vadiole.unicode.UncaughtExceptionHandler
 import vadiole.unicode.UnicodeApp
@@ -87,7 +88,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         isShowing = true
-        if (fallbackShownAt > 0 && SystemClock.elapsedRealtime() - fallbackShownAt > UncaughtExceptionHandler.FRESH_CRASH_MS) setInputView(onCreateInputView())
+        if (fallbackShownAt > 0 && SystemClock.elapsedRealtime() - fallbackShownAt > FRESH_CRASH_MS) setInputView(onCreateInputView())
         val isIncognito = Build.VERSION.SDK_INT >= 26 && info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
         isPrivateField = isIncognito || isPassword(info.inputType)
         val view = keyboardView ?: return
@@ -167,7 +168,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
     override fun onChar(codePoint: CodePoint) {
         if (codePoint.value == 0) return
-        if (codePoint.value == 0x0A || codePoint.value == 0x0D) {
+        if (isLineBreak(codePoint.value)) {
             onEnter()
             return
         }
@@ -189,12 +190,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             connection.commitText("", 1)
             return
         }
-        val before = connection.getTextBeforeCursor(2, 0)
-        val length = when {
-            before.isNullOrEmpty() -> 0
-            before.length == 2 && before[0].isHighSurrogate() && before[1].isLowSurrogate() -> 2
-            else -> 1
-        }
+        val length = lastCodePointLength(connection.getTextBeforeCursor(2, 0) ?: "")
         when {
             length == 0 -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
             Build.VERSION.SDK_INT >= 24 -> connection.deleteSurroundingTextInCodePoints(1, 0)
@@ -228,12 +224,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         )
     }
 
-    private fun enterAction(info: EditorInfo): Int? {
-        if (info.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) return null
-        if (!info.actionLabel.isNullOrEmpty() && info.actionId != EditorInfo.IME_ACTION_UNSPECIFIED) return info.actionId
-        val action = info.imeOptions and EditorInfo.IME_MASK_ACTION
-        return if (action == EditorInfo.IME_ACTION_NONE || action == EditorInfo.IME_ACTION_UNSPECIFIED) null else action
-    }
+    private fun enterAction(info: EditorInfo): Int? = enterAction(info.imeOptions, info.actionId, !info.actionLabel.isNullOrEmpty())
 
     override fun onPreviousKeyboard() {
         if (!switchToPrevious()) chooseKeyboard()
