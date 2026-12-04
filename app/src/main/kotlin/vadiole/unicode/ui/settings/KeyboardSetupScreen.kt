@@ -61,6 +61,7 @@ class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context
         addFootnote(context.getString(R.string.keyboard_setup_note))
         add(tryField)
         addFootnote(context.getString(R.string.keyboard_setup_tips))
+        addFootnote(context.getString(R.string.keyboard_setup_styles))
         addFootnote(context.getString(R.string.keyboard_setup_return))
         addFootnote(context.getString(R.string.keyboard_setup_come_back))
     }

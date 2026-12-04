@@ -84,6 +84,7 @@
     <string name="keyboard_setup_on">Til</string>
     <string name="keyboard_setup_note">Android viser denne advarsel for alle tastaturer. Unicode læser ikke teksten i det felt, du skriver i, og har ingen internetadgang.</string>
     <string name="keyboard_setup_tips">Hold fingeren på et tegn for at se dets navn og kode. Tryk på stjernen, der vises, for at føje det til favoritter. Tryk på bloknavnet for at vælge en anden blok.</string>
+    <string name="keyboard_setup_styles">Tryk på Aa ved siden af søgning for at skrive med bogstavstile, f.eks. fed eller håndskrift. Bogstaver med stil er separate Unicode-tegn, så skærmlæsere kan stave dem eller springe dem over, og søgning i andre apps finder dem måske ikke.</string>
     <string name="keyboard_setup_come_back">For at komme tilbage til Unicode skal du bruge tasten til at skifte tastatur på dit andet tastatur eller »Skift tastatur« ovenfor.</string>
     <string name="keyboard_setup_return">Tryk på tastaturtasten i nederste række for at gå tilbage til dit sædvanlige tastatur.</string>
     <string name="keyboard_search_empty">Søg efter navn eller kode</string>
@@ -125,6 +126,7 @@
     <string name="keyboard_shift_on">Til</string>
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Slå Caps Lock til</string>
+    <string name="keyboard_not_styled">Uden stil</string>
     <string name="letter_style_plain">Almindelig</string>
     <string name="letter_style_bold">Fed</string>
     <string name="letter_style_italic">Kursiv</string>

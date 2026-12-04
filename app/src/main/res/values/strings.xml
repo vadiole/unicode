@@ -95,6 +95,8 @@
     <string name="keyboard_setup_note">Android shows this warning for every keyboard. Unicode doesn\'t read the text in the field you\'re typing in, and it has no internet access.</string>
     <!-- While a character is held, a star appears in the keyboard header next to the search button, and stays after lifting until the next touch. 'The star' is the star-shaped icon. Translate it as the shape, not as 'favorite'. The block name is the keyboard title, tapping it opens the block list. -->
     <string name="keyboard_setup_tips">Touch &amp; hold a character to see its name and code. Tap the star that appears to add it to favorites. Tap the block name to choose another block.</string>
+    <!-- Footnote on the keyboard setup screen, after the tips. Aa is what the button next to the search icon at the top of the keyboard shows: keep "Aa" as is. "Letter styles" is that button's name (keyboard_styles): use the same words, in lowercase if your language allows. "Search in other apps" means search in the apps where people paste or send the text. -->
+    <string name="keyboard_setup_styles">Tap Aa next to search to type in letter styles, such as bold or script. Styled letters are separate Unicode characters, so screen readers may spell them out or skip them, and search in other apps may not find them.</string>
     <!-- Switch keyboard is the label of keyboard_setup_switch, keep it identical -->
     <string name="keyboard_setup_come_back">To come back to Unicode, use the switch key on your other keyboard or Switch keyboard above.</string>
     <string name="keyboard_setup_return">To return to your usual keyboard, tap the keyboard key in the bottom row.</string>
@@ -116,6 +118,8 @@
     <string name="keyboard_caps_lock">Caps lock</string>
     <!-- TalkBack action on the shift key (touch and hold) that makes every letter a capital. -->
     <string name="keyboard_caps_lock_action">Turn on caps lock</string>
+    <!-- TalkBack state of a key whose letter or digit has no form in the chosen style, so it types the ordinary one. Spoken together with the letter, for example "x, not styled", in either order. Use a form that doesn't agree with the letter. -->
+    <string name="keyboard_not_styled">Not styled</string>
     <!-- Letter style names. Each is shown alone as the title above the keyboard and as the TalkBack name of a radio button. If your language needs an agreeing noun, make every style name agree with your word for style in keyboard_styles, without writing that noun. -->
     <!-- Ordinary letters without styling. Keep it short. -->
     <string name="letter_style_plain">Plain</string>

@@ -84,6 +84,7 @@
     <string name="keyboard_setup_on">Activado</string>
     <string name="keyboard_setup_note">Android muestra este aviso con cualquier teclado. Unicode no lee el texto del campo en el que escribes y no tiene acceso a internet.</string>
     <string name="keyboard_setup_tips">Mantén pulsado un carácter para ver su nombre y su código. Toca la estrella que aparece para añadirlo a favoritos. Toca el nombre del bloque para elegir otro.</string>
+    <string name="keyboard_setup_styles">Toca Aa junto a la búsqueda para escribir con estilos de letra, como negrita o manuscrito. Las letras con estilo son caracteres Unicode distintos, así que los lectores de pantalla pueden deletrearlas u omitirlas, y la búsqueda de otras apps puede no encontrarlas.</string>
     <string name="keyboard_setup_come_back">Para volver a Unicode, usa la tecla para cambiar de teclado de tu otro teclado o «Cambiar de teclado» arriba.</string>
     <string name="keyboard_setup_return">Para volver a tu teclado habitual, toca la tecla del teclado en la fila inferior.</string>
     <string name="keyboard_search_empty">Busca por nombre o código</string>
@@ -125,6 +126,7 @@
     <string name="keyboard_shift_on">Activadas</string>
     <string name="keyboard_caps_lock">Bloqueo de mayúsculas</string>
     <string name="keyboard_caps_lock_action">Activar bloqueo de mayúsculas</string>
+    <string name="keyboard_not_styled">Sin estilo</string>
     <string name="letter_style_plain">Normal</string>
     <string name="letter_style_bold">Negrita</string>
     <string name="letter_style_italic">Cursiva</string>

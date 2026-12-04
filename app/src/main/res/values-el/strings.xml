@@ -84,6 +84,7 @@
     <string name="keyboard_setup_on">Ενεργό</string>
     <string name="keyboard_setup_note">Το Android εμφανίζει αυτήν την προειδοποίηση για κάθε πληκτρολόγιο. Το Unicode δεν διαβάζει το κείμενο στο πεδίο όπου πληκτρολογείτε και δεν έχει πρόσβαση στο διαδίκτυο.</string>
     <string name="keyboard_setup_tips">Πατήστε παρατεταμένα έναν χαρακτήρα για να δείτε το όνομα και τον κωδικό του. Πατήστε το αστέρι που εμφανίζεται για να τον προσθέσετε στα αγαπημένα. Πατήστε το όνομα του μπλοκ για να επιλέξετε άλλο μπλοκ.</string>
+    <string name="keyboard_setup_styles">Πατήστε Aa δίπλα στην αναζήτηση για να γράψετε με στυλ γραμμάτων, όπως έντονα ή καλλιγραφικά. Τα γράμματα με στυλ είναι ξεχωριστοί χαρακτήρες Unicode, οπότε οι αναγνώστες οθόνης μπορεί να τα συλλαβίζουν ή να τα παραλείπουν και η αναζήτηση σε άλλες εφαρμογές μπορεί να μην τα βρίσκει.</string>
     <string name="keyboard_setup_come_back">Για να επιστρέψετε στο Unicode, χρησιμοποιήστε το πλήκτρο αλλαγής πληκτρολογίου στο άλλο πληκτρολόγιό σας ή την «Αλλαγή πληκτρολογίου» παραπάνω.</string>
     <string name="keyboard_setup_return">Για να επιστρέψετε στο συνηθισμένο σας πληκτρολόγιο, πατήστε το πλήκτρο πληκτρολογίου στην κάτω σειρά.</string>
     <string name="keyboard_search_empty">Αναζήτηση με όνομα ή κωδικό</string>
@@ -125,6 +126,7 @@
     <string name="keyboard_shift_on">Ενεργό</string>
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Ενεργοποίηση Caps Lock</string>
+    <string name="keyboard_not_styled">Χωρίς στυλ</string>
     <string name="letter_style_plain">Απλό</string>
     <string name="letter_style_bold">Έντονο</string>
     <string name="letter_style_italic">Πλάγιο</string>

@@ -84,6 +84,7 @@
     <string name="keyboard_setup_on">Attiva</string>
     <string name="keyboard_setup_note">Android mostra questo avviso per ogni tastiera. Unicode non legge il testo nel campo in cui stai scrivendo e non ha accesso a internet.</string>
     <string name="keyboard_setup_tips">Tieni premuto un carattere per vederne nome e codice. Tocca la stella che compare per aggiungerlo ai preferiti. Tocca il nome del blocco per sceglierne un altro.</string>
+    <string name="keyboard_setup_styles">Tocca Aa accanto alla ricerca per scrivere con gli stili delle lettere, come grassetto o calligrafico. Le lettere con stile sono caratteri Unicode distinti, quindi gli screen reader potrebbero leggerle lettera per lettera o saltarle e la ricerca in altre app potrebbe non trovarle.</string>
     <string name="keyboard_setup_come_back">Per tornare a Unicode, usa il tasto per cambiare tastiera sull\'altra tastiera o «Cambia tastiera» qui sopra.</string>
     <string name="keyboard_setup_return">Per tornare alla tua tastiera abituale, tocca il tasto tastiera nella riga in basso.</string>
     <string name="keyboard_search_empty">Cerca per nome o codice</string>
@@ -125,6 +126,7 @@
     <string name="keyboard_shift_on">Attivo</string>
     <string name="keyboard_caps_lock">Blocco maiuscole</string>
     <string name="keyboard_caps_lock_action">Attiva blocco maiuscole</string>
+    <string name="keyboard_not_styled">Senza stile</string>
     <string name="letter_style_plain">Normale</string>
     <string name="letter_style_bold">Grassetto</string>
     <string name="letter_style_italic">Corsivo</string>

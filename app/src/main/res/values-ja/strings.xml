@@ -84,6 +84,7 @@
     <string name="keyboard_setup_on">オン</string>
     <string name="keyboard_setup_note">Android は、どのキーボードにもこの警告を表示します。Unicode は入力中の欄のテキストを読み取らず、インターネットにもアクセスできません。</string>
     <string name="keyboard_setup_tips">文字を長押しすると名前とコードが表示されます。表示される星をタップするとお気に入りに追加できます。ブロック名をタップすると別のブロックを選べます。</string>
+    <string name="keyboard_setup_styles">検索の横の Aa をタップすると、太字や筆記体などの文字スタイルで入力できます。スタイル付きの文字は別の Unicode 文字なので、スクリーンリーダーが 1 文字ずつ読み上げたり読み飛ばしたりすることがあり、他のアプリの検索で見つからないこともあります。</string>
     <string name="keyboard_setup_come_back">Unicode に戻るには、もう一方のキーボードの切り替えキーか、上の「キーボードを切り替える」を使います。</string>
     <string name="keyboard_setup_return">いつものキーボードに戻るには、最下段のキーボードキーをタップします。</string>
     <string name="keyboard_search_empty">名前またはコードで検索</string>
@@ -125,6 +126,7 @@
     <string name="keyboard_shift_on">オン</string>
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Caps Lock をオンにする</string>
+    <string name="keyboard_not_styled">スタイルなし</string>
     <string name="letter_style_plain">標準</string>
     <string name="letter_style_bold">太字</string>
     <string name="letter_style_italic">斜体</string>

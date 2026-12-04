@@ -67,12 +67,19 @@ class KeyView(
     private var icon: Drawable? = null
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val inkBounds = Rect()
-    private val current = LabelSlot()
-    private val previous = LabelSlot()
+    private var current = LabelSlot()
+    private var previous = LabelSlot()
     private var morph = 1f
-    private var previousAlpha = 0f
+    private var currentFrom = 1f
+    private var previousFrom = 0f
     val label: String?
         get() = current.text
+    val currentTag: Int
+        get() = current.tag
+    val previousTag: Int
+        get() = previous.tag
+    val isCrossfading: Boolean
+        get() = morph < 1f && previousFrom > 0f
     private val maskRect = RectF()
     private val maskPath = Path()
     private val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -146,30 +153,75 @@ class KeyView(
         invalidate()
     }
 
-    fun setLabel(text: String?, @ColorInt color: Int, inkCentered: Boolean = false, crossfade: Boolean = false) {
-        if (!crossfade && morph == 1f && text == current.text && color == current.color && inkCentered == current.inkCentered) return
-        if (crossfade) {
-            val currentAlpha = morph
-            val previousVisible = previousAlpha * (1f - morph)
-            if (previousVisible > currentAlpha) {
-                previousAlpha = previousVisible
-            } else {
-                previous.copyFrom(current)
-                previousAlpha = currentAlpha
-            }
-            morph = 0f
-        }
-        current.text = text
-        current.color = color
-        current.inkCentered = inkCentered
+    fun setLabel(text: String?, @ColorInt color: Int, inkCentered: Boolean = false, tag: Int = current.tag) {
+        current.tag = tag
+        if (current.matches(text, color, inkCentered)) return
+        current.set(text, color, inkCentered)
         measure(current)
-        if (!crossfade) {
-            previous.copyFrom(current)
-            previousAlpha = 0f
-            morph = 1f
-        }
         invalidate()
     }
+
+    fun setPreviousLabel(text: String?, @ColorInt color: Int, inkCentered: Boolean = false) {
+        if (!previous.matches(text, color, inkCentered)) {
+            previous.set(text, color, inkCentered)
+            measure(previous)
+            invalidate()
+        }
+        if (isCrossfading && previous.matches(current.text, current.color, current.inkCentered)) {
+            val visible = minOf(1f, currentAlpha() + previousAlpha())
+            currentFrom = (visible - morph) / (1f - morph)
+            previousFrom = 0f
+        }
+    }
+
+    fun crossfadeTo(tag: Int, text: String?, @ColorInt color: Int, inkCentered: Boolean) {
+        val currentVisible = currentAlpha()
+        val previousVisible = previousAlpha()
+        when {
+            current.matches(text, color, inkCentered) -> {
+                currentFrom = currentVisible
+                previousFrom = previousVisible
+            }
+
+            previous.matches(text, color, inkCentered) -> {
+                val swap = current
+                current = previous
+                previous = swap
+                currentFrom = previousVisible
+                previousFrom = currentVisible
+            }
+
+            else -> {
+                if (currentVisible >= previousVisible) {
+                    val swap = previous
+                    previous = current
+                    current = swap
+                    previousFrom = currentVisible
+                } else {
+                    previousFrom = previousVisible
+                }
+                current.set(text, color, inkCentered)
+                measure(current)
+                currentFrom = 0f
+            }
+        }
+        current.tag = tag
+        morph = 0f
+        invalidate()
+    }
+
+    fun snapLabel() {
+        if (morph == 1f && previousFrom == 0f) return
+        morph = 1f
+        currentFrom = 1f
+        previousFrom = 0f
+        previous.tag = current.tag
+        invalidate()
+    }
+
+    private fun currentAlpha(): Float = currentFrom + (1f - currentFrom) * morph
+
+    private fun previousAlpha(): Float = previousFrom * (1f - morph)
 
     fun startTracking(tracker: HoldTracker) {
         this.tracker = tracker
@@ -415,8 +467,8 @@ class KeyView(
         canvas.scale(pressScaleX, pressScaleY, keyBounds.exactCenterX(), keyBounds.exactCenterY())
         key.draw(canvas)
         icon?.draw(canvas)
-        if (morph < 1f) drawLabel(canvas, previous, previousAlpha * (1f - morph))
-        drawLabel(canvas, current, morph)
+        if (morph < 1f) drawLabel(canvas, previous, previousAlpha())
+        drawLabel(canvas, current, currentAlpha())
         canvas.restoreToCount(save)
     }
 
@@ -439,18 +491,19 @@ class KeyView(
         var text: String? = null
         var color = 0
         var inkCentered = false
+        var tag = -1
         var size = 0f
         var dx = 0f
         var dy = 0f
 
-        fun copyFrom(other: LabelSlot) {
-            text = other.text
-            color = other.color
-            inkCentered = other.inkCentered
-            size = other.size
-            dx = other.dx
-            dy = other.dy
+        fun set(text: String?, color: Int, inkCentered: Boolean) {
+            this.text = text
+            this.color = color
+            this.inkCentered = inkCentered
         }
+
+        fun matches(text: String?, color: Int, inkCentered: Boolean): Boolean =
+            text == this.text && color == this.color && inkCentered == this.inkCentered
     }
 
     private companion object {

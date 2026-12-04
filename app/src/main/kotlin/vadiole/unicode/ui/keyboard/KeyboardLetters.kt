@@ -97,6 +97,10 @@ class KeyboardLetters(
         keys = built.toTypedArray()
     }
 
+    fun setMorph(progress: Float) {
+        for (key in keys) key.setMorph(progress)
+    }
+
     companion object {
         const val FIELD_HEIGHT = 44
         const val DELETE = '\b'

@@ -43,6 +43,7 @@ class StyleChipCell(context: Context) : View(context) {
     private var isDimmed = false
 
     var isChecked = false
+    var surfaceAlpha = 0f
         set(value) {
             if (field == value) return
             field = value
@@ -130,7 +131,14 @@ class StyleChipCell(context: Context) : View(context) {
     }
 
     override fun onDraw(canvas: Canvas) {
-        if (isChecked) surface.draw(canvas)
+        val alpha = surfaceAlpha
+        if (alpha >= 1f) {
+            surface.draw(canvas)
+        } else if (alpha > 0f) {
+            val save = canvas.saveLayerAlpha(inset.toFloat(), inset.toFloat(), (width - inset).toFloat(), (height - inset).toFloat(), (alpha * 255f).toInt())
+            surface.draw(canvas)
+            canvas.restoreToCount(save)
+        }
         paint.textSize = drawnSize
         val baseline = (height - paint.descent() - paint.ascent()) / 2f
         var start = 0

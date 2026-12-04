@@ -84,6 +84,7 @@
     <string name="keyboard_setup_on">ჩართულია</string>
     <string name="keyboard_setup_note">Android ამ გაფრთხილებას ყველა კლავიატურისთვის აჩვენებს. Unicode არ კითხულობს იმ ველის ტექსტს, რომელშიც წერთ, და ინტერნეტზე წვდომა არ აქვს.</string>
     <string name="keyboard_setup_tips">ხანგრძლივად შეეხეთ სიმბოლოს მისი სახელისა და კოდის სანახავად. შეეხეთ გამოჩენილ ვარსკვლავს, რომ რჩეულებში დაამატოთ. შეეხეთ ბლოკის სახელს სხვა ბლოკის ასარჩევად.</string>
+    <string name="keyboard_setup_styles">შეეხეთ Aa-ს ძიების გვერდით, რომ ასოების სტილებით აკრიფოთ, მაგალითად, მუქით ან ხელნაწერით. სტილიანი ასოები ცალკე Unicode სიმბოლოებია, ამიტომ ეკრანის წამკითხველებმა შეიძლება ისინი ასო-ასო წაიკითხონ ან გამოტოვონ, სხვა აპებში ძიებამ კი შეიძლება ვერ იპოვოს ისინი.</string>
     <string name="keyboard_setup_come_back">Unicode-ზე დასაბრუნებლად გამოიყენეთ კლავიატურის გადართვის ღილაკი სხვა კლავიატურაზე ან ზემოთ „კლავიატურის შეცვლა“.</string>
     <string name="keyboard_setup_return">ჩვეულ კლავიატურაზე დასაბრუნებლად შეეხეთ კლავიატურის ღილაკს ქვედა რიგში.</string>
     <string name="keyboard_search_empty">მოძებნეთ სახელით ან კოდით</string>
@@ -125,6 +126,7 @@
     <string name="keyboard_shift_on">ჩართულია</string>
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Caps Lock-ის ჩართვა</string>
+    <string name="keyboard_not_styled">სტილის გარეშე</string>
     <string name="letter_style_plain">ჩვეულებრივი</string>
     <string name="letter_style_bold">მუქი</string>
     <string name="letter_style_italic">დახრილი</string>

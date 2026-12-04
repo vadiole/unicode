@@ -84,6 +84,7 @@
     <string name="keyboard_setup_on">Включена</string>
     <string name="keyboard_setup_note">Android показывает это предупреждение для любой клавиатуры. Unicode не читает текст в поле, в котором вы печатаете, и не имеет доступа к интернету.</string>
     <string name="keyboard_setup_tips">Нажмите и удерживайте символ, чтобы увидеть его название и код. Нажмите на появившуюся звёздочку, чтобы добавить его в избранное. Нажмите на название блока, чтобы выбрать другой.</string>
+    <string name="keyboard_setup_styles">Нажмите Aa рядом с поиском, чтобы печатать стилями букв, например жирным или рукописным. Стилизованные буквы — это отдельные символы Unicode, поэтому программы чтения с экрана могут произносить их по буквам или пропускать, а поиск в других приложениях может их не найти.</string>
     <string name="keyboard_setup_come_back">Чтобы вернуться к Unicode, используйте клавишу смены клавиатуры на другой клавиатуре или пункт «Сменить клавиатуру» выше.</string>
     <string name="keyboard_setup_return">Чтобы вернуться к обычной клавиатуре, нажмите клавишу со значком клавиатуры в нижнем ряду.</string>
     <string name="keyboard_search_empty">Поиск по названию или коду</string>
@@ -125,6 +126,7 @@
     <string name="keyboard_shift_on">Включен</string>
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Включить Caps Lock</string>
+    <string name="keyboard_not_styled">Без стиля</string>
     <string name="letter_style_plain">Обычный</string>
     <string name="letter_style_bold">Жирный</string>
     <string name="letter_style_italic">Курсив</string>

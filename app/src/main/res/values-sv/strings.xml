@@ -84,6 +84,7 @@
     <string name="keyboard_setup_on">På</string>
     <string name="keyboard_setup_note">Android visar den här varningen för alla tangentbord. Unicode läser inte texten i fältet du skriver i och har ingen internetåtkomst.</string>
     <string name="keyboard_setup_tips">Tryck länge på ett tecken för att se namn och kod. Tryck på stjärnan som visas för att lägga till det i favoriter. Tryck på blocknamnet för att välja ett annat block.</string>
+    <string name="keyboard_setup_styles">Tryck på Aa bredvid sök för att skriva med bokstavsstilar, till exempel fet eller skrivstil. Stiliserade bokstäver är separata Unicode-tecken, så skärmläsare kan stava dem eller hoppa över dem, och sökning i andra appar kanske inte hittar dem.</string>
     <string name="keyboard_setup_come_back">Gå tillbaka till Unicode med tangenten för att byta tangentbord på ditt andra tangentbord eller med ”Byt tangentbord” ovan.</string>
     <string name="keyboard_setup_return">Tryck på tangentbordstangenten på nedersta raden för att gå tillbaka till ditt vanliga tangentbord.</string>
     <string name="keyboard_search_empty">Sök på namn eller kod</string>
@@ -125,6 +126,7 @@
     <string name="keyboard_shift_on">På</string>
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Aktivera Caps Lock</string>
+    <string name="keyboard_not_styled">Utan stil</string>
     <string name="letter_style_plain">Normal</string>
     <string name="letter_style_bold">Fet</string>
     <string name="letter_style_italic">Kursiv</string>

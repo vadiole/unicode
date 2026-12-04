@@ -84,6 +84,7 @@
     <string name="keyboard_setup_on">Aan</string>
     <string name="keyboard_setup_note">Android toont deze waarschuwing bij elk toetsenbord. Unicode leest de tekst in het veld waarin je typt niet en heeft geen internettoegang.</string>
     <string name="keyboard_setup_tips">Houd een teken ingedrukt om de naam en code te zien. Tik op de ster die verschijnt om het aan je favorieten toe te voegen. Tik op de bloknaam om een ander blok te kiezen.</string>
+    <string name="keyboard_setup_styles">Tik op Aa naast zoeken om in letterstijlen te typen, zoals vet of handschrift. Gestileerde letters zijn aparte Unicode-tekens, dus schermlezers spellen ze misschien of slaan ze over, en zoeken in andere apps vindt ze mogelijk niet.</string>
     <string name="keyboard_setup_come_back">Ga terug naar Unicode met de toets om van toetsenbord te wisselen op je andere toetsenbord of met ‘Toetsenbord wisselen’ hierboven.</string>
     <string name="keyboard_setup_return">Tik op de toetsenbordtoets in de onderste rij om terug te gaan naar je gewone toetsenbord.</string>
     <string name="keyboard_search_empty">Zoek op naam of code</string>
@@ -125,6 +126,7 @@
     <string name="keyboard_shift_on">Aan</string>
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Caps Lock aanzetten</string>
+    <string name="keyboard_not_styled">Zonder stijl</string>
     <string name="letter_style_plain">Normaal</string>
     <string name="letter_style_bold">Vet</string>
     <string name="letter_style_italic">Cursief</string>
