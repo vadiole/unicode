@@ -46,6 +46,7 @@ import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
+import vadiole.unicode.ui.common.hairline
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.systemBarsAndCutout
@@ -414,9 +415,27 @@ class KeyboardView(
         )
     }
 
+    private val topRowsDivider = object : RecyclerView.ItemDecoration() {
+        private val paint = Paint().apply { color = context.getColor(R.color.windowDivider) }
+        private val thickness = hairline(context).toFloat()
+        private val inset = TOP_ROWS_DIVIDER_INSET.dp(context)
+
+        override fun onDraw(canvas: Canvas, parent: RecyclerView, state: RecyclerView.State) {
+            if (topRows == 0) return
+            for (index in 0 until parent.childCount) {
+                val child = parent.getChildAt(index)
+                if (parent.getChildAdapterPosition(child) != topRows - 1) continue
+                val y = child.bottom + child.translationY
+                canvas.drawRect((parent.paddingLeft + inset).toFloat(), y - thickness / 2f, (parent.width - parent.paddingRight - inset).toFloat(), y + thickness / 2f, paint)
+                return
+            }
+        }
+    }
+
     init {
         setWillNotDraw(false)
         tableView.setPadding(TABLE_PADDING.dp(context), 0, TABLE_PADDING.dp(context), 0)
+        tableView.addItemDecoration(topRowsDivider)
         column.orientation = LinearLayout.VERTICAL
         tableGroup.addView(headerRow, linearParams(matchParent, 44.dp(context)))
         content.addView(tableView, frameParams(matchParent, matchParent))
@@ -438,6 +457,7 @@ class KeyboardView(
     fun show(recents: CodePointArray) {
         stylesController.finishRun()
         reset()
+        starButton.setAltIconColor(context.getColor(if (userConfig.favoritesGold) R.color.favoriteGold else R.color.windowTextPrimary))
         val scale = userConfig.tableCharacterScale
         val enlarge = userConfig.enlargeSmallChars
         val isStyleChanged = scale != characterScale || enlarge != enlargeSmallChars
@@ -457,7 +477,6 @@ class KeyboardView(
         header.title = titleOf(0) ?: tableController.getBlock(0)?.name.orEmpty()
     }
 
-        starButton.setAltIconColor(context.getColor(if (userConfig.favoritesGold) R.color.favoriteGold else R.color.windowTextPrimary))
     fun setEnterAction(description: CharSequence) {
         enterDescription = description
         enterKey.contentDescription = description
@@ -769,7 +788,7 @@ class KeyboardView(
     private fun panelView(target: Panel): View = when (target) {
         Panel.SEARCH -> searchView ?: KeyboardSearchView(
             context,
-            SearchController(unicodeStorage, recentRepository),
+            SearchController(unicodeStorage, recentRepository, favoriteRepository),
             { labels },
             this,
             keyPreview,
@@ -1086,6 +1105,7 @@ class KeyboardView(
         const val SLOT_MIN_SCALE = 0.8f
         const val LINGER_SHORT = 1500L
         const val TABLE_PADDING = 8
+        const val TOP_ROWS_DIVIDER_INSET = 8
         const val CHROME_HEIGHT = 104
         const val SCREEN_SHARE = 0.35f
         const val MIN_ROWS = 2

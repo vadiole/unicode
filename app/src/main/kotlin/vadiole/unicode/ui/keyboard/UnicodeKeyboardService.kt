@@ -271,7 +271,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             return
         }
         val isCommitted = stylesController.commitText(codePoint.char)
-        if (isCommitted && !isPrivateField) UnicodeApp.recentRepository.record(codePoint)
+        if (isCommitted && !isPrivateField && !Character.isISOControl(codePoint.value)) UnicodeApp.recentRepository.record(codePoint)
     }
 
     override fun onSpace() {
