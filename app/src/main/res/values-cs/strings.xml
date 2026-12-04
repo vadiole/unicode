@@ -135,7 +135,7 @@
     <string name="letter_style_bold_script">Tučný psací</string>
     <string name="letter_style_fraktur">Fraktura</string>
     <string name="letter_style_bold_fraktur">Tučná fraktura</string>
-    <string name="letter_style_double_struck">Dvojitý</string>
+    <string name="letter_style_double_struck">S dvojitou linkou</string>
     <string name="letter_style_small_caps">Kapitálky</string>
     <string name="letter_style_circled">V kruhu</string>
     <string name="letter_style_negative_circled">V plném kruhu</string>

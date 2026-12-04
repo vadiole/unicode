@@ -137,9 +137,9 @@
     <string name="letter_style_bold_fraktur">粗德文尖角体</string>
     <string name="letter_style_double_struck">双线体</string>
     <string name="letter_style_small_caps">小型大写字母</string>
-    <string name="letter_style_circled">圆圈</string>
-    <string name="letter_style_negative_circled">实心圆圈</string>
-    <string name="letter_style_squared">方框</string>
+    <string name="letter_style_circled">带圈</string>
+    <string name="letter_style_negative_circled">实心带圈</string>
+    <string name="letter_style_squared">带框</string>
     <string name="letter_style_fullwidth">全角</string>
     <string name="letter_style_superscript">上标</string>
     <string name="letter_style_subscript">下标</string>

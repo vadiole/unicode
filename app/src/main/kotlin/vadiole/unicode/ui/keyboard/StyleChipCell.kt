@@ -57,11 +57,19 @@ class StyleChipCell(context: Context) : View(context) {
     }
 
     fun setSpecimen(specimen: CharSequence, map: IntArray, dimmable: Boolean) {
+        val start = maxOf(0, specimen.length - MAX_SOURCE)
+        if (map === this.map && isSource(specimen, start)) return
         source.setLength(0)
-        source.append(specimen, maxOf(0, specimen.length - MAX_SOURCE), specimen.length)
+        source.append(specimen, start, specimen.length)
         this.map = map
         isDimmed = dimmable && isUnchanged(specimen, map)
-        fit()
+        if (width > 0) fit()
+    }
+
+    private fun isSource(specimen: CharSequence, start: Int): Boolean {
+        if (specimen.length - start != source.length) return false
+        for (i in source.indices) if (source[i] != specimen[start + i]) return false
+        return true
     }
 
     private fun isUnchanged(specimen: CharSequence, map: IntArray): Boolean {
@@ -94,16 +102,19 @@ class StyleChipCell(context: Context) : View(context) {
         drawnSize = textSize
         paint.textSize = textSize
         text = rendered
-        if (available > 0f) {
-            val full = paint.measureText(rendered, 0, rendered.length)
-            if (full > available) {
-                drawnSize = textSize * maxOf(MIN_SCALE, available / full)
-                paint.textSize = drawnSize
-                if (full * drawnSize / textSize > available) text = TextUtils.ellipsize(rendered, paint, available, TextUtils.TruncateAt.START)
+        var drawnWidth = paint.measureText(rendered, 0, rendered.length)
+        if (available > 0f && drawnWidth > available) {
+            val full = drawnWidth
+            drawnSize = textSize * maxOf(MIN_SCALE, available / full)
+            paint.textSize = drawnSize
+            drawnWidth = full * drawnSize / textSize
+            if (drawnWidth > available) {
+                text = TextUtils.ellipsize(rendered, paint, available, TextUtils.TruncateAt.START)
+                drawnWidth = paint.measureText(text, 0, text.length)
             }
         }
         buildSegments()
-        textLeft = (width - paint.measureText(text, 0, text.length)) / 2f
+        textLeft = (width - drawnWidth) / 2f
         invalidate()
     }
 

@@ -469,6 +469,10 @@ class KeyboardView(
         if (!available && panel == Panel.STYLES) setPanel(null, animate = false)
     }
 
+    fun onInputRestarted() {
+        if (panel == Panel.STYLES) stylesController.recheckCaps()
+    }
+
     val hasBackTarget: Boolean
         get() = panel != null || isBlocksOpen
 

@@ -123,7 +123,7 @@
     <string name="keyboard_styles">Стили букв</string>
     <string name="keyboard_styles_close">Закрыть стили букв</string>
     <string name="keyboard_shift">Shift</string>
-    <string name="keyboard_shift_on">Включен</string>
+    <string name="keyboard_shift_on">Включён</string>
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Включить Caps Lock</string>
     <string name="keyboard_not_styled">Без стиля</string>
@@ -144,8 +144,8 @@
     <string name="letter_style_superscript">Надстрочный</string>
     <string name="letter_style_subscript">Подстрочный</string>
     <string name="letter_style_sans">Без засечек</string>
-    <string name="letter_style_sans_bold">Без засечек жирный</string>
-    <string name="letter_style_sans_italic">Без засечек курсив</string>
-    <string name="letter_style_sans_bold_italic">Без засечек жирный курсив</string>
+    <string name="letter_style_sans_bold">Жирный без засечек</string>
+    <string name="letter_style_sans_italic">Курсив без засечек</string>
+    <string name="letter_style_sans_bold_italic">Жирный курсив без засечек</string>
     <string name="letter_style_monospace">Моноширинный</string>
 </resources>

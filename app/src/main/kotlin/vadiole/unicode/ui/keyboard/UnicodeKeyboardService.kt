@@ -54,6 +54,16 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         override fun commit(text: String): Boolean = currentInputConnection?.commitText(text, 1) == true
         override fun deleteBefore() = deleteBeforeCursor()
         override fun enter() = performEnter()
+        override fun capsFlags(): Int {
+            val inputType = currentInputEditorInfo?.inputType ?: return 0
+            if (inputType and InputType.TYPE_MASK_CLASS != InputType.TYPE_CLASS_TEXT) return 0
+            var flags = 0
+            if (inputType and InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS != 0) flags = flags or LetterStylesController.CAPS_CHARACTERS
+            if (inputType and InputType.TYPE_TEXT_FLAG_CAP_WORDS != 0) flags = flags or LetterStylesController.CAPS_WORDS
+            if (inputType and InputType.TYPE_TEXT_FLAG_CAP_SENTENCES != 0) flags = flags or LetterStylesController.CAPS_SENTENCES
+            return flags
+        }
+
         override fun capsMode(): Boolean {
             val connection = currentInputConnection ?: return false
             val inputType = currentInputEditorInfo?.inputType ?: return false
@@ -158,12 +168,14 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         val isIncognito = Build.VERSION.SDK_INT >= 26 && info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
         isPrivateField = isIncognito || isPassword(info.inputType)
         val view = keyboardView ?: return
-        if (!restarting || needsShow) {
+        val isRestart = restarting && !needsShow
+        if (!isRestart) {
             needsShow = false
             view.show(UnicodeApp.recentRepository.getRecents())
         }
         view.setEnterAction(enterDescription(info))
         view.setStylesAvailable(allowsStyles(info.inputType))
+        if (isRestart) view.onInputRestarted()
         updateBackCallback()
     }
 

@@ -56,7 +56,11 @@ class KeyboardStylesView(
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
     private var shown: IntArray? = null
     private var isResolved = false
+    private var pendingShown: IntArray? = null
+    private var hasPendingShown = false
     private val maps = arrayOfNulls<IntArray>(LetterStyle.entries.size)
+    private val labelSets = arrayOfNulls<LabelSet>(LetterStyle.entries.size * 2)
+    private var isChoosing = false
     private var offered = LetterStyle.entries.toList()
     private var table: IntArray? = null
     private val roll = KeyRoll { endPeek() }
@@ -330,6 +334,7 @@ class KeyboardStylesView(
         labelColor = R.color.windowTextPrimary,
         insets = insets,
         roll = roll,
+        preview = preview,
         holdHaptic = false,
         onPress = { controller.key(char) },
         onHold = onHold,
@@ -355,16 +360,31 @@ class KeyboardStylesView(
     }
 
     private fun setShown(shown: IntArray?) {
-        if (isResolved && shown === this.shown) return
+        if (!isInteractive) {
+            pendingShown = shown
+            hasPendingShown = true
+            return
+        }
+        if (!applyShown(shown)) return
+        chipsAdapter.notifyDataSetChanged()
+        val style = storedStyle()
+        isChoosing = true
+        controller.updateStyle(style, mapOf(style))
+        isChoosing = false
+        if (controller.style != currentStyle) snapStyle() else snapLabels()
+        refresh()
+    }
+
+    private fun applyShown(shown: IntArray?): Boolean {
+        hasPendingShown = false
+        pendingShown = null
+        if (isResolved && shown === this.shown) return false
         this.shown = shown
         isResolved = true
         maps.fill(null)
+        labelSets.fill(null)
         offered = LetterStyle.entries.filter { LetterStyles.isOffered(it, shown) }
-        if (!isInteractive) return
-        applyStoredStyle()
-        if (controller.style != currentStyle) snapStyle() else snapLabels()
-        chipsAdapter.notifyDataSetChanged()
-        refresh()
+        return true
     }
 
     private fun applyStoredStyle() {
@@ -386,12 +406,16 @@ class KeyboardStylesView(
 
     @SuppressLint("AccessibilityFocus")
     override fun open() {
+        val isReversal = visibility == VISIBLE && alpha > 0f
+        if (hasPendingShown) applyShown(pendingShown)
+        isChoosing = true
         applyStoredStyle()
-        snapStyle()
-        controller.open()
+        controller.open(keepShift = isReversal)
+        isChoosing = false
+        if (!isReversal || controller.style != currentStyle) snapStyle()
         chipsAdapter.notifyDataSetChanged()
         refresh()
-        centerSelected()
+        if (!isReversal) centerSelected()
         if (accessibility.isTouchExplorationEnabled) {
             header.post { header.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
         }
@@ -446,7 +470,7 @@ class KeyboardStylesView(
     }
 
     fun onRunChanged() {
-        chipsAdapter.notifyItemRangeChanged(0, offered.size, PAYLOAD_SPECIMEN)
+        if (isInteractive) chipsAdapter.notifyItemRangeChanged(0, offered.size, PAYLOAD_SPECIMEN)
     }
 
     private fun bindSpecimen(cell: StyleChipCell, style: LetterStyle) {
@@ -465,13 +489,17 @@ class KeyboardStylesView(
         strip.stopScroll()
     }
 
-    private fun refresh() {
+    private fun refresh(relabelsPrevious: Boolean = true) {
         header.title = context.getString(titleOf(controller.style))
         refreshFind()
-        refreshShift()
+        updateShift(relabelsPrevious)
     }
 
     fun refreshShift() {
+        if (isInteractive && !isChoosing) updateShift(relabelsPrevious = true)
+    }
+
+    private fun updateShift(relabelsPrevious: Boolean) {
         val style = controller.style
         shiftKey.isEnabled = style.hasCase
         val shift = controller.shift
@@ -504,50 +532,43 @@ class KeyboardStylesView(
                 ViewCompat.removeAccessibilityAction(shiftKey, ACTION_LONG_CLICK.id)
             }
         }
-        relabel()
+        relabel(relabelsPrevious)
     }
 
-    private fun relabel() {
+    private fun relabel(relabelsPrevious: Boolean) {
         val style = currentStyle
-        val map = mapOf(style)
         val capitals = controller.showsCapitals
+        val labels = labelsOf(style, capitals)
         val keys = letters.keys
         for (i in keys.indices) {
-            val source = sourceOf(i, capitals)
             val key = keys[i]
-            relabelKey(key, source, style)
-            val isHole = LetterStyles.isHole(source, map)
-            key.contentDescription = describe(source, map, style, isHole)
+            relabelKey(key, i, style, capitals, relabelsPrevious)
+            key.contentDescription = labels.descriptions[i]
+            val isHole = labels.holes[i]
             if (holeKeys[i] != isHole) {
                 holeKeys[i] = isHole
                 ViewCompat.setStateDescription(key, if (isHole) notStyled else null)
             }
         }
-        relabelPunctuation(commaKey, ',', style)
-        relabelPunctuation(periodKey, '.', style)
+        relabelKey(commaKey, COMMA, style, capitals, relabelsPrevious)
+        relabelKey(periodKey, PERIOD, style, capitals, relabelsPrevious)
+        commaKey.contentDescription = commaKey.label
+        periodKey.contentDescription = periodKey.label
     }
 
-    private fun relabelPunctuation(key: KeyView, char: Char, style: LetterStyle) {
-        relabelKey(key, char, style)
-        key.contentDescription = key.label
-    }
-
-    private fun relabelKey(key: KeyView, source: Char, style: LetterStyle) {
-        label(key, source, style, LABEL_CURRENT)
-        if (key.isCrossfading) label(key, source, styleOf(key.previousTag), LABEL_PREVIOUS)
-    }
-
-    private fun sourceOf(index: Int, capitals: Boolean): Char {
-        val char = KeyboardLetters.CHARS[index]
-        return if (capitals) char.uppercaseChar() else char
+    private fun relabelKey(key: KeyView, index: Int, style: LetterStyle, capitals: Boolean, relabelsPrevious: Boolean) {
+        label(key, index, style, capitals, LABEL_CURRENT)
+        if (!relabelsPrevious || !key.isCrossfading) return
+        val previous = styleOf(key.previousTag)
+        label(key, index, previous, previous.hasCase && (controller.isShiftHeld || controller.shift != Shift.OFF), LABEL_PREVIOUS)
     }
 
     private fun styleOf(tag: Int): LetterStyle = if (tag < 0) currentStyle else LetterStyle.entries[tag]
 
-    private fun label(key: KeyView, source: Char, style: LetterStyle, slot: Int) {
-        val map = mapOf(style)
-        val isHole = LetterStyles.isHole(source, map)
-        val text = LetterStyles.render(source, map)
+    private fun label(key: KeyView, index: Int, style: LetterStyle, capitals: Boolean, slot: Int) {
+        val labels = labelsOf(style, capitals)
+        val isHole = labels.holes[index]
+        val text = labels.texts[index]
         val color = if (isHole) secondaryColor else primaryColor
         val inkCentered = !isHole && (style == LetterStyle.SUPERSCRIPT || style == LetterStyle.SUBSCRIPT)
         when (slot) {
@@ -556,6 +577,31 @@ class KeyboardStylesView(
             else -> key.crossfadeTo(style.ordinal, text, color, inkCentered)
         }
     }
+
+    private fun labelsOf(style: LetterStyle, capitals: Boolean): LabelSet {
+        val slot = style.ordinal * 2 + if (capitals) 1 else 0
+        labelSets[slot]?.let { return it }
+        val map = mapOf(style)
+        val chars = KeyboardLetters.CHARS
+        val count = chars.length + 2
+        val texts = arrayOfNulls<String>(count)
+        val descriptions = arrayOfNulls<String>(count)
+        val holes = BooleanArray(count)
+        for (i in 0 until count) {
+            val source = when (i) {
+                COMMA -> ','
+                PERIOD -> '.'
+                else -> if (capitals) chars[i].uppercaseChar() else chars[i]
+            }
+            val isHole = LetterStyles.isHole(source, map)
+            texts[i] = LetterStyles.render(source, map)
+            descriptions[i] = describe(source, map, style, isHole)
+            holes[i] = isHole
+        }
+        return LabelSet(texts.requireNoNulls(), descriptions.requireNoNulls(), holes).also { labelSets[slot] = it }
+    }
+
+    private class LabelSet(val texts: Array<String>, val descriptions: Array<String>, val holes: BooleanArray)
 
     private fun retargetStyle(style: LetterStyle) {
         val progress = styleSpring.value
@@ -584,9 +630,9 @@ class KeyboardStylesView(
         styleSpring.value = start
         val capitals = controller.showsCapitals
         val keys = letters.keys
-        for (i in keys.indices) label(keys[i], sourceOf(i, capitals), style, LABEL_CROSSFADE)
-        label(commaKey, ',', style, LABEL_CROSSFADE)
-        label(periodKey, '.', style, LABEL_CROSSFADE)
+        for (i in keys.indices) label(keys[i], i, style, capitals, LABEL_CROSSFADE)
+        label(commaKey, COMMA, style, capitals, LABEL_CROSSFADE)
+        label(periodKey, PERIOD, style, capitals, LABEL_CROSSFADE)
         applyStyleMorph(start)
         if (dropped != null && dropped != previousStyle && dropped != style) updateSurface(dropped)
         if (start < 1f) styleSpring.animateTo(1f)
@@ -652,13 +698,15 @@ class KeyboardStylesView(
         val old = offered.indexOf(controller.style)
         endPeek()
         preview.hide()
+        isChoosing = true
         controller.chooseStyle(style, mapOf(style))
+        isChoosing = false
         userConfig.keyboardStyle = style.id
         retargetStyle(style)
         cell.isChecked = true
         if (old >= 0) chipsAdapter.notifyItemChanged(old, PAYLOAD_SELECTION)
         chipsAdapter.notifyItemChanged(position, PAYLOAD_SELECTION)
-        refresh()
+        refresh(relabelsPrevious = false)
         cell.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         revealChip(cell)
     }
@@ -756,6 +804,8 @@ class KeyboardStylesView(
         private const val LABEL_CURRENT = 0
         private const val LABEL_PREVIOUS = 1
         private const val LABEL_CROSSFADE = 2
+        private val COMMA = KeyboardLetters.CHARS.length
+        private val PERIOD = KeyboardLetters.CHARS.length + 1
         private val PAYLOAD_SELECTION = Any()
         private val PAYLOAD_SPECIMEN = Any()
 

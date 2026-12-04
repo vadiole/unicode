@@ -18,6 +18,8 @@ class LetterStylesControllerTest {
         var maxLength = Int.MAX_VALUE
         var alive = true
         var caps = false
+        var capsFlags = LetterStylesController.CAPS_SENTENCES
+        var capsQueries = 0
         var time = 1_000L
         var finishes = 0
         var enters = 0
@@ -93,7 +95,12 @@ class LetterStylesControllerTest {
             insertCommitted("\n")
         }
 
-        override fun capsMode() = caps
+        override fun capsFlags() = capsFlags
+
+        override fun capsMode(): Boolean {
+            capsQueries++
+            return caps
+        }
 
         override fun beginBatch() {
             calls += "begin"
@@ -434,18 +441,160 @@ class LetterStylesControllerTest {
 
     @Test
     fun automaticCapitalsAfterSpaceAndEnter() {
-        tap('a')
-        output.caps = true
+        type("ok")
+        tap('.')
         controller.space()
         assertEquals(Shift.ONCE, controller.shift)
         tap('b')
         assertEquals(Shift.OFF, controller.shift)
+        output.caps = true
         controller.enterKey()
         assertEquals(1, output.enters)
         assertEquals(Shift.ONCE, controller.shift)
         output.caps = false
         controller.space()
+        assertEquals(Shift.OFF, controller.shift)
+    }
+
+    @Test
+    fun capitalsAfterASpaceInTheRunNeverAskTheField() {
+        output.caps = true
+        type("hi")
+        space()
+        assertEquals(Shift.OFF, controller.shift)
+        type("you?")
+        space()
         assertEquals(Shift.ONCE, controller.shift)
+        type("e.g")
+        tap('.')
+        space()
+        assertEquals(Shift.OFF, controller.shift)
+        assertEquals(0, output.capsQueries)
+        controller.enterKey()
+        assertEquals(1, output.capsQueries)
+        assertEquals(Shift.ONCE, controller.shift)
+    }
+
+    @Test
+    fun capitalWordsComeFromTheRun() {
+        output.capsFlags = LetterStylesController.CAPS_WORDS
+        type("new")
+        space()
+        assertEquals(Shift.ONCE, controller.shift)
+        assertEquals(0, output.capsQueries)
+    }
+
+    @Test
+    fun fieldsWithoutCapitalsAreNeverAsked() {
+        output.capsFlags = 0
+        output.caps = true
+        controller.open()
+        type("ok.")
+        space()
+        controller.enterKey()
+        assertEquals(Shift.OFF, controller.shift)
+        assertEquals(0, output.capsQueries)
+    }
+
+    @Test
+    fun anAutomaticCapitalFallsBackWhenTheCursorLeavesTheSentenceStart() {
+        type("Hi")
+        space()
+        output.time += 500
+        space()
+        deliver()
+        assertEquals(Shift.ONCE, controller.shift)
+        output.tap(1)
+        deliver()
+        assertEquals(Shift.OFF, controller.shift)
+        tap('x')
+        assertEquals("Hxi. ", typed())
+    }
+
+    @Test
+    fun aTappedShiftSurvivesTheCapsCheck() {
+        type("ab")
+        deliver()
+        tapShift()
+        output.tap(1)
+        deliver()
+        assertEquals(Shift.ONCE, controller.shift)
+    }
+
+    @Test
+    fun backspacingOverTheDoubleSpacePeriodDropsTheAutomaticCapital() {
+        type("hi")
+        space()
+        output.time += 500
+        space()
+        assertEquals(Shift.ONCE, controller.shift)
+        backspace()
+        backspace()
+        assertEquals(Shift.OFF, controller.shift)
+        tap('x')
+        assertEquals("hix", typed())
+        assertEquals(0, output.capsQueries)
+    }
+
+    @Test
+    fun fullwidthDoubleSpaceGivesACapital() {
+        style(LetterStyle.FULLWIDTH)
+        type("ok")
+        space()
+        output.time += 500
+        space()
+        assertEquals("ｏｋ．　", typed())
+        assertEquals(Shift.ONCE, controller.shift)
+        tap('n')
+        assertEquals("ｏｋ．　Ｎ", typed())
+    }
+
+    @Test
+    fun returningFromASingleCaseStyleBringsBackTheAutomaticCapital() {
+        output.caps = true
+        style(LetterStyle.BOLD)
+        controller.open()
+        assertEquals(Shift.ONCE, controller.shift)
+        style(LetterStyle.SQUARED)
+        assertEquals(Shift.OFF, controller.shift)
+        style(LetterStyle.SCRIPT)
+        assertEquals(Shift.ONCE, controller.shift)
+    }
+
+    @Test
+    fun anInputRestartRechecksCapitals() {
+        type("hi")
+        controller.startSession(0, 0, restarting = true)
+        output.reset("", 0)
+        output.caps = true
+        controller.recheckCaps()
+        assertEquals(Shift.ONCE, controller.shift)
+        assertEquals("", controller.run.toString())
+    }
+
+    @Test
+    fun aReopenKeepsATappedShift() {
+        tapShift()
+        controller.open(keepShift = true)
+        assertEquals(Shift.ONCE, controller.shift)
+        controller.open()
+        assertEquals(Shift.OFF, controller.shift)
+    }
+
+    @Test
+    fun newGlyphDataRecomposesTheRun() {
+        style(LetterStyle.BOLD)
+        type("ab")
+        val map = LetterStyle.BOLD.base.copyOf()
+        map['b'.code] = 0
+        controller.updateStyle(LetterStyle.BOLD, map)
+        assertEquals("𝐚b", typed())
+        assertEquals("𝐚b", composing())
+        val composes = output.calls.count { it.startsWith("compose:") }
+        controller.updateStyle(LetterStyle.BOLD, map.copyOf())
+        assertEquals(composes, output.calls.count { it.startsWith("compose:") })
+        controller.updateStyle(LetterStyle.PLAIN, LetterStyle.PLAIN.base)
+        assertEquals("ab", typed())
     }
 
     @Test
@@ -668,6 +817,69 @@ class LetterStylesControllerTest {
     }
 
     @Test
+    fun typingRightAfterEnterIgnoresTheFinishedRunsLateUpdates() {
+        tap('x')
+        deliver()
+        controller.enterKey()
+        deliver()
+        type("ab")
+        controller.enterKey()
+        tap('c')
+        val finishes = output.finishes
+        while (output.updates.isNotEmpty()) {
+            deliverOne()
+            assertEquals("c", controller.run.toString())
+        }
+        assertEquals(finishes, output.finishes)
+        tap('d')
+        assertEquals("x\nab\ncd", typed())
+        assertEquals("cd", composing())
+        deliver()
+        assertEquals("cd", controller.run.toString())
+    }
+
+    @Test
+    fun aRunBackspacedAwayRightAfterEnterKeepsTheNextRun() {
+        tap('x')
+        deliver()
+        controller.enterKey()
+        tap('a')
+        backspace()
+        type("bc")
+        val finishes = output.finishes
+        while (output.updates.isNotEmpty()) {
+            deliverOne()
+            assertEquals("bc", controller.run.toString())
+        }
+        assertEquals(finishes, output.finishes)
+        tap('d')
+        assertEquals("x\nbcd", typed())
+        assertEquals("bcd", composing())
+    }
+
+    @Test
+    fun aStaleSelectionIsNotAdoptedWhileBackspacesArePending() {
+        session("abcde", 5)
+        tap('f')
+        deliver()
+        controller.finishRun()
+        deliver()
+        backspace()
+        backspace()
+        deliverOne()
+        tap('x')
+        val finishes = output.finishes
+        while (output.updates.isNotEmpty()) {
+            deliverOne()
+            assertEquals("x", controller.run.toString())
+        }
+        assertEquals(finishes, output.finishes)
+        tap('y')
+        assertEquals("abcdxy", typed())
+        assertEquals("xy", composing())
+    }
+
+    @Test
     fun typingOverASelectionStaysOneRun() {
         session("0123456789", 3, 8)
         type("ab")
@@ -817,7 +1029,7 @@ class LetterStylesControllerTest {
         space()
         output.time += 1_200
         space()
-        assertEquals("ok. x  ", typed())
+        assertEquals("ok. X  ", typed())
     }
 
     @Test

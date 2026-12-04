@@ -144,8 +144,8 @@
     <string name="letter_style_superscript">Nadpisano</string>
     <string name="letter_style_subscript">Podpisano</string>
     <string name="letter_style_sans">Brez serifov</string>
-    <string name="letter_style_sans_bold">Brez serifov krepko</string>
-    <string name="letter_style_sans_italic">Brez serifov ležeče</string>
-    <string name="letter_style_sans_bold_italic">Brez serifov krepko ležeče</string>
+    <string name="letter_style_sans_bold">Krepko brez serifov</string>
+    <string name="letter_style_sans_italic">Ležeče brez serifov</string>
+    <string name="letter_style_sans_bold_italic">Krepko ležeče brez serifov</string>
     <string name="letter_style_monospace">Enakomerna širina</string>
 </resources>

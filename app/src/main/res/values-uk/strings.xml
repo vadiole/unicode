@@ -144,8 +144,8 @@
     <string name="letter_style_superscript">Надрядковий</string>
     <string name="letter_style_subscript">Підрядковий</string>
     <string name="letter_style_sans">Без зарубок</string>
-    <string name="letter_style_sans_bold">Без зарубок жирний</string>
-    <string name="letter_style_sans_italic">Без зарубок курсив</string>
-    <string name="letter_style_sans_bold_italic">Без зарубок жирний курсив</string>
+    <string name="letter_style_sans_bold">Жирний без зарубок</string>
+    <string name="letter_style_sans_italic">Курсив без зарубок</string>
+    <string name="letter_style_sans_bold_italic">Жирний курсив без зарубок</string>
     <string name="letter_style_monospace">Моноширинний</string>
 </resources>

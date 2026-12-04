@@ -8,6 +8,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         fun commit(text: String): Boolean
         fun deleteBefore()
         fun enter()
+        fun capsFlags(): Int
         fun capsMode(): Boolean
         fun beginBatch()
         fun endBatch()
@@ -40,14 +41,15 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         get() = runText
 
     val selectionStart: Int
-        get() = if (cursor == UNKNOWN) minOf(reportedStart, reportedEnd) else selStart
+        get() = if (cursor == UNKNOWN || isRelative) minOf(reportedStart, reportedEnd) else selStart
     val selectionEnd: Int
-        get() = if (cursor == UNKNOWN) maxOf(reportedStart, reportedEnd) else cursor
+        get() = if (cursor == UNKNOWN || isRelative) maxOf(reportedStart, reportedEnd) else cursor
 
     private var lastShiftDown = NONE
     private var lastDownArmsLock = false
     private var stateBeforeDown = Shift.OFF
     private var typedDuringHold = 0
+    private var isAutoShift = false
     private val captured = ByteArray(LetterStyles.SIZE)
 
     private var selStart = UNKNOWN
@@ -57,7 +59,9 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
     private var wordStart = UNKNOWN
     private var isComposed = false
     private var isTracked = false
+    private var isRelative = false
     private val pendingPositions = IntArray(RING)
+    private val pendingStarts = IntArray(RING)
     private val pendingKinds = ByteArray(RING)
     private var pendingHead = 0
     private var pendingSize = 0
@@ -110,21 +114,37 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
 
     fun chooseStyle(style: LetterStyle, map: IntArray) {
         spaceAt = NONE
+        val hadCase = this.style.hasCase
         setStyle(style, map)
-        if (runText.isEmpty()) return
-        if (runText[runText.length - 1] == ' ') {
-            finishRun()
-        } else if (!sendRun()) {
-            listener?.onRunChanged()
+        if (runText.isNotEmpty()) {
+            if (runText[runText.length - 1] == ' ') {
+                finishRun()
+            } else if (!sendRun()) {
+                listener?.onRunChanged()
+            }
         }
+        if (!hadCase && style.hasCase) autoCaps()
     }
 
-    fun open() {
+    fun updateStyle(style: LetterStyle, map: IntArray) {
+        if (style != this.style) {
+            chooseStyle(style, map)
+            return
+        }
+        val old = this.map
+        this.map = map
+        if (runText.isEmpty() || !rendersDifferently(old, map)) return
+        if (!sendRun()) listener?.onRunChanged()
+    }
+
+    fun open(keepShift: Boolean = false) {
         lastShiftDown = NONE
         spaceAt = NONE
-        if (shift == Shift.ONCE) setShift(Shift.OFF)
+        if (!keepShift && shift == Shift.ONCE) setShift(Shift.OFF)
         autoCaps()
     }
+
+    fun recheckCaps() = autoCaps()
 
     fun commitText(text: String): Boolean {
         val batch = beginEdit(runText.isNotEmpty())
@@ -234,6 +254,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
             output.endBatch()
         }
         listener?.onRunChanged()
+        autoCaps()
     }
 
     fun enterKey() {
@@ -256,6 +277,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         lastDownArmsLock = !isDoubleTap && shift != Shift.LOCKED
         lastShiftDown = now
         isShiftHeld = true
+        isAutoShift = false
         typedDuringHold = 0
         shift = next
         listener?.onShiftChanged()
@@ -310,13 +332,11 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
             outside(newSelStart, newSelEnd)
             return false
         }
-        if (candidatesStart != UNKNOWN) canCompose = true
-        if (runText.isNotEmpty() && candidatesStart != UNKNOWN && (wordStart == UNKNOWN || wordStart == candidatesStart)) {
-            if (wordStart == UNKNOWN) {
-                wordStart = candidatesStart
-                selStart = wordStart + renderedLength()
-                cursor = selStart
-            }
+        if (candidatesStart != UNKNOWN) {
+            canCompose = true
+            if (isRelative && findExact(newSelEnd) < 0) resolveFrame(candidatesStart, candidatesEnd - candidatesStart)
+        }
+        if (!isRelative && runText.isNotEmpty() && candidatesStart != UNKNOWN && wordStart == candidatesStart) {
             val match = findExact(newSelEnd)
             if (match >= 0) {
                 dropPending(match + 1)
@@ -335,16 +355,49 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
             return true
         }
         when {
-            pendingSize > 0 && kindAt(0) == ANY -> {
+            pendingSize > 0 && isUnplaced(kindAt(0)) -> {
                 dropPending(1)
-                if (!hasExact()) adopt(newSelStart, newSelEnd)
+                if (pendingSize == 0 && (!isRelative || runText.isEmpty())) adopt(newSelStart, newSelEnd)
             }
 
-            pendingSize == 0 && cursor == UNKNOWN -> adopt(newSelStart, newSelEnd)
-            pendingSize == 0 && newSelEnd == cursor -> Unit
+            pendingSize == 0 && (cursor == UNKNOWN || (isRelative && runText.isEmpty())) -> adopt(newSelStart, newSelEnd)
+            pendingSize == 0 && !isRelative && newSelEnd == cursor -> Unit
             else -> outside(newSelStart, newSelEnd)
         }
         return false
+    }
+
+    private fun resolveFrame(candidatesStart: Int, length: Int) {
+        var anchor = UNKNOWN
+        for (i in 0 until pendingSize) {
+            val index = (pendingHead + i) % RING
+            if (pendingKinds[index] == RELATIVE_COMPOSE && pendingPositions[index] - pendingStarts[index] == length) {
+                anchor = candidatesStart - pendingStarts[index]
+                break
+            }
+        }
+        if (anchor < 0) return
+        for (i in 0 until pendingSize) {
+            val index = (pendingHead + i) % RING
+            val kind = pendingKinds[index].toInt()
+            if (kind and RELATIVE == 0) continue
+            pendingPositions[index] += anchor
+            pendingStarts[index] += anchor
+            pendingKinds[index] = (kind and RELATIVE.inv()).toByte()
+        }
+        selStart += anchor
+        cursor += anchor
+        if (wordStart != UNKNOWN) wordStart += anchor
+        isRelative = false
+    }
+
+    private fun endFrame() {
+        if (!isRelative) return
+        isRelative = false
+        for (i in 0 until pendingSize) {
+            val index = (pendingHead + i) % RING
+            if (pendingKinds[index].toInt() and RELATIVE != 0) pendingKinds[index] = ANY
+        }
     }
 
     private fun outside(newSelStart: Int, newSelEnd: Int) {
@@ -407,14 +460,15 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         }
         if (!isComposed) {
             isComposed = true
+            if (selStart == UNKNOWN) {
+                isRelative = true
+                selStart = 0
+                cursor = 0
+            }
             wordStart = selStart
-            isTracked = wordStart != UNKNOWN
+            isTracked = true
         }
-        if (wordStart != UNKNOWN) {
-            appendExact(wordStart + rendered.length, COMPOSE)
-        } else {
-            forgetSelection()
-        }
+        appendExact(wordStart + rendered.length, COMPOSE, wordStart)
         return true
     }
 
@@ -423,7 +477,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
             clearRunState()
             return
         }
-        if (wordStart != UNKNOWN) appendExact(wordStart, OTHER) else forgetSelection()
+        if (wordStart != UNKNOWN) appendExact(wordStart, OTHER, wordStart) else forgetSelection()
         output.finish()
         clearRunState()
     }
@@ -434,7 +488,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
             clearRun()
             return false
         }
-        if (start != UNKNOWN) appendExact(start + text.length, OTHER) else appendAny()
+        if (start != UNKNOWN) appendExact(start + text.length, OTHER, start) else appendAny()
         return true
     }
 
@@ -442,7 +496,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         val start = selStart
         val end = cursor
         output.deleteBefore()
-        if (start != UNKNOWN && start != end) appendExact(start, OTHER) else appendAny()
+        if (start != UNKNOWN && start != end) appendExact(start, OTHER, start) else appendAny()
     }
 
     private fun clearRunState() {
@@ -452,62 +506,64 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         isTracked = false
     }
 
-    private fun renderedLength(): Int {
-        var length = 0
-        for (i in runText.indices) length += Character.charCount(LetterStyles.codePoint(runText[i], map))
-        return length
+    private fun rendersDifferently(old: IntArray, new: IntArray): Boolean {
+        for (i in runText.indices) {
+            val char = runText[i]
+            if (LetterStyles.codePoint(char, old) != LetterStyles.codePoint(char, new)) return true
+        }
+        return false
     }
 
     private fun adopt(start: Int, end: Int) {
         if (start < 0 || end < 0) {
             forgetSelection()
         } else {
+            endFrame()
             selStart = minOf(start, end)
             cursor = maxOf(start, end)
         }
     }
 
     private fun forgetSelection() {
+        endFrame()
         selStart = UNKNOWN
         cursor = UNKNOWN
     }
 
-    private fun appendExact(position: Int, kind: Byte) {
-        append(position, kind)
+    private fun appendExact(position: Int, kind: Byte, start: Int) {
+        append(position, kind, start)
         selStart = position
         cursor = position
     }
 
     private fun appendAny() {
-        append(UNKNOWN, ANY)
+        append(UNKNOWN, ANY, UNKNOWN)
         forgetSelection()
     }
 
-    private fun append(position: Int, kind: Byte) {
+    private fun append(position: Int, kind: Byte, start: Int) {
         if (pendingSize == RING) {
             clearPending()
-            forgetSelection()
             isTracked = false
         }
         val index = (pendingHead + pendingSize) % RING
         pendingPositions[index] = position
-        pendingKinds[index] = kind
+        pendingStarts[index] = start
+        pendingKinds[index] = if (isRelative && kind != ANY) (kind.toInt() or RELATIVE).toByte() else kind
         pendingSize++
     }
 
     private fun kindAt(offset: Int): Byte = pendingKinds[(pendingHead + offset) % RING]
 
+    private fun isUnplaced(kind: Byte) = kind == ANY || kind.toInt() and RELATIVE != 0
+
     private fun findExact(position: Int): Int {
         for (i in 0 until pendingSize) {
             val index = (pendingHead + i) % RING
-            if (pendingKinds[index] != ANY && pendingPositions[index] == position) return i
+            val kind = pendingKinds[index]
+            if (!isUnplaced(kind) && pendingPositions[index] == position) return i
         }
         return -1
-    }
-
-    private fun hasExact(): Boolean {
-        for (i in 0 until pendingSize) if (kindAt(i) != ANY) return true
-        return false
     }
 
     private fun dropPending(count: Int) {
@@ -521,12 +577,51 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
     }
 
     private fun autoCaps() {
-        if (!style.hasCase || shift != Shift.OFF) return
-        if (output.capsMode()) setShift(Shift.ONCE)
+        if (!style.hasCase || isShiftHeld || shift == Shift.LOCKED || (shift == Shift.ONCE && !isAutoShift)) return
+        val caps = wantsCaps()
+        when {
+            caps && shift == Shift.OFF -> setShift(Shift.ONCE, automatic = true)
+            !caps && shift == Shift.ONCE -> setShift(Shift.OFF)
+        }
     }
 
-    private fun setShift(value: Shift) {
+    private fun wantsCaps(): Boolean {
+        val flags = output.capsFlags()
+        if (flags == 0) return false
+        if (flags and CAPS_CHARACTERS != 0) return true
+        return when (runCaps(flags)) {
+            CAPS_YES -> true
+            CAPS_NO -> false
+            else -> output.capsMode()
+        }
+    }
+
+    private fun runCaps(flags: Int): Int {
+        val text = runText
+        var i = text.length
+        while (i > 0 && text[i - 1] == '\'') i--
+        var j = i
+        while (j > 0 && text[j - 1] == ' ') j--
+        if (j == 0) return CAPS_FIELD
+        if (flags and CAPS_SENTENCES == 0) return if (i != j) CAPS_YES else CAPS_NO
+        if (i == j) return CAPS_NO
+        while (j > 0 && text[j - 1] == '\'') j--
+        if (j == 0) return CAPS_FIELD
+        val end = text[j - 1]
+        if (end != '.' && end != '?' && end != '!') return CAPS_NO
+        if (end == '.') {
+            for (k in j - 2 downTo 0) {
+                val char = text[k]
+                if (char == '.') return CAPS_NO
+                if (!char.isLetter()) break
+            }
+        }
+        return CAPS_YES
+    }
+
+    private fun setShift(value: Shift, automatic: Boolean = false) {
         if (!style.hasCase && value != Shift.OFF) return
+        isAutoShift = automatic && value == Shift.ONCE
         if (shift == value) return
         shift = value
         listener?.onShiftChanged()
@@ -534,16 +629,24 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
 
     private fun isLetter(char: Char) = char in 'a'..'z' || char in 'A'..'Z'
 
-    private companion object {
-        const val NONE = Long.MIN_VALUE
-        const val UNKNOWN = -1
-        const val SHIFTED = 1
-        const val HELD = 2
-        const val MAX_RUN = 150
-        const val RING = 32
-        const val DOUBLE_SPACE_TIMEOUT = 1_100L
-        const val COMPOSE: Byte = 0
-        const val OTHER: Byte = 1
-        const val ANY: Byte = 2
+    companion object {
+        const val CAPS_CHARACTERS = 1
+        const val CAPS_WORDS = 2
+        const val CAPS_SENTENCES = 4
+        private const val NONE = Long.MIN_VALUE
+        private const val UNKNOWN = -1
+        private const val SHIFTED = 1
+        private const val HELD = 2
+        private const val MAX_RUN = 150
+        private const val RING = 32
+        private const val DOUBLE_SPACE_TIMEOUT = 1_100L
+        private const val COMPOSE: Byte = 0
+        private const val OTHER: Byte = 1
+        private const val ANY: Byte = 2
+        private const val RELATIVE = 4
+        private const val RELATIVE_COMPOSE: Byte = 4
+        private const val CAPS_NO = 0
+        private const val CAPS_YES = 1
+        private const val CAPS_FIELD = 2
     }
 }

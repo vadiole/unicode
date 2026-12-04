@@ -67,6 +67,7 @@ class KeyView(
     private var icon: Drawable? = null
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val inkBounds = Rect()
+    private var inkTarget = -1f
     private var current = LabelSlot()
     private var previous = LabelSlot()
     private var morph = 1f
@@ -252,8 +253,11 @@ class KeyView(
         val width = labelPaint.measureText(text)
         if (maxWidth > 0f && width > maxWidth) size = base * maxWidth / width
         if (slot.inkCentered) {
-            labelPaint.getTextBounds(X_HEIGHT_SAMPLE, 0, 1, inkBounds)
-            val target = inkBounds.height() * INK_SHARE
+            if (inkTarget < 0f) {
+                labelPaint.getTextBounds(X_HEIGHT_SAMPLE, 0, 1, inkBounds)
+                inkTarget = inkBounds.height() * INK_SHARE
+            }
+            val target = inkTarget
             labelPaint.textSize = size
             labelPaint.getTextBounds(text, 0, text.length, inkBounds)
             if (inkBounds.height() > 0) size = minOf(size, size * target / inkBounds.height())
