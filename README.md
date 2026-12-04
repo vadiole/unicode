@@ -34,7 +34,4 @@ An Android app with a Unicode 18 character table containing letters from differe
 - Character appearance depends on the device and its fonts.
 - Older Android versions may not display newer characters and emoji.
 
-#### License
-
-- The app’s code is available under the [MIT License](LICENSE).
-- The Unicode and CLDR data included in the app is © Unicode, Inc. and is used under the [Unicode License v3](https://www.unicode.org/license.txt).
+The Unicode and CLDR data included in the app is © Unicode, Inc. and is used under the [Unicode License v3](https://www.unicode.org/license.txt).
