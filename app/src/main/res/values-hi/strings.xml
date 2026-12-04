@@ -15,6 +15,12 @@
     <string name="search_recents">हाल के</string>
     <string name="search_title">खोजें</string>
     <string name="table_choose_block">Unicode ब्लॉक चुनें</string>
+    <string name="table_zoom_in">प्रति पंक्ति कम वर्ण</string>
+    <string name="table_zoom_out">प्रति पंक्ति ज़्यादा वर्ण</string>
+    <plurals name="table_columns">
+        <item quantity="one">प्रति पंक्ति %d वर्ण</item>
+        <item quantity="other">प्रति पंक्ति %d वर्ण</item>
+    </plurals>
 
     <!-- Dock -->
     <string name="dock_tip_collect">इकट्ठा करने के लिए वर्णों पर टैप करें</string>

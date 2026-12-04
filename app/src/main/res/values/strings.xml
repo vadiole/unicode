@@ -15,6 +15,12 @@
     <string name="search_recents">Recents</string>
     <string name="search_title">Search</string>
     <string name="table_choose_block">Choose Unicode block</string>
+    <string name="table_zoom_in">Fewer characters per row</string>
+    <string name="table_zoom_out">More characters per row</string>
+    <plurals name="table_columns">
+        <item quantity="one">%d character per row</item>
+        <item quantity="other">%d characters per row</item>
+    </plurals>
 
     <!-- Dock -->
     <string name="dock_tip_collect">Tap characters to collect</string>

@@ -6,6 +6,8 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.SystemClock
+import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import kotlin.math.abs
 import androidx.core.view.doOnNextLayout
@@ -21,6 +23,9 @@ class TableView(
     private val delegate: Delegate,
 ) : CollectionView(context) {
     var spanCount = defaultColumns
+    lateinit var zoom: TableZoom
+    var revealPending = false
+    private var wheelZoom = 0f
     private val tableLayoutManager = object : LinearLayoutManager(context) {
         override fun calculateExtraLayoutSpace(state: State, extraLayoutSpace: IntArray) {
             val rowHeight = getChildAt(0)?.height ?: 0
@@ -171,7 +176,22 @@ class TableView(
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         super.onLayout(changed, l, t, r, b)
+        if (revealPending) zoom.reveal()
         if (scrollState == SCROLL_STATE_IDLE && !isAdjustingScale) scheduleRefineEmoji(SHARPEN_DELAY)
+    }
+
+    override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked != MotionEvent.ACTION_SCROLL || event.metaState and KeyEvent.META_CTRL_ON == 0) return super.onGenericMotionEvent(event)
+        val delta = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
+        if (delta == 0f) return true
+        if ((wheelZoom > 0f && delta < 0f) || (wheelZoom < 0f && delta > 0f)) wheelZoom = 0f
+        wheelZoom += delta
+        if (abs(wheelZoom) >= 1f) {
+            val direction = if (wheelZoom > 0f) -1 else 1
+            wheelZoom = 0f
+            zoom.step(direction, event.x, event.y, announce = false)
+        }
+        return true
     }
 
     private fun trackSpeed(dy: Int) {

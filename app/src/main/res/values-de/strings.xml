@@ -15,6 +15,12 @@
     <string name="search_recents">Zuletzt verwendet</string>
     <string name="search_title">Suche</string>
     <string name="table_choose_block">Unicode-Block auswählen</string>
+    <string name="table_zoom_in">Weniger Zeichen pro Zeile</string>
+    <string name="table_zoom_out">Mehr Zeichen pro Zeile</string>
+    <plurals name="table_columns">
+        <item quantity="one">%d Zeichen pro Zeile</item>
+        <item quantity="other">%d Zeichen pro Zeile</item>
+    </plurals>
 
     <!-- Dock -->
     <string name="dock_tip_collect">Tippe auf Zeichen, um sie zu sammeln</string>

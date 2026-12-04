@@ -15,6 +15,12 @@
     <string name="search_recents">Senaste</string>
     <string name="search_title">Sök</string>
     <string name="table_choose_block">Välj Unicode-block</string>
+    <string name="table_zoom_in">Färre tecken per rad</string>
+    <string name="table_zoom_out">Fler tecken per rad</string>
+    <plurals name="table_columns">
+        <item quantity="one">%d tecken per rad</item>
+        <item quantity="other">%d tecken per rad</item>
+    </plurals>
 
     <!-- Dock -->
     <string name="dock_tip_collect">Tryck på tecken för att samla dem</string>

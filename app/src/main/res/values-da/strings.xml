@@ -15,6 +15,12 @@
     <string name="search_recents">Seneste</string>
     <string name="search_title">Søg</string>
     <string name="table_choose_block">Vælg Unicode-blok</string>
+    <string name="table_zoom_in">Færre tegn pr. række</string>
+    <string name="table_zoom_out">Flere tegn pr. række</string>
+    <plurals name="table_columns">
+        <item quantity="one">%d tegn pr. række</item>
+        <item quantity="other">%d tegn pr. række</item>
+    </plurals>
 
     <!-- Dock -->
     <string name="dock_tip_collect">Tryk på tegn for at samle dem</string>

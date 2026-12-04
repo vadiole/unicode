@@ -15,6 +15,14 @@
     <string name="search_recents">Nedavno</string>
     <string name="search_title">Iskanje</string>
     <string name="table_choose_block">Izberi blok Unicode</string>
+    <string name="table_zoom_in">Manj znakov v vrstici</string>
+    <string name="table_zoom_out">Več znakov v vrstici</string>
+    <plurals name="table_columns">
+        <item quantity="one">%d znak v vrstici</item>
+        <item quantity="two">%d znaka v vrstici</item>
+        <item quantity="few">%d znaki v vrstici</item>
+        <item quantity="other">%d znakov v vrstici</item>
+    </plurals>
 
     <!-- Dock -->
     <string name="dock_tip_collect">Tapnite znake, da jih zberete</string>

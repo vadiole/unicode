@@ -15,6 +15,14 @@
     <string name="search_recents">Ostatnie</string>
     <string name="search_title">Wyszukiwanie</string>
     <string name="table_choose_block">Wybierz blok Unicode</string>
+    <string name="table_zoom_in">Mniej znaków w wierszu</string>
+    <string name="table_zoom_out">Więcej znaków w wierszu</string>
+    <plurals name="table_columns">
+        <item quantity="one">%d znak w wierszu</item>
+        <item quantity="few">%d znaki w wierszu</item>
+        <item quantity="many">%d znaków w wierszu</item>
+        <item quantity="other">%d znaku w wierszu</item>
+    </plurals>
 
     <!-- Dock -->
     <string name="dock_tip_collect">Dotykaj znaków, aby je zbierać</string>

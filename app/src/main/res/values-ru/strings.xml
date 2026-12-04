@@ -15,6 +15,14 @@
     <string name="search_recents">Недавние</string>
     <string name="search_title">Поиск</string>
     <string name="table_choose_block">Выбрать блок Unicode</string>
+    <string name="table_zoom_in">Меньше символов в строке</string>
+    <string name="table_zoom_out">Больше символов в строке</string>
+    <plurals name="table_columns">
+        <item quantity="one">%d символ в строке</item>
+        <item quantity="few">%d символа в строке</item>
+        <item quantity="many">%d символов в строке</item>
+        <item quantity="other">%d символа в строке</item>
+    </plurals>
 
     <!-- Dock -->
     <string name="dock_tip_collect">Нажимайте на символы, чтобы собрать их</string>

@@ -15,6 +15,11 @@
     <string name="search_recents">履歴</string>
     <string name="search_title">検索</string>
     <string name="table_choose_block">Unicode ブロックを選択</string>
+    <string name="table_zoom_in">1行の文字数を減らす</string>
+    <string name="table_zoom_out">1行の文字数を増やす</string>
+    <plurals name="table_columns">
+        <item quantity="other">1行に%d文字</item>
+    </plurals>
 
     <!-- Dock -->
     <string name="dock_tip_collect">文字をタップして集める</string>
