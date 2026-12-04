@@ -1,6 +1,8 @@
 package vadiole.unicode.ui.table
 
 import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.os.Looper
 import android.os.MessageQueue
 import android.view.MotionEvent
@@ -10,6 +12,8 @@ import kotlin.math.ceil
 import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.roundToInt
+import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.showsLayoutBounds
 
 class ZoomOverlay(context: Context) : ViewGroup(context), MessageQueue.IdleHandler {
     private val slots = Array(SLOTS) { ZoomGridLayer(context) }
@@ -32,11 +36,24 @@ class ZoomOverlay(context: Context) : ViewGroup(context), MessageQueue.IdleHandl
     private var lastLo = -1
     private var lastHi = -1
     private var lastAlphaS = 0f
+    private var lastAlphaL = 1f
+    private var lastSigma = 0f
+    private var visibleFirst = 0
+    private var visibleLast = -1
     private var lastTargetY = 0f
     private var isRendering = false
     private var isIdleQueued = false
     private var prepareCursor = 0
     private val prepareRunnable = Runnable { prepare() }
+    var readout: TableZoom? = null
+    private val readoutBox = DebugReadout(context)
+    private val crosshairPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xFFFF2D55.toInt()
+        strokeWidth = 1f.dp(context)
+        style = Paint.Style.STROKE
+    }
+    private val readoutText = StringBuilder()
+    private val readoutLineEnds = IntArray(READOUT_LINES)
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
@@ -104,6 +121,7 @@ class ZoomOverlay(context: Context) : ViewGroup(context), MessageQueue.IdleHandl
         lastLo = startIndex
         lastHi = startIndex
         lastAlphaS = 0f
+        lastAlphaL = 1f
         lastTargetY = anchorY
         assign(slots[0], startIndex)
         if (firstNeighbour >= 0) assign(slots[1], firstNeighbour)
@@ -144,14 +162,42 @@ class ZoomOverlay(context: Context) : ViewGroup(context), MessageQueue.IdleHandl
 
     fun bindVisible(index: Int, q: Float, targetY: Float) {
         val slot = slotAt(index) ?: return
+        measureVisible(slot, q, targetY)
+        for (row in visibleFirst..visibleLast) if (!slot.isBound(row)) bindRow(slot, row)
+    }
+
+    private fun measureVisible(slot: ZoomGridLayer, q: Float, targetY: Float) {
         place(slot, q, targetY)
         val scale = slot.placedScale
         val localTop = -slot.placedY / scale
         val localBottom = (viewportHeight - slot.placedY) / scale
         val rowHeight = slot.rowHeight.toFloat()
-        val first = (slot.originRow + floor((localTop - slot.originTop) / rowHeight).toInt()).coerceAtLeast(slot.firstRow)
-        val last = (slot.originRow + floor((localBottom - slot.originTop) / rowHeight).toInt()).coerceAtMost(slot.lastRow)
-        for (row in first..last) if (!slot.isBound(row)) bindRow(slot, row)
+        visibleFirst = (slot.originRow + floor((localTop - slot.originTop) / rowHeight).toInt()).coerceAtLeast(slot.firstRow)
+        visibleLast = (slot.originRow + floor((localBottom - slot.originTop) / rowHeight).toInt()).coerceAtMost(slot.lastRow)
+    }
+
+    fun adoptRowFor(position: Int, count: Int): CharRow? {
+        val slot = slotOf(count) ?: return null
+        if (!slot.isBound(position)) return null
+        val row = slot.childFor(position)
+        return if (row.ownsSprites) row else null
+    }
+
+    fun nextRowToSharpen(index: Int): CharRow? {
+        val slot = slotAt(index) ?: return null
+        if (slot.boundCount == 0) return null
+        measureVisible(slot, ladder.logSteps[index], lastTargetY)
+        val span = maxOf(slot.originRow - slot.firstRow, slot.lastRow - slot.originRow)
+        for (pass in 0..1) {
+            for (step in 0..span * 2) {
+                val position = slot.originRow + ZoomGridLayer.queueOffset(step)
+                if (position < slot.firstRow || position > slot.lastRow || !slot.isBound(position)) continue
+                if ((position in visibleFirst..visibleLast) != (pass == 0)) continue
+                val row = slot.childFor(position)
+                if (row.hasEmojiSprites && row.ownsSprites && row.spriteTextSize != row.charSize) return row
+            }
+        }
+        return null
     }
 
     fun claim(startIndex: Int, index: Int, u: Float, v: Float, targetY: Float) {
@@ -162,6 +208,7 @@ class ZoomOverlay(context: Context) : ViewGroup(context), MessageQueue.IdleHandl
         lastLo = startIndex
         lastHi = startIndex
         lastAlphaS = 0f
+        lastAlphaL = 1f
         lastTargetY = targetY
         val origin = targetY / S_MIN + panMargin
         val drift = bandHeight / 4f
@@ -180,17 +227,20 @@ class ZoomOverlay(context: Context) : ViewGroup(context), MessageQueue.IdleHandl
         bindVisible(startIndex, lastQ, targetY)
     }
 
-    fun render(q: Float, lo: Int, hi: Int, third: Int, sigma: Float, alphaS: Float, targetY: Float) {
+    fun render(q: Float, lo: Int, hi: Int, third: Int, sigma: Float, alphaS: Float, alphaL: Float, targetY: Float) {
         lastQ = q
         lastLo = lo
         lastHi = hi
         lastAlphaS = alphaS
+        lastAlphaL = alphaL
+        lastSigma = sigma
         lastTargetY = targetY
         isRendering = true
         ensureSlot(lo, lo, hi, third, sigma)
         ensureSlot(hi, lo, hi, third, sigma)
         ensureSlot(third, lo, hi, third, sigma)
         for (slot in slots) if (slot.count != 0) applySlot(slot)
+        if (showsLayoutBounds) invalidate()
     }
 
     fun anchorRowTop(count: Int): Int {
@@ -208,6 +258,7 @@ class ZoomOverlay(context: Context) : ViewGroup(context), MessageQueue.IdleHandl
             if (slot.layerType != LAYER_TYPE_NONE) slot.setLayerType(LAYER_TYPE_NONE, null)
             slot.release()
         }
+        if (showsLayoutBounds) invalidate()
     }
 
     private fun prepare() {
@@ -261,7 +312,7 @@ class ZoomOverlay(context: Context) : ViewGroup(context), MessageQueue.IdleHandl
         place(slot, lastQ, lastTargetY)
         val alpha = when {
             !isRendering -> 0f
-            slot.index == lastLo -> 1f - lastAlphaS
+            slot.index == lastLo -> lastAlphaL
             slot.index == lastHi -> lastAlphaS
             else -> 0f
         }
@@ -322,6 +373,42 @@ class ZoomOverlay(context: Context) : ViewGroup(context), MessageQueue.IdleHandl
         for (slot in slots) slot.layout(0, 0, r - l, bandHeight)
     }
 
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        if (showsLayoutBounds) drawReadout(canvas)
+    }
+
+    private fun drawReadout(canvas: Canvas) {
+        val dominant = slotAt(if (lastAlphaL >= lastAlphaS) lastLo else lastHi) ?: return
+        drawCrosshair(canvas, dominant)
+        val text = readoutText
+        text.setLength(0)
+        readout?.appendReadout(text)
+        readoutLineEnds[0] = text.length
+        text.append("q ").appendFixed(lastQ, 3)
+            .append("  c ").appendFixed(exp(lastQ), 2)
+            .append("  \u03C3 ").appendFixed(lastSigma, 2)
+            .append("  ").append(ladder.steps[lastLo]).append('/').append(ladder.steps[lastHi])
+            .append("  \u03B1S ").appendFixed(lastAlphaS, 2)
+        readoutLineEnds[1] = text.length
+        for (slot in slots) {
+            if (slot.count == 0) continue
+            text.append(slot.count).append(':').append(slot.boundCount).append('/').append(slot.lastRow - slot.firstRow + 1).append("  ")
+        }
+        readoutLineEnds[2] = text.length
+        readoutBox.draw(canvas, text, readoutLineEnds, rowLeft + readoutBox.margin, padTop + readoutBox.margin)
+    }
+
+    private fun drawCrosshair(canvas: Canvas, slot: ZoomGridLayer) {
+        val count = slot.count
+        val x = rowLeft + (anchorIndex % count + anchorU) * rowWidth / count
+        place(slot, lastQ, lastTargetY)
+        val y = slot.placedY + (slot.rowTopLocal(anchorIndex / count) + anchorV * slot.rowHeight) * slot.placedScale
+        canvas.drawLine(x, 0f, x, height.toFloat(), crosshairPaint)
+        canvas.drawLine(0f, lastTargetY, width.toFloat(), lastTargetY, crosshairPaint)
+        canvas.drawCircle(x, y, readoutBox.margin, crosshairPaint)
+    }
+
     override fun dispatchTouchEvent(ev: MotionEvent) = false
 
     override fun onInterceptTouchEvent(ev: MotionEvent) = false
@@ -345,5 +432,6 @@ class ZoomOverlay(context: Context) : ViewGroup(context), MessageQueue.IdleHandl
         const val WARM_ALPHA = 1f / 255f
         const val ROWS_PER_IDLE = 8
         const val PREPARE_BUDGET_NANOS = 2_000_000L
+        const val READOUT_LINES = 3
     }
 }

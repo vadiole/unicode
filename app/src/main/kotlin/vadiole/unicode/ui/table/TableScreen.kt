@@ -124,7 +124,7 @@ class TableScreen(
             cell.enlargeSmallChars = enlargeSmallChars
             cell.setColumns(spanCount)
             val size = tableController.fillChars(position, spanCount, cell.chars)
-            cell.bind(size, tableController)
+            cell.bind(size, tableController, adoptFrom = if (zoom.isRevealPending) zoomOverlay.adoptRowFor(position, spanCount) else null)
         }
 
         override fun onViewRecycled(holder: CollectionView.Cell) {
@@ -387,8 +387,8 @@ class TableScreen(
             }
         }
     }
-    private val zoomOverlay = ZoomOverlay(context)
-    private val zoom = TableZoom(tableView, zoomOverlay, ladder, zoomHost)
+    private val zoomOverlay: ZoomOverlay = ZoomOverlay(context)
+    private val zoom: TableZoom = TableZoom(tableView, zoomOverlay, ladder, zoomHost)
     private var zoomInActionId = View.NO_ID
     private var zoomOutActionId = View.NO_ID
     private var searchProgress = 0f

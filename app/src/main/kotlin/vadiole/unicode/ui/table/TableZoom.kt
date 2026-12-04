@@ -7,11 +7,14 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import androidx.recyclerview.widget.RecyclerView
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.ln
 import kotlin.math.roundToInt
+import kotlin.math.sin
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.dp
@@ -76,6 +79,21 @@ class TableZoom(
     }
     private val spring = SpringAnimator(SETTLE_STIFFNESS, 1f, SETTLE_MIN_CHANGE, onUpdate = ::onSpringUpdate, onEnd = ::onSpringEnd)
     private val revealFallback = Runnable { if (state == REVEAL_PENDING) reveal() }
+    private var lastT = 0f
+    private var lastVelocity = 0f
+
+    init {
+        overlay.readout = this
+    }
+
+    val isActive: Boolean
+        get() = state != IDLE
+
+    val isSettling: Boolean
+        get() = state == SETTLING
+
+    val isRevealPending: Boolean
+        get() = state == REVEAL_PENDING
 
     val canStepIn: Boolean
         get() = ladder.indexOf(host.columns) > 0
@@ -289,6 +307,7 @@ class TableZoom(
 
     private fun release(eventTime: Long, useVelocity: Boolean) {
         val velocity = if (useVelocity) velocity(eventTime) else 0f
+        lastVelocity = velocity
         val sigma = sigma(q)
         val next = when {
             qRaw < ladder.logSteps[0] -> 0
@@ -309,6 +328,7 @@ class TableZoom(
         spring.value = q
         spring.velocity = if (pastLimit) 0f else velocity
         spring.animateTo(end)
+        list.scheduleRefineEmoji(0L)
     }
 
     private fun projectTarget(sigma: Float, velocity: Float): Int {
@@ -499,6 +519,7 @@ class TableZoom(
         spring.value = q
         spring.velocity = 0f
         spring.animateTo(ladder.logSteps[next])
+        list.scheduleRefineEmoji(0L)
         return true
     }
 
@@ -517,6 +538,7 @@ class TableZoom(
         overlay.bindVisible(next, ladder.logSteps[next], anchorY)
         render()
         spring.animateTo(ladder.logSteps[next])
+        list.scheduleRefineEmoji(0L)
     }
 
     private fun render() {
@@ -543,7 +565,38 @@ class TableZoom(
             lastDirection < 0 && lo > 0 -> lo - 1
             else -> -1
         }
-        overlay.render(q, lo, hi, third, sigma, dissolve(t.coerceIn(0f, 1f)), anchorY)
+        val clamped = t.coerceIn(0f, 1f)
+        lastT = clamped
+        val alphaS: Float
+        val alphaL: Float
+        when (dissolveVariant) {
+            1 -> {
+                alphaS = clamped
+                alphaL = 1f - clamped
+            }
+            2 -> {
+                alphaS = smoothstep(0.3f, 0.7f, clamped)
+                alphaL = 1f - alphaS
+            }
+            3 -> {
+                val angle = smoothstep(0.2f, 0.8f, clamped) * HALF_PI
+                alphaS = sin(angle)
+                alphaL = cos(angle)
+            }
+            else -> {
+                alphaS = smoothstep(0.15f, 0.85f, clamped)
+                alphaL = 1f - alphaS
+            }
+        }
+        overlay.render(q, lo, hi, third, sigma, alphaS, alphaL, anchorY)
+    }
+
+    fun nextRowToSharpen(): CharRow? = if (state == SETTLING) overlay.nextRowToSharpen(target) else null
+
+    fun appendReadout(out: StringBuilder) {
+        out.append(STATE_NAMES[state]).append(' ').append(DISSOLVE_NAMES[dissolveVariant])
+            .append("  t ").appendFixed(lastT, 2)
+            .append("  vq ").appendFixed(lastVelocity, 2)
     }
 
     private fun sigma(q: Float): Float {
@@ -655,37 +708,39 @@ class TableZoom(
 
     private fun rowWidth() = list.width - list.paddingLeft - list.paddingRight
 
-    private companion object {
-        const val IDLE = 0
-        const val ARMED = 1
-        const val PINCHING = 2
-        const val SETTLING = 3
-        const val REVEAL_PENDING = 4
-        const val SETTLE_STIFFNESS = 700f
-        const val SETTLE_MIN_CHANGE = 0.0004f
-        const val PAIR_HYSTERESIS = 0.1f
-        const val DIRECTION_THRESHOLD = 0.02f
-        const val TICK_THRESHOLD = 0.55f
-        const val MAX_U = 0.999f
-        const val SAMPLES = 16
-        const val VELOCITY_WINDOW_MS = 80L
-        const val VELOCITY_STALE_MS = 50L
-        const val MAX_VELOCITY = 4f
-        const val PROJECTION_SECONDS = 0.15f
-        const val COMMIT_BIAS = 0.35f
-        const val BIAS_VELOCITY = 0.5f
-        const val BAND_SLOPE = 0.55f
-        const val DISSOLVE_START = 0.15f
-        const val DISSOLVE_END = 0.85f
-        const val MAX_STRETCH = 0.999f
-        val BAND = ln(1.12f)
+    companion object {
+        var dissolveVariant = 0
+        val DISSOLVE_NAMES = arrayOf("smooth", "linear", "tight", "power")
+        private const val IDLE = 0
+        private const val ARMED = 1
+        private const val PINCHING = 2
+        private const val SETTLING = 3
+        private const val REVEAL_PENDING = 4
+        private const val SETTLE_STIFFNESS = 700f
+        private const val SETTLE_MIN_CHANGE = 0.0004f
+        private const val PAIR_HYSTERESIS = 0.1f
+        private const val DIRECTION_THRESHOLD = 0.02f
+        private const val TICK_THRESHOLD = 0.55f
+        private const val MAX_U = 0.999f
+        private const val SAMPLES = 16
+        private const val VELOCITY_WINDOW_MS = 80L
+        private const val VELOCITY_STALE_MS = 50L
+        private const val MAX_VELOCITY = 4f
+        private const val PROJECTION_SECONDS = 0.15f
+        private const val COMMIT_BIAS = 0.35f
+        private const val BIAS_VELOCITY = 0.5f
+        private const val BAND_SLOPE = 0.55f
+        private const val MAX_STRETCH = 0.999f
+        private val BAND = ln(1.12f)
+        private const val HALF_PI = (PI / 2).toFloat()
+        private val STATE_NAMES = arrayOf("idle", "armed", "pinching", "settling", "reveal")
 
-        fun stretch(overshoot: Float) = BAND * (1f - 1f / (overshoot * BAND_SLOPE / BAND + 1f))
+        private fun stretch(overshoot: Float) = BAND * (1f - 1f / (overshoot * BAND_SLOPE / BAND + 1f))
 
-        fun unstretch(shown: Float) = BAND / BAND_SLOPE * (1f / (1f - (shown / BAND).coerceAtMost(MAX_STRETCH)) - 1f)
+        private fun unstretch(shown: Float) = BAND / BAND_SLOPE * (1f / (1f - (shown / BAND).coerceAtMost(MAX_STRETCH)) - 1f)
 
-        fun dissolve(t: Float): Float {
-            val x = ((t - DISSOLVE_START) / (DISSOLVE_END - DISSOLVE_START)).coerceIn(0f, 1f)
+        private fun smoothstep(start: Float, end: Float, t: Float): Float {
+            val x = ((t - start) / (end - start)).coerceIn(0f, 1f)
             return x * x * (3f - 2f * x)
         }
     }

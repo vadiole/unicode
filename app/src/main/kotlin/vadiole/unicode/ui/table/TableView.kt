@@ -2,19 +2,16 @@ package vadiole.unicode.ui.table
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.RectF
-import android.graphics.Typeface
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import kotlin.math.abs
+import vadiole.unicode.BuildConfig
 import androidx.core.view.doOnNextLayout
 import androidx.recyclerview.widget.LinearLayoutManager
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.showsLayoutBounds
-import vadiole.unicode.ui.common.dp
 
 class TableView(
     context: Context,
@@ -29,6 +26,7 @@ class TableView(
     private var pendingRow = -1
     private var pendingRowOffset = 0
     private var wheelZoom = 0f
+    private var isReadoutPressed = false
     private val tableLayoutManager = object : LinearLayoutManager(context) {
         override fun calculateExtraLayoutSpace(state: State, extraLayoutSpace: IntArray) {
             val rowHeight = getChildAt(0)?.height ?: 0
@@ -59,21 +57,35 @@ class TableView(
     private var isAdjustingScale = false
     private val refineEmoji = object : Runnable {
         override fun run() {
+            if (zoom.isSettling) {
+                if (isSharpening || !isWindowShown) return
+                val row = zoom.nextRowToSharpen()
+                if (row == null) {
+                    postOnAnimation(this)
+                    return
+                }
+                sharpen(row)
+                return
+            }
             if (!canSharpen() || isSharpening || !isWindowShown) return
             for (pass in 0..1) {
                 for (index in 0 until childCount) {
                     val row = getChildAt(index) as CharRow
                     if (!row.hasEmojiSprites || row.spriteTextSize == row.charSize || isRowVisible(row) != (pass == 0)) continue
-                    val sharpener = sharpener ?: EmojiSharpener().also { sharpener = it }
-                    isSharpening = true
-                    sharpeningRow = row
-                    if (showsLayoutBounds) invalidate()
-                    row.sharpenEmoji(row.charSize, sharpener, sharpened)
+                    sharpen(row)
                     return
                 }
             }
         }
     }
+    private fun sharpen(row: CharRow) {
+        val sharpener = sharpener ?: EmojiSharpener().also { sharpener = it }
+        isSharpening = true
+        sharpeningRow = row
+        if (showsLayoutBounds) invalidate()
+        row.sharpenEmoji(row.charSize, sharpener, sharpened)
+    }
+
     private val sharpened = Runnable {
         isSharpening = false
         sharpeningRow = null
@@ -84,17 +96,9 @@ class TableView(
     private var isWindowShown = true
     private var isSharpening = false
     private var sharpeningRow: CharRow? = null
-    private val readoutPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFFFFFFFF.toInt()
-        textSize = 12f.dp(context)
-        typeface = Typeface.MONOSPACE
-    }
-    private val readoutBackground = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xCC000000.toInt() }
-    private val readoutRect = RectF()
+    private val readoutBox = DebugReadout(context)
     private val readout = StringBuilder()
-    private val readoutPadding = 6f.dp(context)
-    private val readoutMargin = 8f.dp(context)
-    private val readoutRadius = 6f.dp(context)
+    private val readoutLineEnds = IntArray(1)
 
     override fun onDetachedFromWindow() {
         zoom.finishNow(forceReveal = true)
@@ -131,7 +135,29 @@ class TableView(
         super.onSizeChanged(w, h, oldw, oldh)
     }
 
-    override fun dispatchTouchEvent(ev: MotionEvent) = zoom.onTouchEvent(ev) || super.dispatchTouchEvent(ev)
+    override fun dispatchTouchEvent(ev: MotionEvent) = isReadoutTap(ev) || zoom.onTouchEvent(ev) || super.dispatchTouchEvent(ev)
+
+    private fun isReadoutTap(ev: MotionEvent): Boolean {
+        if (!BuildConfig.DEBUG) return false
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> isReadoutPressed = showsLayoutBounds && !zoom.isActive && readoutBox.rect.contains(ev.x, ev.y)
+            MotionEvent.ACTION_UP -> {
+                if (!isReadoutPressed) return false
+                isReadoutPressed = false
+                if (readoutBox.rect.contains(ev.x, ev.y)) {
+                    TableZoom.dissolveVariant = (TableZoom.dissolveVariant + 1) % TableZoom.DISSOLVE_NAMES.size
+                    invalidate()
+                }
+                return true
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                if (!isReadoutPressed) return false
+                isReadoutPressed = false
+                return true
+            }
+        }
+        return isReadoutPressed
+    }
 
     fun dispatchToList(ev: MotionEvent) = super.dispatchTouchEvent(ev)
 
@@ -164,15 +190,12 @@ class TableView(
         readout.append((rowsPerSecond + 0.5f).toInt()).append(if (canSharpen()) " rows/s on" else " rows/s off")
             .append("  low ").append(preview).append("  sharp ").append(sharp)
             .append("  scaled ").append(scaled).append("  wait ").append(if (sharpeningRow != null) 1 else 0)
-        val width = readoutPaint.measureText(readout, 0, readout.length)
-        val left = paddingLeft + readoutMargin
-        val top = paddingTop + readoutMargin
-        readoutRect.set(left, top, left + width + readoutPadding * 2, top + readoutPaint.fontSpacing + readoutPadding * 2)
-        canvas.drawRoundRect(readoutRect, readoutRadius, readoutRadius, readoutBackground)
-        canvas.drawText(readout, 0, readout.length, left + readoutPadding, top + readoutPadding - readoutPaint.ascent(), readoutPaint)
+            .append("  zoom ").append(TableZoom.DISSOLVE_NAMES[TableZoom.dissolveVariant])
+        readoutLineEnds[0] = readout.length
+        readoutBox.draw(canvas, readout, readoutLineEnds, paddingLeft + readoutBox.margin, paddingTop + readoutBox.margin)
     }
 
-    private fun scheduleRefineEmoji(delay: Long) {
+    fun scheduleRefineEmoji(delay: Long) {
         removeCallbacks(refineEmoji)
         if (delay > 0L) postDelayed(refineEmoji, delay) else postOnAnimation(refineEmoji)
     }

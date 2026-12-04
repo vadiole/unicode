@@ -85,7 +85,7 @@ class ZoomGridLayer(context: Context) : ViewGroup(context) {
         val span = maxOf(originRow - firstRow, lastRow - originRow)
         while (true) {
             val cursor = queueCursor
-            val offset = if (cursor and 1 == 0) -(cursor shr 1) else (cursor + 1) shr 1
+            val offset = queueOffset(cursor)
             if (offset > span || -offset > span) return -1
             queueCursor++
             val row = originRow + offset
@@ -114,4 +114,8 @@ class ZoomGridLayer(context: Context) : ViewGroup(context) {
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) = Unit
 
     override fun hasOverlappingRendering() = true
+
+    companion object {
+        fun queueOffset(step: Int) = if (step and 1 == 0) -(step shr 1) else (step + 1) shr 1
+    }
 }
