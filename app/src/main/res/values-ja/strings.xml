@@ -95,6 +95,8 @@
     <string name="keyboard_action_previous">前へ</string>
     <string name="keyboard_action_done">完了</string>
     <string name="keyboard_suggested">おすすめ</string>
+    <string name="keyboard_favorites_empty">文字を長押ししてから星をタップすると、ここに追加されます。</string>
+    <string name="keyboard_favorites_empty_talkback">任意の文字で「お気に入りに追加」アクションを使用すると、ここに追加されます。</string>
     <string name="favorites_title">お気に入り</string>
     <string name="favorite">お気に入り</string>
     <string name="favorites_first_added">お気に入りが検索とキーボードの先頭に並びます。</string>

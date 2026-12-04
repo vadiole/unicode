@@ -95,6 +95,8 @@
     <string name="keyboard_action_previous">Précédent</string>
     <string name="keyboard_action_done">Terminé</string>
     <string name="keyboard_suggested">Suggestions</string>
+    <string name="keyboard_favorites_empty">Appuyez de manière prolongée sur un caractère, puis touchez l\'étoile pour l\'ajouter ici.</string>
+    <string name="keyboard_favorites_empty_talkback">Utilisez l\'action Ajouter aux favoris sur n\'importe quel caractère pour l\'ajouter ici.</string>
     <string name="favorites_title">Favoris</string>
     <string name="favorite">Favori</string>
     <string name="favorites_first_added">Les favoris sont en tête de la recherche et du clavier.</string>

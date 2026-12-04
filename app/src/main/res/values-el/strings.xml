@@ -95,6 +95,8 @@
     <string name="keyboard_action_previous">Προηγούμενο</string>
     <string name="keyboard_action_done">Τέλος</string>
     <string name="keyboard_suggested">Προτεινόμενα</string>
+    <string name="keyboard_favorites_empty">Πατήστε παρατεταμένα έναν χαρακτήρα και, στη συνέχεια, πατήστε το αστέρι για να τον προσθέσετε εδώ.</string>
+    <string name="keyboard_favorites_empty_talkback">Χρησιμοποιήστε την ενέργεια Προσθήκη στα αγαπημένα σε οποιονδήποτε χαρακτήρα για να τον προσθέσετε εδώ.</string>
     <string name="favorites_title">Αγαπημένα</string>
     <string name="favorite">Αγαπημένο</string>
     <string name="favorites_first_added">Τα αγαπημένα πρώτα σε αναζήτηση, πληκτρολόγιο.</string>

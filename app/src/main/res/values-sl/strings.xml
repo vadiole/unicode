@@ -95,6 +95,8 @@
     <string name="keyboard_action_previous">Nazaj</string>
     <string name="keyboard_action_done">Končano</string>
     <string name="keyboard_suggested">Predlagano</string>
+    <string name="keyboard_favorites_empty">Pridržite znak, nato tapnite zvezdico, da ga dodate sem.</string>
+    <string name="keyboard_favorites_empty_talkback">Na katerem koli znaku uporabite dejanje Dodaj med priljubljene, da ga dodate sem.</string>
     <string name="favorites_title">Priljubljene</string>
     <string name="favorite">Priljubljeno</string>
     <string name="favorites_first_added">Priljubljeni znaki so prvi pri iskanju in na tipkovnici.</string>

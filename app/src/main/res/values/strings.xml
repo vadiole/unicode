@@ -81,6 +81,10 @@
     <string name="keyboard_header_collapsed">Collapsed</string>
     <string name="keyboard_search_empty">Search by name or code</string>
     <string name="keyboard_suggested">Suggested</string>
+    <!-- First row of the keyboard's Favorites section while it has no favorites, next to a star icon. The keyboard title above it says Favorites. "The star" is the star-shaped icon that appears in the keyboard header while a character is held. Translate it as the shape, not as "favorite". Use the same words as the keyboard sentence of favorites_empty_body. -->
+    <string name="keyboard_favorites_empty">Touch &amp; hold a character, then tap the star to add it here.</string>
+    <!-- The same row while TalkBack is on. Spoken only. "Add to favorites" must match favorites_add. -->
+    <string name="keyboard_favorites_empty_talkback">Use the Add to favorites action on any character to add it here.</string>
     <string name="keyboard_setup_enable">Turn on in Android settings</string>
     <!-- Replaces keyboard_setup_enable once the keyboard is turned on and opens the same Android screen -->
     <string name="keyboard_setup_manage">Android keyboard settings</string>
@@ -163,7 +167,7 @@
     <string name="letter_style_sans_bold_italic">Sans-serif bold italic</string>
     <!-- Fixed-width letters, like a typewriter. -->
     <string name="letter_style_monospace">Monospace</string>
-    <!-- Characters the user chose to keep at hand. Keyboard section title, keyboard block list entry, search section header, screen title and Settings row. Same style as "Recents". -->
+    <!-- Characters the user chose to keep at hand. Keyboard section title, keyboard block list entry, first entry of the app's block list, search section header, screen title and Settings row. Same style as "Recents". -->
     <string name="favorites_title">Favorites</string>
     <!-- Label and tooltip of the star toggle next to a character's name. TalkBack reads it with the state, for example "Favorite, on". Use the word that reads naturally before on/off. It may be the same word as favorites_title. -->
     <string name="favorite">Favorite</string>

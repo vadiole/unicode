@@ -95,6 +95,8 @@
     <string name="keyboard_action_previous">पिछला</string>
     <string name="keyboard_action_done">हो गया</string>
     <string name="keyboard_suggested">सुझाए गए</string>
+    <string name="keyboard_favorites_empty">किसी वर्ण को दबाकर रखें, फिर उसे यहाँ जोड़ने के लिए तारे पर टैप करें।</string>
+    <string name="keyboard_favorites_empty_talkback">किसी भी वर्ण को यहाँ जोड़ने के लिए उस पर पसंदीदा में जोड़ें कार्रवाई इस्तेमाल करें।</string>
     <string name="favorites_title">पसंदीदा</string>
     <string name="favorite">पसंदीदा</string>
     <string name="favorites_first_added">पसंदीदा वर्ण खोज और कीबोर्ड में सबसे पहले दिखते हैं।</string>

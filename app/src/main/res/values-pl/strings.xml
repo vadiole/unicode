@@ -95,6 +95,8 @@
     <string name="keyboard_action_previous">Wstecz</string>
     <string name="keyboard_action_done">Gotowe</string>
     <string name="keyboard_suggested">Sugerowane</string>
+    <string name="keyboard_favorites_empty">Przytrzymaj znak, a potem dotknij gwiazdki, aby dodać go tutaj.</string>
+    <string name="keyboard_favorites_empty_talkback">Użyj akcji Dodaj do ulubionych na dowolnym znaku, aby dodać go tutaj.</string>
     <string name="favorites_title">Ulubione</string>
     <string name="favorite">Ulubione</string>
     <string name="favorites_first_added">Ulubione są na początku wyszukiwania i klawiatury.</string>

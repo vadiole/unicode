@@ -17,7 +17,8 @@ class KeyboardTopRowsTest {
         filter: CodePointFilter = all,
         recentLimit: Int = 16,
         recentsEnabled: Boolean = true,
-    ) = KeyboardTopRows.compose(favorites, recents, starters, filter, recentLimit, recentsEnabled)
+        favoritesHint: Boolean = false,
+    ) = KeyboardTopRows.compose(favorites, recents, starters, filter, recentLimit, recentsEnabled, favoritesHint)
 
     @Test
     fun withoutFavoritesRecentsShowAsToday() {
@@ -110,5 +111,34 @@ class KeyboardTopRowsTest {
         assertArrayEquals(intArrayOf(1), result.favorites)
         assertArrayEquals(intArrayOf(2), result.recents)
         assertFalse(result.isSuggested)
+    }
+
+    @Test
+    fun hintShowsWithoutFavoritesWhateverTheRecentsSetting() {
+        assertTrue(compose(favoritesHint = true).showsHint)
+        assertTrue(compose(favoritesHint = true, recentsEnabled = false).showsHint)
+        assertTrue(compose(favoritesHint = true, recents = intArrayOf(1)).showsHint)
+    }
+
+    @Test
+    fun hintKeepsSuggestedBelowIt() {
+        val result = compose(favoritesHint = true)
+        assertTrue(result.isSuggested)
+        assertArrayEquals(starters, result.recents)
+    }
+
+    @Test
+    fun hintGoesAwayWithTheFirstShownFavorite() {
+        assertFalse(compose(favoritesHint = true, favorites = intArrayOf(1)).showsHint)
+    }
+
+    @Test
+    fun hintShowsWhenEveryFavoriteIsHidden() {
+        assertTrue(compose(favoritesHint = true, favorites = intArrayOf(0x2605), filter = someHidden).showsHint)
+    }
+
+    @Test
+    fun hintStaysAwayWhenNotAsked() {
+        assertFalse(compose().showsHint)
     }
 }

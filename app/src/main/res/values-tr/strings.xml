@@ -95,6 +95,8 @@
     <string name="keyboard_action_previous">Geri</string>
     <string name="keyboard_action_done">Bitti</string>
     <string name="keyboard_suggested">Önerilenler</string>
+    <string name="keyboard_favorites_empty">Bir karaktere dokunup basılı tutun, ardından buraya eklemek için yıldıza dokunun.</string>
+    <string name="keyboard_favorites_empty_talkback">Herhangi bir karakteri buraya eklemek için Favorilere ekle işlemini kullanın.</string>
     <string name="favorites_title">Favoriler</string>
     <string name="favorite">Favori</string>
     <string name="favorites_first_added">Favoriler aramada ve klavyede en başta görünür.</string>

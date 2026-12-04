@@ -95,6 +95,8 @@
     <string name="keyboard_action_previous">Назад</string>
     <string name="keyboard_action_done">Готово</string>
     <string name="keyboard_suggested">Рекомендовані</string>
+    <string name="keyboard_favorites_empty">Торкніться й утримуйте символ, потім торкніться зірочки, щоб додати його сюди.</string>
+    <string name="keyboard_favorites_empty_talkback">Скористайтеся дією «Додати до вибраного» на будь-якому символі, щоб додати його сюди.</string>
     <string name="favorites_title">Вибране</string>
     <string name="favorite">Вибране</string>
     <string name="favorites_first_added">Вибране йде першим у пошуку та на клавіатурі.</string>

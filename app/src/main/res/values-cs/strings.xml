@@ -95,6 +95,8 @@
     <string name="keyboard_action_previous">Předchozí</string>
     <string name="keyboard_action_done">Hotovo</string>
     <string name="keyboard_suggested">Navrhované</string>
+    <string name="keyboard_favorites_empty">Podrž znak a klepnutím na hvězdičku ho přidej sem.</string>
+    <string name="keyboard_favorites_empty_talkback">Akcí Přidat do oblíbených přidej sem libovolný znak.</string>
     <string name="favorites_title">Oblíbené</string>
     <string name="favorite">Oblíbené</string>
     <string name="favorites_first_added">Oblíbené jsou první ve vyhledávání i na klávesnici.</string>

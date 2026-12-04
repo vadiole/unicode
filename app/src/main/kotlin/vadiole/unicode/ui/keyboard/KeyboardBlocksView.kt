@@ -9,12 +9,13 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import vadiole.unicode.R
 import vadiole.unicode.data.Block
 import vadiole.unicode.data.BlockList
-import vadiole.unicode.data.isMark
 import vadiole.unicode.ui.common.CollectionItemDecoration
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.table.selector.BlockSelectorCell
+import vadiole.unicode.ui.table.selector.LeadingBlock
+import vadiole.unicode.ui.table.selector.withLeading
 
 class KeyboardBlocksView(
     context: Context,
@@ -64,8 +65,8 @@ class KeyboardBlocksView(
         ViewCompat.setAccessibilityPaneTitle(this, context.getString(R.string.table_choose_block))
     }
 
-    fun show(blockList: BlockList, leading: List<Leading>, current: Int, viewportHeight: Int) {
-        list = if (leading.isEmpty()) blockList else withLeading(blockList, leading)
+    fun show(blockList: BlockList, leading: List<LeadingBlock>, current: Int, viewportHeight: Int) {
+        list = blockList.withLeading(leading)
         blocksAdapter.notifyDataSetChanged()
         val index = if (current in list.blocks.indices) current else -1
         if (index >= 0) blocksLayoutManager.scrollToPositionWithOffset(index, maxOf(0, (viewportHeight - rowHeight) / 2))
@@ -105,37 +106,7 @@ class KeyboardBlocksView(
         super.onDetachedFromWindow()
     }
 
-    private fun withLeading(blockList: BlockList, leading: List<Leading>): BlockList {
-        val slots = BlockList.ICON_SLOTS
-        val count = leading.size
-        val icons = IntArray(count * slots + blockList.icons.size)
-        val iconFlags = ByteArray(count * slots + blockList.iconFlags.size)
-        val types = ByteArray(count + blockList.types.size)
-        val labels = arrayOfNulls<String>(count + blockList.labels.size)
-        for (entry in 0 until count) {
-            val item = leading[entry]
-            val entryIcons = item.icons
-            val shown = if (entryIcons.size >= slots) slots else minOf(1, entryIcons.size)
-            for (index in 0 until shown) {
-                icons[entry * slots + index] = entryIcons[index]
-                if (isMark(entryIcons[index])) iconFlags[entry * slots + index] = BlockList.FLAG_MARK.toByte()
-            }
-            types[entry] = BlockList.TYPE_SYMBOL.toByte()
-            labels[entry] = item.label
-        }
-        blockList.icons.copyInto(icons, count * slots)
-        blockList.iconFlags.copyInto(iconFlags, count * slots)
-        blockList.types.copyInto(types, count)
-        blockList.labels.copyInto(labels, count)
-        val blocks = Array(count) { Block(leading[it].id, -1, -1, leading[it].title) } + blockList.blocks
-        return BlockList(blocks, icons, iconFlags, types, labels)
-    }
-
-    class Leading(val id: Int, val title: String, val icons: IntArray, val label: String?)
-
-    companion object {
-        const val RECENTS_ID = -1
-        const val FAVORITES_ID = -2
-        private const val CURRENT_RIPPLE_DELAY = 200L
+    private companion object {
+        const val CURRENT_RIPPLE_DELAY = 200L
     }
 }

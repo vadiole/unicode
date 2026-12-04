@@ -29,7 +29,6 @@ import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
 import vadiole.unicode.R
 import vadiole.unicode.data.Block
-import vadiole.unicode.data.BlockList
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.CharObj
@@ -56,6 +55,7 @@ import vadiole.unicode.ui.table.TableController
 import vadiole.unicode.ui.table.TableView
 import vadiole.unicode.ui.table.toggle
 import vadiole.unicode.ui.table.search.SearchController
+import vadiole.unicode.ui.table.selector.LeadingBlock
 
 class KeyboardView(
     context: Context,
@@ -81,6 +81,8 @@ class KeyboardView(
     private var topFavorites = IntArray(0)
     private var topRecents = IntArray(0)
     private var isSuggested = false
+    private var showsHint = false
+    private var isHintRequested = false
     private var topRowChars = emptyArray<CodePointArray>()
     private var favoriteRows = 0
     private var topRows = 0
@@ -128,6 +130,7 @@ class KeyboardView(
 
         override fun onToggleFavorite(codePoint: CodePoint, source: View): CharRow.FavoriteToggle {
             val isTopRow = tableView.getChildAdapterPosition(source) in 0 until topRows
+            if (!favoriteRepository.contains(codePoint)) favoriteRepository.taught = true
             val result = favoriteRepository.toggle(codePoint)
             val moved = result == CharRow.FavoriteToggle.ADDED || result == CharRow.FavoriteToggle.REMOVED
             if (isTopRow && moved && !topRowsDirty) followFocus(codePoint, source as CharRow)
@@ -146,16 +149,24 @@ class KeyboardView(
     private val adapter = object : TableAdapter() {
         override fun getItemCount(): Int = topRows + rowCount(tableController.totalChars)
 
+        override fun getItemViewType(position: Int): Int = if (position == 0 && showsHint) VIEW_TYPE_HINT else VIEW_TYPE_ROW
+
         override fun getBlock(position: Int): Block? {
             val tablePosition = position - topRows * spanCount
             return if (tablePosition < 0) null else tableController.getBlock(tablePosition)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
+            if (viewType == VIEW_TYPE_HINT) return CollectionView.Cell(KeyboardHintRow(context, spanCount))
             return CollectionView.Cell(CharRow(context, spanCount, rowDelegate, typing = true, longClickDuration = KeyTiming.hold()))
         }
 
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
+            val hint = holder.itemView as? KeyboardHintRow
+            if (hint != null) {
+                hint.setText(if (accessibility.isTouchExplorationEnabled) R.string.keyboard_favorites_empty_talkback else R.string.keyboard_favorites_empty)
+                return
+            }
             val row = holder.itemView as CharRow
             row.characterScale = characterScale
             row.enlargeSmallChars = enlargeSmallChars
@@ -170,7 +181,7 @@ class KeyboardView(
         }
 
         override fun onViewRecycled(holder: CollectionView.Cell) {
-            (holder.itemView as CharRow).releaseSprites()
+            (holder.itemView as? CharRow)?.releaseSprites()
         }
     }
 
@@ -234,8 +245,11 @@ class KeyboardView(
     private val blocksView = KeyboardBlocksView(context) { block ->
         tableView.stopScroll()
         val row = when (block.id) {
-            KeyboardBlocksView.FAVORITES_ID -> 0
-            KeyboardBlocksView.RECENTS_ID -> favoriteRows
+            LeadingBlock.FAVORITES_ID -> {
+                if (favoriteRows == 0) requestHint()
+                0
+            }
+            LeadingBlock.RECENTS_ID -> favoriteRows
             else -> topRows + tableController.getPosition(block) / spanCount
         }
         tableView.scrollToPositionTop(row)
@@ -462,6 +476,7 @@ class KeyboardView(
         stylesController.finishRun()
         reset()
         KeyVariants.load(userConfig)
+        isHintRequested = false
         starButton.setAltIconColor(context.getColor(if (userConfig.favoritesGold) R.color.favoriteGold else R.color.windowTextPrimary))
         val scale = userConfig.tableCharacterScale
         val enlarge = userConfig.enlargeSmallChars
@@ -584,6 +599,7 @@ class KeyboardView(
             return
         }
         landingCodePoint = codePoint.value
+        favoriteRepository.taught = true
         if (favoriteRepository.add(codePoint) == FavoriteList.FULL) {
             landingCodePoint = -1
             starButton.shake()
@@ -651,13 +667,16 @@ class KeyboardView(
             filter = shownFilter,
             recentLimit = spanCount * maxRecentRows,
             recentsEnabled = userConfig.recentsEnabled,
+            favoritesHint = isHintRequested || KeyVariants.favoritesHintAlways || !favoriteRepository.taught,
         )
         topFavorites = result.favorites
         topRecents = result.recents
         isSuggested = result.isSuggested
-        favoriteRows = rowCount(topFavorites.size)
+        showsHint = result.showsHint
+        favoriteRows = if (showsHint) 1 else rowCount(topFavorites.size)
         topRows = favoriteRows + rowCount(topRecents.size)
         topRowChars = Array(topRows) { row ->
+            if (showsHint && row == 0) return@Array HINT_ROW
             val chars = if (row < favoriteRows) topFavorites else topRecents
             val start = (if (row < favoriteRows) row else row - favoriteRows) * spanCount
             CodePointArray(chars.copyOfRange(start, minOf(chars.size, start + spanCount)))
@@ -669,6 +688,11 @@ class KeyboardView(
         if (topRows > oldRows) adapter.notifyItemRangeInserted(oldRows, topRows - oldRows)
         if (topRows < oldRows) adapter.notifyItemRangeRemoved(topRows, oldRows - topRows)
         if (wasAtTop) tableView.scrollToPositionTop(0)
+    }
+
+    private fun requestHint() {
+        isHintRequested = true
+        updateTopRows(notify = true)
     }
 
     private fun applyTopRowsChange() {
@@ -753,12 +777,11 @@ class KeyboardView(
             if (blockList.blocks.isEmpty()) return
             endPeek(snap = true)
             tableView.stopScroll()
-            val leading = ArrayList<KeyboardBlocksView.Leading>(2)
-            if (favoriteRows > 0) {
-                leading += KeyboardBlocksView.Leading(KeyboardBlocksView.FAVORITES_ID, favoritesTitle, iconsOf(topFavorites), labels[CodePoint(topFavorites[0])])
-            }
+            val shownLabels = labels
+            val leading = ArrayList<LeadingBlock>(2)
+            leading += LeadingBlock.of(LeadingBlock.FAVORITES_ID, favoritesTitle, topFavorites, shownLabels)
             if (topRows > favoriteRows) {
-                leading += KeyboardBlocksView.Leading(KeyboardBlocksView.RECENTS_ID, recentsLabel(), iconsOf(topRecents), labels[CodePoint(topRecents[0])])
+                leading += LeadingBlock.of(LeadingBlock.RECENTS_ID, recentsLabel(), topRecents, shownLabels)
             }
             blocksView.show(blockList, leading, currentBlocksIndex(leading.size, blockList.blocks), content.height)
         }
@@ -954,18 +977,6 @@ class KeyboardView(
         keyPopup.draw(canvas)
     }
 
-    private fun iconsOf(codePoints: IntArray): IntArray {
-        val shownLabels = labels
-        val icons = IntArray(BlockList.ICON_SLOTS)
-        var count = 0
-        for (codePoint in codePoints) {
-            if (shownLabels.containsKey(CodePoint(codePoint))) continue
-            icons[count++] = codePoint
-            if (count == icons.size) break
-        }
-        return icons.copyOf(count)
-    }
-
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             isTouching = true
@@ -1105,6 +1116,9 @@ class KeyboardView(
     private enum class Panel { SEARCH, STYLES }
 
     private companion object {
+        const val VIEW_TYPE_ROW = 0
+        const val VIEW_TYPE_HINT = 1
+        val HINT_ROW = CodePointArray(0)
         const val STAR_WIDTH = 44
         const val SLOT_IN_STIFFNESS = 900f
         const val SLOT_OUT_STIFFNESS = 1500f

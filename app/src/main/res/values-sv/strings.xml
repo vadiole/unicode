@@ -95,6 +95,8 @@
     <string name="keyboard_action_previous">Föregående</string>
     <string name="keyboard_action_done">Klar</string>
     <string name="keyboard_suggested">Förslag</string>
+    <string name="keyboard_favorites_empty">Tryck länge på ett tecken och sedan på stjärnan för att lägga till det här.</string>
+    <string name="keyboard_favorites_empty_talkback">Använd åtgärden Lägg till i favoriter på valfritt tecken för att lägga till det här.</string>
     <string name="favorites_title">Favoriter</string>
     <string name="favorite">Favorit</string>
     <string name="favorites_first_added">Favoriter visas först i sökning och tangentbord.</string>

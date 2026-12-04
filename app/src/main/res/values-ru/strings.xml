@@ -95,6 +95,8 @@
     <string name="keyboard_action_previous">Назад</string>
     <string name="keyboard_action_done">Готово</string>
     <string name="keyboard_suggested">Рекомендуемые</string>
+    <string name="keyboard_favorites_empty">Нажмите и удерживайте символ, затем нажмите на звёздочку, чтобы добавить его сюда.</string>
+    <string name="keyboard_favorites_empty_talkback">Используйте действие «Добавить в избранное» на любом символе, чтобы добавить его сюда.</string>
     <string name="favorites_title">Избранное</string>
     <string name="favorite">Избранное</string>
     <string name="favorites_first_added">Избранное — первое в поиске и на клавиатуре.</string>

@@ -7,4 +7,5 @@ enum class Prototype(val key: String, val title: String, vararg val options: Str
     CellHaptic("cellHaptic", "Keyboard cell haptic", "On lift", "On touch"),
     FillRelease("fillRelease", "Key press on lift", "Clears at once", "Fades 80 ms"),
     PreviewExit("previewExit", "Key preview on lift", "Fades 53 ms", "Stays 70 ms"),
+    FavoritesHint("favoritesHint", "Keyboard favorites hint", "Until first favorite", "Whenever empty"),
 }

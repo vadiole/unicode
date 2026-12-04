@@ -53,7 +53,7 @@ class TableView(
             if (!canSharpen() || isSharpening || !isWindowShown) return
             for (pass in 0..1) {
                 for (index in 0 until childCount) {
-                    val row = getChildAt(index) as CharRow
+                    val row = getChildAt(index) as? CharRow ?: continue
                     if (!row.hasEmojiSprites || row.spriteTextSize == row.charSize || isRowVisible(row) != (pass == 0)) continue
                     isSharpening = true
                     sharpeningRow = row
@@ -107,11 +107,11 @@ class TableView(
         if (shown == isWindowShown) return
         isWindowShown = shown
         if (shown) {
-            for (index in 0 until childCount) (getChildAt(index) as CharRow).restoreSprites()
+            for (index in 0 until childCount) (getChildAt(index) as? CharRow)?.restoreSprites()
             scheduleRefineEmoji(SHARPEN_DELAY)
         } else {
             removeCallbacks(refineEmoji)
-            for (index in 0 until childCount) (getChildAt(index) as CharRow).releaseSprites()
+            for (index in 0 until childCount) (getChildAt(index) as? CharRow)?.releaseSprites()
             EmojiGlyphs.clearFree()
         }
     }
@@ -126,7 +126,7 @@ class TableView(
         var sharp = 0
         var scaled = 0
         for (index in 0 until childCount) {
-            val row = getChildAt(index) as CharRow
+            val row = getChildAt(index) as? CharRow ?: continue
             if (!row.hasEmojiSprites || !isRowVisible(row)) continue
             when {
                 row.isSpritePreview -> preview++

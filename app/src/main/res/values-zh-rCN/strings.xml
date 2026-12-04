@@ -95,6 +95,8 @@
     <string name="keyboard_action_previous">上一个</string>
     <string name="keyboard_action_done">完成</string>
     <string name="keyboard_suggested">推荐</string>
+    <string name="keyboard_favorites_empty">长按字符，然后点按星标，即可将其添加到这里。</string>
+    <string name="keyboard_favorites_empty_talkback">对任意字符使用“添加到收藏”操作，即可将其添加到这里。</string>
     <string name="favorites_title">收藏</string>
     <string name="favorite">收藏</string>
     <string name="favorites_first_added">收藏会显示在搜索和键盘的最前面。</string>

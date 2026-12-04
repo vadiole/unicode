@@ -95,6 +95,8 @@
     <string name="keyboard_action_previous">Vorige</string>
     <string name="keyboard_action_done">Klaar</string>
     <string name="keyboard_suggested">Suggesties</string>
+    <string name="keyboard_favorites_empty">Houd een teken ingedrukt en tik dan op de ster om het hier toe te voegen.</string>
+    <string name="keyboard_favorites_empty_talkback">Gebruik de actie Toevoegen aan favorieten op een willekeurig teken om het hier toe te voegen.</string>
     <string name="favorites_title">Favorieten</string>
     <string name="favorite">Favoriet</string>
     <string name="favorites_first_added">Favorieten staan bovenaan in zoeken en toetsenbord.</string>

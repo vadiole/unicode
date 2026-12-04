@@ -95,6 +95,8 @@
     <string name="keyboard_action_previous">Indietro</string>
     <string name="keyboard_action_done">Fine</string>
     <string name="keyboard_suggested">Suggeriti</string>
+    <string name="keyboard_favorites_empty">Tieni premuto un carattere, poi tocca la stella per aggiungerlo qui.</string>
+    <string name="keyboard_favorites_empty_talkback">Usa l\'azione Aggiungi ai preferiti su qualsiasi carattere per aggiungerlo qui.</string>
     <string name="favorites_title">Preferiti</string>
     <string name="favorite">Preferito</string>
     <string name="favorites_first_added">I preferiti compaiono per primi in ricerca e tastiera.</string>

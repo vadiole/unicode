@@ -36,11 +36,14 @@ internal object KeyVariants {
         private set
     var previewLingers = false
         private set
+    var favoritesHintAlways = false
+        private set
 
     fun load(userConfig: UserConfig) {
         if (!BuildConfig.PROTOTYPES) return
         cellHapticOnDown = userConfig.prototype(Prototype.CellHaptic) == 1
         fillFades = userConfig.prototype(Prototype.FillRelease) == 1
         previewLingers = userConfig.prototype(Prototype.PreviewExit) == 1
+        favoritesHintAlways = userConfig.prototype(Prototype.FavoritesHint) == 1
     }
 }

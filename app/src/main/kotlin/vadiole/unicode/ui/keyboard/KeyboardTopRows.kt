@@ -5,7 +5,7 @@ fun interface CodePointFilter {
 }
 
 object KeyboardTopRows {
-    class Result(val favorites: IntArray, val recents: IntArray, val isSuggested: Boolean)
+    class Result(val favorites: IntArray, val recents: IntArray, val isSuggested: Boolean, val showsHint: Boolean)
 
     fun compose(
         favorites: IntArray,
@@ -14,14 +14,16 @@ object KeyboardTopRows {
         filter: CodePointFilter,
         recentLimit: Int,
         recentsEnabled: Boolean,
+        favoritesHint: Boolean,
     ): Result {
         val shownFavorites = filter(favorites, filter, null, favorites.size)
         val sortedFavorites = favorites.copyOf().apply { sort() }
         val shownRecents = filter(recents, filter, sortedFavorites, recentLimit)
+        val showsHint = favoritesHint && shownFavorites.isEmpty()
         if (shownFavorites.isEmpty() && shownRecents.isEmpty() && recentsEnabled) {
-            return Result(shownFavorites, filter(starters, filter, null, recentLimit), isSuggested = true)
+            return Result(shownFavorites, filter(starters, filter, null, recentLimit), isSuggested = true, showsHint)
         }
-        return Result(shownFavorites, shownRecents, isSuggested = false)
+        return Result(shownFavorites, shownRecents, isSuggested = false, showsHint)
     }
 
     private fun filter(codePoints: IntArray, filter: CodePointFilter, excluded: IntArray?, limit: Int): IntArray {

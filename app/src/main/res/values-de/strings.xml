@@ -95,6 +95,8 @@
     <string name="keyboard_action_previous">Zurück</string>
     <string name="keyboard_action_done">Fertig</string>
     <string name="keyboard_suggested">Vorschläge</string>
+    <string name="keyboard_favorites_empty">Halte ein Zeichen gedrückt und tippe dann auf den Stern, um es hier hinzuzufügen.</string>
+    <string name="keyboard_favorites_empty_talkback">Nutze bei einem beliebigen Zeichen die Aktion Zu Favoriten hinzufügen, dann erscheint es hier.</string>
     <string name="favorites_title">Favoriten</string>
     <string name="favorite">Favorit</string>
     <string name="favorites_first_added">Favoriten stehen in Suche und Tastatur ganz oben.</string>

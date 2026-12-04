@@ -95,6 +95,8 @@
     <string name="keyboard_action_previous">Forrige</string>
     <string name="keyboard_action_done">Udført</string>
     <string name="keyboard_suggested">Forslag</string>
+    <string name="keyboard_favorites_empty">Hold fingeren på et tegn, og tryk derefter på stjernen for at føje det hertil.</string>
+    <string name="keyboard_favorites_empty_talkback">Brug handlingen Føj til favoritter på et hvilket som helst tegn for at føje det hertil.</string>
     <string name="favorites_title">Favoritter</string>
     <string name="favorite">Favorit</string>
     <string name="favorites_first_added">Favoritter vises først i søgning og på tastaturet.</string>
