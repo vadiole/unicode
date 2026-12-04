@@ -74,6 +74,7 @@ class KeyboardLetters(
                 if (onHoldEnd != null) key.onHoldEnd = { onHoldEnd(key) }
                 if (onKeyDown != null) key.onDown = { onKeyDown(char) }
                 if (onKeyAccessibility != null) key.onAccessibilityClick = { onKeyAccessibility(char) }
+                roll.addSlideKey(key)
                 built += key
                 val weight = 1f + (if (isStart || isEnd) extend else 0f)
                 row.addView(key, linearParams(if (isStart || isEnd) edge else 0, height, weight = weight))

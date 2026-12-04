@@ -46,7 +46,7 @@ class KeyView(
     private val firesAfterHold: Boolean = false,
     private val onPress: () -> Unit,
     private val onHold: (() -> Unit)? = null,
-) : View(context) {
+) : View(context), Rollable {
     var onDown: (() -> Unit)? = null
     var onRelease: (() -> Unit)? = null
     var onAccessibilityClick: (() -> Unit)? = null
@@ -288,23 +288,8 @@ class KeyView(
                 touchX = event.x
                 touchY = event.y
                 roll?.press(this)
-                isDown = true
-                onDown?.invoke()
-                pressFade?.stop()
-                isPressed = true
-                isHeld = false
-                isRepeating = false
-                isPending = !repeats && firesOnUp
                 KeyFeedback.press(this)
-                if (repeats) onPress()
-                val label = current.text
-                if (label != null) preview?.show(this, label, isAbbreviation = false, isLetter = true, keyBounds.exactCenterX(), keyBounds.top.toFloat())
-                if (repeats) {
-                    repeatTick = 0
-                    postDelayed(holdRunnable, KeyTiming.REPEAT_START)
-                } else if (onHold != null) {
-                    postDelayed(holdRunnable, holdDelay)
-                }
+                beginPress()
             }
 
             MotionEvent.ACTION_POINTER_DOWN -> {
@@ -319,25 +304,86 @@ class KeyView(
                 touchX = event.x
                 touchY = event.y
                 val tracking = tracker
-                if (tracking != null) {
-                    tracking.onMove(event.x, event.y)
-                } else if (isPressed && !isRepeating && isOutside(event.x, event.y)) {
-                    release()
+                when {
+                    tracking != null -> tracking.onMove(event.x, event.y)
+                    roll?.slide(this, event.x, event.y) == true -> Unit
+                    isPressed && !isRepeating && isOutside(event.x, event.y, touchSlop.toFloat()) -> release()
                 }
             }
 
-            MotionEvent.ACTION_UP -> {
-                takeTracker()?.onCommit()
-                val fire = isPressed && isPending && (!isHeld || firesAfterHold)
-                preview?.hide(this, animate = true)
-                release(hidePreview = false, fade = true)
-                if (fire) performClick()
-            }
+            MotionEvent.ACTION_UP -> if (roll?.slideUp(this) != true) lift()
 
-            MotionEvent.ACTION_CANCEL -> release()
+            MotionEvent.ACTION_CANCEL -> {
+                roll?.slideCancel(this)
+                release()
+            }
         }
         return true
     }
+
+    private fun beginPress() {
+        isDown = true
+        onDown?.invoke()
+        pressFade?.stop()
+        isPressed = true
+        isHeld = false
+        isRepeating = false
+        isPending = !repeats && firesOnUp
+        if (repeats) onPress()
+        val label = current.text
+        if (label != null) preview?.show(this, label, isAbbreviation = false, isLetter = true, keyBounds.exactCenterX(), keyBounds.top.toFloat())
+        if (repeats) {
+            repeatTick = 0
+            postDelayed(holdRunnable, KeyTiming.REPEAT_START)
+        } else if (onHold != null) {
+            postDelayed(holdRunnable, holdDelay)
+        }
+    }
+
+    private fun lift() {
+        takeTracker()?.onCommit()
+        val fire = isPressed && isPending && (!isHeld || firesAfterHold)
+        preview?.hide(this, animate = true)
+        release(hidePreview = false, fade = true)
+        if (fire) performClick()
+    }
+
+    internal var slides = false
+
+    internal val canStartSlide: Boolean
+        get() = slides && isPressed && isPending && tracker == null
+
+    internal val isTracking: Boolean
+        get() = tracker != null
+
+    internal val scrubsHold: Boolean
+        get() = isHeld && firesAfterHold
+
+    internal fun adoptPress(x: Float, y: Float, held: Boolean) {
+        touchX = x
+        touchY = y
+        beginPress()
+        if (held && firesAfterHold && onHold != null) {
+            removeCallbacks(holdRunnable)
+            holdRunnable.run()
+        }
+    }
+
+    internal fun dropPress() = release()
+
+    internal fun liftPress() = lift()
+
+    internal fun slideMove(x: Float, y: Float) {
+        touchX = x
+        touchY = y
+        tracker?.onMove(x, y)
+    }
+
+    internal fun isOutside(x: Float, y: Float, margin: Float): Boolean =
+        x < -margin || y < -margin || x >= width + margin || y >= height + margin
+
+    internal val slideMargin: Float
+        get() = touchSlop.toFloat()
 
     override fun performClick(): Boolean {
         super.performClick()
@@ -366,7 +412,7 @@ class KeyView(
         invalidate()
     }
 
-    internal fun flush() {
+    override fun flush() {
         takeTracker()?.let {
             it.onCommit()
             return
@@ -395,9 +441,6 @@ class KeyView(
         onHoldEnd?.invoke()
     }
 
-    private fun isOutside(x: Float, y: Float): Boolean =
-        x < -touchSlop || y < -touchSlop || x > width + touchSlop || y > height + touchSlop
-
     private fun release(hidePreview: Boolean = true, fade: Boolean = false) {
         takeTracker()?.onCancel()
         if (hidePreview) preview?.hide(this)
@@ -421,10 +464,14 @@ class KeyView(
 
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
-        if (visibility != VISIBLE) release()
+        if (visibility != VISIBLE) {
+            roll?.slideCancel(this)
+            release()
+        }
     }
 
     override fun onDetachedFromWindow() {
+        roll?.slideCancel(this)
         release()
         pressFade?.stop()
         super.onDetachedFromWindow()
@@ -490,24 +537,108 @@ class KeyView(
     }
 }
 
-class KeyRoll(private val onPress: (() -> Unit)? = null) {
-    private var held: KeyView? = null
+interface Rollable {
+    fun flush()
+}
 
-    fun press(key: KeyView) {
+class KeyRoll(private val onPress: (() -> Unit)? = null) {
+    private var held: Rollable? = null
+    private val slideKeys = ArrayList<KeyView>()
+    private var origin: KeyView? = null
+    private var current: KeyView? = null
+    private val location = IntArray(2)
+
+    fun press(item: Rollable) {
         val previous = held
-        held = key
-        if (previous !== key) previous?.flush()
+        held = item
+        if (previous !== item) flushPrevious(previous)
         onPress?.invoke()
     }
 
-    fun release(key: KeyView) {
-        if (held === key) held = null
+    fun release(item: Rollable) {
+        if (held === item) held = null
     }
 
     fun flush() {
         val previous = held
         held = null
+        flushPrevious(previous)
+    }
+
+    fun addSlideKey(key: KeyView) {
+        key.slides = true
+        slideKeys += key
+    }
+
+    internal fun slide(key: KeyView, x: Float, y: Float): Boolean {
+        if (origin == null) {
+            if (!key.canStartSlide || !key.isOutside(x, y, key.slideMargin)) return false
+            origin = key
+            current = key
+        } else if (origin !== key) {
+            return false
+        }
+        key.getLocationInWindow(location)
+        val windowX = location[0] + x
+        val windowY = location[1] + y
+        val active = current
+        if (active != null && (active.isTracking || isNear(active, windowX, windowY, active.slideMargin))) {
+            if (active !== key) forward(active, windowX, windowY)
+            return true
+        }
+        var next: KeyView? = null
+        for (candidate in slideKeys) {
+            if (candidate.isEnabled && candidate.isShown && isNear(candidate, windowX, windowY, 0f)) {
+                next = candidate
+                break
+            }
+        }
+        if (next === active) return true
+        current = next
+        if (next != null) {
+            held = next
+            next.getLocationInWindow(location)
+            next.adoptPress(windowX - location[0], windowY - location[1], held = active?.scrubsHold == true)
+        }
+        active?.dropPress()
+        return true
+    }
+
+    internal fun slideUp(key: KeyView): Boolean {
+        if (origin !== key) return false
+        val adopted = current
+        origin = null
+        current = null
+        if (adopted === key) return false
+        adopted?.liftPress()
+        return true
+    }
+
+    internal fun slideCancel(key: KeyView) {
+        if (origin !== key) return
+        val adopted = current
+        origin = null
+        current = null
+        if (adopted !== key) adopted?.dropPress()
+    }
+
+    private fun flushPrevious(previous: Rollable?) {
+        val from = origin
+        val adopted = current
+        origin = null
+        current = null
         previous?.flush()
+        if (from != null && adopted != null && adopted !== from) adopted.dropPress()
+    }
+
+    private fun isNear(key: KeyView, windowX: Float, windowY: Float, margin: Float): Boolean {
+        key.getLocationInWindow(location)
+        return !key.isOutside(windowX - location[0], windowY - location[1], margin)
+    }
+
+    private fun forward(key: KeyView, windowX: Float, windowY: Float) {
+        key.getLocationInWindow(location)
+        key.slideMove(windowX - location[0], windowY - location[1])
     }
 }
 
@@ -516,6 +647,7 @@ internal object KeyTiming {
     const val REPEAT_INTERVAL = 50L
     const val PREVIEW_EXIT = 53L
     const val PREVIEW_MIN_VISIBLE = 50L
+    const val PEEK_PREFETCH = 200L
     private const val HOLD = 300L
     private const val SLOW_HOLD = 1000
     private const val FAST_AFTER = 20

@@ -326,6 +326,7 @@ class KeyboardStylesView(
             linearParams(narrow, keyHeight),
         )
         commaKey = punctuationKey(',', Rect(half, top, half, edge)).also { row.addView(it, linearParams(narrow, keyHeight)) }
+        roll.addSlideKey(commaKey)
         row.addView(
             KeyView(
                 context,
@@ -340,6 +341,7 @@ class KeyboardStylesView(
             linearParams(0, keyHeight, weight = 1f),
         )
         periodKey = punctuationKey('.', Rect(half, top, half, edge), onHold = { openPopup() }).also { row.addView(it, linearParams(narrow, keyHeight)) }
+        roll.addSlideKey(periodKey)
         enterKey = KeyView(
             context,
             icon = context.getDrawable(R.drawable.ic_enter),
@@ -468,7 +470,9 @@ class KeyboardStylesView(
     }
 
     private fun startPeek(key: KeyView, char: Char, isTouch: Boolean) {
-        endPeek()
+        val isScrub = isTouch && isTouchPeek && peekKey != null
+        if (isScrub) KeyFeedback.tick(key) else endPeek()
+        if (isTouch && !isScrub) KeyFeedback.hold(key)
         peekKey = key
         isTouchPeek = isTouch
         delegate.onPeek(if (isTouch) controller.heldCodePoint(char) else controller.accessibilityCodePoint(char), key)
