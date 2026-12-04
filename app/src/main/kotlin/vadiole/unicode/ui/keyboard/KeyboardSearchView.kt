@@ -42,7 +42,6 @@ import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.sp
 import vadiole.unicode.ui.common.wrapContent
-import vadiole.unicode.ui.table.TableController
 import vadiole.unicode.ui.table.search.SearchController
 import vadiole.unicode.ui.table.search.SearchHighlighter
 import vadiole.unicode.ui.table.search.SearchResultCell
@@ -50,7 +49,7 @@ import vadiole.unicode.ui.table.search.SearchResultCell
 class KeyboardSearchView(
     context: Context,
     private val searchController: SearchController,
-    private val tableController: TableController,
+    private val labels: () -> Map<CodePoint, String>,
     private val scope: CoroutineScope,
     private val preview: KeyPreview,
     private val delegate: Delegate,
@@ -97,10 +96,10 @@ class KeyboardSearchView(
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
             val view = holder.itemView as SearchResultCell
             if (isShowingRecents || showsFallback) {
-                view.bind(searchController.recentResult[position], tableController.abbreviations, null)
+                view.bind(searchController.recentResult[position], labels(), null)
             } else {
                 val result = searchController.result(position)
-                view.bind(result, tableController.abbreviations, searchController.queryTokens)
+                view.bind(result, labels(), searchController.queryTokens)
                 bindMatch(view, result, position)
                 searchController.loadMore(position, onMoreResults)
             }

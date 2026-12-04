@@ -74,6 +74,17 @@ class KeyboardView(
     private var characterScale = userConfig.tableCharacterScale
     private var enlargeSmallChars = userConfig.enlargeSmallChars
     private var loadJob: Job? = null
+    private var labelSource: Map<CodePoint, String>? = null
+    private var labelCache: Map<CodePoint, String> = emptyMap()
+    private val labels: Map<CodePoint, String>
+        get() {
+            val source = tableController.abbreviations
+            if (source !== labelSource) {
+                labelSource = source
+                labelCache = withBlankLabels(source)
+            }
+            return labelCache
+        }
 
     private val keyPreview = KeyPreview(this)
 
@@ -94,7 +105,7 @@ class KeyboardView(
             peekJob = launch {
                 val char = unicodeStorage.getCharObj(codePoint) ?: return@launch
                 if (isTouching) {
-                    header.peek(char, tableController.abbreviations[codePoint])
+                    header.peek(char, labels[codePoint])
                     header.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 }
             }
@@ -118,13 +129,13 @@ class KeyboardView(
             row.characterScale = characterScale
             row.enlargeSmallChars = enlargeSmallChars
             if (position < recentRows) {
-                row.bind(recentRowChars[position], tableController.abbreviations)
+                row.bind(recentRowChars[position], labels)
                 return
             }
             val tableRow = position - recentRows
             val chars = tableController.getChars(tableRow, spanCount)
             val count = tableController.totalChars - tableRow * spanCount
-            row.bind(if (count < spanCount) CodePointArray(chars.storage.copyOf(count)) else chars, tableController.abbreviations)
+            row.bind(if (count < spanCount) CodePointArray(chars.storage.copyOf(count)) else chars, labels)
         }
 
         override fun onViewRecycled(holder: CollectionView.Cell) {
@@ -364,8 +375,8 @@ class KeyboardView(
         val oldRows = recentRows
         val oldChars = recentRowChars
         val table = if (userConfig.showUnsupportedChars || !tableController.isCurrent()) null else tableController.tableChars.storage
-        val abbreviations = tableController.abbreviations
-        val isAbbreviation = { codePoint: Int -> abbreviations.containsKey(CodePoint(codePoint)) }
+        val shownLabels = labels
+        val isAbbreviation = { codePoint: Int -> shownLabels.containsKey(CodePoint(codePoint)) }
         val limit = spanCount * maxRecentRows
         val shownRecents = filterShown(recents.storage, table, isAbbreviation, limit)
         hasRecents = shownRecents.isNotEmpty()
@@ -456,7 +467,7 @@ class KeyboardView(
         val view = searchView ?: KeyboardSearchView(
             context,
             SearchController(unicodeStorage, recentRepository),
-            tableController,
+            { labels },
             this,
             keyPreview,
             searchDelegate,
@@ -537,18 +548,18 @@ class KeyboardView(
     }
 
     private fun recentIcons(): IntArray {
-        val abbreviations = tableController.abbreviations
+        val shownLabels = labels
         val icons = IntArray(BlockList.ICON_SLOTS)
         var count = 0
         for (codePoint in topChars) {
-            if (abbreviations.containsKey(CodePoint(codePoint))) continue
+            if (shownLabels.containsKey(CodePoint(codePoint))) continue
             icons[count++] = codePoint
             if (count == icons.size) break
         }
         return icons.copyOf(count)
     }
 
-    private fun recentAbbreviation(): String? = topChars.firstOrNull()?.let { tableController.abbreviations[CodePoint(it)] }
+    private fun recentAbbreviation(): String? = topChars.firstOrNull()?.let { labels[CodePoint(it)] }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
