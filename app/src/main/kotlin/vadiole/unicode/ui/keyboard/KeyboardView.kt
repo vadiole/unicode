@@ -648,6 +648,7 @@ class KeyboardView(
     }
 
     private fun applyTopRowsChange() {
+        recents = recentRepository.getRecents()
         updateTopRows(notify = true)
         val landing = landingCodePoint
         landingCodePoint = -1
