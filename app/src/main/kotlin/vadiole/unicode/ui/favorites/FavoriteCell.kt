@@ -12,6 +12,7 @@ import android.graphics.RectF
 import android.graphics.drawable.InsetDrawable
 import android.os.Build
 import android.os.Bundle
+import android.text.Layout
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.MotionEvent
@@ -94,6 +95,8 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
         includeFontPadding = false
         maxLines = if (resources.configuration.fontScale >= LARGE_FONT_SCALE) 2 else 1
         ellipsize = TextUtils.TruncateAt.END
+        textLocale = Locale.ENGLISH
+        hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NORMAL
         setTextColor(context.getColor(R.color.windowTextPrimary))
     }
     private val code = TextView(context).apply {

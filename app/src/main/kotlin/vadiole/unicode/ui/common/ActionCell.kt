@@ -12,6 +12,7 @@ import android.view.Gravity
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.core.view.ViewCompat
+import java.text.BreakIterator
 import kotlin.math.ceil
 import vadiole.unicode.R
 
@@ -31,6 +32,8 @@ open class ActionCell(
     protected val shapePath = Path()
     private var valueWidth = 0
     private var iconWidth = 0
+    private var isValueBelow = false
+    private val wordBreaks = BreakIterator.getLineInstance()
 
     var value: String? = null
         set(value) {
@@ -108,9 +111,43 @@ open class ActionCell(
         compoundDrawableTintList = context.getColorStateList(R.color.windowTextSecondary)
     }
 
-    override fun getCompoundPaddingRight(): Int {
-        val extra = if (valueWidth > 0) ceil(valueWidth * valueMaxScale).toInt() + valueGap + if (iconWidth > 0) iconGap else 0 else 0
-        return super.getCompoundPaddingRight() + extra
+    override fun getCompoundPaddingRight(): Int = super.getCompoundPaddingRight() + if (isValueBelow) 0 else valueReserve()
+
+    override fun getCompoundPaddingBottom(): Int =
+        super.getCompoundPaddingBottom() + if (isValueBelow) ceil(valueLineHeight()).toInt() else 0
+
+    private fun valueLineHeight(): Float = valuePaint.fontSpacing * valueMaxScale
+
+    private fun valueReserve(): Int =
+        if (valueWidth > 0) ceil(valueWidth * valueMaxScale).toInt() + valueGap + if (iconWidth > 0) iconGap else 0 else 0
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        isValueBelow = false
+        if (valueWidth > 0 && MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED) {
+            val room = MeasureSpec.getSize(widthMeasureSpec) - compoundPaddingLeft - compoundPaddingRight
+            isValueBelow = longestWord() > room
+        }
+        compoundDrawables[2]?.let { icon ->
+            val shift = if (isValueBelow) ceil(valueLineHeight() / 2f).toInt() else 0
+            icon.setBounds(0, shift, icon.intrinsicWidth, icon.intrinsicHeight + shift)
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
+    private fun longestWord(): Float {
+        val text = text.toString()
+        wordBreaks.setText(text)
+        var longest = 0f
+        var start = wordBreaks.first()
+        var end = wordBreaks.next()
+        while (end != BreakIterator.DONE) {
+            var trimmed = end
+            while (trimmed > start && text[trimmed - 1].isWhitespace()) trimmed--
+            longest = maxOf(longest, paint.measureText(text, start, trimmed))
+            start = end
+            end = wordBreaks.next()
+        }
+        return longest
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -122,15 +159,20 @@ open class ActionCell(
         super.onDraw(canvas)
         val value = value ?: return
         val right = width - paddingRight - if (iconWidth > 0) iconWidth + iconGap else 0
-        val centerY = (paddingTop + height - paddingBottom) / 2f
+        val left = if (isValueBelow) compoundPaddingLeft else right - valueWidth
+        val centerY = if (isValueBelow) {
+            height - super.getCompoundPaddingBottom() - valueLineHeight() / 2f
+        } else {
+            (paddingTop + height - paddingBottom) / 2f
+        }
         val y = centerY - (valuePaint.descent() + valuePaint.ascent()) / 2f
         if (valueScale == 1f) {
-            canvas.drawText(value, (right - valueWidth).toFloat(), y, valuePaint)
+            canvas.drawText(value, left.toFloat(), y, valuePaint)
             return
         }
         val save = canvas.save()
-        canvas.scale(valueScale, valueScale, right.toFloat(), centerY)
-        canvas.drawText(value, (right - valueWidth).toFloat(), y, valuePaint)
+        canvas.scale(valueScale, valueScale, (if (isValueBelow) left else right).toFloat(), centerY)
+        canvas.drawText(value, left.toFloat(), y, valuePaint)
         canvas.restoreToCount(save)
     }
 

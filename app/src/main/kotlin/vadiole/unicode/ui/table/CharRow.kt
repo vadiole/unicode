@@ -314,6 +314,7 @@ class CharRow(
                 delegate.onPressEnd(this, committed = false)
                 if (actionDownIndex >= 0) {
                     releaseClick(actionDownIndex)
+                    ripple.jumpToCurrentState()
                 }
             }
 

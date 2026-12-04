@@ -1,10 +1,12 @@
 package vadiole.unicode.ui.favorites
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
+import android.text.Layout
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.VelocityTracker
@@ -299,10 +301,12 @@ class FavoritesScreen(
 
     private val touchHelper = ItemTouchHelper(touchCallback)
 
+    @SuppressLint("WrongConstant")
     private val emptyBody = TextView(context).apply {
         textSize = TEXT_BODY
         typeface = fontRegular
         gravity = Gravity.CENTER_HORIZONTAL
+        breakStrategy = Layout.BREAK_STRATEGY_BALANCED
         maxWidth = 320.dp(context)
         setTextColor(context.getColor(R.color.windowTextSecondary))
     }

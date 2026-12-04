@@ -9,6 +9,7 @@ import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.os.Bundle
+import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
@@ -30,6 +31,8 @@ import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontSemibold
 import vadiole.unicode.ui.common.rippleDrawable
 import vadiole.unicode.ui.common.sp
+import androidx.core.os.ConfigurationCompat
+import java.util.Locale
 
 class KeyboardHeader(context: Context, private val chevron: Boolean = true) : View(context) {
     private val titleSize = TEXT_TITLE.sp(context)
@@ -53,6 +56,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         typeface = fontSemibold
         color = context.getColor(R.color.windowTextPrimary)
     }
+    private val uiLocale = ConfigurationCompat.getLocales(context.resources.configuration)[0] ?: Locale.getDefault()
     private val wrapPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = codeSize
         typeface = fontSemibold
@@ -234,8 +238,10 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         wrappedName = if (fits || nameWidth < 1f) {
             null
         } else {
+            wrapPaint.textLocale = if (nameOverride == null) Locale.ENGLISH else uiLocale
             StaticLayout.Builder.obtain(shownName, 0, shownName.length, wrapPaint, nameWidth.toInt())
                 .setIncludePad(false)
+                .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NORMAL)
                 .setMaxLines(2)
                 .setEllipsize(TextUtils.TruncateAt.END)
                 .build()
