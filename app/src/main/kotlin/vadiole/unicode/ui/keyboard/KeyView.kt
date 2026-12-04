@@ -117,7 +117,8 @@ class KeyView(
     private var isDown = false
     private var isHeld = false
     private var isPending = false
-    private var isRepeating = false
+    var isRepeating = false
+        private set
     private var repeatTick = 0
     private val holdRunnable = object : Runnable {
         override fun run() {

@@ -123,11 +123,11 @@ class KeyboardStylesView(
             if (payloads.any { it === PAYLOAD_SPECIMEN }) bindSpecimen(cell, style)
             if (payloads.any { it === PAYLOAD_SELECTION }) bindSelection(cell, style)
         }
+    }
 
-        private fun bindSelection(cell: StyleChipCell, style: LetterStyle) {
-            cell.isChecked = style == controller.style
-            cell.surfaceAlpha = surfaceAlpha(style)
-        }
+    private fun bindSelection(cell: StyleChipCell, style: LetterStyle) {
+        cell.isChecked = style == controller.style
+        cell.surfaceAlpha = surfaceAlpha(style)
     }
 
     private val stripPadding = STRIP_PADDING.dp(context)
@@ -182,6 +182,14 @@ class KeyboardStylesView(
         adapter = chipsAdapter
         clipToPadding = false
         setPadding(stripPadding, 0, stripPadding, 0)
+        addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
+            override fun onChildViewAttachedToWindow(view: View) {
+                val position = getChildAdapterPosition(view)
+                if (position in offered.indices) bindSelection(view as StyleChipCell, offered[position])
+            }
+
+            override fun onChildViewDetachedFromWindow(view: View) = Unit
+        })
         addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                 if (newState != RecyclerView.SCROLL_STATE_SETTLING) isRevealing = false
@@ -212,7 +220,8 @@ class KeyboardStylesView(
         onKeyDown = controller::keyDown,
         onKey = controller::key,
         onKeyAccessibility = controller::keyAccessibility,
-        onDelete = controller::delete,
+        onDelete = { isRepeat -> controller.delete(isRepeat) },
+        onDeleteEnd = controller::deleteEnd,
         onHold = { key, char -> startPeek(key, char, isTouch = true) },
         onHoldEnd = { key -> if (isTouchPeek && peekKey === key) endPeek() },
     )
@@ -581,7 +590,7 @@ class KeyboardStylesView(
         val isHole = labels.holes[index]
         val text = labels.texts[index]
         val color = if (isHole) secondaryColor else primaryColor
-        val inkCentered = !isHole && (style == LetterStyle.SUPERSCRIPT || style == LetterStyle.SUBSCRIPT)
+        val inkCentered = !isHole && index < KeyboardLetters.CHARS.length && (style == LetterStyle.SUPERSCRIPT || style == LetterStyle.SUBSCRIPT)
         when (slot) {
             LABEL_CURRENT -> key.setLabel(text, color, inkCentered, style.ordinal)
             LABEL_PREVIOUS -> key.setPreviousLabel(text, color, inkCentered)

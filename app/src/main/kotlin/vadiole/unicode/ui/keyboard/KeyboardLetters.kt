@@ -25,7 +25,8 @@ class KeyboardLetters(
     onKeyDown: ((Char) -> Unit)?,
     onKey: (Char) -> Unit,
     onKeyAccessibility: ((Char) -> Unit)?,
-    onDelete: () -> Unit,
+    onDelete: (isRepeat: Boolean) -> Unit,
+    onDeleteEnd: (() -> Unit)? = null,
     onHold: ((KeyView, Char) -> Unit)? = null,
     onHoldEnd: ((KeyView) -> Unit)? = null,
 ) : LinearLayout(context) {
@@ -79,7 +80,8 @@ class KeyboardLetters(
                 row.addView(key, linearParams(if (isStart || isEnd) edge else 0, height, weight = weight))
             }
             if (isLast) {
-                val delete = KeyView(
+                lateinit var delete: KeyView
+                delete = KeyView(
                     context,
                     icon = context.getDrawable(R.drawable.ic_backspace),
                     repeats = true,
@@ -87,9 +89,10 @@ class KeyboardLetters(
                     flat = true,
                     insets = Rect(inset, inset, inset + edge, inset),
                     roll = roll,
-                    onPress = onDelete,
+                    onPress = { onDelete(delete.isRepeating) },
                 ).apply { contentDescription = context.getString(R.string.keyboard_delete) }
                 if (onKeyDown != null) delete.onDown = { onKeyDown(DELETE) }
+                if (onDeleteEnd != null) delete.onRelease = onDeleteEnd
                 row.addView(delete, linearParams(edge, height, weight = WIDE_WEIGHT))
             }
             addView(row, linearParams(matchParent, wrapContent))

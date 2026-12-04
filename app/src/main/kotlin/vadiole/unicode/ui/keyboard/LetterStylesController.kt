@@ -74,6 +74,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
     private var foreignEnd = UNKNOWN
     private var spaceAt = NONE
     private var isOpen = false
+    private var isCapsDeferred = false
 
     fun startSession(initialSelStart: Int, initialSelEnd: Int, restarting: Boolean) {
         clearRun()
@@ -87,6 +88,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         isEdited = false
         foreignStart = UNKNOWN
         foreignEnd = UNKNOWN
+        isCapsDeferred = false
         if (!restarting) {
             lastShiftDown = NONE
             setShift(Shift.OFF)
@@ -248,12 +250,12 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         autoCaps()
     }
 
-    fun delete() {
+    fun delete(isRepeat: Boolean = false) {
         spaceAt = NONE
         val length = runText.length
         if (length == 0) {
             deleteBefore()
-            autoCaps()
+            afterDelete(isRepeat)
             return
         }
         runText.setLength(length - 1)
@@ -265,7 +267,22 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
             output.endBatch()
         }
         listener?.onRunChanged()
+        afterDelete(isRepeat)
+    }
+
+    fun deleteEnd() {
+        if (!isCapsDeferred) return
+        isCapsDeferred = false
         autoCaps()
+    }
+
+    private fun afterDelete(isRepeat: Boolean) {
+        if (isRepeat) {
+            isCapsDeferred = true
+        } else {
+            isCapsDeferred = false
+            autoCaps()
+        }
     }
 
     fun enterKey() {

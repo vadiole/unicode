@@ -530,6 +530,26 @@ class LetterStylesControllerTest {
     }
 
     @Test
+    fun aHeldBackspaceRechecksCapitalsOnceOnRelease() {
+        session("Hi. Hello", 9)
+        controller.open()
+        val queries = output.capsQueries
+        controller.keyDown(KeyboardLetters.DELETE)
+        controller.delete()
+        assertEquals(queries + 1, output.capsQueries)
+        repeat(4) { controller.delete(isRepeat = true) }
+        assertEquals("Hi. ", typed())
+        assertEquals(queries + 1, output.capsQueries)
+        assertEquals(Shift.OFF, controller.shift)
+        output.caps = true
+        controller.deleteEnd()
+        assertEquals(queries + 2, output.capsQueries)
+        assertEquals(Shift.ONCE, controller.shift)
+        controller.deleteEnd()
+        assertEquals(queries + 2, output.capsQueries)
+    }
+
+    @Test
     fun aCursorMoveWithAnEmptyRunRechecksCapitalsOnlyWhileOpen() {
         session("Hello world", 11)
         output.caps = true
