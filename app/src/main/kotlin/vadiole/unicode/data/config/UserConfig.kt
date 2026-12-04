@@ -25,6 +25,7 @@ class UserConfig(context: Context) {
         private const val key_dockScroll = "dockScroll"
         private const val key_tableCharacterScale = "tableCharacterScale"
         private const val key_enlargeSmallChars = "enlargeSmallChars"
+        private const val key_tableZoomStep = "tableZoomStep"
     }
 
     private val sharedPreferences = context.getSharedPreferences("unicode", Context.MODE_PRIVATE)
@@ -150,6 +151,12 @@ class UserConfig(context: Context) {
         get() = sharedPreferences.getInt(key_tableScrollOffset, 0)
         set(value) {
             editor.putInt(key_tableScrollOffset, value).apply()
+        }
+
+    var tableZoomStep: Int
+        get() = sharedPreferences.getInt(key_tableZoomStep, 0)
+        set(value) {
+            editor.putInt(key_tableZoomStep, value).apply()
         }
 
     var dockScroll: Int

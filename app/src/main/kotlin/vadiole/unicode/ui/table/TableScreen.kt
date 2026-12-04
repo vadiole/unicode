@@ -75,7 +75,8 @@ class TableScreen(
     private val dockController: DockController,
     private val delegate: Delegate,
 ) : Screen(context) {
-    private val spanCount = if (resources.configuration.isLandscape) 16 else 8
+    private val ladder = ZoomLadder(resources.configuration.isLandscape)
+    private var spanCount = ladder.steps[ladder.index(userConfig.tableZoomStep)]
     private var characterScale = userConfig.tableCharacterScale
     private var enlargeSmallChars = userConfig.enlargeSmallChars
     private var topInset = 0
@@ -110,17 +111,17 @@ class TableScreen(
         override fun getItemCount(): Int = (tableController.totalChars + spanCount - 1) / spanCount
         override fun getBlock(position: Int) = tableController.getBlock(position)
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
-            val charCell = CharRow(context, spanCount, charCellDelegate)
+            val charCell = CharRow(context, ladder.maxColumns, ladder.defaultColumns, charCellDelegate)
             return CollectionView.Cell(charCell)
         }
 
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
             val cell = holder.itemView as CharRow
-            val codePoints = tableController.getChars(position, spanCount)
-            val abbreviations = tableController.abbreviations
             cell.characterScale = characterScale
             cell.enlargeSmallChars = enlargeSmallChars
-            cell.bind(codePoints, abbreviations)
+            cell.setColumns(spanCount)
+            val size = tableController.fillChars(position, spanCount, cell.chars)
+            cell.bind(size, tableController)
         }
 
         override fun onViewRecycled(holder: CollectionView.Cell) {
@@ -206,9 +207,14 @@ class TableScreen(
 
     private val rootContainer = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
+        isMotionEventSplittingEnabled = false
     }
-    private val contentContainer = FrameLayout(context)
-    private val tableLayer = FrameLayout(context)
+    private val contentContainer = FrameLayout(context).apply {
+        isMotionEventSplittingEnabled = false
+    }
+    private val tableLayer = FrameLayout(context).apply {
+        isMotionEventSplittingEnabled = false
+    }
     private val loader = FrameLayout(context).apply {
         setBackgroundColor(context.getColor(R.color.layer0))
         isClickable = true
@@ -322,7 +328,9 @@ class TableScreen(
             fastScrollView.setScrollProgress(tableController.scrollScale?.toThumb(progress) ?: progress)
         }
     }
-    private val tableView: TableView = TableView(context, tableAdapter, spanCount = spanCount, tableViewDelegate).apply {
+    private val tableView: TableView = TableView(context, tableAdapter, ladder.defaultColumns, tableViewDelegate).apply {
+        spanCount = this@TableScreen.spanCount
+        isMotionEventSplittingEnabled = false
         addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
             override fun onChildViewAttachedToWindow(view: View) {
                 (view as CharRow).characterScale = characterScale
@@ -830,11 +838,8 @@ class TableScreen(
 
     fun scrollToChar(codePoint: CodePoint) {
         val position = tableController.tableChars.binarySearch(codePoint)
-        val row = position / spanCount
-        val indexInRow = position % spanCount
-        if (position >= 0) {
-            tableView.scrollToPositionInCenter(row, indexInRow)
-        }
+        if (position < 0) return
+        tableView.scrollToPositionInCenter(position / spanCount, position % spanCount)
     }
 
     override fun onDraw(canvas: Canvas) {

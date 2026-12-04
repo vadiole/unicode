@@ -17,9 +17,10 @@ import vadiole.unicode.ui.common.dp
 class TableView(
     context: Context,
     private val adapter: TableAdapter,
-    private val spanCount: Int,
+    defaultColumns: Int,
     private val delegate: Delegate,
 ) : CollectionView(context) {
+    var spanCount = defaultColumns
     private val tableLayoutManager = object : LinearLayoutManager(context) {
         override fun calculateExtraLayoutSpace(state: State, extraLayoutSpace: IntArray) {
             val rowHeight = getChildAt(0)?.height ?: 0
@@ -29,9 +30,9 @@ class TableView(
     }
 
     init {
-        recycledViewPool.setMaxRecycledViews(0, spanCount * 6)
+        recycledViewPool.setMaxRecycledViews(0, defaultColumns * 6)
         layoutManager = tableLayoutManager
-        setItemViewCacheSize(spanCount * 2)
+        setItemViewCacheSize(defaultColumns * 2)
         setAdapter(adapter)
     }
 

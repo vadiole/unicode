@@ -4,6 +4,7 @@ import android.graphics.Paint
 import android.os.Build
 import android.util.Log
 import java.io.File
+import java.util.Arrays
 import java.util.concurrent.FutureTask
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.resume
@@ -23,10 +24,23 @@ import vadiole.unicode.data.worker
 class TableController(
     private val unicodeStorage: UnicodeStorage,
     private val userConfig: UserConfig,
-) {
+) : CharLabels {
     var totalChars = 0
     var tableChars: CodePointArray = CodePointArray(0)
     var abbreviations: Map<CodePoint, String> = emptyMap()
+        set(value) {
+            field = value
+            val codes = IntArray(value.size)
+            var index = 0
+            for (key in value.keys) codes[index++] = key.value
+            codes.sort()
+            abbreviationCodes = codes
+            abbreviationLabels = Array(codes.size) { value.getValue(CodePoint(codes[it])) }
+        }
+    private var abbreviationCodes = IntArray(0)
+    private var abbreviationLabels = emptyArray<String>()
+    private val labelKeys = IntArray(LABEL_CACHE_SIZE) { -1 }
+    private val labelValues = arrayOfNulls<String>(LABEL_CACHE_SIZE)
     @Volatile
     var blockList: BlockList = BlockList.EMPTY
         private set
@@ -221,22 +235,32 @@ class TableController(
         return if (i < tableChars.size && tableChars.storage[i] <= block.end) i else 0
     }
 
-    fun getChars(position: Int, spanCount: Int): CodePointArray {
-        val codePoints = CodePointArray(spanCount) { index ->
-            val globalIndex = position * spanCount + index
-            if (globalIndex >= tableChars.size) {
-                CodePoint(0)
-            } else {
-                tableChars[globalIndex]
-            }
-        }
-        return codePoints
+    fun fillChars(row: Int, columns: Int, out: IntArray): Int {
+        val storage = tableChars.storage
+        val from = row * columns
+        val size = (storage.size - from).coerceIn(0, columns)
+        System.arraycopy(storage, from.coerceAtMost(storage.size), out, 0, size)
+        return size
+    }
+
+    override fun isAbbreviation(codePoint: Int) = Arrays.binarySearch(abbreviationCodes, codePoint) >= 0
+
+    override fun label(codePoint: Int): String {
+        val abbreviation = Arrays.binarySearch(abbreviationCodes, codePoint)
+        if (abbreviation >= 0) return abbreviationLabels[abbreviation]
+        val slot = codePoint and (LABEL_CACHE_SIZE - 1)
+        if (labelKeys[slot] == codePoint) return labelValues[slot]!!
+        val label = String(Character.toChars(codePoint))
+        labelKeys[slot] = codePoint
+        labelValues[slot] = label
+        return label
     }
 
     companion object {
         private const val CACHE_NAME = "table"
         private const val PREVIEW_SIZE = 256
         private const val CACHE_FORMAT = 3
+        private const val LABEL_CACHE_SIZE = 4096
         private val blocksGeneration = AtomicInteger()
         private val writeLock = Any()
         @Volatile
