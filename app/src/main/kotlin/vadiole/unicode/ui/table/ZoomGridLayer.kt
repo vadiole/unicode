@@ -73,6 +73,8 @@ class ZoomGridLayer(context: Context) : ViewGroup(context) {
 
     fun isBound(row: Int) = boundRow[row % childCount] == row
 
+    fun boundRowAt(child: Int) = boundRow[child]
+
     fun markBound(row: Int) {
         val child = row % childCount
         if (boundRow[child] != row) boundCount++

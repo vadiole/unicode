@@ -154,6 +154,32 @@ class ZoomOverlay(context: Context) : ViewGroup(context), MessageQueue.IdleHandl
         for (row in first..last) if (!slot.isBound(row)) bindRow(slot, row)
     }
 
+    fun claim(startIndex: Int, index: Int, u: Float, v: Float, targetY: Float) {
+        anchorIndex = index
+        anchorU = u
+        anchorV = v
+        lastQ = ladder.logSteps[startIndex]
+        lastLo = startIndex
+        lastHi = startIndex
+        lastAlphaS = 0f
+        lastTargetY = targetY
+        val origin = targetY / S_MIN + panMargin
+        val drift = bandHeight / 4f
+        for (slot in slots) {
+            if (slot.count == 0) continue
+            val anchorTop = slot.rowTopLocal(index / slot.count) + v * slot.rowHeight
+            if (abs(anchorTop - origin) > drift) assign(slot, slot.index)
+        }
+        val start = slotAt(startIndex) ?: return
+        for (child in 0 until start.childCount) {
+            val position = start.boundRowAt(child)
+            if (position < 0) continue
+            val source = list.rowAt(position) ?: continue
+            if ((start.getChildAt(child) as CharRow).isBorrowStale(source)) bindRow(start, position)
+        }
+        bindVisible(startIndex, lastQ, targetY)
+    }
+
     fun render(q: Float, lo: Int, hi: Int, third: Int, sigma: Float, alphaS: Float, targetY: Float) {
         lastQ = q
         lastLo = lo

@@ -1,14 +1,20 @@
 package vadiole.unicode.ui.table
 
+import android.os.Build
 import android.os.SystemClock
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import androidx.recyclerview.widget.RecyclerView
 import kotlin.math.abs
 import kotlin.math.floor
+import kotlin.math.hypot
+import kotlin.math.ln
 import kotlin.math.roundToInt
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.animatorsEnabled
+import vadiole.unicode.ui.common.dp
 
 class TableZoom(
     private val list: TableView,
@@ -33,14 +39,41 @@ class TableZoom(
     private var anchorU = 0f
     private var anchorV = 0f
     private var anchorY = 0f
+    private var anchorOffset = 0f
     private var q = 0f
+    private var qRaw = 0f
+    private var qStartRaw = 0f
+    private var startIndex = 0
     private var target = 0
     private var pairIndex = 0
     private var isDirectPair = false
     private var pairLo = 0
     private var pairHi = 0
     private var lastDirection = 0
+    private var lastDirectionSigma = 0f
     private var announcePending = false
+    private var pointer0 = -1
+    private var pointer1 = -1
+    private var span = 0f
+    private var focalX = 0f
+    private var focalY = 0f
+    private var span0 = 0f
+    private var focal0X = 0f
+    private var focal0Y = 0f
+    private var tickedIndex = 0
+    private var lastHaptic = 0L
+    private val sampleTime = LongArray(SAMPLES)
+    private val sampleQ = FloatArray(SAMPLES)
+    private var sampleHead = 0
+    private var sampleCount = 0
+    private val touchSlop = ViewConfiguration.get(list.context).scaledTouchSlop.toFloat()
+    private val minSpan = 48f.dp(list.context)
+    private val hapticInterval = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) 17L else 30L
+    private val tickHaptic = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        HapticFeedbackConstants.SEGMENT_TICK
+    } else {
+        HapticFeedbackConstants.CLOCK_TICK
+    }
     private val spring = SpringAnimator(SETTLE_STIFFNESS, 1f, SETTLE_MIN_CHANGE, onUpdate = ::onSpringUpdate, onEnd = ::onSpringEnd)
     private val revealFallback = Runnable { if (state == REVEAL_PENDING) reveal() }
 
@@ -52,18 +85,352 @@ class TableZoom(
 
     fun onTouchEvent(ev: MotionEvent): Boolean {
         val action = ev.actionMasked
+        if (action == MotionEvent.ACTION_DOWN) {
+            if (state == ARMED || state == PINCHING) finishNow()
+            swallowUntilUp = false
+            isTouchDown = true
+        }
         val isEnd = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL
-        if (action == MotionEvent.ACTION_DOWN) isTouchDown = true
         if (isEnd) isTouchDown = false
         if (swallowUntilUp) {
-            if (isEnd) swallowUntilUp = false
+            if (isGrab(ev, action)) {
+                grab(ev)
+            } else if (isEnd) {
+                swallowUntilUp = false
+            }
             return true
         }
-        if (state == SETTLING || state == REVEAL_PENDING) {
-            if (!isEnd) swallowUntilUp = true
-            return true
+        return when (state) {
+            IDLE -> {
+                if (action == MotionEvent.ACTION_POINTER_DOWN && ev.pointerCount == 2) arm(ev)
+                false
+            }
+            ARMED -> onArmed(ev, action)
+            PINCHING -> {
+                onPinching(ev, action)
+                true
+            }
+            else -> {
+                if (isGrab(ev, action)) {
+                    grab(ev)
+                } else if (!isEnd) {
+                    swallowUntilUp = true
+                }
+                true
+            }
+        }
+    }
+
+    private fun isGrab(ev: MotionEvent, action: Int) =
+        action == MotionEvent.ACTION_POINTER_DOWN && state == SETTLING && ev.pointerCount == 2
+
+    private fun arm(ev: MotionEvent) {
+        if (!host.canZoom()) return
+        val current = ladder.indexOf(host.columns)
+        if (current < 0) return
+        pointer0 = ev.getPointerId(0)
+        pointer1 = ev.getPointerId(1)
+        if (!measure(ev) || !pickAnchor(focalX, focalY)) return
+        val lower = if (current > 0) current - 1 else -1
+        val higher = if (current < ladder.lastIndex) current + 1 else -1
+        if (!overlay.beginPrepare(current, lower, higher, anchorIndex, anchorU, anchorV, focalY)) return
+        startIndex = current
+        span0 = span
+        focal0X = focalX
+        focal0Y = focalY
+        for (index in 0 until list.childCount) (list.getChildAt(index) as CharRow).cancelPress()
+        list.isZoomArmed = true
+        state = ARMED
+    }
+
+    private fun onArmed(ev: MotionEvent, action: Int): Boolean {
+        when (action) {
+            MotionEvent.ACTION_MOVE -> {
+                if (!measure(ev)) {
+                    disarm()
+                    return false
+                }
+                val spanDelta = abs(span - span0)
+                val focalDelta = hypot(focalX - focal0X, focalY - focal0Y)
+                if (focalDelta > touchSlop && focalDelta > 2f * spanDelta) {
+                    rebaseArmed()
+                } else if (spanDelta > touchSlop) {
+                    return claim(ev)
+                }
+            }
+            MotionEvent.ACTION_POINTER_UP -> {
+                val lifting = ev.actionIndex
+                if (isTracked(ev.getPointerId(lifting))) {
+                    if (ev.pointerCount > 2 && repair(ev, lifting)) rebaseArmed() else disarm()
+                }
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> disarm()
         }
         return false
+    }
+
+    private fun rebaseArmed() {
+        span0 = span
+        focal0X = focalX
+        focal0Y = focalY
+    }
+
+    private fun disarm() {
+        state = IDLE
+        overlay.hideAll()
+        EmojiGlyphs.unpinAll()
+        list.onZoomFinished()
+    }
+
+    private fun claim(ev: MotionEvent): Boolean {
+        val current = ladder.indexOf(host.columns)
+        list.stopScroll()
+        if (current < 0 || !pickAnchor(focalX, focalY)) {
+            disarm()
+            return false
+        }
+        val cancel = MotionEvent.obtain(ev)
+        cancel.action = MotionEvent.ACTION_CANCEL
+        list.dispatchToList(cancel)
+        cancel.recycle()
+        list.parent?.requestDisallowInterceptTouchEvent(true)
+        val grew = span > span0
+        anchorY = focalY
+        anchorOffset = 0f
+        span0 = span
+        startIndex = current
+        target = current
+        qStartRaw = ladder.logSteps[current]
+        qRaw = qStartRaw
+        q = qStartRaw
+        tickedIndex = current
+        isDirectPair = false
+        pairIndex = (if (grew) current - 1 else current).coerceIn(0, ladder.lastIndex - 1)
+        lastDirection = if (grew) -1 else 1
+        lastDirectionSigma = current.toFloat()
+        announcePending = false
+        clearSamples()
+        overlay.claim(current, anchorIndex, anchorU, anchorV, anchorY)
+        list.suppressLayout(true)
+        list.alpha = 0f
+        state = PINCHING
+        render()
+        return true
+    }
+
+    private fun grab(ev: MotionEvent) {
+        pointer0 = ev.getPointerId(0)
+        pointer1 = ev.getPointerId(1)
+        if (!measure(ev)) return
+        spring.cancel()
+        swallowUntilUp = false
+        val sigma = sigma(q)
+        if (isDirectPair) {
+            isDirectPair = false
+            pairIndex = floor(sigma).toInt().coerceIn(0, ladder.lastIndex - 1)
+        }
+        startIndex = ladder.indexOf(host.columns)
+        qStartRaw = unband(q)
+        qRaw = qStartRaw
+        span0 = span
+        anchorOffset = anchorY - focalY
+        tickedIndex = sigma.roundToInt().coerceIn(0, ladder.lastIndex)
+        lastDirectionSigma = sigma
+        announcePending = false
+        clearSamples()
+        list.parent?.requestDisallowInterceptTouchEvent(true)
+        state = PINCHING
+    }
+
+    private fun onPinching(ev: MotionEvent, action: Int) {
+        when (action) {
+            MotionEvent.ACTION_MOVE -> {
+                val index0 = ev.findPointerIndex(pointer0)
+                val index1 = ev.findPointerIndex(pointer1)
+                if (index0 < 0 || index1 < 0) {
+                    release(ev.eventTime, useVelocity = false)
+                    swallowUntilUp = true
+                    return
+                }
+                for (h in 0 until ev.historySize) {
+                    val dx = ev.getHistoricalX(index1, h) - ev.getHistoricalX(index0, h)
+                    val dy = ev.getHistoricalY(index1, h) - ev.getHistoricalY(index0, h)
+                    pushSample(ev.getHistoricalEventTime(h), rawQ(hypot(dx, dy)))
+                }
+                measure(ev)
+                qRaw = rawQ(span)
+                q = band(qRaw)
+                anchorY = focalY + anchorOffset
+                pushSample(ev.eventTime, qRaw)
+                val sigma = sigma(q)
+                if (abs(sigma - lastDirectionSigma) > DIRECTION_THRESHOLD) {
+                    lastDirection = if (sigma > lastDirectionSigma) 1 else -1
+                    lastDirectionSigma = sigma
+                }
+                render()
+                tick(sigma)
+            }
+            MotionEvent.ACTION_POINTER_UP -> {
+                val lifting = ev.actionIndex
+                if (!isTracked(ev.getPointerId(lifting))) return
+                if (ev.pointerCount > 2 && repair(ev, lifting)) {
+                    qStartRaw = qRaw
+                    span0 = span
+                    anchorOffset = anchorY - focalY
+                } else {
+                    release(ev.eventTime, useVelocity = true)
+                    swallowUntilUp = true
+                }
+            }
+            MotionEvent.ACTION_UP -> release(ev.eventTime, useVelocity = true)
+            MotionEvent.ACTION_CANCEL -> release(ev.eventTime, useVelocity = false)
+        }
+    }
+
+    private fun release(eventTime: Long, useVelocity: Boolean) {
+        val velocity = if (useVelocity) velocity(eventTime) else 0f
+        val sigma = sigma(q)
+        val next = when {
+            qRaw < ladder.logSteps[0] -> 0
+            qRaw > ladder.logSteps[ladder.lastIndex] -> ladder.lastIndex
+            else -> projectTarget(sigma, velocity)
+        }
+        val pastLimit = qRaw < ladder.logSteps[0] || qRaw > ladder.logSteps[ladder.lastIndex]
+        if (next != tickedIndex) haptic()
+        target = next
+        if (!animatorsEnabled) {
+            commit(next)
+            return
+        }
+        val end = ladder.logSteps[next]
+        if (end != q) lastDirection = if (end > q) 1 else -1
+        state = SETTLING
+        overlay.ensureSlot(next, sigma)
+        spring.value = q
+        spring.velocity = if (pastLimit) 0f else velocity
+        spring.animateTo(end)
+    }
+
+    private fun projectTarget(sigma: Float, velocity: Float): Int {
+        val nearest = sigma.roundToInt()
+        var next = sigma(q + velocity * PROJECTION_SECONDS).roundToInt()
+            .coerceIn(nearest - 1, nearest + 1)
+            .coerceIn(0, ladder.lastIndex)
+        if (next == startIndex) {
+            val offset = sigma - startIndex
+            val direction = if (offset > 0f) 1 else -1
+            val distance = abs(offset)
+            if (distance >= COMMIT_BIAS && distance < 1f && velocity * direction >= -BIAS_VELOCITY) {
+                next = (startIndex + direction).coerceIn(0, ladder.lastIndex)
+            }
+        }
+        return next
+    }
+
+    private fun velocity(releaseTime: Long): Float {
+        if (sampleCount == 0) return 0f
+        val newest = (sampleHead - 1 + SAMPLES) % SAMPLES
+        val newestTime = sampleTime[newest]
+        if (releaseTime - newestTime > VELOCITY_STALE_MS) return 0f
+        var n = 0
+        var sumT = 0.0
+        var sumQ = 0.0
+        var sumTT = 0.0
+        var sumTQ = 0.0
+        for (i in 0 until sampleCount) {
+            val slot = (newest - i + SAMPLES) % SAMPLES
+            val time = sampleTime[slot]
+            if (releaseTime - time > VELOCITY_WINDOW_MS) break
+            val t = (time - newestTime) / 1000.0
+            val value = sampleQ[slot].toDouble()
+            sumT += t
+            sumQ += value
+            sumTT += t * t
+            sumTQ += t * value
+            n++
+        }
+        if (n < 3) return 0f
+        val denominator = n * sumTT - sumT * sumT
+        if (denominator <= 1e-12) return 0f
+        val slope = (n * sumTQ - sumT * sumQ) / denominator
+        return slope.toFloat().coerceIn(-MAX_VELOCITY, MAX_VELOCITY)
+    }
+
+    private fun pushSample(time: Long, value: Float) {
+        sampleTime[sampleHead] = time
+        sampleQ[sampleHead] = value
+        sampleHead = (sampleHead + 1) % SAMPLES
+        if (sampleCount < SAMPLES) sampleCount++
+    }
+
+    private fun clearSamples() {
+        sampleHead = 0
+        sampleCount = 0
+    }
+
+    private fun tick(sigma: Float) {
+        if (sigma <= tickedIndex + TICK_THRESHOLD && sigma >= tickedIndex - TICK_THRESHOLD) return
+        val nearest = sigma.roundToInt().coerceIn(0, ladder.lastIndex)
+        if (nearest != tickedIndex && haptic()) tickedIndex = nearest
+    }
+
+    private fun haptic(): Boolean {
+        val now = SystemClock.uptimeMillis()
+        if (now - lastHaptic < hapticInterval) return false
+        list.performHapticFeedback(tickHaptic)
+        lastHaptic = now
+        return true
+    }
+
+    private fun isTracked(id: Int) = id == pointer0 || id == pointer1
+
+    private fun repair(ev: MotionEvent, lifting: Int): Boolean {
+        val keep = if (ev.getPointerId(lifting) == pointer0) pointer1 else pointer0
+        for (index in 0 until ev.pointerCount) {
+            if (index == lifting) continue
+            val id = ev.getPointerId(index)
+            if (id == keep) continue
+            pointer0 = keep
+            pointer1 = id
+            return measure(ev)
+        }
+        return false
+    }
+
+    private fun measure(ev: MotionEvent): Boolean {
+        val index0 = ev.findPointerIndex(pointer0)
+        val index1 = ev.findPointerIndex(pointer1)
+        if (index0 < 0 || index1 < 0) return false
+        val x0 = ev.getX(index0)
+        val y0 = ev.getY(index0)
+        val x1 = ev.getX(index1)
+        val y1 = ev.getY(index1)
+        span = hypot(x1 - x0, y1 - y0)
+        focalX = (x0 + x1) / 2f
+        focalY = (y0 + y1) / 2f
+        return true
+    }
+
+    private fun rawQ(span: Float) = qStartRaw - ln(maxOf(span, minSpan) / maxOf(span0, minSpan))
+
+    private fun band(raw: Float): Float {
+        val min = ladder.logSteps[0]
+        val max = ladder.logSteps[ladder.lastIndex]
+        return when {
+            raw < min -> min - stretch(min - raw)
+            raw > max -> max + stretch(raw - max)
+            else -> raw
+        }
+    }
+
+    private fun unband(value: Float): Float {
+        val min = ladder.logSteps[0]
+        val max = ladder.logSteps[ladder.lastIndex]
+        return when {
+            value < min -> min - unstretch(min - value)
+            value > max -> max + unstretch(value - max)
+            else -> value
+        }
     }
 
     fun stepAtCenter(direction: Int, announce: Boolean) {
@@ -73,6 +440,7 @@ class TableZoom(
     }
 
     fun step(direction: Int, x: Float, y: Float, announce: Boolean) {
+        if (state == ARMED || state == PINCHING) return
         if (state == SETTLING) {
             val next = if (direction == 0) ladder.defaultIndex else (target + direction).coerceIn(0, ladder.lastIndex)
             if (next == target) return
@@ -213,9 +581,17 @@ class TableZoom(
     }
 
     fun finishNow(forceReveal: Boolean = false) {
-        if (state == SETTLING) {
-            spring.cancel()
-            commit(target)
+        when (state) {
+            ARMED -> disarm()
+            PINCHING -> {
+                target = sigma(q).roundToInt().coerceIn(0, ladder.lastIndex)
+                swallowUntilUp = true
+                commit(target)
+            }
+            SETTLING -> {
+                spring.cancel()
+                commit(target)
+            }
         }
         if (forceReveal && state == REVEAL_PENDING) reveal()
     }
@@ -281,19 +657,36 @@ class TableZoom(
 
     private companion object {
         const val IDLE = 0
-        const val SETTLING = 1
-        const val REVEAL_PENDING = 2
+        const val ARMED = 1
+        const val PINCHING = 2
+        const val SETTLING = 3
+        const val REVEAL_PENDING = 4
         const val SETTLE_STIFFNESS = 700f
         const val SETTLE_MIN_CHANGE = 0.0004f
         const val PAIR_HYSTERESIS = 0.1f
+        const val DIRECTION_THRESHOLD = 0.02f
+        const val TICK_THRESHOLD = 0.55f
         const val MAX_U = 0.999f
+        const val SAMPLES = 16
+        const val VELOCITY_WINDOW_MS = 80L
+        const val VELOCITY_STALE_MS = 50L
+        const val MAX_VELOCITY = 4f
+        const val PROJECTION_SECONDS = 0.15f
+        const val COMMIT_BIAS = 0.35f
+        const val BIAS_VELOCITY = 0.5f
+        const val BAND_SLOPE = 0.55f
+        const val DISSOLVE_START = 0.15f
+        const val DISSOLVE_END = 0.85f
+        const val MAX_STRETCH = 0.999f
+        val BAND = ln(1.12f)
+
+        fun stretch(overshoot: Float) = BAND * (1f - 1f / (overshoot * BAND_SLOPE / BAND + 1f))
+
+        fun unstretch(shown: Float) = BAND / BAND_SLOPE * (1f / (1f - (shown / BAND).coerceAtMost(MAX_STRETCH)) - 1f)
 
         fun dissolve(t: Float): Float {
             val x = ((t - DISSOLVE_START) / (DISSOLVE_END - DISSOLVE_START)).coerceIn(0f, 1f)
             return x * x * (3f - 2f * x)
         }
-
-        const val DISSOLVE_START = 0.15f
-        const val DISSOLVE_END = 0.85f
     }
 }

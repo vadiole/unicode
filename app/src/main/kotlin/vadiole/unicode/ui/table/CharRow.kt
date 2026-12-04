@@ -176,6 +176,8 @@ class CharRow(
         invalidate()
     }
 
+    fun isBorrowStale(source: CharRow) = source.hasEmojiSprites && source.sprites !== sprites && hasSameChars(source)
+
     private fun hasSameChars(other: CharRow): Boolean {
         if (other.columns != columns || other.size != size) return false
         for (index in 0 until size) if (other.chars[index] != chars[index]) return false
