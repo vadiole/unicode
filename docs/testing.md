@@ -6,7 +6,7 @@
 
 ## Debug config
 
-Debug builds apply `debug.*` launch extras to the app's settings before the first screen is built. `-S` force-stops the app first, so every launch is a cold start with the new state.
+Debug builds apply `debug.*` launch extras to the app's settings before the first screen is built. `-S` force-stops the app first, so every launch is a cold start with the new state. A force-stop also makes Android drop the Unicode keyboard as the selected one; select it again with `adb shell ime set vadiole.unicode.debug/vadiole.unicode.ui.keyboard.UnicodeKeyboardService`.
 
 ```sh
 A=vadiole.unicode.debug/vadiole.unicode.ui.UnicodeActivity
