@@ -2,4 +2,15 @@
 <resources>
     <string name="keyboard_setup_step">%3$s, шаг %1$d из %2$d</string>
     <string name="keyboard_setup_switch_note">Нажмите клавишу %1$s, чтобы вернуться к обычной клавиатуре. Чтобы снова открыть Unicode, используйте на ней клавишу смены клавиатуры.</string>
+    <string name="keyboard_lessons_title">Что попробовать</string>
+    <string name="keyboard_lesson_hold">Нажмите и удерживайте символ, чтобы увидеть его название</string>
+    <string name="keyboard_lesson_slide">Не отпуская, проведите пальцем, чтобы увидеть другие</string>
+    <string name="keyboard_lesson_star">Нажмите на звёздочку рядом с названием, чтобы добавить символ в избранное</string>
+    <string name="keyboard_lesson_star_talkback">Используйте действие «Добавить в избранное» на символе</string>
+    <string name="keyboard_lesson_space">Проведите по пробелу, чтобы переместить курсор</string>
+    <string name="keyboard_lesson_styles">Нажмите Aa, чтобы печатать стилями букв</string>
+    <string name="keyboard_lesson_styles_note">Программы чтения с экрана могут читать стилизованные буквы по одной, а поиск в других приложениях может их не найти.</string>
+    <string name="keyboard_lesson_roll">Проведите по названию блока в сторону, чтобы сменить блок</string>
+    <string name="keyboard_lesson_try_action">Попробовать</string>
+    <string name="keyboard_lesson_done">Готово</string>
 </resources>

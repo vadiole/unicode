@@ -2,4 +2,15 @@
 <resources>
     <string name="keyboard_setup_step">%3$s, passaggio %1$d di %2$d</string>
     <string name="keyboard_setup_switch_note">Tocca %1$s per tornare alla tua tastiera abituale. Per tornare a Unicode, usa il suo tasto per cambiare tastiera.</string>
+    <string name="keyboard_lessons_title">Da provare</string>
+    <string name="keyboard_lesson_hold">Tieni premuto un carattere per vederne il nome</string>
+    <string name="keyboard_lesson_slide">Continua a tenere premuto e scorri per vederne altri</string>
+    <string name="keyboard_lesson_star">Tocca la stella accanto al nome per aggiungerlo ai preferiti</string>
+    <string name="keyboard_lesson_star_talkback">Usa l\'azione Aggiungi ai preferiti su un carattere</string>
+    <string name="keyboard_lesson_space">Trascina la barra spaziatrice per spostare il cursore</string>
+    <string name="keyboard_lesson_styles">Tocca Aa per scrivere con gli stili delle lettere</string>
+    <string name="keyboard_lesson_styles_note">Gli screen reader potrebbero leggere le lettere con stile una alla volta, e la ricerca in altre app potrebbe non trovarle.</string>
+    <string name="keyboard_lesson_roll">Trascina di lato il nome del blocco per cambiare blocco</string>
+    <string name="keyboard_lesson_try_action">Prova</string>
+    <string name="keyboard_lesson_done">Fatto</string>
 </resources>

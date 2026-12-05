@@ -190,8 +190,7 @@ open class ActionCell(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         leadingMark?.let { mark ->
-            val baseline = getLineBounds(0, lineBounds)
-            val centerY = Math.round(baseline + (paint.descent() + paint.ascent()) / 2f)
+            val centerY = firstLineCenterY()
             val size = mark.intrinsicWidth
             mark.setBounds(leadingStart, centerY - size / 2, leadingStart + size, centerY - size / 2 + size)
             mark.draw(canvas)
@@ -214,6 +213,8 @@ open class ActionCell(
         canvas.drawText(value, left.toFloat(), y, valuePaint)
         canvas.restoreToCount(save)
     }
+
+    protected fun firstLineCenterY(): Int = Math.round(getLineBounds(0, lineBounds) + (paint.descent() + paint.ascent()) / 2f)
 
     private fun updateShapePath() {
         shapeRect.set(0f, 0f, width.toFloat(), height.toFloat())

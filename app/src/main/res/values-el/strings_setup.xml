@@ -2,4 +2,15 @@
 <resources>
     <string name="keyboard_setup_step">%3$s, βήμα %1$d από %2$d</string>
     <string name="keyboard_setup_switch_note">Πατήστε %1$s για να επιστρέψετε στο συνηθισμένο σας πληκτρολόγιο. Για να ξαναέρθετε στο Unicode, χρησιμοποιήστε το πλήκτρο αλλαγής πληκτρολογίου του.</string>
+    <string name="keyboard_lessons_title">Δοκιμάστε</string>
+    <string name="keyboard_lesson_hold">Πατήστε παρατεταμένα έναν χαρακτήρα για να δείτε το όνομά του</string>
+    <string name="keyboard_lesson_slide">Συνεχίστε να πατάτε και σύρετε για να δείτε άλλους</string>
+    <string name="keyboard_lesson_star">Πατήστε το αστέρι δίπλα στο όνομα για προσθήκη στα αγαπημένα</string>
+    <string name="keyboard_lesson_star_talkback">Χρησιμοποιήστε την ενέργεια Προσθήκη στα αγαπημένα σε έναν χαρακτήρα</string>
+    <string name="keyboard_lesson_space">Σύρετε το πλήκτρο διαστήματος για να μετακινήσετε τον δρομέα</string>
+    <string name="keyboard_lesson_styles">Πατήστε Aa για να γράψετε με στυλ γραμμάτων</string>
+    <string name="keyboard_lesson_styles_note">Οι αναγνώστες οθόνης μπορεί να διαβάζουν τα μορφοποιημένα γράμματα ένα ένα και η αναζήτηση σε άλλες εφαρμογές μπορεί να μην τα βρίσκει.</string>
+    <string name="keyboard_lesson_roll">Σύρετε το όνομα του μπλοκ στο πλάι για να αλλάξετε μπλοκ</string>
+    <string name="keyboard_lesson_try_action">Δοκιμή</string>
+    <string name="keyboard_lesson_done">Ολοκληρώθηκε</string>
 </resources>

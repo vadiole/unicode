@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 import androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener
 import androidx.core.view.updatePadding
 import vadiole.unicode.R
@@ -64,6 +65,11 @@ class SettingsList(context: Context) : ScrollView(context) {
     }
 
     fun addFootnote(text: String): TextView = makeFootnote(text).also { add(it, marginTop = 8.dp(context)) }
+
+    fun makeHeader(text: String): TextView = makeFootnote(text).apply {
+        typeface = fontSemibold
+        ViewCompat.setAccessibilityHeading(this, true)
+    }
 
     fun makeFootnote(text: CharSequence): TextView = TextView(context).apply {
         this.text = text
