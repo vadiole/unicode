@@ -173,8 +173,10 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     private var anchorY = NO_ANCHOR
     private val anchor = ViewTreeObserver.OnPreDrawListener {
         if (tryField.parent != null) {
-            val y = tryField.top - list.scrollY
-            if (anchorY != NO_ANCHOR && y != anchorY) list.scrollTo(0, (tryField.top - anchorY).coerceIn(0, list.maxScrollY))
+            if (anchorY != NO_ANCHOR) {
+                val targetY = if (list.isImeShown) minOf(anchorY, list.revealBottom - tryField.height) else anchorY
+                if (tryField.top - list.scrollY != targetY) list.scrollTo(0, (tryField.top - targetY).coerceIn(0, list.maxScrollY))
+            }
             anchorY = tryField.top - list.scrollY
         }
         if (!isFolding) removeAnchor()
@@ -273,6 +275,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
                 if (KeyboardStatus.isSelected(context)) {
                     tryField.requestFocus()
                     showKeyboard()
+                    list.revealFocused()
                 } else {
                     openPicker()
                 }

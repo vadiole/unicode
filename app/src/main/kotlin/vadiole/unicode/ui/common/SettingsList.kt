@@ -35,7 +35,7 @@ class SettingsList(context: Context) : ScrollView(context) {
         val focused = findFocus() ?: return@Runnable
         focusedRect.set(0, 0, focused.width, focused.height)
         offsetDescendantRectToMyCoords(focused, focusedRect)
-        val delta = focusedRect.bottom + bottomPadding - (scrollY + height - imeBottom)
+        val delta = focusedRect.bottom - scrollY - revealBottom
         if (delta > 0) smoothScrollBy(0, delta)
     }
 
@@ -65,6 +65,12 @@ class SettingsList(context: Context) : ScrollView(context) {
 
     val maxScrollY: Int
         get() = maxOf(0, content.height - height)
+
+    val isImeShown: Boolean
+        get() = imeBottom > 0
+
+    val revealBottom: Int
+        get() = height - imeBottom - bottomPadding
 
     fun stopScroll() = fling(0)
 
