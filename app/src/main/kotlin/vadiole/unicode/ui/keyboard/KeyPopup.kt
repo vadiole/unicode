@@ -18,9 +18,8 @@ class KeyPopup(private val host: ViewGroup, private val onChoose: (Char) -> Unit
     private val margin = MARGIN.dp(context)
     private val gap = GAP.dp(context)
     private val highlightInset = HIGHLIGHT_INSET.dp(context)
-    private val highlightRadius = HIGHLIGHT_RADIUS.dp(context)
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
-    private val surface = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle(RADIUS.dp(context)))
+    private val surface = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle { KeyboardSurfaces.bubbleRadius.dp(context) })
     private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.ripple) }
     private val highlightPath = Path()
     private val highlightRect = RectF()
@@ -64,6 +63,7 @@ class KeyPopup(private val host: ViewGroup, private val onChoose: (Char) -> Unit
         val clampedLeft = left.coerceAtLeast(areaLeft + margin)
         val bottom = keyTop + keyRect.top - gap
         bounds.set(clampedLeft, bottom - cellHeight, clampedLeft + width, bottom)
+        surface.setFill(KeyboardSurfaces.floating)
         surface.setBounds(bounds.left.toInt(), bounds.top.toInt(), bounds.right.toInt(), bounds.bottom.toInt())
         this.sources = sources
         this.labels = labels
@@ -137,7 +137,7 @@ class KeyPopup(private val host: ViewGroup, private val onChoose: (Char) -> Unit
         if (index == NONE) return
         val left = bounds.left + cellWidth * index
         highlightRect.set(left + highlightInset, bounds.top + highlightInset, left + cellWidth - highlightInset, bounds.bottom - highlightInset)
-        highlightPath.addSquircle(highlightRect, highlightRadius)
+        highlightPath.addSquircle(highlightRect, KeyboardSurfaces.highlightRadius.dp(context))
     }
 
     private fun dismiss() {
@@ -154,9 +154,7 @@ class KeyPopup(private val host: ViewGroup, private val onChoose: (Char) -> Unit
         const val CELL_WIDTH = 36f
         const val MARGIN = 8f
         const val GAP = 6f
-        const val RADIUS = 14f
         const val HIGHLIGHT_INSET = 3f
-        const val HIGHLIGHT_RADIUS = 9f
         const val MAX_LABEL_WIDTH = 0.7f
     }
 }

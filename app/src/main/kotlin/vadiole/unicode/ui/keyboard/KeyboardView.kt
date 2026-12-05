@@ -41,6 +41,7 @@ import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.DotsLoader
 import vadiole.unicode.ui.common.IconButton
 import vadiole.unicode.ui.common.SpringAnimator
+import vadiole.unicode.ui.common.borderWidth
 import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
@@ -68,6 +69,10 @@ class KeyboardView(
     private val delegate: Delegate,
 ) : FrameLayout(context), CoroutineScope {
     override val coroutineContext = SupervisorJob() + Dispatchers.Main.immediate
+
+    init {
+        KeyboardSurfaces.load(context, userConfig)
+    }
 
     private val maxWidth = MAX_WIDTH.dp(context)
     private val spanCount = (minOf(resources.displayMetrics.widthPixels, maxWidth) / MIN_CELL.dp(context)).coerceIn(MIN_SPAN, MAX_SPAN)
@@ -335,7 +340,9 @@ class KeyboardView(
             canvas.restoreToCount(save)
         }
     }
-    private val backgroundPaint = Paint().apply { color = context.getColor(R.color.layer0) }
+    private val backgroundPaint = Paint().apply { color = KeyboardSurfaces.surface }
+    private val edgePaint = Paint().apply { color = KeyboardSurfaces.border }
+    private val edgeWidth = borderWidth(context)
     private val panelSpring = SpringAnimator(
         PANEL_STIFFNESS,
         minVisibleChange = 0.001f,
@@ -504,6 +511,7 @@ class KeyboardView(
         stylesController.finishRun()
         reset()
         KeyVariants.load(userConfig)
+        loadSurfaces()
         isHintRequested = false
         starButton.setAltIconColor(context.getColor(if (userConfig.favoritesGold) R.color.favoriteGold else R.color.windowTextPrimary))
         val scale = userConfig.tableCharacterScale
@@ -537,7 +545,20 @@ class KeyboardView(
     }
 
     fun onInputRestarted() {
+        KeyVariants.load(userConfig)
+        loadSurfaces()
         if (panel == Panel.STYLES) stylesController.recheckCaps()
+    }
+
+    private fun loadSurfaces() {
+        if (!KeyboardSurfaces.load(context, userConfig)) return
+        backgroundPaint.color = KeyboardSurfaces.surface
+        edgePaint.color = KeyboardSurfaces.border
+        stage.refreshKeySurfaces()
+        searchView?.refreshSurfaces()
+        keyPreview.refreshSurface()
+        header.refreshSurface()
+        invalidate()
     }
 
     val hasBackTarget: Boolean
@@ -1106,6 +1127,7 @@ class KeyboardView(
     override fun onDraw(canvas: Canvas) {
         val top = column.top + stage.top + stage.height - revealHeight()
         canvas.drawRect(0f, top.toFloat(), width.toFloat(), height.toFloat(), backgroundPaint)
+        if (KeyboardSurfaces.hasEdge) canvas.drawRect(0f, top.toFloat(), width.toFloat(), top + edgeWidth, edgePaint)
     }
 
     override fun dispatchDraw(canvas: Canvas) {

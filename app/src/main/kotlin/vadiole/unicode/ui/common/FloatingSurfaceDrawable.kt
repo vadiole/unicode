@@ -11,6 +11,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.os.Build
+import androidx.annotation.ColorInt
 import vadiole.unicode.R
 
 class FloatingSurfaceDrawable(
@@ -37,6 +38,24 @@ class FloatingSurfaceDrawable(
         strokeJoin = Paint.Join.ROUND
         strokeCap = Paint.Cap.ROUND
         color = context.getColor(R.color.floatingBorder)
+    }
+
+    var drawsBorder = true
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidateSelf()
+        }
+
+    fun setFill(@ColorInt color: Int) {
+        if (surfacePaint.color == color) return
+        surfacePaint.color = color
+        invalidateSelf()
+    }
+
+    fun rebuildPath() {
+        onBoundsChange(bounds)
+        invalidateSelf()
     }
 
     override fun onBoundsChange(bounds: Rect) {
@@ -68,7 +87,7 @@ class FloatingSurfaceDrawable(
         if (surfacePath.isEmpty) return
         shadow?.draw(canvas)
         canvas.drawPath(surfacePath, surfacePaint)
-        canvas.drawPath(borderPath, borderPaint)
+        if (drawsBorder) canvas.drawPath(borderPath, borderPaint)
     }
 
     override fun setAlpha(alpha: Int) = Unit
@@ -86,10 +105,10 @@ class FloatingSurfaceDrawable(
             borderPath.addSquircle(rect, radius - borderInset)
         }
 
-        fun squircle(radius: Float): PathProvider {
+        fun squircle(radius: () -> Float): PathProvider {
             val rect = RectF()
             return PathProvider { bounds, borderInset, surfacePath, borderPath ->
-                addSquircles(rect, bounds, borderInset, radius, surfacePath, borderPath)
+                addSquircles(rect, bounds, borderInset, radius(), surfacePath, borderPath)
             }
         }
 

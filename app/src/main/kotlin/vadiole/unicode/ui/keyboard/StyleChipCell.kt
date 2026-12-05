@@ -19,14 +19,15 @@ import vadiole.unicode.ui.common.rippleDrawable
 import vadiole.unicode.ui.common.sp
 
 class StyleChipCell(context: Context) : View(context) {
-    private val radius = RADIUS.dp(context)
     private val inset = INSET.dp(context)
     private val padding = PADDING.dp(context)
     private val textSize = TEXT_TITLE.sp(context)
     private val primaryColor = context.getColor(R.color.windowTextPrimary)
     private val secondaryColor = context.getColor(R.color.windowTextSecondary)
     private val paint = TextPaint(Paint.ANTI_ALIAS_FLAG)
-    private val surface = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle(radius))
+    private val surface = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle { KeyboardSurfaces.chipRadius.dp(context) })
+    private var surfaceVersion = -1
+    private var maskRadius = -1f
     private val source = StringBuilder(MAX_SOURCE)
     private var map = LetterStyle.PLAIN.base
     private var text: CharSequence = ""
@@ -53,7 +54,27 @@ class StyleChipCell(context: Context) : View(context) {
     init {
         isClickable = true
         isFocusable = true
-        foreground = context.rippleDrawable(mask = InsetDrawable(SquircleDrawable(radius.toInt()), inset))
+        applySurface()
+    }
+
+    fun refreshSurface() {
+        applySurface()
+        surface.rebuildPath()
+        invalidate()
+    }
+
+    private fun applySurface() {
+        surfaceVersion = KeyboardSurfaces.version
+        surface.paintAsKey()
+        val radius = KeyboardSurfaces.chipRadius
+        if (radius == maskRadius) return
+        maskRadius = radius
+        foreground = context.rippleDrawable(mask = InsetDrawable(SquircleDrawable(radius.dp(context).toInt()), inset))
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (surfaceVersion != KeyboardSurfaces.version) refreshSurface()
     }
 
     fun setSpecimen(specimen: CharSequence, map: IntArray, dimmable: Boolean) {
@@ -180,7 +201,6 @@ class StyleChipCell(context: Context) : View(context) {
     }
 
     private companion object {
-        const val RADIUS = 12f
         const val INSET = 3
         const val PADDING = 8f
         const val MIN_SCALE = 0.7f

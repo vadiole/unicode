@@ -120,13 +120,10 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
                     }
                 }
             }
-            if (Build.VERSION.SDK_INT < 35) {
-                @Suppress("DEPRECATION")
-                window.navigationBarColor = getColor(R.color.layer0)
-            }
             WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightNavigationBars = !resources.configuration.isDarkMode
         }
         if (UncaughtExceptionHandler.takeFreshKeyboardCrash(this)) {
+            paintNavigationBar(getColor(R.color.keyboardSurface))
             if (switchAway()) return View(this)
             fallbackShownAt = SystemClock.elapsedRealtime()
             return fallbackView()
@@ -141,12 +138,21 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             tableController,
             stylesController,
             this,
-        ).also { keyboardView = it }
+        ).also {
+            keyboardView = it
+            paintNavigationBar(KeyboardSurfaces.surface)
+        }
+    }
+
+    private fun paintNavigationBar(color: Int) {
+        if (Build.VERSION.SDK_INT >= 35) return
+        @Suppress("DEPRECATION")
+        window.window?.navigationBarColor = color
     }
 
     private fun fallbackView(): View = FrameLayout(ui).apply {
-        setBackgroundColor(context.getColor(R.color.layer0))
-        val key = KeyView(context, icon = context.getDrawable(R.drawable.ic_keyboard), onPress = { chooseKeyboard() })
+        setBackgroundColor(context.getColor(R.color.keyboardSurface))
+        val key = KeyView(context, icon = context.getDrawable(R.drawable.ic_keyboard), standalone = true, onPress = { chooseKeyboard() })
         key.contentDescription = context.getString(R.string.keyboard_choose)
         val gap = 8.dp(context)
         addView(key, frameParams(52.dp(context), 46.dp(context), Gravity.START or Gravity.BOTTOM, gap, gap, gap, gap))
@@ -196,6 +202,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         view.setEnterAction(enterDescription(info))
         view.setStylesAvailable(allowsStyles(info.inputType))
         if (isRestart) view.onInputRestarted()
+        paintNavigationBar(KeyboardSurfaces.surface)
         updateBackCallback()
     }
 

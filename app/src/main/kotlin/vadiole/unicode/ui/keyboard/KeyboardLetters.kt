@@ -56,7 +56,7 @@ class KeyboardLetters(
                 val key = KeyView(
                     context,
                     label = char.toString(),
-                    cornerRadius = 9f,
+                    letter = true,
                     labelSize = fitLabel(context, if (isDigit) TEXT_BODY else TEXT_TITLE, keyHeight),
                     labelColor = if (isDigit) R.color.windowTextSecondary else R.color.windowTextPrimary,
                     flat = isDigit,
@@ -85,7 +85,7 @@ class KeyboardLetters(
                     context,
                     icon = context.getDrawable(R.drawable.ic_backspace),
                     repeats = true,
-                    cornerRadius = 9f,
+                    letter = true,
                     flat = true,
                     insets = Rect(inset, inset, inset + edge, inset),
                     roll = roll,

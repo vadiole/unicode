@@ -18,4 +18,10 @@
     <color name="searchFieldCursor">#FF3A86E0</color>
     <color name="favoriteGold">#FFF2A900</color>
     <color name="searchMatchHighlight">#26000000</color>
+
+    <color name="keyboardSurface">#FFE2E2E8</color>
+    <color name="keyboardKey">#FFFFFFFF</color>
+    <color name="keyboardKeyShade">#24000000</color>
+    <color name="keyboardFloating">#FFFFFFFF</color>
+    <color name="keyboardFloatingTextSecondary">#FF636367</color>
 </resources>

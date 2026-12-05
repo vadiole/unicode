@@ -8,7 +8,6 @@ import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.PixelFormat
-import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.os.SystemClock
@@ -19,7 +18,6 @@ import android.view.animation.LinearInterpolator
 import android.widget.PopupWindow
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.FloatingSurfaceDrawable
-import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.sp
 
@@ -34,16 +32,11 @@ class KeyPreview(private val anchor: View) {
     private val labelSize = 24f.sp(context)
     private val abbreviationSize = 16f.dp(context)
     private val textPadding = 12f.dp(context)
-    private val surfaceRect = RectF()
-    private val surface = FloatingSurfaceDrawable(context, { bounds, borderInset, surfacePath, borderPath ->
-        val radius = 14f.dp(context)
-        surfaceRect.set(bounds)
-        surfacePath.addSquircle(surfaceRect, radius)
-        surfaceRect.inset(borderInset, borderInset)
-        borderPath.addSquircle(surfaceRect, radius - borderInset)
-    })
+    private val surface = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle { KeyboardSurfaces.bubbleRadius.dp(context) }).apply {
+        setFill(KeyboardSurfaces.floating)
+    }
     private val textColor = context.getColor(R.color.windowTextPrimary)
-    private val abbreviationColor = context.getColor(R.color.characterAbbreviation)
+    private var abbreviationColor = KeyboardSurfaces.floatingTextSecondary
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val anchorLocation = IntArray(2)
     private val sourceLocation = IntArray(2)
@@ -186,6 +179,12 @@ class KeyPreview(private val anchor: View) {
             overlay.visibility = View.VISIBLE
             overlay.invalidate()
         }
+    }
+
+    fun refreshSurface() {
+        surface.setFill(KeyboardSurfaces.floating)
+        surface.rebuildPath()
+        abbreviationColor = KeyboardSurfaces.floatingTextSecondary
     }
 
     fun hide(source: View? = null, animate: Boolean = false) {

@@ -105,7 +105,6 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     private val collapsedState = context.getString(R.string.keyboard_header_collapsed)
     private val maskInsetX = 8f.dp(context)
     private val maskInsetY = 4f.dp(context)
-    private val maskRadius = 12f.dp(context)
     private val maskRect = RectF()
     private val maskPath = Path()
     private val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -223,11 +222,15 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
             if (chevron) {
                 maskRect.set(sidePadding - maskInsetX, maskInsetY, sidePadding + titleWidth + chevronSize + maskInsetX / 2f, height - maskInsetY)
                 maskPath.rewind()
-                maskPath.addSquircle(maskRect, maskRadius)
+                maskPath.addSquircle(maskRect, KeyboardSurfaces.chipRadius.dp(context))
                 mask.invalidateSelf()
             }
         }
         invalidate()
+    }
+
+    fun refreshSurface() {
+        if (chevron) fit()
     }
 
     private fun fitName(content: Float) {

@@ -1,0 +1,150 @@
+package vadiole.unicode.ui.keyboard
+
+import android.content.Context
+import android.os.Build
+import android.view.View
+import android.view.ViewGroup
+import androidx.annotation.ColorInt
+import vadiole.unicode.R
+import vadiole.unicode.data.config.Prototype
+import vadiole.unicode.data.config.UserConfig
+import vadiole.unicode.ui.common.FloatingSurfaceDrawable
+
+internal object KeyboardSurfaces {
+    const val TONAL = 0
+    const val EDGE_ONLY = 1
+    const val SAME_AS_APP = 2
+
+    const val FILL = 0
+    const val SHADE = 1
+    const val BORDER = 2
+
+    const val FADE = 0
+    const val FROSTED = 1
+    const val CLIP = 2
+
+    private const val FROSTED_MIN_SDK = 31
+    private val KEY = floatArrayOf(8f, 6f, 10f, 14f)
+    private val LETTER = floatArrayOf(8f, 6f, 10f, 9f)
+    private val BUBBLE = floatArrayOf(11f, 9f, 13f, 14f)
+    private val HIGHLIGHT = floatArrayOf(8f, 6f, 10f, 9f)
+    private val CHIP = floatArrayOf(8f, 6f, 10f, 12f)
+
+    var version = 0
+        private set
+
+    @ColorInt
+    var surface = 0
+        private set
+
+    @ColorInt
+    var key = 0
+        private set
+
+    @ColorInt
+    var keyShade = 0
+        private set
+
+    @ColorInt
+    var floating = 0
+        private set
+
+    @ColorInt
+    var floatingTextSecondary = 0
+        private set
+
+    @ColorInt
+    var border = 0
+        private set
+    var hasEdge = true
+        private set
+    var keyRadius = KEY[0]
+        private set
+    var letterRadius = LETTER[0]
+        private set
+    var bubbleRadius = BUBBLE[0]
+        private set
+    var highlightRadius = HIGHLIGHT[0]
+        private set
+    var chipRadius = CHIP[0]
+        private set
+    var keyEdge = FILL
+        private set
+    var headerEdge = FADE
+        private set
+
+    fun load(context: Context, userConfig: UserConfig): Boolean {
+        val surfaceOption = userConfig.prototype(Prototype.KeyboardSurface)
+        val corners = userConfig.prototype(Prototype.KeyCorners).coerceIn(0, KEY.lastIndex)
+        val tonal = surfaceOption == TONAL
+        val newSurface = context.getColor(if (tonal) R.color.keyboardSurface else R.color.layer0)
+        val newKey = context.getColor(if (tonal) R.color.keyboardKey else R.color.layer1)
+        val newShade = context.getColor(R.color.keyboardKeyShade)
+        val newFloating = context.getColor(if (tonal) R.color.keyboardFloating else R.color.layer1)
+        val newFloatingText = context.getColor(if (tonal) R.color.keyboardFloatingTextSecondary else R.color.characterAbbreviation)
+        val newBorder = context.getColor(R.color.floatingBorder)
+        val newHasEdge = surfaceOption != SAME_AS_APP
+        val newKeyEdge = effectiveKeyEdge(surfaceOption, userConfig.prototype(Prototype.KeyEdge))
+        val newHeaderEdge = effectiveHeaderEdge(userConfig.prototype(Prototype.HeaderEdge), Build.VERSION.SDK_INT)
+        val changed = newSurface != surface || newKey != key || newShade != keyShade || newFloating != floating ||
+            newFloatingText != floatingTextSecondary || newBorder != border || newHasEdge != hasEdge ||
+            KEY[corners] != keyRadius || LETTER[corners] != letterRadius || BUBBLE[corners] != bubbleRadius ||
+            HIGHLIGHT[corners] != highlightRadius || CHIP[corners] != chipRadius ||
+            newKeyEdge != keyEdge || newHeaderEdge != headerEdge
+        if (!changed) return false
+        surface = newSurface
+        key = newKey
+        keyShade = newShade
+        floating = newFloating
+        floatingTextSecondary = newFloatingText
+        border = newBorder
+        hasEdge = newHasEdge
+        keyRadius = KEY[corners]
+        letterRadius = LETTER[corners]
+        bubbleRadius = BUBBLE[corners]
+        highlightRadius = HIGHLIGHT[corners]
+        chipRadius = CHIP[corners]
+        keyEdge = newKeyEdge
+        headerEdge = newHeaderEdge
+        version++
+        return true
+    }
+
+    fun effectiveKeyEdge(surface: Int, keyEdge: Int): Int = if (surface != TONAL && keyEdge != SHADE) BORDER else keyEdge
+
+    fun effectiveHeaderEdge(headerEdge: Int, sdk: Int): Int = if (headerEdge == FROSTED && sdk < FROSTED_MIN_SDK) FADE else headerEdge
+
+    fun forcedOption(prototype: Prototype, userConfig: UserConfig): Int? = forcedOption(prototype, userConfig::prototype, Build.VERSION.SDK_INT)
+
+    fun forcedOption(prototype: Prototype, picks: (Prototype) -> Int, sdk: Int): Int? {
+        val picked = picks(prototype)
+        val effective = when (prototype) {
+            Prototype.KeyEdge -> effectiveKeyEdge(picks(Prototype.KeyboardSurface), picked)
+            Prototype.HeaderEdge -> effectiveHeaderEdge(picked, sdk)
+            else -> picked
+        }
+        return if (effective != picked) effective else null
+    }
+
+    fun isOptionAvailable(prototype: Prototype, index: Int, userConfig: UserConfig): Boolean =
+        isOptionAvailable(prototype, index, userConfig::prototype, Build.VERSION.SDK_INT)
+
+    fun isOptionAvailable(prototype: Prototype, index: Int, picks: (Prototype) -> Int, sdk: Int): Boolean = when (prototype) {
+        Prototype.KeyEdge -> index != FILL || picks(Prototype.KeyboardSurface) == TONAL
+        Prototype.HeaderEdge -> index != FROSTED || sdk >= FROSTED_MIN_SDK
+        else -> true
+    }
+}
+
+internal fun FloatingSurfaceDrawable.paintAsKey() {
+    setFill(KeyboardSurfaces.key)
+    drawsBorder = KeyboardSurfaces.keyEdge == KeyboardSurfaces.BORDER
+}
+
+internal fun View.refreshKeySurfaces() {
+    when (this) {
+        is KeyView -> refreshSurface()
+        is StyleChipCell -> refreshSurface()
+        is ViewGroup -> for (i in 0 until childCount) getChildAt(i).refreshKeySurfaces()
+    }
+}

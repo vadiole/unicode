@@ -153,6 +153,7 @@ class KeyboardSearchView(
     private val noResults = context.getString(R.string.search_no_results)
 
     private val fieldHeight = KeyboardLetters.FIELD_HEIGHT.dp(context)
+    private val pill = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.pill())
 
     init {
         orientation = VERTICAL
@@ -160,7 +161,7 @@ class KeyboardSearchView(
         val fieldInset = FIELD_INSET.dp(context)
         val field = LinearLayout(context).apply {
             orientation = HORIZONTAL
-            background = InsetDrawable(FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.pill()), fieldInset, PILL_INSET.dp(context), fieldInset, PILL_INSET.dp(context))
+            background = InsetDrawable(pill, fieldInset, PILL_INSET.dp(context), fieldInset, PILL_INSET.dp(context))
             addView(queryView, linearParams(0, matchParent, weight = 1f, marginLeft = fieldInset))
             addView(clearButton, linearParams(wrapContent, matchParent, marginRight = fieldInset))
         }
@@ -185,7 +186,10 @@ class KeyboardSearchView(
         )
         addView(letters, linearParams(matchParent, wrapContent))
         addBottomRow()
+        refreshSurfaces()
     }
+
+    fun refreshSurfaces() = pill.paintAsKey()
 
     private fun addBottomRow() {
         val half = 3.dp(context)
