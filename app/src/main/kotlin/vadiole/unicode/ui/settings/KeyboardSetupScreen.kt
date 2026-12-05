@@ -13,7 +13,9 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityManager
 import android.view.inputmethod.InputMethodManager
+import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.annotation.StringRes
 import androidx.core.os.ConfigurationCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -47,6 +49,7 @@ import vadiole.unicode.ui.common.onClick
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.keyboard.KeyFeedback
 import vadiole.unicode.ui.keyboard.KeyVariants
+import vadiole.unicode.ui.keyboard.KeyboardLessons
 import vadiole.unicode.ui.keyboard.KeyboardVibration
 import vadiole.unicode.ui.keyboard.UnicodeKeyboardService
 
@@ -121,9 +124,31 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     private val upperNoteBox = FoldBox(context, 8.dp(context)).apply {
         addView(list.makeFootnote(context.getString(R.string.keyboard_setup_note)), frameParams(matchParent, wrapContent))
     }
+    private val lessons = UnicodeApp.keyboardLessons
+    private val lessonCells = listOf(
+        lessonCell(KeyboardLessons.HOLD, LessonCell.Leading.glyph(context, "\u2260", R.drawable.ic_keyboard), R.string.keyboard_lesson_hold),
+        lessonCell(KeyboardLessons.SLIDE, LessonCell.Leading.icon(context, R.drawable.ic_slide), R.string.keyboard_lesson_slide),
+        lessonCell(KeyboardLessons.STAR, LessonCell.Leading.icon(context, R.drawable.ic_star), R.string.keyboard_lesson_star),
+        lessonCell(KeyboardLessons.SPACE, LessonCell.Leading.icon(context, R.drawable.ic_space_bar), R.string.keyboard_lesson_space),
+        lessonCell(KeyboardLessons.STYLES, LessonCell.Leading.icon(context, R.drawable.ic_letter_styles), R.string.keyboard_lesson_styles, R.string.keyboard_lesson_styles_note),
+        lessonCell(KeyboardLessons.ROLL, LessonCell.Leading.icon(context, R.drawable.ic_roll), R.string.keyboard_lesson_roll),
+    )
+    private val starLesson = lessonCells.first { it.lesson == KeyboardLessons.STAR }
+    private var shownLessons = emptyList<LessonCell>()
+    private var lessonsForTalkBack = false
+    private val lessonsBox = FrameLayout(context)
+    private val lessonListener = KeyboardLessons.Listener { lesson ->
+        lessonCells.firstOrNull { it.lesson == lesson }?.setDone(true, animate = hasWindowFocus() && isShown)
+    }
+    private val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener { updateLessons() }
     private val readyContent = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         addView(list.makeFootnote(switchNote()), linearParams(matchParent, wrapContent))
+        addView(
+            list.makeHeader(context.getString(R.string.keyboard_lessons_title)),
+            linearParams(matchParent, wrapContent, marginTop = 24.dp(context), marginBottom = 8.dp(context)),
+        )
+        addView(lessonsBox, linearParams(matchParent, wrapContent))
     }
     private val readyBox = FoldBox(context, 8.dp(context)).apply {
         addView(readyContent, frameParams(matchParent, wrapContent))
@@ -154,12 +179,18 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         for (setting in arrayOf(Settings.Secure.DEFAULT_INPUT_METHOD, Settings.Secure.ENABLED_INPUT_METHODS)) {
             context.contentResolver.registerContentObserver(Settings.Secure.getUriFor(setting), false, selectionObserver)
         }
+        lessons.addListener(lessonListener)
+        accessibility.addTouchExplorationStateChangeListener(touchExplorationListener)
+        for (cell in lessonCells) cell.setDone(lessons.isDone(cell.lesson), animate = false)
+        updateLessons()
         updateState()
     }
 
     override fun onDetachedFromWindow() {
         cancelPicker()
         context.contentResolver.unregisterContentObserver(selectionObserver)
+        lessons.removeListener(lessonListener)
+        accessibility.removeTouchExplorationStateChangeListener(touchExplorationListener)
         super.onDetachedFromWindow()
     }
 
@@ -170,6 +201,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
             return
         }
         enableWatch?.cancel()
+        updateLessons()
         updateState()
         if (isPickerArmed) {
             isPickerArmed = false
@@ -202,6 +234,40 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         tryField.requestFocus()
         showKeyboard()
         inputMethodManager.showInputMethodPicker()
+    }
+
+    private fun lessonCell(lesson: Int, leading: LessonCell.Leading, @StringRes label: Int, @StringRes note: Int? = null) =
+        LessonCell(context, lesson, leading).apply {
+            setLabel(context.getString(label), note?.let(context::getString))
+            onClick = {
+                if (KeyboardStatus.isSelected(context)) {
+                    tryField.requestFocus()
+                    showKeyboard()
+                } else {
+                    openPicker()
+                }
+            }
+        }
+
+    private fun updateLessons() {
+        val talkBack = accessibility.isTouchExplorationEnabled
+        val rolls = userConfig.prototype(Prototype.BlockRoll) != BLOCK_ROLL_OFF
+        val shown = lessonCells.filter { cell ->
+            when (cell.lesson) {
+                KeyboardLessons.STAR, KeyboardLessons.STYLES -> true
+                KeyboardLessons.ROLL -> rolls && !talkBack
+                else -> !talkBack
+            }
+        }
+        if (talkBack != lessonsForTalkBack) {
+            lessonsForTalkBack = talkBack
+            starLesson.setLabel(context.getString(if (talkBack) R.string.keyboard_lesson_star_talkback else R.string.keyboard_lesson_star))
+        }
+        if (shown == shownLessons) return
+        shownLessons = shown
+        (lessonsBox.getChildAt(0) as? SettingsGroup)?.removeAllViews()
+        lessonsBox.removeAllViews()
+        lessonsBox.addView(SettingsGroup(context, shown), frameParams(matchParent, wrapContent))
     }
 
     private fun returnWhenEnabled() {
@@ -317,6 +383,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
 
     private companion object {
         const val DISABLED_ALPHA = 0.4f
+        const val BLOCK_ROLL_OFF = 2
         const val STEP_COUNT = 2
         const val PICKER_DELAY = 450L
         const val MIN_PREVIEW_HEIGHT = 480
