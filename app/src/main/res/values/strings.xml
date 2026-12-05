@@ -46,9 +46,9 @@
     <string name="about_no_browser">No browser installed</string>
 
     <!-- Details -->
-    <string name="details_find_in_table">Find in Table</string>
+    <string name="details_find_in_table">Find in table</string>
     <string name="details_add">Add to collection</string>
-    <string name="details_copy_to_clipboard">Copy to Clipboard</string>
+    <string name="details_copy_to_clipboard">Copy to clipboard</string>
     <string name="details_info_code">Code</string>
     <string name="details_info_html">HTML</string>
     <string name="details_info_css">CSS</string>
