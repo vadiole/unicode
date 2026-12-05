@@ -610,6 +610,7 @@ class KeyboardView(
         applyHeaderEdge()
         stage.refreshKeySurfaces()
         searchView?.refreshSurfaces()
+        stylesView?.refreshSurfaces()
         keyPreview.refreshSurface()
         header.refreshSurface()
         content.invalidate()

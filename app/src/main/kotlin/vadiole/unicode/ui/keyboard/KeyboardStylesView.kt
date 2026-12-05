@@ -26,6 +26,7 @@ import vadiole.unicode.data.CharObj
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.IconButton
+import vadiole.unicode.ui.common.ScrollEdgeDecoration
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_TITLE
 import vadiole.unicode.ui.common.cancelTouches
@@ -160,6 +161,11 @@ class KeyboardStylesView(
     private val gestureRects = ArrayList<Rect>(2)
     private val stripLocation = IntArray(2)
     private var isRevealing = false
+    private val stripEdge = ScrollEdgeDecoration(
+        horizontal = true,
+        startRamp = STRIP_EDGE.dp(context).toFloat(),
+        endRamp = STRIP_EDGE.dp(context).toFloat(),
+    )
     private val strip = object : CollectionView(context) {
         override fun shouldDelayChildPressedState() = false
 
@@ -188,6 +194,7 @@ class KeyboardStylesView(
         adapter = chipsAdapter
         clipToPadding = false
         setPadding(stripPadding, 0, stripPadding, 0)
+        addItemDecoration(stripEdge)
         addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
             override fun onChildViewAttachedToWindow(view: View) {
                 val position = getChildAdapterPosition(view)
@@ -245,6 +252,12 @@ class KeyboardStylesView(
         addBottomRow()
         addAccessibilityPeeks()
         addPunctuationActions()
+        refreshSurfaces()
+    }
+
+    fun refreshSurfaces() {
+        stripEdge.setColor(KeyboardSurfaces.surface)
+        strip.invalidate()
     }
 
     private fun addAccessibilityPeeks() {
@@ -831,6 +844,7 @@ class KeyboardStylesView(
         private const val STRIP_PADDING = 8
         private const val MIN_CHIP_WIDTH = 64
         private const val HALF_CHIP = 0.5f
+        private const val STRIP_EDGE = 16
         private const val NARROW_KEY = 40
         private const val TABLE_KEY = 44
         private const val ENTER_KEY = 52
