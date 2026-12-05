@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.text.TextPaint
@@ -35,6 +36,17 @@ open class ActionCell(
     private var iconWidth = 0
     private var isValueBelow = false
     private val wordBreaks = BreakIterator.getLineInstance()
+    private val leadingStart = 16.dp(context)
+    private val leadingSlot = 36.dp(context)
+    private val lineBounds = Rect()
+    private var leadingMark: Drawable? = null
+
+    var leadingFraction = 1f
+        set(value) {
+            if (field == value) return
+            field = value
+            if (leadingMark != null) requestLayout()
+        }
 
     var value: String? = null
         set(value) {
@@ -112,10 +124,24 @@ open class ActionCell(
         iconWidth = drawable.intrinsicWidth
     }
 
+    fun setLeadingMark(mark: Drawable?) {
+        if (leadingMark === mark) return
+        leadingMark?.callback = null
+        leadingMark = mark
+        mark?.callback = this
+        requestLayout()
+        invalidate()
+    }
+
+    override fun verifyDrawable(who: Drawable): Boolean = who === leadingMark || super.verifyDrawable(who)
+
     fun setChevron() {
         setIcon(R.drawable.ic_chevron_right)
         compoundDrawableTintList = context.getColorStateList(R.color.windowTextSecondary)
     }
+
+    override fun getCompoundPaddingLeft(): Int =
+        super.getCompoundPaddingLeft() + if (leadingMark != null) Math.round(leadingSlot * leadingFraction) else 0
 
     override fun getCompoundPaddingRight(): Int = super.getCompoundPaddingRight() + if (isValueBelow) 0 else valueReserve()
 
@@ -163,6 +189,13 @@ open class ActionCell(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        leadingMark?.let { mark ->
+            val baseline = getLineBounds(0, lineBounds)
+            val centerY = Math.round(baseline + (paint.descent() + paint.ascent()) / 2f)
+            val size = mark.intrinsicWidth
+            mark.setBounds(leadingStart, centerY - size / 2, leadingStart + size, centerY - size / 2 + size)
+            mark.draw(canvas)
+        }
         val value = value ?: return
         val right = width - paddingRight - if (iconWidth > 0) iconWidth + iconGap else 0
         val left = if (isValueBelow) compoundPaddingLeft else right - valueWidth

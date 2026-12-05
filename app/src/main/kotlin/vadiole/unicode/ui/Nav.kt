@@ -220,8 +220,12 @@ class Nav(private val container: FrameLayout) {
         return true
     }
 
+    val isBackInProgress: Boolean
+        get() = backProgress >= 0f
+
     fun startBack(fromLeft: Boolean = true, touchY: Float = 0f) {
         cancelPeek()
+        stack.lastOrNull()?.onBackStarted()
         if (stack.size <= 1) return
         transition?.end()
         clearBackState()

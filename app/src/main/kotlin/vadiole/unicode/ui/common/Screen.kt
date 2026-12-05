@@ -25,6 +25,8 @@ abstract class Screen(context: Context) : FrameLayout(context), CoroutineScope {
         isFocusable = true
     }
 
+    open fun onBackStarted() = Unit
+
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         cancel()

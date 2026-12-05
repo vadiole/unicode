@@ -48,10 +48,14 @@ class SettingsList(context: Context) : ScrollView(context) {
         }
     }
 
-    fun add(view: View, marginTop: Int = 16.dp(context), gravity: Int = Gravity.NO_GRAVITY, width: Int = matchParent, height: Int = wrapContent, marginBottom: Int = 0) {
+    fun add(view: View, marginTop: Int = 16.dp(context), gravity: Int = Gravity.NO_GRAVITY, width: Int = matchParent, height: Int = wrapContent, marginBottom: Int = 0, index: Int = -1) {
         val margin = 16.dp(context)
-        content.addView(view, linearParams(width, height, gravity, marginLeft = margin, marginTop = marginTop, marginRight = margin, marginBottom = marginBottom))
+        content.addView(view, index, linearParams(width, height, gravity, marginLeft = margin, marginTop = marginTop, marginRight = margin, marginBottom = marginBottom))
     }
+
+    fun indexOf(view: View): Int = content.indexOfChild(view)
+
+    fun remove(view: View) = content.removeView(view)
 
     fun revealFocused() {
         if (imeBottom == 0) return
@@ -59,12 +63,14 @@ class SettingsList(context: Context) : ScrollView(context) {
         post(revealFocusedRunnable)
     }
 
-    fun addFootnote(text: String): TextView = TextView(context).apply {
-            this.text = text
-            textSize = TEXT_SECONDARY
-            typeface = fontRegular
-            includeFontPadding = false
-            setTextColor(context.getColor(R.color.windowTextSecondary))
-            setPadding(16.dp(context), 0, 16.dp(context), 0)
-        }.also { add(it, marginTop = 8.dp(context)) }
+    fun addFootnote(text: String): TextView = makeFootnote(text).also { add(it, marginTop = 8.dp(context)) }
+
+    fun makeFootnote(text: CharSequence): TextView = TextView(context).apply {
+        this.text = text
+        textSize = TEXT_SECONDARY
+        typeface = fontRegular
+        includeFontPadding = false
+        setTextColor(context.getColor(R.color.windowTextSecondary))
+        setPadding(16.dp(context), 0, 16.dp(context), 0)
+    }
 }
