@@ -532,7 +532,7 @@ class TableScreen(
         override fun getSlotCenter(slotLeft: Float, slotRight: Float, out: FloatArray) =
             dockView.getSlotCenter(slotLeft, slotRight, out)
 
-        override fun onLanded(end: Int) {
+        override fun onLanded(end: Int, key: String) {
             dockView.reveal(end)
             val now = SystemClock.uptimeMillis()
             if (now - lastLandingHaptic >= landingHapticInterval) {
@@ -541,7 +541,7 @@ class TableScreen(
             }
         }
     }
-    private val flyOverlay = FlyOverlay(context, flyOverlayDelegate)
+    private val flyOverlay = FlyOverlay(context, flyOverlayDelegate, endGlyphSize = DockView.glyphSize(context), fadeOutFrom = 1f)
     private val landingHapticInterval = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) 17L else 30L
     private var lastLandingHaptic = 0L
     private var keyboardLiftIme = 0
@@ -990,6 +990,7 @@ class TableScreen(
             slotLeft = slotLeft,
             slotRight = slotRight,
             end = dockController.length,
+            key = codePoint.char,
         )
         updateDockTip(animate = true)
         performHapticFeedback(addHaptic)
