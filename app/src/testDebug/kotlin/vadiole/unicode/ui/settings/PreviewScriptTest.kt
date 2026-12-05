@@ -51,9 +51,9 @@ class PreviewScriptTest {
     fun marksPeeksAndFillsWaitForTheDot() {
         forEachLayout { targets ->
             val frame = PreviewScript.Frame()
-            for (beat in PreviewScript.BEATS) {
+            for ((index, beat) in PreviewScript.BEATS.withIndex()) {
                 val target = when {
-                    beat.starFilled -> STAR
+                    beat.starFilled && !PreviewScript.BEATS[maxOf(index - 1, 0)].starFilled -> STAR
                     beat.peek != NONE -> beat.peek
                     else -> beat.mark
                 }
@@ -62,6 +62,19 @@ class PreviewScriptTest {
                 assertTrue("dot reaches $target by ${beat.at}", abs(frame.dotX - targets.x[target]) < 0.5f)
                 assertTrue("dot reaches $target by ${beat.at}", abs(frame.dotY - targets.y[target]) < 0.5f)
             }
+        }
+    }
+
+    @Test
+    fun starStaysFilledUntilItFadesOut() {
+        val frame = PreviewScript.Frame()
+        val targets = targets(9, 379f)
+        var filled = PreviewScript.BEATS.last().starFilled
+        for (ms in 0 until PreviewScript.DURATION.toInt()) {
+            PreviewScript.frame(ms.toFloat(), false, targets, frame)
+            val starFilled = PreviewScript.BEATS[frame.beat].starFilled
+            if (filled && !starFilled) assertEquals("star unfills at $ms while shown", 0f, frame.starAlpha, 0f)
+            filled = starFilled
         }
     }
 

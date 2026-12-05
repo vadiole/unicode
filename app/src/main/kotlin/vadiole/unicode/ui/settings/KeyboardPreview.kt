@@ -306,8 +306,8 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
         rampStart = SystemClock.uptimeMillis()
         passFrom = from
         passStart = rampStart
-        animator.start()
         animator.setCurrentFraction(from / PreviewScript.DURATION)
+        if (!isFinished && !isFolding()) animator.start()
     }
 
     private fun stop() {

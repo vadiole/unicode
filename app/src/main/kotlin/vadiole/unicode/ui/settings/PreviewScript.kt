@@ -38,11 +38,11 @@ internal object PreviewScript {
         Beat(2700f, field = 1, mark = ALMOST_EQUAL, ring = false, peek = ALMOST_EQUAL, starFilled = false),
         Beat(3300f, field = 1, mark = ALMOST_EQUAL, ring = true, peek = ALMOST_EQUAL, starFilled = false),
         Beat(3900f, field = 1, mark = ALMOST_EQUAL, ring = true, peek = ALMOST_EQUAL, starFilled = true),
-        Beat(4800f, field = 1, mark = NONE, ring = false, peek = NONE, starFilled = false),
-        Beat(5300f, field = 1, mark = ALMOST_EQUAL, ring = false, peek = NONE, starFilled = false),
-        Beat(5450f, field = 2, mark = ALMOST_EQUAL, ring = false, peek = NONE, starFilled = false),
-        Beat(5550f, field = 2, mark = NONE, ring = false, peek = NONE, starFilled = false),
-        Beat(6650f, field = 0, mark = NONE, ring = false, peek = NONE, starFilled = false),
+        Beat(4800f, field = 1, mark = NONE, ring = false, peek = NONE, starFilled = true),
+        Beat(5300f, field = 1, mark = ALMOST_EQUAL, ring = false, peek = NONE, starFilled = true),
+        Beat(5450f, field = 2, mark = ALMOST_EQUAL, ring = false, peek = NONE, starFilled = true),
+        Beat(5550f, field = 2, mark = NONE, ring = false, peek = NONE, starFilled = true),
+        Beat(6650f, field = 0, mark = NONE, ring = false, peek = NONE, starFilled = true),
     )
 
     private val STOPS = intArrayOf(ARROW, NOT_EQUAL, ALMOST_EQUAL, STAR, ALMOST_EQUAL)
