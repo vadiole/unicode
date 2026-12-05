@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_vibration">Titreşim</string>
+    <string name="keyboard_vibration_strength">Titreşim gücü</string>
+    <string name="keyboard_vibration_note">Android ayarlarında dokunma geri bildirimi kapalıyken klavye titremez.</string>
+</resources>

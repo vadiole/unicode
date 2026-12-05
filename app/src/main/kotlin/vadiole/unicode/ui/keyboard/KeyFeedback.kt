@@ -1,5 +1,6 @@
 package vadiole.unicode.ui.keyboard
 
+import android.content.Context
 import android.os.Build
 import android.os.SystemClock
 import android.view.HapticFeedbackConstants
@@ -12,17 +13,45 @@ internal object KeyFeedback {
     private val tickConstant = if (Build.VERSION.SDK_INT >= 34) HapticFeedbackConstants.SEGMENT_FREQUENT_TICK else HapticFeedbackConstants.CLOCK_TICK
     private val tickInterval = if (Build.VERSION.SDK_INT >= 34) 17L else 30L
     private val stepConstant = if (Build.VERSION.SDK_INT >= 34) HapticFeedbackConstants.SEGMENT_TICK else HapticFeedbackConstants.CLOCK_TICK
+    private val releaseConstant = if (Build.VERSION.SDK_INT >= 27) HapticFeedbackConstants.KEYBOARD_RELEASE else -1
     private var lastTick = 0L
+    private var isOn = true
+    private var scaled: ScaledClicks? = null
+
+    fun load(context: Context, userConfig: UserConfig) {
+        isOn = userConfig.keyboardVibration && KeyboardVibration.isSystemOn(context)
+        val strength = if (KeyVariants.vibrationSystem) -1f else strength(userConfig)
+        val current = scaled
+        scaled = when {
+            strength < 0f || !isOn -> null
+            current != null && current.strength == strength -> current
+            else -> ScaledClicks.create(context, strength)
+        }
+    }
+
+    fun strength(userConfig: UserConfig): Float =
+        userConfig.keyboardVibrationStrength.takeIf { it >= 0f } ?: KeyboardVibration.defaultStrength(KeyVariants.vibrationDefault)
+
+    fun canScale(context: Context): Boolean = ScaledClicks.isSupported(context)
 
     fun press(view: View) {
-        view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        if (!isOn) return
+        val clicks = scaled
+        if (clicks != null) clicks.press() else view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+    }
+
+    fun release(view: View) {
+        if (!isOn || !KeyVariants.hapticRelease) return
+        val clicks = scaled
+        if (clicks != null) clicks.release() else if (releaseConstant >= 0) view.performHapticFeedback(releaseConstant)
     }
 
     fun hold(view: View) {
-        view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        if (isOn) view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
     }
 
     fun tick(view: View) {
+        if (!isOn) return
         val now = SystemClock.uptimeMillis()
         if (now - lastTick < tickInterval) return
         lastTick = now
@@ -30,12 +59,14 @@ internal object KeyFeedback {
     }
 
     fun step(view: View) {
-        view.performHapticFeedback(stepConstant)
+        if (isOn) view.performHapticFeedback(stepConstant)
     }
 }
 
 internal object KeyVariants {
-    var cellHapticOnDown = false
+    var cellHapticOnDown = true
+        private set
+    var hapticRelease = false
         private set
     var fillFades = false
         private set
@@ -65,8 +96,10 @@ internal object KeyVariants {
         private set
     var previewSize = 0
         private set
-    var hapticStrength = 0
+    var vibrationDefault = 0
         private set
+    val vibrationSystem: Boolean
+        get() = vibrationDefault == KeyboardVibration.SYSTEM
     var spaceCursorStepWide = false
         private set
     var bottomLeftMenu = false
@@ -74,7 +107,9 @@ internal object KeyVariants {
 
     fun load(userConfig: UserConfig) {
         if (!BuildConfig.PROTOTYPES) return
-        cellHapticOnDown = userConfig.prototype(Prototype.CellHaptic) == 1
+        val timing = userConfig.prototype(Prototype.CellHaptic)
+        cellHapticOnDown = timing != 2
+        hapticRelease = timing == 1
         fillFades = userConfig.prototype(Prototype.FillRelease) == 1
         previewLingers = userConfig.prototype(Prototype.PreviewExit) == 1
         favoritesHintAlways = userConfig.prototype(Prototype.FavoritesHint) == 1
@@ -89,7 +124,7 @@ internal object KeyVariants {
         reopenPlace = userConfig.prototype(Prototype.ReopenPlace)
         backspaceGrapheme = userConfig.prototype(Prototype.Backspace) == 1
         previewSize = userConfig.prototype(Prototype.PreviewSize)
-        hapticStrength = userConfig.prototype(Prototype.HapticStrength)
+        vibrationDefault = userConfig.prototype(Prototype.HapticStrength)
         spaceCursorStepWide = userConfig.prototype(Prototype.SpaceCursorStep) == 1
         bottomLeftMenu = userConfig.prototype(Prototype.BottomLeftKey) == 1
     }

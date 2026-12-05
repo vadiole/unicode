@@ -487,6 +487,7 @@ class KeyView(
     private fun lift() {
         takeTracker()?.onCommit()
         val fire = isPressed && isPending && (!isHeld || firesAfterHold)
+        if (isPressed && !isHeld && !isDragging) KeyFeedback.release(this)
         preview?.hide(this, animate = true)
         release(hidePreview = false, fade = true)
         if (fire) performClick()

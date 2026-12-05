@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_vibration">Vibration</string>
+    <string name="keyboard_vibration_strength">Vibrationsstärke</string>
+    <string name="keyboard_vibration_note">Wenn haptisches Feedback bei Berührung in den Android-Einstellungen aus ist, vibriert die Tastatur nicht.</string>
+</resources>

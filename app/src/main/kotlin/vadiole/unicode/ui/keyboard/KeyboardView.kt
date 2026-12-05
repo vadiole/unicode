@@ -146,7 +146,7 @@ class KeyboardView(
 
     private val rowDelegate = object : CharRow.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
-            if (!KeyVariants.cellHapticOnDown) KeyFeedback.press(source)
+            if (KeyVariants.cellHapticOnDown) KeyFeedback.release(source) else KeyFeedback.press(source)
             roll.committed()
             if (peek != Peek.ECHO) endPeek()
             typeChar(codePoint, echoes = true)
@@ -729,6 +729,7 @@ class KeyboardView(
         stylesController.finishRun()
         reset()
         KeyVariants.load(userConfig)
+        KeyFeedback.load(context, userConfig)
         typedEcho.loadLinger(accessibility)
         fillsSuggested = !KeyVariants.suggestedOnlyWhenEmpty
         if (typingLocale != startersLocale) {
@@ -810,6 +811,7 @@ class KeyboardView(
 
     fun onInputRestarted() {
         KeyVariants.load(userConfig)
+        KeyFeedback.load(context, userConfig)
         loadSurfaces()
         if (!resize.isActive && loadRows()) applyRecentRows(KeyboardRows.maxRecentRows(visibleRows))
         applySuggestedFill()

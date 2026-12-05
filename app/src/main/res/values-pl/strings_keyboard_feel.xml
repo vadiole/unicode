@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_vibration">Wibracje</string>
+    <string name="keyboard_vibration_strength">Siła wibracji</string>
+    <string name="keyboard_vibration_note">Gdy reakcja na dotyk jest wyłączona w ustawieniach Androida, klawiatura nie wibruje.</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_vibration">Vibration</string>
+    <string name="keyboard_vibration_strength">Vibrationsstyrka</string>
+    <string name="keyboard_vibration_note">När haptisk feedback vid tryck är avstängd i Android-inställningarna vibrerar inte tangentbordet.</string>
+</resources>

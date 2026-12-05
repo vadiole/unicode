@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_vibration">バイブレーション</string>
+    <string name="keyboard_vibration_strength">バイブレーションの強さ</string>
+    <string name="keyboard_vibration_note">Android の設定でタッチ操作のフィードバックがオフのときは、キーボードは振動しません。</string>
+</resources>

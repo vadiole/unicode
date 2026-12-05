@@ -32,6 +32,8 @@ class UserConfig(context: Context) {
         private const val key_keyboardRowsPortrait = "keyboardRowsPortrait"
         private const val key_keyboardRowsLandscape = "keyboardRowsLandscape"
         private const val key_keyboardVariantsExpanded = "keyboardVariantsExpanded"
+        private const val key_keyboardVibration = "keyboardVibration"
+        private const val key_keyboardVibrationStrength = "keyboardVibrationStrength"
     }
 
     private val sharedPreferences = context.getSharedPreferences("unicode", Context.MODE_PRIVATE)
@@ -191,6 +193,18 @@ class UserConfig(context: Context) {
         get() = BuildConfig.PROTOTYPES && sharedPreferences.getBoolean(key_keyboardVariantsExpanded, false)
         set(value) {
             if (BuildConfig.PROTOTYPES) editor.putBoolean(key_keyboardVariantsExpanded, value).apply()
+        }
+
+    var keyboardVibration: Boolean
+        get() = sharedPreferences.getBoolean(key_keyboardVibration, true)
+        set(value) {
+            editor.putBoolean(key_keyboardVibration, value).apply()
+        }
+
+    var keyboardVibrationStrength: Float
+        get() = sharedPreferences.getFloat(key_keyboardVibrationStrength, -1f)
+        set(value) {
+            editor.putFloat(key_keyboardVibrationStrength, value).apply()
         }
 
     var dockEnabled: Boolean

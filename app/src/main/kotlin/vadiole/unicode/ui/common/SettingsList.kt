@@ -59,14 +59,12 @@ class SettingsList(context: Context) : ScrollView(context) {
         post(revealFocusedRunnable)
     }
 
-    fun addFootnote(text: String) {
-        add(TextView(context).apply {
+    fun addFootnote(text: String): TextView = TextView(context).apply {
             this.text = text
             textSize = TEXT_SECONDARY
             typeface = fontRegular
             includeFontPadding = false
             setTextColor(context.getColor(R.color.windowTextSecondary))
             setPadding(16.dp(context), 0, 16.dp(context), 0)
-        }, marginTop = 8.dp(context))
-    }
+        }.also { add(it, marginTop = 8.dp(context)) }
 }

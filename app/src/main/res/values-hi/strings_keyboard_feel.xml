@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_vibration">कंपन</string>
+    <string name="keyboard_vibration_strength">कंपन की तीव्रता</string>
+    <string name="keyboard_vibration_note">Android सेटिंग में टच फ़ीडबैक बंद होने पर कीबोर्ड वाइब्रेट नहीं करता।</string>
+</resources>

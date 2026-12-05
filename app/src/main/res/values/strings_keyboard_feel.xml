@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Switch on the Unicode keyboard's settings screen (settings_keyboard). Turns the keyboard's vibration on key and character touches on or off. Use the word Android uses for vibration in its own settings. -->
+    <string name="keyboard_vibration">Vibration</string>
+    <!-- Slider label under keyboard_vibration, shown with a percentage such as "25%". How strongly the keyboard vibrates on each touch; only shown on phones that can vary it. -->
+    <string name="keyboard_vibration_strength">Vibration strength</string>
+    <!-- Note under keyboard_vibration. "Touch feedback" is the Android setting under Sound and vibration, Vibration and haptics ("Touch vibration" on older versions); use the name Android shows in your language. -->
+    <string name="keyboard_vibration_note">When touch feedback is off in Android settings, the keyboard doesn’t vibrate.</string>
+</resources>

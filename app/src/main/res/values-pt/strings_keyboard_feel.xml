@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_vibration">Vibração</string>
+    <string name="keyboard_vibration_strength">Intensidade da vibração</string>
+    <string name="keyboard_vibration_note">Quando o feedback tátil está desativado nas definições do Android, o teclado não vibra.</string>
+</resources>

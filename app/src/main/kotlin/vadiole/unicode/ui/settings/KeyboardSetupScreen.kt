@@ -9,6 +9,7 @@ import android.os.Looper
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
+import androidx.core.os.ConfigurationCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import kotlinx.coroutines.Job
@@ -24,13 +25,21 @@ import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SettingsGroup
 import vadiole.unicode.ui.common.SettingsList
 import vadiole.unicode.ui.common.SettingsTopBar
+import vadiole.unicode.ui.common.SliderCell
+import vadiole.unicode.ui.common.ToggleCell
+import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.hideKeyboard
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.onClick
 import vadiole.unicode.ui.common.wrapContent
+import vadiole.unicode.ui.keyboard.KeyFeedback
+import vadiole.unicode.ui.keyboard.KeyVariants
+import vadiole.unicode.ui.keyboard.KeyboardVibration
 import vadiole.unicode.ui.keyboard.UnicodeKeyboardService
+import java.text.NumberFormat
+import java.util.Locale
 
 class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context) {
     private val inputMethodManager = context.getSystemService(InputMethodManager::class.java)
@@ -58,6 +67,33 @@ class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context
             if (bottom - top > oldBottom - oldTop || top != oldTop) list.revealFocused()
         }
     }
+    private val userConfig = UnicodeApp.userConfig.also(KeyVariants::load)
+    private var isAdjustingStrength = false
+    private val percent = NumberFormat.getPercentInstance(
+        Locale.Builder().setLocale(ConfigurationCompat.getLocales(context.resources.configuration)[0] ?: Locale.getDefault()).setUnicodeLocaleKeyword("nu", "latn").build(),
+    )
+    private val strengthCell = SliderCell(
+        context,
+        context.getString(R.string.keyboard_vibration_strength),
+        KeyboardVibration.MIN_STRENGTH..KeyboardVibration.MAX_STRENGTH,
+        KeyFeedback.strength(userConfig),
+        formatValue = { percent.format(it) },
+    ).apply {
+        slider.onValueChanged = { value ->
+            setValue(value)
+            if (!isAdjustingStrength) saveStrength(value)
+        }
+        slider.onInteractionChanged = { active ->
+            isAdjustingStrength = active
+            if (!active) saveStrength(slider.value)
+        }
+    }
+    private val vibrationCell = ToggleCell(context, context.getString(R.string.keyboard_vibration), userConfig.keyboardVibration) { checked ->
+        userConfig.keyboardVibration = checked
+        KeyFeedback.load(context, userConfig)
+        updateStrength()
+    }
+    private val vibrationGroup = SettingsGroup(context, listOfNotNull(vibrationCell, strengthCell.takeIf { KeyFeedback.canScale(context) }))
     private val list: SettingsList = SettingsList(context).apply {
         add(SettingsGroup(context, listOf(enableCell, switchCell)))
         addFootnote(context.getString(R.string.keyboard_setup_note))
@@ -67,7 +103,9 @@ class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context
         addFootnote(context.getString(R.string.keyboard_setup_styles))
         addFootnote(context.getString(R.string.keyboard_setup_return))
         addFootnote(context.getString(R.string.keyboard_setup_come_back))
+        add(vibrationGroup, marginTop = 24.dp(context), marginBottom = -strengthCell.touchBelow)
     }
+    private val vibrationNote = list.addFootnote(context.getString(R.string.keyboard_vibration_note))
     private val selectionObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) = updateState()
     }
@@ -136,6 +174,22 @@ class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context
         switchCell.value = if (isSelected) context.getString(R.string.keyboard_setup_selected) else null
         switchCell.isEnabled = isOn
         switchCell.alpha = if (isOn) 1f else DISABLED_ALPHA
+        vibrationGroup.visibility = if (isOn) VISIBLE else GONE
+        vibrationNote.visibility = if (isOn) VISIBLE else GONE
+        updateStrength()
+    }
+
+    private fun updateStrength() {
+        val isOn = userConfig.keyboardVibration
+        strengthCell.slider.isEnabled = isOn
+        strengthCell.alpha = if (isOn) 1f else DISABLED_ALPHA
+    }
+
+    private fun saveStrength(value: Float) {
+        if (value == userConfig.keyboardVibrationStrength) return
+        userConfig.keyboardVibrationStrength = value
+        KeyFeedback.load(context, userConfig)
+        KeyFeedback.press(strengthCell.slider)
     }
 
     private companion object {

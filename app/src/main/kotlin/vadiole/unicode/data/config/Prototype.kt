@@ -4,7 +4,7 @@ enum class Prototype(val key: String, val title: String, vararg val options: Str
     PeekLinger("peekLinger", "Keyboard peek after lift", "Until next touch", "1.5 s"),
     FavoritesInSearch("favoritesInSearch", "Favorites in search", "Grid", "Named rows"),
     FavoriteStar("favoriteStar", "Favorite star", "Plain", "Gold"),
-    CellHaptic("cellHaptic", "Keyboard cell haptic", "On lift", "On touch"),
+    CellHaptic("hapticTiming", "Keyboard haptic timing", "On touch", "Touch + release", "Cells on lift"),
     FillRelease("fillRelease", "Key press on lift", "Clears at once", "Fades 80 ms"),
     PreviewExit("previewExit", "Key preview on lift", "Fades 53 ms", "Stays 70 ms"),
     HoldPreview("holdPreview", "Key preview while holding", "Stays", "Hides"),
@@ -27,7 +27,7 @@ enum class Prototype(val key: String, val title: String, vararg val options: Str
     ReopenPlace("reopenPlace", "Keyboard reopens at", "Last place, 5 min", "Top", "Last place, always"),
     Backspace("backspace", "Keyboard backspace", "One code point", "What you see"),
     PreviewSize("previewSize", "Key preview size", "Compact", "Small", "Before"),
-    HapticStrength("hapticStrength", "Keyboard haptic strength", "Current", "Lighter", "Stronger"),
+    HapticStrength("vibrationDefault", "Keyboard vibration default", "25%", "15%", "40%", "System"),
     SpaceCursorStep("spaceCursorStep", "Space cursor step", "10 dp", "14 dp"),
     BottomLeftKey("bottomLeftKey", "Keyboard bottom-left key", "Switch keyboard", "More options"),
 }

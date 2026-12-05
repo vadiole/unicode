@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_vibration">Δόνηση</string>
+    <string name="keyboard_vibration_strength">Ένταση δόνησης</string>
+    <string name="keyboard_vibration_note">Όταν η απόκριση αφής είναι απενεργοποιημένη στις ρυθμίσεις του Android, το πληκτρολόγιο δεν δονείται.</string>
+</resources>

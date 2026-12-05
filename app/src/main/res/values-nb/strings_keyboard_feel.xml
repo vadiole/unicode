@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_vibration">Vibrering</string>
+    <string name="keyboard_vibration_strength">Vibreringsstyrke</string>
+    <string name="keyboard_vibration_note">Når berøringsrespons er slått av i Android-innstillingene, vibrerer ikke tastaturet.</string>
+</resources>
