@@ -169,8 +169,9 @@ class UnicodeActivity : Activity() {
         coroutineScope.cancel()
     }
 
-    private companion object {
+    companion object {
         const val KEYBOARD_SETTINGS = "vadiole.unicode.ui.KeyboardSettingsActivity"
-        const val KEY_SCREENS = "screens"
+        const val ACTION_FAVORITES = "vadiole.unicode.action.FAVORITES"
+        private const val KEY_SCREENS = "screens"
     }
 }

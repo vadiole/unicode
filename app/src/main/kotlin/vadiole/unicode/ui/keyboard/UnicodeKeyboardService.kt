@@ -1,6 +1,7 @@
 package vadiole.unicode.ui.keyboard
 
 import android.annotation.SuppressLint
+import android.app.KeyguardManager
 import android.app.LocaleManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
@@ -40,6 +41,7 @@ import vadiole.unicode.R
 import vadiole.unicode.UncaughtExceptionHandler
 import vadiole.unicode.UnicodeApp
 import vadiole.unicode.data.CodePoint
+import vadiole.unicode.ui.UnicodeActivity
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.isDarkMode
@@ -405,6 +407,25 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         } catch (e: ActivityNotFoundException) {
             Log.e("Keyboard", "No input method settings", e)
             onKeyboardPicker()
+        }
+    }
+
+    override val isDeviceLocked: Boolean
+        get() = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
+
+    // An input method has no activity to ask for an unlock, so a start over the keyguard lands behind it with no prompt
+    // https://developer.android.com/reference/android/app/KeyguardManager#requestDismissKeyguard(android.app.Activity,%20android.app.KeyguardManager.KeyguardDismissCallback)
+    override fun onOpenApp(destination: KeyboardView.AppDestination) {
+        if (isDeviceLocked) return
+        val intent = when (destination) {
+            KeyboardView.AppDestination.FAVORITES -> Intent(this, UnicodeActivity::class.java).setAction(UnicodeActivity.ACTION_FAVORITES)
+            KeyboardView.AppDestination.KEYBOARD_SETTINGS -> Intent().setClassName(this, UnicodeActivity.KEYBOARD_SETTINGS)
+        }
+        requestHideSelf(0)
+        try {
+            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        } catch (e: ActivityNotFoundException) {
+            Log.e("Keyboard", "No app screen for $destination", e)
         }
     }
 

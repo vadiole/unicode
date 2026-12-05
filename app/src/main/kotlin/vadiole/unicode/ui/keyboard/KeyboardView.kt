@@ -1433,7 +1433,11 @@ class KeyboardView(
         fun onPreviousKeyboard()
         fun onKeyboardPicker()
         fun onBackTargetChanged()
+        fun onOpenApp(destination: AppDestination)
+        val isDeviceLocked: Boolean
     }
+
+    enum class AppDestination { FAVORITES, KEYBOARD_SETTINGS }
 
     private enum class Peek { IDLE, HOLDING, LINGERING, PENDING }
 
