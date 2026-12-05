@@ -133,6 +133,7 @@ class CharRow(
     private val isSprite = BooleanArray(count)
     private val labels = arrayOfNulls<String>(count)
     private val isAbbreviation = BooleanArray(count)
+    private val isSequence = BooleanArray(count)
     private val spriteInk = IntArray(count * 4)
     private var hasEmojiCandidates = false
     private var spriteGeneration = 0
@@ -172,13 +173,15 @@ class CharRow(
         isFocusable = true
     }
 
-    fun bind(codePoints: CodePointArray, abbreviations: Map<CodePoint, String>) {
+    fun bind(codePoints: CodePointArray, abbreviations: Map<CodePoint, String>, sequences: CellText? = null) {
         this.codePoints = codePoints
         for (i in codePoints.storage.indices) {
             val codePoint = CodePoint(codePoints.storage[i])
-            val abbreviation = abbreviations[codePoint]
+            val sequence = sequences?.textOf(codePoint.value)
+            val abbreviation = if (sequence == null) abbreviations[codePoint] else null
+            isSequence[i] = sequence != null
             isAbbreviation[i] = abbreviation != null
-            labels[i] = abbreviation ?: codePoint.char
+            labels[i] = sequence ?: abbreviation ?: codePoint.char
         }
         if (enlargeSmallChars) loadInk()
         updateInkTransforms()
@@ -247,7 +250,7 @@ class CharRow(
         for (index in storage.indices) {
             isSprite[index] = false
             val codePoint = CodePoint(storage[index])
-            if (!EmojiGlyphs.mayBeColored(codePoint.value) || isAbbreviation[index]) continue
+            if (!EmojiGlyphs.mayBeColored(codePoint.value) || isAbbreviation[index] || isSequence[index]) continue
             val target = strip ?: obtainSprites(EmojiGlyphs.cellSize(textSize)).also {
                 EmojiGlyphs.painter.begin(it, textSize)
                 strip = it
@@ -497,6 +500,8 @@ class CharRow(
 
     internal fun codePointAt(index: Int): CodePoint = codePoints[index]
 
+    internal fun sequenceAt(index: Int): String? = if (isSequence[index]) labels[index] else null
+
     internal fun indexOf(codePoint: CodePoint): Int = codePoints.storage.indexOf(codePoint.value)
 
     internal fun cellBounds(index: Int, out: Rect) {
@@ -676,7 +681,7 @@ class CharRow(
 
     private fun loadInk() {
         for (index in 0 until codePoints.size) {
-            if (isAbbreviation[index]) {
+            if (isAbbreviation[index] || isSequence[index]) {
                 inkBoxes.fill(0f, index * 4, index * 4 + 4)
             } else {
                 GlyphInk.load(codePoints[index], inkBoxes, index * 4)
@@ -763,6 +768,16 @@ class CharRow(
         const val PREVIEW_TINT = 0x66FF3B30
         const val STRETCHED_TINT = 0x66007AFF
     }
+}
+
+fun interface CellText {
+    fun textOf(cell: Int): String?
+}
+
+fun FavoriteRepository.toggle(text: String): CharRow.FavoriteToggle = when {
+    indexOf(text) >= 0 -> if (remove(text) >= 0) CharRow.FavoriteToggle.REMOVED else CharRow.FavoriteToggle.NONE
+    add(text) == FavoriteList.FULL -> CharRow.FavoriteToggle.FULL
+    else -> CharRow.FavoriteToggle.ADDED
 }
 
 fun FavoriteRepository.toggle(codePoint: CodePoint): CharRow.FavoriteToggle = when {

@@ -42,6 +42,7 @@ import vadiole.unicode.data.CharObj
 import vadiole.unicode.data.UnicodeStorage
 import vadiole.unicode.data.lowerBound
 import vadiole.unicode.data.config.FavoriteList
+import vadiole.unicode.data.config.FavoriteText
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.RecentRepository
 import vadiole.unicode.data.config.UserConfig
@@ -60,6 +61,7 @@ import vadiole.unicode.ui.common.showsLayoutBounds
 import vadiole.unicode.ui.common.systemBarsAndCutout
 import vadiole.unicode.ui.common.underlapAlpha
 import vadiole.unicode.ui.common.wrapContent
+import vadiole.unicode.ui.table.CellText
 import vadiole.unicode.ui.table.CharRow
 import vadiole.unicode.ui.table.TableAdapter
 import vadiole.unicode.ui.table.TableController
@@ -113,6 +115,9 @@ class KeyboardView(
         table == null || table.binarySearch(codePoint) >= 0 || filterLabels.containsKey(CodePoint(codePoint))
     }
     private val recentsFilter = KeyboardTopRows.recentsFilter(shownFilter)
+    private val sequences = SequenceCells()
+    private val sequenceText = CellText { sequences.textOf(it) }
+    private val favoritesFilter = CodePointFilter { SequenceCells.isSequence(it) || shownFilter.isShown(it) }
     private val favoritesListener = FavoriteRepository.Listener {
         if (isHoldPeek) syncStar(animate = true)
         if (isTouching) topRowsDirty = true else applyTopRowsChange()
@@ -149,7 +154,8 @@ class KeyboardView(
             if (KeyVariants.cellHapticOnDown) KeyFeedback.release(source) else KeyFeedback.press(source)
             roll.committed()
             if (peek != Peek.ECHO) endPeek()
-            typeChar(codePoint, echoes = true)
+            val sequence = sequences.textOf(codePoint.value)
+            if (sequence != null) typeSequence(sequence) else typeChar(codePoint, echoes = true)
         }
 
         override fun onPress(source: View) {
@@ -179,8 +185,9 @@ class KeyboardView(
 
         override fun onToggleFavorite(codePoint: CodePoint, source: View): CharRow.FavoriteToggle {
             val isTopRow = tableView.getChildAdapterPosition(source) in 0 until topRows
-            if (!favoriteRepository.contains(codePoint)) favoriteRepository.taught = true
-            val result = favoriteRepository.toggle(codePoint)
+            val sequence = sequences.textOf(codePoint.value)
+            if (sequence == null && !favoriteRepository.contains(codePoint)) favoriteRepository.taught = true
+            val result = if (sequence != null) favoriteRepository.toggle(sequence) else favoriteRepository.toggle(codePoint)
             val moved = result == CharRow.FavoriteToggle.ADDED || result == CharRow.FavoriteToggle.REMOVED
             if (isTopRow && moved && !topRowsDirty) followFocus(codePoint, source as CharRow)
             return result
@@ -214,7 +221,7 @@ class KeyboardView(
             row.characterScale = characterScale
             row.enlargeSmallChars = enlargeSmallChars
             if (position < topRows) {
-                row.bind(topRowChars[position], labels)
+                row.bind(topRowChars[position], labels, sequenceText)
             } else {
                 row.bind(CodePointArray(table.row(position - topRows, spanCount)), labels)
             }
@@ -1277,6 +1284,12 @@ class KeyboardView(
         heldColumn = column
         heldCode = row.codePointAt(column).value
         syncMarks()
+        val sequence = sequences.textOf(heldCode)
+        if (sequence != null) {
+            cancelLookup()
+            showSequencePeek(sequence, heldCode)
+            return
+        }
         lookup(heldCode)
         val ready = lookupChar
         if (ready != null && lookupCode == heldCode) showPeek(ready)
@@ -1304,7 +1317,7 @@ class KeyboardView(
     }
 
     private fun lookup(codePoint: Int) {
-        if (codePoint == lookupCode) return
+        if (codePoint == lookupCode || SequenceCells.isSequence(codePoint)) return
         lookupJob?.cancel()
         lookupJob = null
         lookupCode = codePoint
@@ -1341,6 +1354,17 @@ class KeyboardView(
 
     private fun showPeek(char: CharObj) {
         header.peek(char, labels[CodePoint(char.codePointRaw)])
+        revealStar()
+    }
+
+    private fun showSequencePeek(text: String, cell: Int) {
+        val data = unicodeStorage.loadedData
+        val name = data?.let { FavoriteText.name(text) { codePoint -> it.name(codePoint) } } ?: text
+        header.peekSequence(text, name, FavoriteText.codes(text), cell)
+        revealStar()
+    }
+
+    private fun revealStar() {
         hideMenuButton()
         starSlot.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_AUTO
         if (starSlot.visibility == VISIBLE) {
@@ -1446,7 +1470,7 @@ class KeyboardView(
     }
 
     private fun syncStar(animate: Boolean) {
-        val checked = isHoldPeek && favoriteRepository.contains(header.peekedCodePoint)
+        val checked = isHoldPeek && isFavorite(header.peekedCodePoint)
         if (animate && starButton.isChecked == checked) return
         starButton.isChecked = checked
         val progress = if (checked) 1f else 0f
@@ -1455,21 +1479,32 @@ class KeyboardView(
 
     private fun toggleHeldFavorite() {
         if (peek == Peek.IDLE || !header.isPeeking || header.peekedCodePoint != heldCode) return
-        val codePoint = CodePoint(header.peekedCodePoint)
-        if (favoriteRepository.contains(codePoint)) {
+        val cell = header.peekedCodePoint
+        val text = sequences.textOf(cell) ?: CodePoint(cell).char
+        if (isFavorite(cell)) {
             landingCodePoint = -1
-            favoriteRepository.remove(codePoint)
+            favoriteRepository.remove(text)
             return
         }
-        landingCodePoint = codePoint.value
+        landingCodePoint = cell
         favoriteRepository.taught = true
-        if (favoriteRepository.add(codePoint) == FavoriteList.FULL) {
+        if (favoriteRepository.add(text) == FavoriteList.FULL) {
             landingCodePoint = -1
             starButton.shake()
             header.nameOverride = favoritesFull
             return
         }
         starButton.pop()
+    }
+
+    private fun isFavorite(cell: Int): Boolean {
+        val sequence = sequences.textOf(cell) ?: return favoriteRepository.contains(cell)
+        return favoriteRepository.indexOf(sequence) >= 0
+    }
+
+    private fun typeSequence(text: String) {
+        endEcho()
+        delegate.onText(text)
     }
 
     private fun ensureTable(): Boolean {
@@ -1528,10 +1563,10 @@ class KeyboardView(
         filterTable = shownTable(isLoading = false)
         filterLabels = labels
         val result = KeyboardTopRows.compose(
-            favorites = favoriteRepository.codePoints(),
+            favorites = sequences.cells(favoriteRepository.entries()),
             recents = recents.storage,
             starters = starters,
-            filter = shownFilter,
+            filter = favoritesFilter,
             recentsFilter = recentsFilter,
             recentLimit = spanCount * maxRecentRows,
             recentsEnabled = userConfig.recentsEnabled,
@@ -1759,7 +1794,7 @@ class KeyboardView(
             snapshotSections()
             val shownLabels = labels
             val leading = ArrayList<LeadingBlock>(rollLeading)
-            leading += LeadingBlock.of(LeadingBlock.FAVORITES_ID, favoritesTitle, topFavorites, shownLabels)
+            leading += LeadingBlock.of(LeadingBlock.FAVORITES_ID, favoritesTitle, topFavorites, shownLabels) { !SequenceCells.isSequence(it) }
             if (rollLeading > 1) leading += LeadingBlock.of(LeadingBlock.RECENTS_ID, recentsLabel(), topRecents, shownLabels)
             blocksView.show(blockList, leading, section, content.height - headerHeight)
         }
@@ -2189,6 +2224,7 @@ class KeyboardView(
 
     interface Delegate {
         fun onChar(codePoint: CodePoint): Boolean
+        fun onText(text: String): Boolean
         fun onSpace()
         fun onMoveCursor(steps: Int): Int
         fun onDelete()

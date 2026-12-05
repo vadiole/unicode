@@ -339,6 +339,8 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         return isCommitted
     }
 
+    override fun onText(text: String): Boolean = stylesController.commitText(text)
+
     override fun onSpace() {
         stylesController.commitText(" ")
     }

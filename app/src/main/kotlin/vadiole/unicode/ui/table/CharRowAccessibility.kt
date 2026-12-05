@@ -13,6 +13,7 @@ import android.view.accessibility.AccessibilityNodeProvider
 import java.util.Locale
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp
+import vadiole.unicode.data.config.FavoriteText
 import vadiole.unicode.ui.table.CharRow.FavoriteState
 import vadiole.unicode.ui.table.CharRow.FavoriteToggle
 
@@ -190,7 +191,7 @@ class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider
     }
 
     private fun description(index: Int, favorite: FavoriteState): String {
-        val name = spokenName(row.codePointAt(index).value)
+        val name = row.sequenceAt(index)?.let(::spokenSequence) ?: spokenName(row.codePointAt(index).value)
         if (favorite != FavoriteState.ON || Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return name
         return resources.getString(R.string.favorite_cell_description, name)
     }
@@ -199,6 +200,9 @@ class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider
         const val INVALID = Int.MIN_VALUE
     }
 }
+
+internal fun spokenSequence(text: String): String =
+    FavoriteText.namedCodePoints(text).joinToString(", ") { spokenName(it) }
 
 internal fun spokenName(codePoint: Int): String =
     UnicodeApp.unicodeStorage.loadedData?.name(codePoint)?.lowercase(Locale.ROOT)

@@ -273,22 +273,29 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     }
 
     fun peek(char: CharObj, abbreviation: String?, announce: Boolean = true) {
-        cancelRoll()
-        isStepAnnouncing = false
-        isQuietPeek = !announce
-        glyph = when {
+        val glyph = when {
             abbreviation != null -> abbreviation
             isMark(char.codePointRaw) -> BlockList.MARK_BASE + char.char
             else -> char.char
         }
-        glyphPaint.color = if (abbreviation != null) abbreviationColor else glyphColor
-        val size = if (abbreviation != null) glyphSize * ABBREVIATION_SCALE else glyphSize
+        showPeek(glyph, abbreviation != null, char.name, char.infoValues[0], char.codePointRaw, announce)
+    }
+
+    fun peekSequence(text: String, name: String, code: String, cell: Int) = showPeek(text, isAbbreviation = false, name, code, cell, announce = true)
+
+    private fun showPeek(glyph: String, isAbbreviation: Boolean, name: String, code: String, cell: Int, announce: Boolean) {
+        cancelRoll()
+        isStepAnnouncing = false
+        isQuietPeek = !announce
+        this.glyph = glyph
+        glyphPaint.color = if (isAbbreviation) abbreviationColor else glyphColor
+        val size = if (isAbbreviation) glyphSize * ABBREVIATION_SCALE else glyphSize
         glyphPaint.textSize = size
         val width = glyphPaint.measureText(glyph)
         if (width > glyphWidth) glyphPaint.textSize = size * glyphWidth / width
-        name = char.name
-        code = char.infoValues[0]
-        peekedCodePoint = char.codePointRaw
+        this.name = name
+        this.code = code
+        peekedCodePoint = cell
         nameOverride = null
         val wasPeeking = isPeeking
         isPeeking = true
