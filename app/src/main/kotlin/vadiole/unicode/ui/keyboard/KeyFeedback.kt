@@ -42,6 +42,30 @@ internal object KeyVariants {
         private set
     var spaceHold = 0
         private set
+    var blockRoll = 0
+        private set
+    var blockRollStep = 0
+        private set
+    var defaultHeight = 0
+        private set
+    var showControls = false
+        private set
+    var suggestedOnlyWhenEmpty = false
+        private set
+    var typedEchoOff = false
+        private set
+    var reopenPlace = 0
+        private set
+    var backspaceGrapheme = false
+        private set
+    var previewSize = 0
+        private set
+    var hapticStrength = 0
+        private set
+    var spaceCursorStepWide = false
+        private set
+    var bottomLeftMenu = false
+        private set
 
     fun load(userConfig: UserConfig) {
         if (!BuildConfig.PROTOTYPES) return
@@ -51,5 +75,17 @@ internal object KeyVariants {
         favoritesHintAlways = userConfig.prototype(Prototype.FavoritesHint) == 1
         holdHidesPreview = userConfig.prototype(Prototype.HoldPreview) == 1
         spaceHold = userConfig.prototype(Prototype.SpaceHold)
+        blockRoll = userConfig.prototype(Prototype.BlockRoll)
+        blockRollStep = userConfig.prototype(Prototype.BlockRollStep)
+        defaultHeight = userConfig.prototype(Prototype.DefaultHeight)
+        showControls = userConfig.prototype(Prototype.KeyboardControls) == 1
+        suggestedOnlyWhenEmpty = userConfig.prototype(Prototype.SuggestedFill) == 1
+        typedEchoOff = userConfig.prototype(Prototype.TypedEcho) == 1
+        reopenPlace = userConfig.prototype(Prototype.ReopenPlace)
+        backspaceGrapheme = userConfig.prototype(Prototype.Backspace) == 1
+        previewSize = userConfig.prototype(Prototype.PreviewSize)
+        hapticStrength = userConfig.prototype(Prototype.HapticStrength)
+        spaceCursorStepWide = userConfig.prototype(Prototype.SpaceCursorStep) == 1
+        bottomLeftMenu = userConfig.prototype(Prototype.BottomLeftKey) == 1
     }
 }

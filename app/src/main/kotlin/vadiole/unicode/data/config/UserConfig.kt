@@ -27,6 +27,11 @@ class UserConfig(context: Context) {
         private const val key_enlargeSmallChars = "enlargeSmallChars"
         const val PROTOTYPE_PREFIX = "prototype."
         private const val key_keyboardStyle = "keyboardStyle"
+        private const val key_keyboardUsed = "keyboardUsed"
+        private const val key_keyboardLessons = "keyboardLessons"
+        private const val key_keyboardRowsPortrait = "keyboardRowsPortrait"
+        private const val key_keyboardRowsLandscape = "keyboardRowsLandscape"
+        private const val key_keyboardVariantsExpanded = "keyboardVariantsExpanded"
     }
 
     private val sharedPreferences = context.getSharedPreferences("unicode", Context.MODE_PRIVATE)
@@ -156,6 +161,36 @@ class UserConfig(context: Context) {
         get() = sharedPreferences.getString(key_keyboardStyle, "bold") ?: "bold"
         set(value) {
             editor.putString(key_keyboardStyle, value).apply()
+        }
+
+    var keyboardUsed: Boolean
+        get() = sharedPreferences.getBoolean(key_keyboardUsed, false)
+        set(value) {
+            editor.putBoolean(key_keyboardUsed, value).apply()
+        }
+
+    var keyboardLessons: Int
+        get() = sharedPreferences.getInt(key_keyboardLessons, 0)
+        set(value) {
+            editor.putInt(key_keyboardLessons, value).apply()
+        }
+
+    var keyboardRowsPortrait: Int
+        get() = sharedPreferences.getInt(key_keyboardRowsPortrait, 0)
+        set(value) {
+            editor.putInt(key_keyboardRowsPortrait, value).apply()
+        }
+
+    var keyboardRowsLandscape: Int
+        get() = sharedPreferences.getInt(key_keyboardRowsLandscape, 0)
+        set(value) {
+            editor.putInt(key_keyboardRowsLandscape, value).apply()
+        }
+
+    var keyboardVariantsExpanded: Boolean
+        get() = BuildConfig.PROTOTYPES && sharedPreferences.getBoolean(key_keyboardVariantsExpanded, false)
+        set(value) {
+            if (BuildConfig.PROTOTYPES) editor.putBoolean(key_keyboardVariantsExpanded, value).apply()
         }
 
     var dockEnabled: Boolean
