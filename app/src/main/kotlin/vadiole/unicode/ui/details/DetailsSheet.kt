@@ -64,11 +64,21 @@ class DetailsSheet(
     interface Delegate {
         fun findInTable(codePoint: CodePoint)
         fun addToDock(codePoint: CodePoint)
+        fun onFavoriteAdded(
+            source: View,
+            centerX: Float,
+            centerY: Float,
+            glyphSize: Float,
+            label: String,
+            isAbbreviation: Boolean,
+            key: String,
+        ): Boolean
     }
 
     private val mergedActions = userConfig.mergedDetailsActions
     private var charObj: CharObj? = null
     private var boundCodePoint = -1
+    private var boundAbbreviation: String? = null
     private var toast: Toast? = null
     private val favoritesListener = FavoriteRepository.Listener { syncFavorite(animate = true) }
     private val screenPadding = 20.dp(context)
@@ -500,7 +510,8 @@ class DetailsSheet(
             actionFavorite.announce(context.getString(R.string.favorites_removed))
             return
         }
-        val added = favoriteRepository.add(CodePoint(codePoint))
+        val key = CodePoint(codePoint).char
+        val added = favoriteRepository.add(key)
         if (added == FavoriteList.FULL) {
             actionFavorite.shake()
             showToast(context.getString(R.string.favorites_full_hint))
@@ -510,11 +521,22 @@ class DetailsSheet(
         syncFavorite(animate = true)
         actionFavorite.pop()
         actionFavorite.announce(context.getString(R.string.favorites_added))
-        if (!favoriteRepository.taught) {
+        val abbreviation = boundAbbreviation
+        val flew = delegate.onFavoriteAdded(
+            source = charView,
+            centerX = charView.width / 2f,
+            centerY = charView.height / 2f,
+            glyphSize = charView.textSize,
+            label = abbreviation ?: key,
+            isAbbreviation = abbreviation != null,
+            key = key,
+        )
+        if (favoriteRepository.taught) return
+        if (!flew) {
             val hint = if (KeyboardStatus.isEnabled(context)) R.string.favorites_first_added else R.string.favorites_first_added_search
             showToast(context.getString(hint))
-            favoriteRepository.taught = true
         }
+        favoriteRepository.taught = true
     }
 
     private fun showToast(text: String) {
@@ -524,6 +546,7 @@ class DetailsSheet(
 
     fun bind(codePoint: CodePoint, abbreviations: Map<CodePoint, String>) {
         boundCodePoint = codePoint.value
+        boundAbbreviation = abbreviations[codePoint]
         actionFavorite.setGold(userConfig.favoritesGold)
         syncFavorite(animate = false)
         launch { bindInfo(codePoint, abbreviations) }

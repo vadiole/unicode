@@ -1,6 +1,7 @@
 package vadiole.unicode.ui
 
 import android.content.Context
+import android.graphics.Rect
 import android.os.Build
 import android.view.MotionEvent
 import android.view.VelocityTracker
@@ -22,8 +23,11 @@ import vadiole.unicode.UnicodeApp.Companion.recentRepository
 import vadiole.unicode.UnicodeApp.Companion.unicodeStorage
 import vadiole.unicode.UnicodeApp.Companion.userConfig
 import vadiole.unicode.data.CodePoint
+import vadiole.unicode.data.config.FavoriteRepository
+import vadiole.unicode.data.config.Prototype
 import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SpringAnimator
+import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.matchParent
@@ -34,9 +38,11 @@ import vadiole.unicode.ui.keyboard.UnicodeKeyboardService
 import vadiole.unicode.ui.settings.AboutScreen
 import vadiole.unicode.ui.settings.KeyboardSetupScreen
 import vadiole.unicode.ui.settings.SettingsScreen
+import vadiole.unicode.ui.table.FavoriteLandingView
 import vadiole.unicode.ui.table.TableController
 import vadiole.unicode.ui.table.TableScreen
 import vadiole.unicode.ui.table.dock.DockController
+import vadiole.unicode.ui.table.dock.FlyOverlay
 import vadiole.unicode.ui.table.search.SearchController
 
 class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
@@ -71,6 +77,10 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
 
     companion object {
         private const val SPRING_STIFFNESS = 600f
+        private const val MAX_DIM = 0.6f
+        private const val FAVORITE_FADE_FROM = 0.85f
+        private const val FAVORITE_LANDED_DIMMED = 1
+        private const val FAVORITE_ADDED_TOAST = 2
         private const val BACK_GESTURE_SCALE_FACTOR = 0.1f
         private const val BACK_GESTURE_TRANSLATION_FACTOR = 0.1f
         private const val SCREEN_SETTINGS = 1
@@ -146,8 +156,67 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
             hideDetailsBottomSheet()
             tableScreen.addToDock(codePoint)
         }
+
+        override fun onFavoriteAdded(
+            source: View,
+            centerX: Float,
+            centerY: Float,
+            glyphSize: Float,
+            label: String,
+            isAbbreviation: Boolean,
+            key: String,
+        ): Boolean {
+            if (userConfig.prototype(Prototype.FavoriteAdded) == FAVORITE_ADDED_TOAST) return false
+            val sheet = detailsSheet ?: return false
+            if (nav.current() !== tableScreen || !tableScreen.favoritesRect(favoriteRect)) return false
+            sheet.getLocationInWindow(favoriteLocation)
+            sheetRect.set(favoriteLocation[0], favoriteLocation[1], favoriteLocation[0] + sheet.width, favoriteLocation[1] + sheet.height)
+            if (Rect.intersects(favoriteRect, sheetRect)) return false
+            if (!animatorsEnabled) {
+                tableScreen.favoriteTick()
+                return false
+            }
+            favoritesOverlay.launch(
+                label = label,
+                isAbbreviation = isAbbreviation,
+                source = source,
+                centerX = centerX,
+                centerY = centerY,
+                glyphSize = glyphSize,
+                slotLeft = 0f,
+                slotRight = 0f,
+                end = 0,
+                key = key,
+            )
+            return true
+        }
     }
     var detailsSheet: DetailsSheet? = null
+    private val favoriteTarget = FloatArray(2)
+    private val favoriteLocation = IntArray(2)
+    private val favoriteRect = Rect()
+    private val sheetRect = Rect()
+    private val favoritesFlyDelegate = object : FlyOverlay.Delegate {
+        override fun getSlotCenter(slotLeft: Float, slotRight: Float, out: FloatArray) {
+            if (tableScreen.favoritesTarget(favoriteLocation)) {
+                favoriteTarget[0] = favoriteLocation[0].toFloat()
+                favoriteTarget[1] = favoriteLocation[1].toFloat()
+            }
+            out[0] = favoriteTarget[0]
+            out[1] = favoriteTarget[1]
+        }
+
+        override fun onLanded(end: Int, key: String) = onFavoriteLanded(key)
+    }
+    private val favoritesOverlay = FlyOverlay(
+        context, favoritesFlyDelegate, endGlyphSize = 12f.dp(context), fadeOutFrom = FAVORITE_FADE_FROM,
+    )
+    private val favoriteLandingView = FavoriteLandingView(context) {
+        if (dimView.isVisible) dimView.alpha / MAX_DIM else 0f
+    }
+    private val favoritesListener = FavoriteRepository.Listener {
+        favoritesOverlay.dismiss { favoriteRepository.indexOf(it) < 0 }
+    }
 
     init {
         clipChildren = false
@@ -160,6 +229,8 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
             detailsSheet = DetailsSheet(context, detailsDelegate).also { detailsSheet ->
                 addView(dimView)
                 addView(detailsSheet)
+                addView(favoritesOverlay, frameParams(matchParent, matchParent))
+                addView(favoriteLandingView, frameParams(matchParent, matchParent))
                 detailsSheet.setDockEnabled(userConfig.dockEnabled)
                 detailsSheet.doOnLayout {
                     if (!isDetailsOpenOrOpening) it.translationY = it.measuredHeight.toFloat()
@@ -263,7 +334,27 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
         pushScreen(FavoritesScreen(context, favoriteRepository, userConfig, { tableController.abbreviations }) { hideSettings() }, animate)
     }
 
+    private fun onFavoriteLanded(key: String) {
+        if (favoriteRepository.indexOf(key) < 0 || nav.current() !== tableScreen) return
+        if (!tableScreen.onFavoriteLanded(favoriteLocation)) return
+        if (userConfig.prototype(Prototype.FavoriteAdded) == FAVORITE_LANDED_DIMMED) return
+        if (favoriteLandingView.icon == null) favoriteLandingView.icon = tableScreen.favoritesIcon() ?: return
+        favoriteLandingView.pop(favoriteLocation[0], favoriteLocation[1])
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        favoriteRepository.addListener(favoritesListener)
+    }
+
+    override fun onDetachedFromWindow() {
+        favoriteRepository.removeListener(favoritesListener)
+        super.onDetachedFromWindow()
+    }
+
     private fun pushScreen(screen: Screen, animate: Boolean) {
+        favoritesOverlay.dismiss { true }
+        favoriteLandingView.fade()
         nav.push(screen, animate)
         screen.requestApplyInsets()
         updateBackEnabled()
@@ -390,7 +481,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
 
     private fun updateDimBackground(translationY: Float, height: Int) {
         if (height <= 0) return
-        val percentDone = ((height - translationY) / height * 0.6f).coerceIn(0f, 0.6f)
+        val percentDone = ((height - translationY) / height * MAX_DIM).coerceIn(0f, MAX_DIM)
         dimView.alpha = percentDone
         dimView.isVisible = percentDone > 0
     }

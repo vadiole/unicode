@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.SystemClock
 import android.util.TypedValue
@@ -785,6 +787,23 @@ class TableScreen(
 
     fun refreshFavoritesButton() {
         topBar.setFavoritesStyle(beforeTitle = userConfig.prototype(Prototype.FavoritesButton) == 1)
+    }
+
+    fun favoritesTarget(out: IntArray): Boolean = topBar.favoritesCenterInWindow(out)
+
+    fun favoritesRect(out: Rect): Boolean = topBar.favoritesRectInWindow(out)
+
+    fun favoritesIcon(): Drawable? = topBar.favoritesIcon()
+
+    fun onFavoriteLanded(center: IntArray): Boolean {
+        if (!topBar.favoritesCenterInWindow(center)) return false
+        topBar.popFavorites()
+        performHapticFeedback(addHaptic)
+        return true
+    }
+
+    fun favoriteTick() {
+        performHapticFeedback(addHaptic)
     }
 
     fun setDockEnabled(enabled: Boolean) {
