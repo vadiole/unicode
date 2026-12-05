@@ -64,13 +64,22 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private var isWindowVisible = false
     private var resumePackage: String? = null
     private val cursorGate = CursorGate(CURSOR_SETTLE)
+    private val typedStack = TypedStack()
     private val output = object : LetterStylesController.Output {
-        override fun compose(text: String): Boolean = wrote(text, currentInputConnection?.setComposingText(text, 1) == true)
+        override fun compose(text: String): Boolean {
+            typedStack.clear()
+            return wrote(text, currentInputConnection?.setComposingText(text, 1) == true)
+        }
         override fun finish() {
             currentInputConnection?.finishComposingText()
         }
 
-        override fun commit(text: String): Boolean = wrote(text, currentInputConnection?.commitText(text, 1) == true)
+        override fun commit(text: String): Boolean {
+            val cursor = if (stylesController.selectionStart == stylesController.selectionEnd) stylesController.selectionStart else -1
+            val isWritten = wrote(text, currentInputConnection?.commitText(text, 1) == true)
+            if (isWritten && text.codePointCount(0, text.length) == 1) typedStack.typed(text.length, cursor) else typedStack.clear()
+            return isWritten
+        }
         override fun deleteBefore() = deleteBeforeCursor()
         override fun enter() = performEnter()
         override fun capsFlags(): Int {
@@ -99,7 +108,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
         override fun now(): Long = SystemClock.uptimeMillis()
     }
-    private val stylesController = LetterStylesController(output, ViewConfiguration.getDoubleTapTimeout().toLong())
+    private val stylesController: LetterStylesController = LetterStylesController(output, ViewConfiguration.getDoubleTapTimeout().toLong())
 
     override fun onCreate() {
         super.onCreate()
@@ -184,6 +193,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         stylesController.startSession(attribute.initialSelStart, attribute.initialSelEnd, restarting)
         isCursorRtl = TextUtils.getLayoutDirectionFromLocale(ConfigurationCompat.getLocales(Resources.getSystem().configuration)[0]) == View.LAYOUT_DIRECTION_RTL
         cursorGate.reset()
+        typedStack.clear()
     }
 
     override fun onFinishInput() {
@@ -195,6 +205,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         stylesController.updateSelection(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         cursorGate.onSelection(newSelStart, newSelEnd)
+        typedStack.onSelection(newSelStart, newSelEnd)
         if (oldSelStart != newSelStart || oldSelEnd != newSelEnd) keyboardView?.closeMenu(animate = false)
     }
 
@@ -347,6 +358,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     override fun onMoveCursor(steps: Int): Int {
         val connection = currentInputConnection ?: return CursorMath.edge(0)
         stylesController.finishRun()
+        typedStack.clear()
         val now = SystemClock.uptimeMillis()
         val right = steps > 0
         var sent = 0
@@ -375,10 +387,16 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         val connection = currentInputConnection ?: return
         val start = stylesController.selectionStart
         val end = stylesController.selectionEnd
+        val isEditable = Build.VERSION.SDK_INT >= 24 && currentInputEditorInfo?.inputType != InputType.TYPE_NULL && start >= 0 && end > 0
+        if (isEditable && start == end && typedStack.deleted()) {
+            connection.deleteSurroundingTextInCodePoints(1, 0)
+            return
+        }
+        typedStack.clear()
         when {
-            Build.VERSION.SDK_INT < 24 || currentInputEditorInfo?.inputType == InputType.TYPE_NULL || start < 0 || end == 0 ->
-                sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+            !isEditable -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
             start != end -> connection.commitText("", 1)
+            KeyVariants.backspaceGrapheme -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
             else -> connection.deleteSurroundingTextInCodePoints(1, 0)
         }
     }
@@ -386,6 +404,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     override fun onEnter() = stylesController.enter()
 
     private fun performEnter() {
+        typedStack.clear()
         val info = currentInputEditorInfo
         val action = info?.let { enterAction(it) }
         if (action == null) {
