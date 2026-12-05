@@ -68,7 +68,7 @@ internal class ScaledClicks private constructor(
 
         private fun vibrator(context: Context): Vibrator? {
             if (Build.VERSION.SDK_INT < 31) return null
-            return context.getSystemService(VibratorManager::class.java)?.defaultVibrator?.takeIf { it.hasVibrator() }
+            return context.applicationContext.getSystemService(VibratorManager::class.java)?.defaultVibrator?.takeIf { it.hasVibrator() }
         }
     }
 }

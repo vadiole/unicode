@@ -142,7 +142,9 @@ class KeyView(
             contentDescription = label
         }
         if (onHold != null && holdHaptic) {
+            isHapticFeedbackEnabled = false
             setOnLongClickListener {
+                KeyFeedback.hold(this)
                 onHold.invoke()
                 true
             }
@@ -487,7 +489,7 @@ class KeyView(
     private fun lift() {
         takeTracker()?.onCommit()
         val fire = isPressed && isPending && (!isHeld || firesAfterHold)
-        if (isPressed && !isHeld && !isDragging) KeyFeedback.release(this)
+        if (isPressed && !isHeld && !isDragging && !isRepeating) KeyFeedback.release(this)
         preview?.hide(this, animate = true)
         release(hidePreview = false, fade = true)
         if (fire) performClick()

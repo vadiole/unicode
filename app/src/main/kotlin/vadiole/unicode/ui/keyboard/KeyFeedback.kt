@@ -37,17 +37,17 @@ internal object KeyFeedback {
     fun press(view: View) {
         if (!isOn) return
         val clicks = scaled
-        if (clicks != null) clicks.press() else view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        if (clicks != null) clicks.press() else perform(view, HapticFeedbackConstants.KEYBOARD_TAP)
     }
 
     fun release(view: View) {
         if (!isOn || !KeyVariants.hapticRelease) return
         val clicks = scaled
-        if (clicks != null) clicks.release() else if (releaseConstant >= 0) view.performHapticFeedback(releaseConstant)
+        if (clicks != null) clicks.release() else if (releaseConstant >= 0) perform(view, releaseConstant)
     }
 
     fun hold(view: View) {
-        if (isOn) view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        if (isOn) perform(view, HapticFeedbackConstants.LONG_PRESS)
     }
 
     fun tick(view: View) {
@@ -55,11 +55,15 @@ internal object KeyFeedback {
         val now = SystemClock.uptimeMillis()
         if (now - lastTick < tickInterval) return
         lastTick = now
-        view.performHapticFeedback(tickConstant)
+        perform(view, tickConstant)
     }
 
     fun step(view: View) {
-        if (isOn) view.performHapticFeedback(stepConstant)
+        if (isOn) perform(view, stepConstant)
+    }
+
+    private fun perform(view: View, constant: Int) {
+        view.performHapticFeedback(constant, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
     }
 }
 
@@ -107,7 +111,7 @@ internal object KeyVariants {
 
     fun load(userConfig: UserConfig) {
         if (!BuildConfig.PROTOTYPES) return
-        val timing = userConfig.prototype(Prototype.CellHaptic)
+        val timing = userConfig.prototype(Prototype.HapticTiming)
         cellHapticOnDown = timing != 2
         hapticRelease = timing == 1
         fillFades = userConfig.prototype(Prototype.FillRelease) == 1
@@ -124,7 +128,7 @@ internal object KeyVariants {
         reopenPlace = userConfig.prototype(Prototype.ReopenPlace)
         backspaceGrapheme = userConfig.prototype(Prototype.Backspace) == 1
         previewSize = userConfig.prototype(Prototype.PreviewSize)
-        vibrationDefault = userConfig.prototype(Prototype.HapticStrength)
+        vibrationDefault = userConfig.prototype(Prototype.VibrationDefault)
         spaceCursorFine = userConfig.prototype(Prototype.SpaceCursorStep) == 1
         bottomLeftMenu = userConfig.prototype(Prototype.BottomLeftKey) == 1
     }
