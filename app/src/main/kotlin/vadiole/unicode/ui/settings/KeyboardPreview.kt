@@ -175,6 +175,24 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
         invalidate()
     }
 
+    fun saveState(out: Bundle) {
+        out.putBoolean(KEY_FINISHED, isFinished)
+        out.putFloat(KEY_TIME, t)
+        out.putInt(KEY_WRAPS, wrapsLeft)
+        out.putBoolean(KEY_LAST, isLast)
+    }
+
+    fun restoreState(state: Bundle) {
+        if (!state.containsKey(KEY_FINISHED)) return
+        if (state.getBoolean(KEY_FINISHED)) {
+            finish()
+            return
+        }
+        t = state.getFloat(KEY_TIME)
+        wrapsLeft = state.getInt(KEY_WRAPS, WRAPS)
+        isLast = state.getBoolean(KEY_LAST)
+    }
+
     fun replay() {
         if (isStillForced) return
         wrapsLeft = WRAPS
@@ -493,6 +511,10 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
     private companion object {
         const val STILL = 1
         const val WRAPS = 2
+        const val KEY_FINISHED = "preview.finished"
+        const val KEY_TIME = "preview.time"
+        const val KEY_WRAPS = "preview.wraps"
+        const val KEY_LAST = "preview.last"
         const val CELL_WIDTH = 40
         const val PADDING = 8
         const val HEADER_HEIGHT = 44

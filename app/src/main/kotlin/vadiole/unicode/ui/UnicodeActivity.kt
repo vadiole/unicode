@@ -12,6 +12,7 @@ import android.window.BackEvent
 import android.window.OnBackAnimationCallback
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
+import androidx.core.os.BundleCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowCompat.setDecorFitsSystemWindows
 import androidx.core.view.doOnPreDraw
@@ -50,9 +51,9 @@ class UnicodeActivity : Activity() {
         setContentView(navigationView)
         navigationView.doOnPreDraw { it.post { unicodeStorage.search.start() } }
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
-        if (savedInstanceState == null && !fromHistory) onNewIntent(intent)
+        if (savedInstanceState == null && !fromHistory) route(intent, isColdStart = true)
         if (savedInstanceState == null) UncaughtExceptionHandler.reportPendingCrash(this, userConfig.crashReportDisabled)
-        savedInstanceState?.getIntArray(KEY_SCREENS)?.let { navigationView.restoreScreenStack(it) }
+        savedInstanceState?.getIntArray(KEY_SCREENS)?.let { navigationView.restoreScreenStack(it, savedInstanceState.screenStates()) }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val callback = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -84,14 +85,22 @@ class UnicodeActivity : Activity() {
     }
 
     override fun onNewIntent(intent: Intent) {
+        route(intent, isColdStart = false)
+    }
+
+    private fun route(intent: Intent, isColdStart: Boolean) {
         val navigationView = navigationViewNullable ?: return
         val codePointValue = intent.data?.getQueryParameter("c")?.toIntOrNull()
         val isKeyboardSettings = intent.component?.className == KEYBOARD_SETTINGS
         val isFavorites = intent.action == ACTION_FAVORITES
         intent.data = null
+        if (isColdStart) {
+            if (isKeyboardSettings) navigationView.showKeyboardSetup(animate = false)
+            if (isFavorites) navigationView.showFavorites(animate = false)
+        }
         navigationView.post {
-            if (isKeyboardSettings) navigationView.showKeyboardSetup()
-            if (isFavorites) navigationView.showFavorites()
+            if (!isColdStart && isKeyboardSettings) navigationView.showKeyboardSetup()
+            if (!isColdStart && isFavorites) navigationView.showFavorites()
             if (codePointValue != null && codePointValue in 1..917999) {
                 val codePoint = CodePoint(codePointValue)
                 navigationView.showDetailsBottomSheet(codePoint, skipAnimation = true)
@@ -154,9 +163,14 @@ class UnicodeActivity : Activity() {
         isResumed = false
     }
 
+    private fun Bundle.screenStates(): List<Bundle>? = BundleCompat.getParcelableArrayList(this, KEY_SCREEN_STATES, Bundle::class.java)
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        navigationViewNullable?.let { outState.putIntArray(KEY_SCREENS, it.screenStack()) }
+        navigationViewNullable?.let {
+            outState.putIntArray(KEY_SCREENS, it.screenStack())
+            outState.putParcelableArrayList(KEY_SCREEN_STATES, it.screenStates())
+        }
     }
 
     override fun onStop() {
@@ -175,5 +189,6 @@ class UnicodeActivity : Activity() {
         const val KEYBOARD_SETTINGS = "vadiole.unicode.ui.KeyboardSettingsActivity"
         const val ACTION_FAVORITES = "vadiole.unicode.action.FAVORITES"
         private const val KEY_SCREENS = "screens"
+        private const val KEY_SCREEN_STATES = "screenStates"
     }
 }

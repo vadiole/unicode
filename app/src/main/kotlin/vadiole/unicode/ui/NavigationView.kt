@@ -3,6 +3,7 @@ package vadiole.unicode.ui
 import android.content.Context
 import android.graphics.Rect
 import android.os.Build
+import android.os.Bundle
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
@@ -297,24 +298,30 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
 
     fun saveState() = tableScreen.saveState()
 
-    fun screenStack(): IntArray = nav.screens().mapNotNull {
-        when (it) {
-            is SettingsScreen -> SCREEN_SETTINGS
-            is AboutScreen -> SCREEN_ABOUT
-            is KeyboardSetupScreen -> SCREEN_KEYBOARD
-            is FavoritesScreen -> SCREEN_FAVORITES
-            else -> null
-        }
-    }.toIntArray()
+    fun screenStack(): IntArray = nav.screens().mapNotNull(::screenId).toIntArray()
 
-    fun restoreScreenStack(screens: IntArray) {
-        for (screen in screens) {
+    fun screenStates(): ArrayList<Bundle> = nav.screens().filter { screenId(it) != null }.mapTo(ArrayList()) { screen ->
+        Bundle().also(screen::saveScreenState)
+    }
+
+    private fun screenId(screen: Screen): Int? = when (screen) {
+        is SettingsScreen -> SCREEN_SETTINGS
+        is AboutScreen -> SCREEN_ABOUT
+        is KeyboardSetupScreen -> SCREEN_KEYBOARD
+        is FavoritesScreen -> SCREEN_FAVORITES
+        else -> null
+    }
+
+    fun restoreScreenStack(screens: IntArray, states: List<Bundle>?) {
+        for ((index, screen) in screens.withIndex()) {
             when (screen) {
                 SCREEN_SETTINGS -> showSettings(animate = false)
                 SCREEN_ABOUT -> showAbout(animate = false)
                 SCREEN_KEYBOARD -> showKeyboardSetup(animate = false)
                 SCREEN_FAVORITES -> showFavorites(animate = false)
+                else -> continue
             }
+            states?.getOrNull(index)?.let { nav.current()?.restoreScreenState(it) }
         }
     }
 

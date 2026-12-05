@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.database.ContentObserver
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -209,6 +210,17 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         list.add(SettingsGroup(context, listOf(enableCell, switchCell)))
         list.add(upperNoteBox, marginTop = 0)
         updateState()
+    }
+
+    override fun saveScreenState(out: Bundle) {
+        out.putInt(KEY_SCROLL, list.scrollY)
+        preview?.saveState(out)
+    }
+
+    override fun restoreScreenState(state: Bundle) {
+        preview?.restoreState(state)
+        val scroll = state.getInt(KEY_SCROLL)
+        if (scroll > 0) list.doOnPreDraw { list.scrollTo(0, scroll) }
     }
 
     override fun onAttachedToWindow() {

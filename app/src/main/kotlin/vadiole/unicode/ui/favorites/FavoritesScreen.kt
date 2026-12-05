@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Rect
 import android.os.Build
+import android.os.Bundle
 import android.os.SystemClock
 import android.text.Layout
 import android.view.Gravity
@@ -16,6 +17,7 @@ import android.view.accessibility.AccessibilityManager
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.view.HapticFeedbackConstantsCompat
@@ -304,6 +306,7 @@ class FavoritesScreen(
     }
 
     private val touchHelper = ItemTouchHelper(touchCallback)
+    private var restoredPlace: Pair<String, Int>? = null
 
     @SuppressLint("WrongConstant")
     private val emptyBody = TextView(context).apply {
@@ -317,8 +320,7 @@ class FavoritesScreen(
     private val emptyView = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER
-        setPadding(32.dp(context), 0, 32.dp(context), 0)
-        visibility = GONE
+        setPadding(32.dp(context), EMPTY_PADDING_Y.dp(context), 32.dp(context), EMPTY_PADDING_Y.dp(context))
         addView(ImageView(context).apply {
             setImageResource(R.drawable.ic_star)
             imageTintList = context.getColorStateList(R.color.windowTextSecondary)
@@ -334,6 +336,11 @@ class FavoritesScreen(
         }, linearParams(wrapContent, wrapContent, Gravity.CENTER_HORIZONTAL, marginTop = 16.dp(context)))
         addView(emptyBody, linearParams(wrapContent, wrapContent, Gravity.CENTER_HORIZONTAL, marginTop = 8.dp(context)))
     }
+    private val emptyScroll = ScrollView(context).apply {
+        isFillViewport = true
+        visibility = GONE
+        addView(emptyView, frameParams(matchParent, wrapContent))
+    }
 
     init {
         setBackgroundColor(context.getColor(R.color.layer0))
@@ -343,7 +350,7 @@ class FavoritesScreen(
             addView(SettingsTopBar(context, context.getString(R.string.favorites_title), onBack), linearParams(matchParent, wrapContent))
             addView(FrameLayout(context).apply {
                 addView(list, frameParams(matchParent, matchParent))
-                addView(emptyView, frameParams(matchParent, matchParent))
+                addView(emptyScroll, frameParams(matchParent, matchParent))
             }, linearParams(matchParent, 0, weight = 1f))
         }, frameParams(matchParent, matchParent))
         setOnApplyWindowInsetsListener(this) { _, insets ->
@@ -351,7 +358,7 @@ class FavoritesScreen(
             sideInset = maxOf(bars.left, bars.right)
             gestureInsetRight = insets.getInsets(WindowInsetsCompat.Type.systemGestures()).right
             navigationInset = bars.bottom
-            emptyView.setPadding(32.dp(context) + bars.left, 0, 32.dp(context) + bars.right, bars.bottom)
+            emptyView.setPadding(32.dp(context) + bars.left, EMPTY_PADDING_Y.dp(context), 32.dp(context) + bars.right, EMPTY_PADDING_Y.dp(context) + bars.bottom)
             list.requestLayout()
             insets
         }
@@ -380,6 +387,27 @@ class FavoritesScreen(
         tracker.addMovement(event)
         event.offsetLocation(-offsetX, -offsetY)
         return tracker
+    }
+
+    override fun saveScreenState(out: Bundle) {
+        val manager = list.layoutManager as LinearLayoutManager
+        val position = manager.findFirstVisibleItemPosition()
+        if (position < 1 || position > rows.size) return
+        val view = manager.findViewByPosition(position) ?: return
+        out.putString(KEY_FIRST, rows[position - 1].text)
+        out.putInt(KEY_OFFSET, view.top - list.paddingTop)
+    }
+
+    override fun restoreScreenState(state: Bundle) {
+        val text = state.getString(KEY_FIRST) ?: return
+        restoredPlace = text to state.getInt(KEY_OFFSET)
+    }
+
+    private fun restorePlace() {
+        val (text, offset) = restoredPlace ?: return
+        restoredPlace = null
+        val index = rows.indexOfFirst { it.text == text }
+        if (index >= 0) (list.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(index + 1, offset)
     }
 
     override fun onAttachedToWindow() {
@@ -415,11 +443,12 @@ class FavoritesScreen(
         for (text in repository.entries()) rows.add(Row(text, singleCodePoint(text)))
         adapter.notifyDataSetChanged()
         updateEmptyState()
+        restorePlace()
     }
 
     private fun updateEmptyState() {
         val empty = rows.isEmpty()
-        emptyView.visibility = if (empty) VISIBLE else GONE
+        emptyScroll.visibility = if (empty) VISIBLE else GONE
         if (!empty) return
         val hold = userConfig.dockEnabled
         val body = when {
@@ -587,6 +616,9 @@ class FavoritesScreen(
         const val TYPE_ROW = 1
         const val MAX_SETTLE_EXTRA = 8f
         const val MAX_GESTURE_EXCLUSION = 200f
+        const val EMPTY_PADDING_Y = 24
+        const val KEY_FIRST = "first"
+        const val KEY_OFFSET = "offset"
         val NAME_LOADED = Any()
 
         fun singleCodePoint(text: String): Int {
