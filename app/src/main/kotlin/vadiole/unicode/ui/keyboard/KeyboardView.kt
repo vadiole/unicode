@@ -637,9 +637,10 @@ class KeyboardView(
     }
 
     private fun applyHeaderEdge() {
-        val underHeader = KeyboardSurfaces.headerEdge != KeyboardSurfaces.CLIP && !accessibility.isTouchExplorationEnabled
+        val edge = KeyboardSurfaces.drawnHeaderEdge(KeyboardSurfaces.headerEdge, accessibility.isTouchExplorationEnabled)
+        val underHeader = edge != KeyboardSurfaces.CLIP
         isUnderHeader = underHeader
-        applyBackdrop(underHeader && KeyboardSurfaces.headerEdge == KeyboardSurfaces.FROSTED)
+        applyBackdrop(edge == KeyboardSurfaces.FROSTED)
         val padding = if (underHeader) headerHeight else 0
         val margin = if (underHeader) 0 else headerHeight
         for (list in arrayOf<CollectionView>(tableView, blocksView)) {

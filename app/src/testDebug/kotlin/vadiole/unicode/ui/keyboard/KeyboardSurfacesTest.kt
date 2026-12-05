@@ -92,6 +92,15 @@ class KeyboardSurfacesTest {
     }
 
     @Test
+    fun touchExplorationShowsClipForEveryHeaderEdge() {
+        for (edge in intArrayOf(FADE, FROSTED)) {
+            assertEquals(CLIP, KeyboardSurfaces.forcedOption(Prototype.HeaderEdge, picks(Prototype.HeaderEdge to edge), 34, touchExploring = true))
+        }
+        assertNull(KeyboardSurfaces.forcedOption(Prototype.HeaderEdge, picks(Prototype.HeaderEdge to CLIP), 34, touchExploring = true))
+        assertNull(KeyboardSurfaces.forcedOption(Prototype.KeyEdge, picks(), 34, touchExploring = true))
+    }
+
+    @Test
     fun otherPrototypesAreNeverConstrained() {
         val picked = picks(Prototype.KeyboardSurface to SAME_AS_APP, Prototype.KeyCorners to 3)
         assertNull(KeyboardSurfaces.forcedOption(Prototype.KeyCorners, picked, 23))

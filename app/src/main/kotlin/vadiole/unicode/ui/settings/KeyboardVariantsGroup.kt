@@ -3,6 +3,7 @@ package vadiole.unicode.ui.settings
 import android.content.Context
 import android.graphics.drawable.RotateDrawable
 import android.view.View
+import android.view.accessibility.AccessibilityManager
 import android.widget.LinearLayout
 import androidx.core.view.ViewCompat
 import vadiole.unicode.R
@@ -33,6 +34,8 @@ class KeyboardVariantsGroup(context: Context, private val userConfig: UserConfig
     private val expandedState = context.getString(R.string.keyboard_header_expanded)
     private val collapsedState = context.getString(R.string.keyboard_header_collapsed)
     private var isExpanded = userConfig.keyboardVariantsExpanded
+    private val accessibility = context.getSystemService(AccessibilityManager::class.java)
+    private val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener { refresh() }
 
     private val header = ActionCell(context, TITLE).apply {
         setIcon(R.drawable.ic_chevron_down)
@@ -83,7 +86,7 @@ class KeyboardVariantsGroup(context: Context, private val userConfig: UserConfig
         var changed = 0
         for (cell in cells) {
             val prototype = cell.prototype
-            val forced = KeyboardSurfaces.forcedOption(prototype, userConfig)
+            val forced = KeyboardSurfaces.forcedOption(prototype, userConfig, accessibility.isTouchExplorationEnabled)
             val unavailable = prototype.options.indices.filterTo(HashSet()) { !KeyboardSurfaces.isOptionAvailable(prototype, it, userConfig) }
             val labels = if (prototype == Prototype.HeaderEdge && KeyboardSurfaces.FROSTED in unavailable) FROSTED_LABELS else emptyMap()
             cell.setConstraint(forced, unavailable, labels)
@@ -103,7 +106,14 @@ class KeyboardVariantsGroup(context: Context, private val userConfig: UserConfig
         chevron.level = (target * MAX_LEVEL).toInt()
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        accessibility.addTouchExplorationStateChangeListener(touchExplorationListener)
+        refresh()
+    }
+
     override fun onDetachedFromWindow() {
+        accessibility.removeTouchExplorationStateChangeListener(touchExplorationListener)
         chevronSpring.cancel()
         super.onDetachedFromWindow()
     }

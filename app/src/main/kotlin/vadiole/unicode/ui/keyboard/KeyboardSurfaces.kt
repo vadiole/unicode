@@ -114,15 +114,18 @@ internal object KeyboardSurfaces {
 
     fun effectiveHeaderEdge(headerEdge: Int, sdk: Int): Int = if (headerEdge == FROSTED && !isFrostedAvailable(sdk)) FADE else headerEdge
 
+    fun drawnHeaderEdge(headerEdge: Int, touchExploring: Boolean): Int = if (touchExploring) CLIP else headerEdge
+
     private fun isFrostedAvailable(sdk: Int): Boolean = sdk >= FROSTED_MIN_SDK
 
-    fun forcedOption(prototype: Prototype, userConfig: UserConfig): Int? = forcedOption(prototype, userConfig::prototype, Build.VERSION.SDK_INT)
+    fun forcedOption(prototype: Prototype, userConfig: UserConfig, touchExploring: Boolean): Int? =
+        forcedOption(prototype, userConfig::prototype, Build.VERSION.SDK_INT, touchExploring)
 
-    fun forcedOption(prototype: Prototype, picks: (Prototype) -> Int, sdk: Int): Int? {
+    fun forcedOption(prototype: Prototype, picks: (Prototype) -> Int, sdk: Int, touchExploring: Boolean = false): Int? {
         val picked = picks(prototype)
         val effective = when (prototype) {
             Prototype.KeyEdge -> effectiveKeyEdge(picks(Prototype.KeyboardSurface), picked)
-            Prototype.HeaderEdge -> effectiveHeaderEdge(picked, sdk)
+            Prototype.HeaderEdge -> drawnHeaderEdge(effectiveHeaderEdge(picked, sdk), touchExploring)
             else -> picked
         }
         return if (effective != picked) effective else null
