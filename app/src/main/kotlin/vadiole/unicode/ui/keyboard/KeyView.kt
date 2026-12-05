@@ -17,9 +17,11 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
+import androidx.annotation.DrawableRes
 import vadiole.unicode.BuildConfig
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.PressFade
+import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.borderWidth
@@ -64,6 +66,11 @@ class KeyView(
     private var tracker: HoldTracker? = null
     private val iconSize = 24.dp(context)
     private var icon: Drawable? = null
+    private var iconRes = 0
+    private var previousIcon: Drawable? = null
+    private var previousIconRes = 0
+    private val iconMorph = IconMorph()
+    private var iconSpring: SpringAnimator? = null
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val inkBounds = Rect()
     private var inkTarget = -1f
@@ -143,8 +150,75 @@ class KeyView(
     }
 
     fun setIcon(drawable: Drawable) {
-        icon = drawable.mutate().apply { setTint(context.getColor(R.color.windowTextPrimary)) }
-        placeIcon()
+        icon = prepareIcon(drawable)
+        iconRes = 0
+        snapIcon()
+        invalidate()
+    }
+
+    fun setIcon(@DrawableRes res: Int, animate: Boolean) {
+        if (res == iconRes) {
+            if (!animate) snapIcon()
+            return
+        }
+        val shown = icon
+        if (!animate || shown == null || !isLaidOut) {
+            icon = loadIcon(res)
+            iconRes = res
+            snapIcon()
+            invalidate()
+            return
+        }
+        val toPrevious = res == previousIconRes && previousIcon != null
+        when (iconMorph.retarget(toPrevious)) {
+            IconMorph.Swap.REVERSE -> {
+                icon = previousIcon
+                previousIcon = shown
+                previousIconRes = iconRes
+            }
+
+            IconMorph.Swap.PUSH -> {
+                previousIcon = shown
+                previousIconRes = iconRes
+                icon = loadIcon(res)
+            }
+
+            IconMorph.Swap.REPLACE -> icon = loadIcon(res)
+        }
+        iconRes = res
+        val spring = iconSpring ?: SpringAnimator(
+            ICON_STIFFNESS,
+            minVisibleChange = ICON_MIN_CHANGE,
+            onUpdate = {
+                iconMorph.progress = it
+                invalidate()
+            },
+            onEnd = { canceled -> if (!canceled) dropPreviousIcon() },
+        ).also { iconSpring = it }
+        spring.value = 0f
+        spring.velocity = 0f
+        spring.animateTo(1f)
+        invalidate()
+    }
+
+    private fun loadIcon(@DrawableRes res: Int): Drawable = prepareIcon(checkNotNull(context.getDrawable(res)))
+
+    private fun prepareIcon(drawable: Drawable): Drawable = drawable.mutate().apply {
+        setTint(context.getColor(R.color.windowTextPrimary))
+        layoutDirection = this@KeyView.layoutDirection
+        placeIcon(this)
+    }
+
+    private fun snapIcon() {
+        iconSpring?.cancel()
+        iconMorph.snap()
+        dropPreviousIcon()
+    }
+
+    private fun dropPreviousIcon() {
+        if (previousIcon == null) return
+        previousIcon = null
+        previousIconRes = 0
         invalidate()
     }
 
@@ -301,10 +375,16 @@ class KeyView(
         slot.size = size
     }
 
-    private fun placeIcon() {
+    private fun placeIcon(drawable: Drawable?) {
         val left = keyBounds.centerX() - iconSize / 2
         val top = keyBounds.centerY() - iconSize / 2
-        icon?.setBounds(left, top, left + iconSize, top + iconSize)
+        drawable?.setBounds(left, top, left + iconSize, top + iconSize)
+    }
+
+    override fun onRtlPropertiesChanged(layoutDirection: Int) {
+        super.onRtlPropertiesChanged(layoutDirection)
+        icon?.layoutDirection = layoutDirection
+        previousIcon?.layoutDirection = layoutDirection
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -316,7 +396,8 @@ class KeyView(
             h - insets.bottom,
         )
         buildShape()
-        placeIcon()
+        placeIcon(icon)
+        placeIcon(previousIcon)
         measure(current)
         measure(previous)
     }
@@ -558,6 +639,7 @@ class KeyView(
         if (visibility != VISIBLE) {
             roll?.slideCancel(this)
             release()
+            snapIcon()
         }
     }
 
@@ -565,6 +647,7 @@ class KeyView(
         roll?.slideCancel(this)
         release()
         pressFade?.stop()
+        snapIcon()
         super.onDetachedFromWindow()
     }
 
@@ -572,7 +655,8 @@ class KeyView(
         val save = if (isEnabled) canvas.save() else canvas.saveLayerAlpha(null, DISABLED_ALPHA)
         if (!flat) drawSurface(canvas)
         drawPress(canvas)
-        icon?.draw(canvas)
+        drawIcon(canvas, previousIcon, iconMorph.outAlpha)
+        drawIcon(canvas, icon, iconMorph.inAlpha)
         if (morph < 1f) drawLabel(canvas, previous, previousAlpha())
         drawLabel(canvas, current, currentAlpha())
         canvas.restoreToCount(save)
@@ -593,6 +677,21 @@ class KeyView(
         if (alpha <= 0f) return
         pressPaint.alpha = (Color.alpha(pressColor) * alpha).toInt()
         canvas.drawPath(shapePath, pressPaint)
+    }
+
+    private fun drawIcon(canvas: Canvas, drawable: Drawable?, alpha: Float) {
+        if (drawable == null || alpha <= 0f) return
+        if (alpha >= 1f) {
+            drawable.draw(canvas)
+            return
+        }
+        val scale = IconMorph.scale(alpha)
+        val save = canvas.save()
+        canvas.scale(scale, scale, keyBounds.exactCenterX(), keyBounds.exactCenterY())
+        drawable.alpha = (OPAQUE * alpha).toInt()
+        drawable.draw(canvas)
+        drawable.alpha = OPAQUE
+        canvas.restoreToCount(save)
     }
 
     private fun drawLabel(canvas: Canvas, slot: LabelSlot, alpha: Float) {
@@ -644,6 +743,9 @@ class KeyView(
         const val DISABLED_ALPHA = 97
         const val FILL_FADE = 80L
         const val STANDALONE_RADIUS = 8f
+        const val ICON_STIFFNESS = 900f
+        const val ICON_MIN_CHANGE = 0.002f
+        const val OPAQUE = 255
     }
 }
 
