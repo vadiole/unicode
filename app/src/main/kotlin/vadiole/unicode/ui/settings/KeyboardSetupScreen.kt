@@ -15,7 +15,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import vadiole.unicode.BuildConfig
 import vadiole.unicode.R
+import vadiole.unicode.UnicodeApp
 import vadiole.unicode.ui.UnicodeActivity
 import vadiole.unicode.ui.common.ActionCell
 import vadiole.unicode.ui.common.Screen
@@ -53,12 +55,13 @@ class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context
     }
     private val tryField = KeyboardTryField(context).apply {
         addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
-            if (bottom - top > oldBottom - oldTop) list.revealFocused()
+            if (bottom - top > oldBottom - oldTop || top != oldTop) list.revealFocused()
         }
     }
     private val list: SettingsList = SettingsList(context).apply {
         add(SettingsGroup(context, listOf(enableCell, switchCell)))
         addFootnote(context.getString(R.string.keyboard_setup_note))
+        if (BuildConfig.PROTOTYPES) add(KeyboardVariantsGroup(context, UnicodeApp.userConfig) { if (tryField.hasFocus()) inputMethodManager.restartInput(tryField) })
         add(tryField)
         addFootnote(context.getString(R.string.keyboard_setup_tips))
         addFootnote(context.getString(R.string.keyboard_setup_styles))

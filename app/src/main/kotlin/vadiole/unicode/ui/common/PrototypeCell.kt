@@ -14,10 +14,11 @@ import android.widget.TextView
 import vadiole.unicode.R
 import vadiole.unicode.data.config.Prototype
 
-class PrototypeCell(context: Context, prototype: Prototype, selected: Int, private val onSelected: (Int) -> Unit) : FrameLayout(context) {
+class PrototypeCell(context: Context, val prototype: Prototype, selected: Int, private val onSelected: (Int) -> Unit) : FrameLayout(context) {
     private val chipHeight = CHIP_HEIGHT.dp(context)
     private val chipInset = (TOUCH_HEIGHT.dp(context) - chipHeight) / 2
     private var current = selected
+    private var forced: Int? = null
 
     val cell = ActionCell(context, prototype.title).apply {
         isClickable = false
@@ -43,11 +44,29 @@ class PrototypeCell(context: Context, prototype: Prototype, selected: Int, priva
         }, frameParams(matchParent, wrapContent, Gravity.BOTTOM, marginBottom = 4.dp(context)))
     }
 
+    fun setConstraint(forced: Int?, unavailable: Set<Int>, labels: Map<Int, String>) {
+        this.forced = forced
+        for (i in 0 until chips.childCount) {
+            val chip = chips.getChildAt(i) as TextView
+            val isAvailable = i !in unavailable
+            chip.isEnabled = isAvailable
+            chip.alpha = if (isAvailable) 1f else DISABLED_ALPHA
+            chip.text = labels[i] ?: prototype.options[i]
+        }
+        showSelection()
+    }
+
     private fun select(index: Int) {
-        if (index == current) return
+        if (index == current && forced == null) return
         current = index
-        for (i in 0 until chips.childCount) chips.getChildAt(i).isSelected = i == index
+        forced = null
+        showSelection()
         onSelected(index)
+    }
+
+    private fun showSelection() {
+        val shown = forced ?: current
+        for (i in 0 until chips.childCount) chips.getChildAt(i).isSelected = i == shown
     }
 
     private fun chip(label: String, isSelected: Boolean, onClick: () -> Unit) = TextView(context).apply {
@@ -91,5 +110,6 @@ class PrototypeCell(context: Context, prototype: Prototype, selected: Int, priva
         const val CHIP_HEIGHT = 32
         const val CHIP_PADDING = 14
         const val TOUCH_HEIGHT = 44
+        const val DISABLED_ALPHA = 0.38f
     }
 }
