@@ -157,7 +157,7 @@ class KeyboardView(
         }
 
         override fun onPreview(source: View, owner: View, label: String, isAbbreviation: Boolean, centerX: Float, charSize: Float, inkScale: Float) =
-            keyPreview.show(source, label, isAbbreviation, isLetter = false, centerX, 0f, charSize, inkScale, owner, keepClear = headerRow, strict = peek == Peek.HOLDING)
+            keyPreview.show(source, label, isAbbreviation, centerX, 0f, charSize, inkScale, owner, keepClear = headerRow, strict = peek == Peek.HOLDING)
 
         override fun onPressEnd(source: View, committed: Boolean) = keyPreview.hide(source, animate = committed)
 

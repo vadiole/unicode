@@ -8,6 +8,7 @@ import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.os.SystemClock
@@ -19,19 +20,20 @@ import android.widget.PopupWindow
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.FloatingSurfaceDrawable
 import vadiole.unicode.ui.common.dp
-import vadiole.unicode.ui.common.sp
 
 class KeyPreview(private val anchor: View) {
     private val context: Context = anchor.context
-    private val baseWidth = 60.dp(context)
-    private val baseHeight = 68.dp(context)
+    private val density = context.resources.displayMetrics.density
     private val gap = 6.dp(context)
     private val gutter = 4.dp(context)
-    private val extra = baseHeight + gap
-    private val glyphSize = 36f.dp(context)
-    private val labelSize = 24f.sp(context)
-    private val abbreviationSize = 16f.dp(context)
-    private val textPadding = 12f.dp(context)
+    private var specOption = -1
+    private var spec = PreviewGeometry.spec(PreviewGeometry.COMPACT)
+    private var extra = 0
+    private var padding = 0f
+    private var minWidth = 0f
+    private var maxWidth = 0f
+    private var minHeight = 0f
+    private var maxHeight = 0f
     private val surface = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle { KeyboardSurfaces.bubbleRadius.dp(context) }).apply {
         setFill(KeyboardSurfaces.floating)
     }
@@ -41,10 +43,12 @@ class KeyPreview(private val anchor: View) {
     private val anchorLocation = IntArray(2)
     private val sourceLocation = IntArray(2)
     private val clearLocation = IntArray(2)
+    private val inkBounds = Rect()
     private var text: String? = null
     private var owner: View? = null
     private var textSize = 0f
     private var textX = 0f
+    private var textBaseline = 0f
     private var shownAt = 0L
     private var isLeaving = false
     private var bubbleWidth = 0
@@ -96,10 +100,9 @@ class KeyPreview(private val anchor: View) {
         source: View,
         text: String,
         isAbbreviation: Boolean,
-        isLetter: Boolean,
         centerX: Float,
         top: Float,
-        cellGlyphSize: Float = 0f,
+        glyphSize: Float = 0f,
         inkScale: Float = 1f,
         owner: View = source,
         keepClear: View? = null,
@@ -107,21 +110,32 @@ class KeyPreview(private val anchor: View) {
     ) {
         if (!canShow()) return
         stopLeaving()
+        applySpec()
         anchor.getLocationInWindow(anchorLocation)
         source.getLocationInWindow(sourceLocation)
         val ceiling = anchorLocation[1] - extra
         val sourceTop = (sourceLocation[1] + top).toInt()
-        var scale = (cellGlyphSize * ZOOM / glyphSize).coerceIn(1f, MAX_SCALE)
-        var height = (baseHeight * scale).toInt()
+        val spec = spec
+        val growth = PreviewGeometry.growth(spec, glyphSize / density)
+        textSize = (if (isAbbreviation) spec.abbreviation * growth else spec.glyph * growth * inkScale) * density
+        textPaint.color = if (isAbbreviation) abbreviationColor else textColor
+        textPaint.textSize = textSize
+        textPaint.getTextBounds(text, 0, text.length, inkBounds)
+        val advance = textPaint.measureText(text)
+        val inkWidth = if (isAbbreviation) advance else inkBounds.width().toFloat()
+        val inkHeight = inkBounds.height().toFloat()
+        var fit = fitFactor(inkWidth, inkHeight, maxHeight)
+        var height = PreviewGeometry.side(inkHeight * fit, padding, minHeight, maxHeight).toInt()
         var y = maxOf(ceiling, sourceTop - gap - height)
         if (keepClear != null) {
             keepClear.getLocationInWindow(clearLocation)
             val clearTop = clearLocation[1]
             if (y < clearTop + keepClear.height && y + height > clearTop) {
                 val room = clearTop - gap - ceiling
-                if (room >= baseHeight) {
-                    scale = minOf(scale, room.toFloat() / baseHeight)
-                    height = (baseHeight * scale).toInt()
+                if (room >= minHeight) {
+                    val roomHeight = minOf(maxHeight, room.toFloat())
+                    fit = fitFactor(inkWidth, inkHeight, roomHeight)
+                    height = PreviewGeometry.side(inkHeight * fit, padding, minHeight, roomHeight).toInt()
                     y = clearTop - gap - height
                 } else if (strict) {
                     hide(animate = true)
@@ -129,7 +143,7 @@ class KeyPreview(private val anchor: View) {
                 }
             }
         }
-        val width = (baseWidth * scale).toInt()
+        val width = PreviewGeometry.side(inkWidth * fit, padding, minWidth, maxWidth).toInt()
         if (width != bubbleWidth || height != bubbleHeight) {
             bubbleWidth = width
             bubbleHeight = height
@@ -156,29 +170,39 @@ class KeyPreview(private val anchor: View) {
         this.text = text
         this.owner = owner
         shownAt = SystemClock.uptimeMillis()
-        textPaint.color = if (isAbbreviation) abbreviationColor else textColor
-        textSize = when {
-            isAbbreviation -> abbreviationSize * scale
-            isLetter -> labelSize
-            else -> glyphSize * scale * inkScale
-        }
+        textSize *= fit
         textPaint.textSize = textSize
-        val maxTextWidth = width - textPadding * scale
-        var measured = textPaint.measureText(text)
-        if (measured > maxTextWidth) {
-            textSize *= maxTextWidth / measured
-            measured = maxTextWidth
-        }
-        val margin = textPadding * scale / 2f
-        val start = margin + measured / 2f
-        val end = width - margin - measured / 2f
-        textX = if (start < end) (sourceLocation[0] + centerX - x).coerceIn(start, end) else width / 2f
+        val inkCenterOffset = (inkBounds.exactCenterX() - advance / 2f) * fit
+        val halfInk = inkWidth * fit / 2f
+        val start = padding / 2f + halfInk
+        val end = width - padding / 2f - halfInk
+        val inkCenter = if (start < end) (sourceLocation[0] + centerX - x).coerceIn(start, end) else width / 2f
+        textX = inkCenter - inkCenterOffset
+        val metricsBaseline = (height - textPaint.descent() - textPaint.ascent()) / 2f
+        textBaseline = PreviewGeometry.baseline(inkBounds.top * fit, inkBounds.bottom * fit, height.toFloat(), padding, metricsBaseline)
         if (windowRoot != null) {
             bubble.invalidateSelf()
         } else {
             overlay.visibility = View.VISIBLE
             overlay.invalidate()
         }
+    }
+
+    private fun fitFactor(inkWidth: Float, inkHeight: Float, heightLimit: Float): Float =
+        minOf(PreviewGeometry.fit(inkWidth, padding, maxWidth), PreviewGeometry.fit(inkHeight, padding, heightLimit))
+
+    private fun applySpec() {
+        val option = KeyVariants.previewSize
+        if (option == specOption) return
+        specOption = option
+        val spec = PreviewGeometry.spec(option)
+        this.spec = spec
+        extra = (minOf(spec.maxHeight, CEILING) * density).toInt() + gap
+        padding = spec.padding * density
+        minWidth = spec.minWidth * density
+        maxWidth = spec.maxWidth * density
+        minHeight = spec.minHeight * density
+        maxHeight = spec.maxHeight * density
     }
 
     fun refreshSurface() {
@@ -205,6 +229,7 @@ class KeyPreview(private val anchor: View) {
 
     fun prewarm() {
         if (popup.isShowing || !canShow()) return
+        applySpec()
         anchor.getLocationInWindow(anchorLocation)
         if (anchorLocation[1] - extra >= 0) return
         placeBand()
@@ -231,8 +256,7 @@ class KeyPreview(private val anchor: View) {
         }
         surface.draw(canvas)
         textPaint.textSize = textSize
-        val baseline = (bubbleHeight - textPaint.descent() - textPaint.ascent()) / 2f
-        canvas.drawText(text, textX, baseline, textPaint)
+        canvas.drawText(text, textX, textBaseline, textPaint)
         canvas.restoreToCount(save)
     }
 
@@ -267,7 +291,7 @@ class KeyPreview(private val anchor: View) {
         val x = anchorLocation[0]
         val y = anchorLocation[1] - extra
         val width = anchor.width
-        val height = maxOf(0, -y) + (baseHeight * MAX_SCALE).toInt()
+        val height = maxOf(0, -y) + maxHeight.toInt()
         if (!popup.isShowing) {
             popup.width = width
             popup.height = height
@@ -285,7 +309,6 @@ class KeyPreview(private val anchor: View) {
     private companion object {
         const val LINGER = 70L
         const val EXIT_SCALE = 0.94f
-        const val ZOOM = 1.6f
-        const val MAX_SCALE = 2f
+        const val CEILING = 80f
     }
 }

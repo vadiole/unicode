@@ -26,7 +26,7 @@ enum class Prototype(val key: String, val title: String, vararg val options: Str
     TypedEcho("typedEcho", "Invisible character readout", "Header", "Off"),
     ReopenPlace("reopenPlace", "Keyboard reopens at", "Last place, 5 min", "Top", "Last place, always"),
     Backspace("backspace", "Keyboard backspace", "One code point", "What you see"),
-    PreviewSize("previewSize", "Key preview size", "Compact", "Small", "Current"),
+    PreviewSize("previewSize", "Key preview size", "Compact", "Small", "Before"),
     HapticStrength("hapticStrength", "Keyboard haptic strength", "Current", "Lighter", "Stronger"),
     SpaceCursorStep("spaceCursorStep", "Space cursor step", "10 dp", "14 dp"),
     BottomLeftKey("bottomLeftKey", "Keyboard bottom-left key", "Switch keyboard", "More options"),

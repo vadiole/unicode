@@ -475,7 +475,7 @@ class KeyView(
         isPending = !repeats && firesOnUp
         if (repeats) onPress()
         val label = current.text
-        if (label != null) preview?.show(this, label, isAbbreviation = false, isLetter = true, keyBounds.exactCenterX(), keyBounds.top.toFloat())
+        if (label != null) preview?.show(this, label, isAbbreviation = false, keyBounds.exactCenterX(), keyBounds.top.toFloat(), glyphSize = labelSize.sp(context))
         if (repeats) {
             repeatTick = 0
             postDelayed(holdRunnable, KeyTiming.REPEAT_START)
