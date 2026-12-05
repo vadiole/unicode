@@ -10,10 +10,7 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import vadiole.unicode.BuildConfig
 import vadiole.unicode.R
-import java.text.NumberFormat
-import vadiole.unicode.UnicodeApp.Companion.favoriteRepository
 import vadiole.unicode.UnicodeApp.Companion.recentRepository
-import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.Prototype
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.ActionCell
@@ -51,7 +48,6 @@ class SettingsScreen(
         fun onTableRevealEnded()
         fun onAbout()
         fun onKeyboard()
-        fun onFavorites()
     }
 
     private val revealLayout = PathRevealLayout(context).apply {
@@ -116,19 +112,13 @@ class SettingsScreen(
         isEnabled = userConfig.recentsEnabled
     }
 
-    private val numberFormat = NumberFormat.getInstance()
-    private val favoritesCell = ActionCell(context, context.getString(R.string.favorites_title)).apply {
-        setChevron()
-        onClick = { delegate.onFavorites() }
-    }
-    private val favoritesListener = FavoriteRepository.Listener { updateFavoritesCount() }
-
     private val keyboardCell = ActionCell(context, context.getString(R.string.settings_keyboard)).apply {
         setChevron()
         onClick = { delegate.onKeyboard() }
     }
 
     private val list = SettingsList(context).apply {
+        add(SettingsGroup(context, listOf(keyboardCell)))
         add(SettingsGroup(context, buildList {
             add(ToggleCell(context, context.getString(R.string.settings_dock), userConfig.dockEnabled) { checked ->
                 userConfig.dockEnabled = checked
@@ -147,14 +137,12 @@ class SettingsScreen(
             add(characterSizeCell)
         }), marginBottom = -characterSizeCell.touchBelow)
         add(SettingsGroup(context, listOf(
-            favoritesCell,
             ToggleCell(context, context.getString(R.string.settings_save_recents), userConfig.recentsEnabled) { checked ->
                 userConfig.recentsEnabled = checked
                 clearRecentsCell.isEnabled = checked
             },
             clearRecentsCell,
         )))
-        add(SettingsGroup(context, listOf(keyboardCell)))
         add(SettingsGroup(context, listOf(
             ToggleCell(context, context.getString(R.string.settings_crash_reports), !userConfig.crashReportDisabled) { checked ->
                 userConfig.crashReportDisabled = !checked
@@ -216,14 +204,7 @@ class SettingsScreen(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        favoriteRepository.addListener(favoritesListener)
-        updateFavoritesCount()
         updateKeyboardState()
-    }
-
-    private fun updateFavoritesCount() {
-        val count = favoriteRepository.size
-        favoritesCell.value = if (count > 0) numberFormat.format(count) else null
     }
 
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
@@ -237,11 +218,10 @@ class SettingsScreen(
     }
 
     private fun updateKeyboardState() {
-        keyboardCell.value = if (KeyboardStatus.isEnabled(context)) context.getString(R.string.keyboard_setup_on) else null
+        keyboardCell.value = context.getString(if (KeyboardStatus.isEnabled(context)) R.string.keyboard_setup_on else R.string.keyboard_setup_off)
     }
 
     override fun onDetachedFromWindow() {
-        favoriteRepository.removeListener(favoritesListener)
         removeCallbacks(restoreReveal)
         if (adjustingSize) userConfig.tableCharacterScale = characterSizeCell.slider.value
         super.onDetachedFromWindow()

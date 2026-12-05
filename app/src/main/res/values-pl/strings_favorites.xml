@@ -2,4 +2,5 @@
 <resources>
     <string name="favorites_empty_body_hold">Przytrzymaj znak, a potem dotknij przycisku „Dodaj do ulubionych” albo gwiazdki na klawiaturze Unicode.</string>
     <string name="favorites_empty_body_hold_app">Przytrzymaj znak, a potem dotknij przycisku „Dodaj do ulubionych”.</string>
+    <string name="keyboard_setup_off">Wyłączona</string>
 </resources>

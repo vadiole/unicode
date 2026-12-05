@@ -2,4 +2,5 @@
 <resources>
     <string name="favorites_empty_body_hold">Halte ein Zeichen gedrückt und tippe dann auf „Zu Favoriten hinzufügen“ oder auf der Unicode-Tastatur auf den Stern.</string>
     <string name="favorites_empty_body_hold_app">Halte ein Zeichen gedrückt und tippe dann auf „Zu Favoriten hinzufügen“.</string>
+    <string name="keyboard_setup_off">Aus</string>
 </resources>

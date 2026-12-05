@@ -2,4 +2,5 @@
 <resources>
     <string name="favorites_empty_body_hold">Trykk og hold på et tegn, og trykk deretter på «Legg til i favoritter» eller på stjernen på Unicode-tastaturet.</string>
     <string name="favorites_empty_body_hold_app">Trykk og hold på et tegn, og trykk deretter på «Legg til i favoritter».</string>
+    <string name="keyboard_setup_off">Av</string>
 </resources>

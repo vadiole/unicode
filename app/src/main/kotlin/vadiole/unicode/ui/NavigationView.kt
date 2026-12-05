@@ -129,7 +129,6 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
         override fun onTableRevealEnded() = nav.endPeek()
         override fun onAbout() = showAbout()
         override fun onKeyboard() = showKeyboardSetup()
-        override fun onFavorites() = showFavorites()
     }
     private val dimView = View(context).apply {
         layoutParams = frameParams(matchParent, matchParent)

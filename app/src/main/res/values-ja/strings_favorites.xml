@@ -2,4 +2,5 @@
 <resources>
     <string name="favorites_empty_body_hold">文字を長押ししてから、「お気に入りに追加」または Unicode キーボードの星をタップします。</string>
     <string name="favorites_empty_body_hold_app">文字を長押ししてから「お気に入りに追加」をタップします。</string>
+    <string name="keyboard_setup_off">オフ</string>
 </resources>

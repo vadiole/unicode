@@ -2,4 +2,5 @@
 <resources>
     <string name="favorites_empty_body_hold">Toque e mantenha pressionado um caractere e depois toque em “Adicionar aos favoritos” ou na estrela do teclado Unicode.</string>
     <string name="favorites_empty_body_hold_app">Toque e mantenha pressionado um caractere e depois toque em “Adicionar aos favoritos”.</string>
+    <string name="keyboard_setup_off">Desativado</string>
 </resources>

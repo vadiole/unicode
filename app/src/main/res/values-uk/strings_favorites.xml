@@ -2,4 +2,5 @@
 <resources>
     <string name="favorites_empty_body_hold">Торкніться й утримуйте символ, потім торкніться «Додати до вибраного» або зірочки на клавіатурі Unicode.</string>
     <string name="favorites_empty_body_hold_app">Торкніться й утримуйте символ, потім торкніться «Додати до вибраного».</string>
+    <string name="keyboard_setup_off">Вимкнено</string>
 </resources>

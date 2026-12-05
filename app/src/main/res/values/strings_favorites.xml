@@ -4,4 +4,6 @@
     <string name="favorites_empty_body_hold">Touch &amp; hold a character, then tap Add to favorites, or the star in the Unicode keyboard.</string>
     <!-- Body of the empty Favorites screen when Tap to collect (settings_dock) is on and the Unicode keyboard is not turned on. "Add to favorites" is the exact text of the button (favorites_add). Put it in your language's quotation marks, for example «Добавить в избранное» or „Zu Favoriten hinzufügen“, and don't change its words to fit the sentence. Use the same wording as the first part of favorites_empty_body_hold. -->
     <string name="favorites_empty_body_hold_app">Touch &amp; hold a character, then tap Add to favorites.</string>
+    <!-- Value next to Unicode keyboard (settings_keyboard) in Settings while the keyboard is turned off in Android settings. Pair of keyboard_setup_on: use the same grammatical form as your translation of it, for example ru Включена → Выключена. -->
+    <string name="keyboard_setup_off">Off</string>
 </resources>

@@ -2,4 +2,5 @@
 <resources>
     <string name="favorites_empty_body_hold">Mantén pulsado un carácter y luego toca «Añadir a favoritos» o la estrella del teclado Unicode.</string>
     <string name="favorites_empty_body_hold_app">Mantén pulsado un carácter y luego toca «Añadir a favoritos».</string>
+    <string name="keyboard_setup_off">Desactivado</string>
 </resources>
