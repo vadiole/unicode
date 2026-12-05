@@ -100,12 +100,33 @@ class KeyPreview(private val anchor: View) {
         inkScale: Float = 1f,
         owner: View = source,
         keepClear: View? = null,
-    ): Boolean {
-        if (!canShow()) return false
+        strict: Boolean = false,
+    ) {
+        if (!canShow()) return
         stopLeaving()
-        val scale = (cellGlyphSize * ZOOM / glyphSize).coerceIn(1f, MAX_SCALE)
+        anchor.getLocationInWindow(anchorLocation)
+        source.getLocationInWindow(sourceLocation)
+        val ceiling = anchorLocation[1] - extra
+        val sourceTop = (sourceLocation[1] + top).toInt()
+        var scale = (cellGlyphSize * ZOOM / glyphSize).coerceIn(1f, MAX_SCALE)
+        var height = (baseHeight * scale).toInt()
+        var y = maxOf(ceiling, sourceTop - gap - height)
+        if (keepClear != null) {
+            keepClear.getLocationInWindow(clearLocation)
+            val clearTop = clearLocation[1]
+            if (y < clearTop + keepClear.height && y + height > clearTop) {
+                val room = clearTop - gap - ceiling
+                if (room >= baseHeight) {
+                    scale = minOf(scale, room.toFloat() / baseHeight)
+                    height = (baseHeight * scale).toInt()
+                    y = clearTop - gap - height
+                } else if (strict) {
+                    hide(animate = true)
+                    return
+                }
+            }
+        }
         val width = (baseWidth * scale).toInt()
-        val height = (baseHeight * scale).toInt()
         if (width != bubbleWidth || height != bubbleHeight) {
             bubbleWidth = width
             bubbleHeight = height
@@ -113,24 +134,10 @@ class KeyPreview(private val anchor: View) {
             overlay.pivotX = width / 2f
             overlay.pivotY = height.toFloat()
         }
-        anchor.getLocationInWindow(anchorLocation)
-        source.getLocationInWindow(sourceLocation)
         val minX = anchorLocation[0] + gutter
         val maxX = anchorLocation[0] + anchor.width - gutter - width
         val x = (sourceLocation[0] + centerX - width / 2f).toInt().coerceIn(minX, maxOf(minX, maxX))
-        val ceiling = anchorLocation[1] - extra
-        var y = maxOf(ceiling, (sourceLocation[1] + top).toInt() - gap - height)
-        if (keepClear != null) {
-            keepClear.getLocationInWindow(clearLocation)
-            if (y < clearLocation[1] + keepClear.height && y + height > clearLocation[1]) {
-                y = clearLocation[1] - gap - height
-                if (y < ceiling) {
-                    hide(animate = true)
-                    return false
-                }
-            }
-        }
-        if (!placeWindow(x, y, width, height)) return false
+        if (!placeWindow(x, y, width, height)) return
         this.text = text
         this.owner = owner
         shownAt = SystemClock.uptimeMillis()
@@ -153,7 +160,6 @@ class KeyPreview(private val anchor: View) {
         textX = if (start < end) (sourceLocation[0] + centerX - x).coerceIn(start, end) else width / 2f
         overlay.visibility = View.VISIBLE
         overlay.invalidate()
-        return true
     }
 
     fun hide(source: View? = null, animate: Boolean = false) {
