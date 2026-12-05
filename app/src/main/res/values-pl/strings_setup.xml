@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="keyboard_setup_step">%3$s, krok %1$d z %2$d</string>
+    <string name="keyboard_setup_intro">Klawiatura do wpisywania znaków Unicode w dowolnej aplikacji.</string>
     <string name="keyboard_setup_switch_note">Dotknij klawisza %1$s, aby wrócić do zwykłej klawiatury. Aby wrócić do Unicode, użyj na niej klawisza zmiany klawiatury.</string>
     <string name="keyboard_lessons_title">Wypróbuj</string>
     <string name="keyboard_lesson_hold">Przytrzymaj znak, aby zobaczyć jego nazwę</string>

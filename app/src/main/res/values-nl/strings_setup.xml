@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="keyboard_setup_step">%3$s, stap %1$d van %2$d</string>
+    <string name="keyboard_setup_intro">Een toetsenbord om Unicode-tekens te typen in elke app.</string>
     <string name="keyboard_setup_switch_note">Tik op %1$s om terug te gaan naar je gewone toetsenbord. Kom terug naar Unicode met de toets om van toetsenbord te wisselen op dat toetsenbord.</string>
     <string name="keyboard_lessons_title">Probeer dit</string>
     <string name="keyboard_lesson_hold">Houd een teken ingedrukt om de naam te zien</string>

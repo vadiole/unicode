@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="keyboard_setup_step">%3$s, krok %1$d z %2$d</string>
+    <string name="keyboard_setup_intro">Klávesnice pro psaní znaků Unicode v jakékoli aplikaci.</string>
     <string name="keyboard_setup_switch_note">Klepnutím na %1$s se vrátíš k obvyklé klávesnici. Zpět na Unicode se dostaneš její klávesou pro přepnutí klávesnice.</string>
     <string name="keyboard_lessons_title">Co vyzkoušet</string>
     <string name="keyboard_lesson_hold">Podrž znak a uvidíš jeho název</string>

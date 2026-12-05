@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="keyboard_setup_step">%3$s, trin %1$d af %2$d</string>
+    <string name="keyboard_setup_intro">Et tastatur til at skrive Unicode-tegn i alle apps.</string>
     <string name="keyboard_setup_switch_note">Tryk på %1$s for at gå tilbage til dit sædvanlige tastatur. Brug dets tast til at skifte tastatur for at komme tilbage til Unicode.</string>
     <string name="keyboard_lessons_title">Ting, du kan prøve</string>
     <string name="keyboard_lesson_hold">Hold fingeren på et tegn for at se dets navn</string>

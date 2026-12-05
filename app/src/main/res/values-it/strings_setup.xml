@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="keyboard_setup_step">%3$s, passaggio %1$d di %2$d</string>
+    <string name="keyboard_setup_intro">Una tastiera per scrivere caratteri Unicode in qualsiasi app.</string>
     <string name="keyboard_setup_switch_note">Tocca %1$s per tornare alla tua tastiera abituale. Per tornare a Unicode, usa il suo tasto per cambiare tastiera.</string>
     <string name="keyboard_lessons_title">Da provare</string>
     <string name="keyboard_lesson_hold">Tieni premuto un carattere per vederne il nome</string>

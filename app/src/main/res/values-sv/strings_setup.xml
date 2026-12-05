@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="keyboard_setup_step">%3$s, steg %1$d av %2$d</string>
+    <string name="keyboard_setup_intro">Ett tangentbord för att skriva Unicode-tecken i alla appar.</string>
     <string name="keyboard_setup_switch_note">Tryck på %1$s för att gå tillbaka till ditt vanliga tangentbord. Kom tillbaka till Unicode med dess tangent för att byta tangentbord.</string>
     <string name="keyboard_lessons_title">Saker att prova</string>
     <string name="keyboard_lesson_hold">Tryck länge på ett tecken för att se dess namn</string>

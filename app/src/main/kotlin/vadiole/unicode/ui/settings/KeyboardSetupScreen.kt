@@ -120,7 +120,10 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
     private val vibrationGroup = SettingsGroup(context, listOfNotNull(vibrationCell, strengthCell.takeIf { KeyFeedback.canScale(context) }))
     private val vibrationNote = list.makeFootnote(context.getString(R.string.keyboard_vibration_note))
-    private val previewBox = FoldBox(context, 16.dp(context))
+    private val preview = if (userConfig.prototype(Prototype.SetupPreview) == PREVIEW_NONE) null else KeyboardPreview(context, this)
+    private val previewBox = FoldBox(context, 16.dp(context)).apply {
+        preview?.let { addView(it, frameParams(matchParent, wrapContent)) }
+    }
     private val upperNoteBox = FoldBox(context, 8.dp(context)).apply {
         addView(list.makeFootnote(context.getString(R.string.keyboard_setup_note)), frameParams(matchParent, wrapContent))
     }
@@ -326,7 +329,10 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         switchCell.setLeadingMark(if (steps) switchMark else null)
         enableCell.contentDescription = if (steps) stepDescription(enableCell, 1) else null
         switchCell.contentDescription = if (steps) stepDescription(switchCell, 2) else null
-        if (state != shown) applySections(state)
+        if (state != shown) {
+            applySections(state)
+            if (animate) preview?.replay()
+        }
         shown = state
         updateStrength()
     }
@@ -384,6 +390,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     private companion object {
         const val DISABLED_ALPHA = 0.4f
         const val BLOCK_ROLL_OFF = 2
+        const val PREVIEW_NONE = 2
         const val STEP_COUNT = 2
         const val PICKER_DELAY = 450L
         const val MIN_PREVIEW_HEIGHT = 480

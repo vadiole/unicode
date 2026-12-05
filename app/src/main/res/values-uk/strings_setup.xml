@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="keyboard_setup_step">%3$s, крок %1$d з %2$d</string>
+    <string name="keyboard_setup_intro">Клавіатура для введення символів Unicode в будь-якому застосунку.</string>
     <string name="keyboard_setup_switch_note">Торкніться клавіші %1$s, щоб повернутися до звичної клавіатури. Щоб знову відкрити Unicode, скористайтеся її клавішею зміни клавіатури.</string>
     <string name="keyboard_lessons_title">Що спробувати</string>
     <string name="keyboard_lesson_hold">Торкніться й утримуйте символ, щоб побачити його назву</string>
