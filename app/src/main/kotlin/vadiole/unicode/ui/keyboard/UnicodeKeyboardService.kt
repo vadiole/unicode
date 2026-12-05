@@ -107,6 +107,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     override fun onCreateInputView(): View {
         stylesController.finishRun()
         keyboardView?.cancelPopup()
+        keyboardView?.finishResize(animate = false)
         keyboardView = null
         setShowing(true)
         fallbackShownAt = 0L
@@ -212,6 +213,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     override fun onFinishInputView(finishingInput: Boolean) {
         stylesController.finishRun()
         keyboardView?.cancelPopup()
+        keyboardView?.finishResize(animate = false)
         super.onFinishInputView(finishingInput)
         setShowing(false)
         UnicodeApp.recentRepository.flush()
@@ -234,6 +236,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
     override fun onDestroy() {
         isAlive = false
+        keyboardView?.finishResize(animate = false)
         keyboardView = null
         setShowing(false)
         UnicodeApp.recentRepository.flush()
@@ -244,9 +247,15 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
     override fun onComputeInsets(outInsets: Insets) {
         super.onComputeInsets(outInsets)
-        val offset = keyboardView?.takeIf { isInputViewShown }?.restingInsetOffset() ?: return
+        val view = keyboardView?.takeIf { isInputViewShown } ?: return
+        val inputTop = outInsets.visibleTopInsets
+        val offset = view.restingInsetOffset()
         outInsets.contentTopInsets += offset
         outInsets.visibleTopInsets += offset
+        if (!view.isResizeActive) return
+        val decor = window.window?.decorView ?: return
+        outInsets.touchableInsets = Insets.TOUCHABLE_INSETS_REGION
+        outInsets.touchableRegion.set(0, inputTop + offset - view.resizeTouchLift(), decor.width, decor.height)
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {

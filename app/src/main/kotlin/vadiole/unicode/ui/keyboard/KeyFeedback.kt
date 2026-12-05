@@ -11,6 +11,7 @@ import vadiole.unicode.data.config.UserConfig
 internal object KeyFeedback {
     private val tickConstant = if (Build.VERSION.SDK_INT >= 34) HapticFeedbackConstants.SEGMENT_FREQUENT_TICK else HapticFeedbackConstants.CLOCK_TICK
     private val tickInterval = if (Build.VERSION.SDK_INT >= 34) 17L else 30L
+    private val stepConstant = if (Build.VERSION.SDK_INT >= 34) HapticFeedbackConstants.SEGMENT_TICK else HapticFeedbackConstants.CLOCK_TICK
     private var lastTick = 0L
 
     fun press(view: View) {
@@ -26,6 +27,10 @@ internal object KeyFeedback {
         if (now - lastTick < tickInterval) return
         lastTick = now
         view.performHapticFeedback(tickConstant)
+    }
+
+    fun step(view: View) {
+        view.performHapticFeedback(stepConstant)
     }
 }
 

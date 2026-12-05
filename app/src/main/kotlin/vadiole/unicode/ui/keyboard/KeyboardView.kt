@@ -29,6 +29,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 import vadiole.unicode.BuildConfig
 import vadiole.unicode.R
 import vadiole.unicode.data.Block
@@ -280,6 +281,7 @@ class KeyboardView(
     private var isConsumingMenuDismiss = false
     private val editFavoritesLabel = context.getString(R.string.favorites_edit_description)
     private val keyboardSettingsLabel = context.getString(R.string.keyboard_settings)
+    private val resizeLabel = context.getString(R.string.keyboard_resize)
     private val headerFrame = FrameLayout(context).apply {
         clipChildren = false
         clipToPadding = false
@@ -343,7 +345,8 @@ class KeyboardView(
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val rowHeight = KeyboardRows.rowHeight(MeasureSpec.getSize(widthMeasureSpec), tableView.paddingLeft + tableView.paddingRight, spanCount)
             measuredRowHeight = rowHeight
-            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(headerHeight + rowHeight * visibleRows, MeasureSpec.EXACTLY))
+            val rowsHeight = if (resize.isActive) resize.model.stretchedHeight() else rowHeight * visibleRows
+            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(headerHeight + rowsHeight, MeasureSpec.EXACTLY))
         }
 
         override fun dispatchDraw(canvas: Canvas) {
@@ -400,6 +403,7 @@ class KeyboardView(
     }
     private val gridStack = object : FrameLayout(context) {
         override fun addChildrenForAccessibility(outChildren: ArrayList<View>) {
+            resizeBar?.takeIf { it.visibility == VISIBLE }?.addChildrenForAccessibility(outChildren)
             headerRow.addChildrenForAccessibility(outChildren)
             content.addChildrenForAccessibility(outChildren)
         }
@@ -581,6 +585,52 @@ class KeyboardView(
         override fun dispatchNormally(event: MotionEvent): Boolean = dispatchToChildren(event)
     })
 
+    private val resize: ResizeController = ResizeController(this, touchSlop, object : ResizeController.Host {
+        override fun onLiveRowsChanged() = applyResizeFrame()
+
+        override fun onShownRowsChanged(rows: Int) {
+            resizeBar?.showRows()
+        }
+
+        override fun onCommittedRowsChanged() = invalidate()
+
+        override fun storeRows(rows: Int) {
+            storedRows = resize.model.stored(rows)
+        }
+
+        override fun onDraggingChanged(dragging: Boolean) {
+            resizeBar?.setDragging(dragging)
+        }
+
+        override fun onResizeSettled() {
+            visibleRows = resize.committedRows
+            val recentRows = KeyboardRows.maxRecentRows(visibleRows)
+            if (recentRows < maxRecentRows) applyRecentRows(recentRows)
+            content.requestLayout()
+            invalidate()
+        }
+    })
+    private var resizeBar: ResizeBar? = null
+    private val resizeBarDelegate = object : ResizeBar.Delegate {
+        override fun onResetRows() {
+            resize.stepTo(resize.model.auto)
+        }
+
+        override fun onResizeDone() = finishResize(animate = true)
+
+        override fun onStepRows(direction: Int): Boolean = resize.step(direction)
+    }
+    private val resizeModeSpring = SpringAnimator(
+        PANEL_STIFFNESS,
+        minVisibleChange = 0.002f,
+        onUpdate = { applyResizeMode(it) },
+        onEnd = { canceled -> if (!canceled) settleResizeMode() },
+    )
+    private var resizeGesture = RESIZE_NONE
+    private var isResizeInert = false
+    private var isResizeFrameApplied = false
+    private val resizeClip = Rect()
+
     init {
         setWillNotDraw(false)
         tableView.setPadding(TABLE_PADDING.dp(context), 0, TABLE_PADDING.dp(context), 0)
@@ -653,7 +703,7 @@ class KeyboardView(
     fun onInputRestarted() {
         KeyVariants.load(userConfig)
         loadSurfaces()
-        if (loadRows()) applyRecentRows(KeyboardRows.maxRecentRows(visibleRows))
+        if (!resize.isActive && loadRows()) applyRecentRows(KeyboardRows.maxRecentRows(visibleRows))
         if (panel == Panel.STYLES) stylesController.recheckCaps()
     }
 
@@ -696,6 +746,7 @@ class KeyboardView(
         stylesView?.refreshSurfaces()
         keyPreview.refreshSurface()
         header.refreshSurface()
+        resizeBar?.refreshSurface()
         content.invalidate()
         invalidate()
     }
@@ -742,14 +793,18 @@ class KeyboardView(
         return start.toFloat()
     }
 
-    private fun listBottomEdge(list: RecyclerView): Float = (list.height - list.paddingBottom).toFloat()
+    private fun listBottomEdge(list: RecyclerView): Float {
+        if (resize.isActive) return (headerHeight + resize.model.clipBottom(resize.liveRows) - list.top).toFloat()
+        return (list.height - list.paddingBottom).toFloat()
+    }
 
     val hasBackTarget: Boolean
-        get() = isMenuOpen || panel != null || isBlocksOpen
+        get() = isMenuOpen || resize.isResizing || panel != null || isBlocksOpen
 
     fun handleBack(): Boolean {
         when {
             isMenuOpen -> closeMenu(animate = true)
+            resize.isResizing -> finishResize(animate = true)
             panel != null -> setPanel(null)
             isBlocksOpen -> setBlocksOpen(false)
             else -> return false
@@ -771,7 +826,9 @@ class KeyboardView(
         isConsumingHeader = false
         isConsumingMenuDismiss = false
         bandRouter.cancel()
+        resizeGesture = RESIZE_NONE
         closeMenu(animate = false)
+        finishResize(animate = false)
         endPeek(snap = true)
         stylesView?.endTouchPeek()
     }
@@ -788,8 +845,10 @@ class KeyboardView(
             addView(it, frameParams(wrapContent, wrapContent))
         }
         val isUnlocked = !delegate.isDeviceLocked
+        val rows = heightRows()
         view.setItems(
-            listOf(
+            listOfNotNull(
+                if (rows.canResize) KeyboardMenu.Item(R.drawable.ic_resize, resizeLabel, isEnabled = true) { enterResize(rows) } else null,
                 KeyboardMenu.Item(R.drawable.ic_star, editFavoritesLabel, isUnlocked) { openApp(AppDestination.FAVORITES) },
                 KeyboardMenu.Item(R.drawable.ic_settings, keyboardSettingsLabel, isUnlocked) { openApp(AppDestination.KEYBOARD_SETTINGS) },
             ),
@@ -828,6 +887,110 @@ class KeyboardView(
     private fun openApp(destination: AppDestination) {
         closeMenu(animate = false)
         delegate.onOpenApp(destination)
+    }
+
+    val isResizeActive: Boolean
+        get() = resize.isActive
+
+    fun resizeTouchLift(): Int = resize.touchLift().roundToInt()
+
+    private fun enterResize(rows: KeyboardRows) {
+        if (panel != null || resize.isResizing) return
+        resize.enter(rows, visibleRows)
+        closeMenu(animate = false)
+        setBlocksOpen(false, animate = false)
+        endPeek(snap = true)
+        bandRouter.cancel()
+        tableView.stopScroll()
+        delegate.onBackTargetChanged()
+        val bar = resizeBar ?: ResizeBar(context, resizeBarDelegate).also {
+            resizeBar = it
+            it.alpha = 0f
+            it.visibility = INVISIBLE
+            it.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            gridStack.addView(it, frameParams(matchParent, headerHeight, gravity = Gravity.TOP))
+        }
+        bar.showRows()
+        bar.visibility = VISIBLE
+        setResizeModal(true)
+        content.requestLayout()
+        setFadeLayer(LAYER_TYPE_HARDWARE, bar, headerRow, keys)
+        resizeModeSpring.animateTo(1f)
+        if (accessibility.isTouchExplorationEnabled) bar.focusHeight()
+    }
+
+    fun finishResize(animate: Boolean) {
+        val wasResizing = resize.isResizing
+        if (animate && !wasResizing) return
+        resize.exit(animate)
+        if (wasResizing) {
+            resizeBar?.isInteractive = false
+            setResizeModal(false)
+            delegate.onBackTargetChanged()
+        }
+        if (animate) {
+            setFadeLayer(LAYER_TYPE_HARDWARE, resizeBar, headerRow, keys)
+            resizeModeSpring.animateTo(0f)
+            focusLater(menuButton)
+        } else if (resizeModeSpring.isRunning || resizeModeSpring.value != 0f) {
+            snap(resizeModeSpring, 0f, ::applyResizeMode, ::settleResizeMode)
+        }
+    }
+
+    private fun ResizeBar.showRows() {
+        val model = resize.model
+        setRows(resize.shownRows, model.min, model.max, model.auto)
+    }
+
+    private fun setResizeModal(modal: Boolean) {
+        val mode = if (modal) IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        for (view in arrayOf(headerRow, content, keys)) view.importantForAccessibility = mode
+        resizeBar?.importantForAccessibility = if (modal) IMPORTANT_FOR_ACCESSIBILITY_AUTO else IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+    }
+
+    private fun applyResizeMode(progress: Float) {
+        val fadeIn = ((progress - CROSSFADE_START) / (CROSSFADE_END - CROSSFADE_START)).coerceIn(0f, 1f)
+        headerRow.alpha = 1f - fadeIn
+        resizeBar?.alpha = fadeIn
+        keys.alpha = 1f - (1f - RESIZE_KEYS_ALPHA) * progress
+        val inert = progress > 0.5f
+        if (inert != isResizeInert) {
+            isResizeInert = inert
+            for (view in arrayOf(header, stylesButton, searchButton, menuButton)) view.isClickable = !inert
+        }
+        resizeBar?.isInteractive = inert && resize.isResizing
+    }
+
+    private fun settleResizeMode() {
+        setFadeLayer(LAYER_TYPE_NONE, resizeBar, headerRow, keys)
+        if (!resize.isResizing) resizeBar?.visibility = INVISIBLE
+    }
+
+    private fun applyResizeFrame() {
+        if (resize.isActive) {
+            val model = resize.model
+            gridStack.translationY = model.inflate(resize.liveRows)
+            resizeClip.set(0, 0, gridStack.width, headerHeight + model.clipBottom(resize.liveRows))
+            gridStack.clipBounds = resizeClip
+            isResizeFrameApplied = true
+        } else if (isResizeFrameApplied) {
+            gridStack.translationY = 0f
+            gridStack.clipBounds = null
+            isResizeFrameApplied = false
+        } else {
+            return
+        }
+        if (isUnderHeader) content.invalidate()
+        stage.invalidate()
+        invalidate()
+    }
+
+    private fun isOnResizeButton(x: Float, y: Float): Boolean {
+        val bar = resizeBar ?: return false
+        if (bar.visibility != VISIBLE) return false
+        hitRect.set(0, 0, bar.width, bar.height)
+        offsetDescendantRectToMyCoords(bar, hitRect)
+        return bar.isOnButton(x - hitRect.left, y - hitRect.top - gridStack.translationY)
     }
 
     private fun applyMenu(progress: Float) {
@@ -1347,6 +1510,7 @@ class KeyboardView(
             bandRouter.cancel()
             tableGroup.cancelTouches()
             closeMenu(animate = false)
+            finishResize(animate = false)
             endPeek(snap = true)
             tableView.stopScroll()
             if (target == Panel.SEARCH) ensureSearch()
@@ -1420,6 +1584,7 @@ class KeyboardView(
     }
 
     private fun revealHeight(): Int {
+        if (resize.isActive) return resize.model.revealHeight(tableGroup.height, resize.liveRows).coerceIn(0, stage.height)
         val view = existingView(shownPanel) ?: return stage.height
         if (view.visibility == GONE || tableGroup.visibility == GONE) return stage.height
         val progress = panelSpring.value
@@ -1427,6 +1592,7 @@ class KeyboardView(
     }
 
     fun restingInsetOffset(): Int {
+        if (resize.isActive) return resize.model.insetOffset(stage.height, tableGroup.height, resize.committedRows)
         val view = existingView(shownPanel) ?: return 0
         if (view.visibility == GONE || tableGroup.visibility == GONE) return 0
         return stage.height - (if (panel != null) view.height else tableGroup.height)
@@ -1448,6 +1614,23 @@ class KeyboardView(
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            resizeGesture = when {
+                !resize.isResizing -> RESIZE_NONE
+                isOnResizeButton(event.x, event.y) -> RESIZE_BUTTON
+                else -> RESIZE_DRAG
+            }
+        }
+        if (resizeGesture != RESIZE_NONE) {
+            val handled = if (resizeGesture == RESIZE_BUTTON) {
+                super.dispatchTouchEvent(event)
+            } else {
+                resize.onTouchEvent(event)
+                true
+            }
+            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) resizeGesture = RESIZE_NONE
+            return handled
+        }
         if (event.actionMasked == MotionEvent.ACTION_DOWN) isConsumingMenuDismiss = startsMenuDismiss(event)
         if (isConsumingMenuDismiss) {
             if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) isConsumingMenuDismiss = false
@@ -1491,6 +1674,7 @@ class KeyboardView(
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
+        applyResizeFrame()
         menu?.takeIf { it.visibility != GONE }?.let { placeMenu(it) }
     }
 
@@ -1631,6 +1815,10 @@ class KeyboardView(
         private const val MENU_MARGIN = 8
         private const val MENU_OVERLAP = 2
         private const val MENU_MIN_SCALE = 0.92f
+        private const val RESIZE_KEYS_ALPHA = 0.38f
+        private const val RESIZE_NONE = 0
+        private const val RESIZE_BUTTON = 1
+        private const val RESIZE_DRAG = 2
         private const val LINGER_SHORT = 1500L
         private const val TABLE_PADDING = 8
         private const val TOP_ROWS_DIVIDER_INSET = 8

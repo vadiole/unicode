@@ -2,4 +2,12 @@
 <resources>
     <string name="keyboard_more_options">Flere valgmuligheder</string>
     <string name="keyboard_settings">Tastaturindstillinger</string>
+    <string name="keyboard_resize">Tilpas størrelse</string>
+    <plurals name="keyboard_rows">
+        <item quantity="one">%1$d række</item>
+        <item quantity="other">%1$d rækker</item>
+    </plurals>
+    <string name="keyboard_height">Tastaturhøjde</string>
+    <string name="keyboard_resize_reset">Nulstil</string>
+    <string name="keyboard_resize_done">Udført</string>
 </resources>

@@ -2,4 +2,13 @@
 <resources>
     <string name="keyboard_more_options">Plus d’options</string>
     <string name="keyboard_settings">Paramètres du clavier</string>
+    <string name="keyboard_resize">Redimensionner</string>
+    <plurals name="keyboard_rows">
+        <item quantity="one">%1$d ligne</item>
+        <item quantity="many">%1$d lignes</item>
+        <item quantity="other">%1$d lignes</item>
+    </plurals>
+    <string name="keyboard_height">Hauteur du clavier</string>
+    <string name="keyboard_resize_reset">Par défaut</string>
+    <string name="keyboard_resize_done">Terminé</string>
 </resources>

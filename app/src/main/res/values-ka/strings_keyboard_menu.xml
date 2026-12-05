@@ -2,4 +2,12 @@
 <resources>
     <string name="keyboard_more_options">მეტი ვარიანტი</string>
     <string name="keyboard_settings">კლავიატურის პარამეტრები</string>
+    <string name="keyboard_resize">ზომის შეცვლა</string>
+    <plurals name="keyboard_rows">
+        <item quantity="one">%1$d მწკრივი</item>
+        <item quantity="other">%1$d მწკრივი</item>
+    </plurals>
+    <string name="keyboard_height">კლავიატურის სიმაღლე</string>
+    <string name="keyboard_resize_reset">გადაყენება</string>
+    <string name="keyboard_resize_done">მზადაა</string>
 </resources>

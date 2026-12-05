@@ -2,4 +2,13 @@
 <resources>
     <string name="keyboard_more_options">Altre opzioni</string>
     <string name="keyboard_settings">Impostazioni tastiera</string>
+    <string name="keyboard_resize">Ridimensiona</string>
+    <plurals name="keyboard_rows">
+        <item quantity="one">%1$d riga</item>
+        <item quantity="many">%1$d righe</item>
+        <item quantity="other">%1$d righe</item>
+    </plurals>
+    <string name="keyboard_height">Altezza tastiera</string>
+    <string name="keyboard_resize_reset">Ripristina</string>
+    <string name="keyboard_resize_done">Fine</string>
 </resources>

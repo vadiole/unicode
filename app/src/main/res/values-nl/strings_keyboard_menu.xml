@@ -2,4 +2,12 @@
 <resources>
     <string name="keyboard_more_options">Meer opties</string>
     <string name="keyboard_settings">Toetsenbordinstellingen</string>
+    <string name="keyboard_resize">Formaat wijzigen</string>
+    <plurals name="keyboard_rows">
+        <item quantity="one">%1$d rij</item>
+        <item quantity="other">%1$d rijen</item>
+    </plurals>
+    <string name="keyboard_height">Toetsenbordhoogte</string>
+    <string name="keyboard_resize_reset">Standaard</string>
+    <string name="keyboard_resize_done">Klaar</string>
 </resources>

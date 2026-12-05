@@ -2,4 +2,11 @@
 <resources>
     <string name="keyboard_more_options">更多选项</string>
     <string name="keyboard_settings">键盘设置</string>
+    <string name="keyboard_resize">调整大小</string>
+    <plurals name="keyboard_rows">
+        <item quantity="other">%1$d 行</item>
+    </plurals>
+    <string name="keyboard_height">键盘高度</string>
+    <string name="keyboard_resize_reset">重置</string>
+    <string name="keyboard_resize_done">完成</string>
 </resources>

@@ -1,7 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- TalkBack name and tooltip of the button at the start of the keyboard's title row. It opens a short menu with Edit favorites and Keyboard settings. Use the platform's usual words for an overflow menu button. Also the TalkBack title of that menu. -->
+    <!-- TalkBack name and tooltip of the button at the start of the keyboard's title row. It opens a short menu: Resize, Edit favorites, Keyboard settings. Use the platform's usual words for an overflow menu button. Also the TalkBack title of that menu. -->
     <string name="keyboard_more_options">More options</string>
     <!-- Keyboard menu item. Opens the app's screen titled settings_keyboard ("Unicode keyboard"). A shorter form such as "Settings" is fine when the menu makes the keyboard clear. It may wrap. -->
     <string name="keyboard_settings">Keyboard settings</string>
+    <!-- Keyboard menu item. A short verb: starts a mode where dragging makes the keyboard taller or shorter. It may wrap. -->
+    <string name="keyboard_resize">Resize</string>
+    <!-- While resizing: the keyboard's height in rows of characters, for example "6 rows". %1$d is the number of rows, 2 to 8. Shown small, centred in the title row between Reset and Done, and spoken by TalkBack as the value of keyboard_height. -->
+    <plurals name="keyboard_rows">
+        <item quantity="one">%1$d row</item>
+        <item quantity="other">%1$d rows</item>
+    </plurals>
+    <!-- TalkBack only: name of the adjustable height control while resizing, spoken with keyboard_rows, for example "Keyboard height, 6 rows". -->
+    <string name="keyboard_height">Keyboard height</string>
+    <!-- Button at the start of the title row while resizing. Returns the keyboard to its automatic height. It shares one row with Done and the row count, so on small phones it has about 100 dp at normal text size. A short word for "default", such as German "Standard", is fine. Not "Back". -->
+    <string name="keyboard_resize_reset">Reset</string>
+    <!-- Button at the end of the title row while resizing. Ends resizing and keeps the new height. A separate key from keyboard_action_done, the Enter key's label. -->
+    <string name="keyboard_resize_done">Done</string>
 </resources>

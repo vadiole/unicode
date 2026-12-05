@@ -2,4 +2,14 @@
 <resources>
     <string name="keyboard_more_options">Więcej opcji</string>
     <string name="keyboard_settings">Ustawienia klawiatury</string>
+    <string name="keyboard_resize">Zmień rozmiar</string>
+    <plurals name="keyboard_rows">
+        <item quantity="one">%1$d wiersz</item>
+        <item quantity="few">%1$d wiersze</item>
+        <item quantity="many">%1$d wierszy</item>
+        <item quantity="other">%1$d wiersza</item>
+    </plurals>
+    <string name="keyboard_height">Wysokość klawiatury</string>
+    <string name="keyboard_resize_reset">Resetuj</string>
+    <string name="keyboard_resize_done">Gotowe</string>
 </resources>

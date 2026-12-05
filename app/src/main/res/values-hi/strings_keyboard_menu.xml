@@ -2,4 +2,12 @@
 <resources>
     <string name="keyboard_more_options">ज़्यादा विकल्प</string>
     <string name="keyboard_settings">कीबोर्ड सेटिंग</string>
+    <string name="keyboard_resize">आकार बदलें</string>
+    <plurals name="keyboard_rows">
+        <item quantity="one">%1$d पंक्ति</item>
+        <item quantity="other">%1$d पंक्तियाँ</item>
+    </plurals>
+    <string name="keyboard_height">कीबोर्ड की ऊंचाई</string>
+    <string name="keyboard_resize_reset">रीसेट करें</string>
+    <string name="keyboard_resize_done">हो गया</string>
 </resources>
