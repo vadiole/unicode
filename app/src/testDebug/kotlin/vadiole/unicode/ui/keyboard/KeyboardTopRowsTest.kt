@@ -241,6 +241,26 @@ class KeyboardTopRowsTest {
     }
 
     @Test
+    fun staleRecentsRefreshOnlyOffScreenIdleAndUntouched() {
+        assertTrue(KeyboardTopRows.shouldRefreshRecents(isStale = true, topRowsShown = false, isTouching = false, isScrollIdle = true))
+        assertFalse(KeyboardTopRows.shouldRefreshRecents(isStale = false, topRowsShown = false, isTouching = false, isScrollIdle = true))
+        assertFalse(KeyboardTopRows.shouldRefreshRecents(isStale = true, topRowsShown = true, isTouching = false, isScrollIdle = true))
+        assertFalse(KeyboardTopRows.shouldRefreshRecents(isStale = true, topRowsShown = false, isTouching = true, isScrollIdle = true))
+        assertFalse(KeyboardTopRows.shouldRefreshRecents(isStale = true, topRowsShown = false, isTouching = false, isScrollIdle = false))
+    }
+
+    @Test
+    fun aFavoriteAddedWhileRecentsAreStaleKeepsTheirOrder() {
+        val snapshot = intArrayOf(0x41, 0x42, 0x43, 0x44)
+        val before = compose(recents = snapshot, starters = localeStarters, recentLimit = twoRows)
+        val after = compose(favorites = intArrayOf(0x43), recents = snapshot, starters = localeStarters, recentLimit = twoRows)
+        assertArrayEquals(intArrayOf(0x41, 0x42, 0x43, 0x44), before.recents.copyOf(4))
+        assertArrayEquals(intArrayOf(0x41, 0x42, 0x44), after.recents.copyOf(3))
+        assertArrayEquals(intArrayOf(0x43), after.favorites)
+        assertEquals(twoRows, after.recents.size)
+    }
+
+    @Test
     fun aHeldFavoriteIsFoundInItsFavoritesCell() {
         assertEquals(9, KeyboardTopRows.locate(7, favorites = IntArray(10) { it - 2 }, recents = intArrayOf(7), favoriteRows = 2, spanCount = 8))
     }

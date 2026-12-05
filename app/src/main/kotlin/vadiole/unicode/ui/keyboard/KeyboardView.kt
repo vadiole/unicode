@@ -104,6 +104,7 @@ class KeyboardView(
     private var favoriteRows = 0
     private var topRows = 0
     private var topRowsDirty = false
+    private var recentsStale = false
     private var isTitlePending = false
     private var filterTable: IntArray? = null
     private var filterLabels: Map<CodePoint, String> = emptyMap()
@@ -693,6 +694,11 @@ class KeyboardView(
         header.rollDelegate = blockRoll
         tableView.setPadding(TABLE_PADDING.dp(context), 0, TABLE_PADDING.dp(context), 0)
         tableView.addItemDecoration(topRowsDivider)
+        tableView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) maybeRefreshRecents()
+            }
+        })
         column.orientation = LinearLayout.VERTICAL
         content.addView(tableView, frameParams(matchParent, matchParent))
         content.addView(blocksView, frameParams(matchParent, matchParent))
@@ -740,6 +746,7 @@ class KeyboardView(
         characterScale = scale
         enlargeSmallChars = enlarge
         this.recents = recents
+        recentsStale = false
         val hides = !KeyVariants.showControls
         val isControlsChanged = hides != hidesControls
         hidesControls = hides
@@ -1304,7 +1311,12 @@ class KeyboardView(
     }
 
     private fun typeChar(codePoint: CodePoint, echoes: Boolean) {
-        val isTyped = delegate.onChar(codePoint) && !isPasswordField
+        val isCommitted = delegate.onChar(codePoint)
+        if (isCommitted && !isLineBreak(codePoint.value)) {
+            recentsStale = true
+            maybeRefreshRecents()
+        }
+        val isTyped = isCommitted && !isPasswordField
         val label = labels[codePoint]?.takeIf { isTyped && TypedEcho.echoes(codePoint.value, it) }
         if (label == null) {
             endEcho()
@@ -1522,8 +1534,24 @@ class KeyboardView(
         updateTopRows(notify = true)
     }
 
-    private fun applyTopRowsChange() {
+    private fun maybeRefreshRecents() {
+        if (!recentsStale) return
+        if (!KeyboardTopRows.shouldRefreshRecents(recentsStale, areTopRowsShown(), isTouching, tableView.scrollState == RecyclerView.SCROLL_STATE_IDLE)) return
+        recentsStale = false
         recents = recentRepository.getRecents()
+        applyTopRowsChange()
+    }
+
+    private fun areTopRowsShown(): Boolean {
+        if (tableGroup.visibility == GONE) return false
+        if (isBlocksOpen || tableView.isLayoutRequested) return true
+        if (topRows == 0) return !tableView.canScrollVertically(-1)
+        if (tableView.firstVisibleRow in 0 until topRows) return true
+        val lastTopRow = tableView.layoutManager?.findViewByPosition(topRows - 1) ?: return false
+        return lastTopRow.bottom > 0
+    }
+
+    private fun applyTopRowsChange() {
         updateTopRows(notify = true)
         val landing = landingCodePoint
         landingCodePoint = -1
@@ -1672,6 +1700,7 @@ class KeyboardView(
             if (blockList.blocks.isEmpty()) return
             endPeek(snap = true)
             tableView.stopScroll()
+            maybeRefreshRecents()
             snapshotSections()
             val shownLabels = labels
             val leading = ArrayList<LeadingBlock>(rollLeading)
@@ -1923,6 +1952,7 @@ class KeyboardView(
             bandRouter.dispatch(event)
         }
         if (topRowsDirty && !isTouching) applyTopRowsChange()
+        if (!isTouching) maybeRefreshRecents()
         return handled
     }
 

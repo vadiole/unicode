@@ -29,6 +29,9 @@ object KeyboardTopRows {
         return Result(shownFavorites, shownRecents + fill, isSuggested = fill.isNotEmpty(), showsHint)
     }
 
+    fun shouldRefreshRecents(isStale: Boolean, topRowsShown: Boolean, isTouching: Boolean, isScrollIdle: Boolean): Boolean =
+        isStale && !topRowsShown && !isTouching && isScrollIdle
+
     fun recentsFilter(shown: CodePointFilter) = CodePointFilter { codePoint -> !Character.isISOControl(codePoint) && shown.isShown(codePoint) }
 
     fun locate(codePoint: Int, favorites: IntArray, recents: IntArray, favoriteRows: Int, spanCount: Int): Int {
