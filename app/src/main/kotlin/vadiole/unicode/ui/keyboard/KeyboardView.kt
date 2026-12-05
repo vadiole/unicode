@@ -1821,13 +1821,12 @@ class KeyboardView(
             isConsumingHeader = startsHeaderDismiss(event)
             isHeaderDismissDecided = false
         }
-        val handled = when {
-            isConsumingHeader -> {
-                dismissFromHeader(event)
-                true
-            }
-            beforeDispatch(event) -> true
-            else -> bandRouter.dispatch(event)
+        val handled = if (isConsumingHeader) {
+            dismissFromHeader(event)
+            true
+        } else {
+            beforeDispatch(event)
+            bandRouter.dispatch(event)
         }
         if (topRowsDirty && !isTouching) applyTopRowsChange()
         return handled
@@ -1894,10 +1893,10 @@ class KeyboardView(
         return local >= start && local <= header.width - header.trailingInset
     }
 
-    private fun beforeDispatch(event: MotionEvent): Boolean {
+    private fun beforeDispatch(event: MotionEvent) {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                if (peek == Peek.IDLE) return false
+                if (peek == Peek.IDLE) return
                 removeCallbacks(lingerTimeout)
                 when {
                     isInside(starSlot, event.x, event.y) -> peek = Peek.LINGERING
@@ -1908,7 +1907,7 @@ class KeyboardView(
             MotionEvent.ACTION_POINTER_DOWN -> {
                 if (header.isRolling) header.endRoll()
                 headerDownIsFirst = false
-                if (jumpPending) return true
+                if (jumpPending) flushJump()
                 val index = event.actionIndex
                 when (peek) {
                     Peek.PENDING -> endPeek()
@@ -1936,7 +1935,13 @@ class KeyboardView(
                 endPeek()
             }
         }
-        return false
+    }
+
+    private fun flushJump() {
+        jumpPending = false
+        if (!tableView.isLayoutRequested || !tableView.isLaidOut) return
+        tableView.measure(MeasureSpec.makeMeasureSpec(tableView.width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(tableView.height, MeasureSpec.EXACTLY))
+        tableView.layout(tableView.left, tableView.top, tableView.right, tableView.bottom)
     }
 
     private fun trackDown(event: MotionEvent) {
