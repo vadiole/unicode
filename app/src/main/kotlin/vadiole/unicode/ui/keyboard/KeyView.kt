@@ -293,26 +293,16 @@ class KeyView(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (!isEnabled) return false
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                activePointer = event.getPointerId(0)
-                touchX = event.x
-                touchY = event.y
-                roll?.press(this)
-                KeyFeedback.press(this)
-                dragTracker?.onDown(event.x, event.y)
-                beginPress()
-            }
+            MotionEvent.ACTION_DOWN -> press(event, 0)
 
-            MotionEvent.ACTION_POINTER_DOWN -> {
-                if (roll != null && isPressed && !repeats && firesOnUp && flushable && !isDragging) {
+            MotionEvent.ACTION_POINTER_DOWN -> when {
+                !isPressed -> press(event, event.actionIndex)
+                roll != null && !repeats && firesOnUp && flushable && !isDragging -> {
                     KeyFeedback.press(this)
                     val tracking = takeTracker()
                     if (tracking != null) tracking.onCommit() else commitPending()
                     isPending = true
-                    val pointer = event.actionIndex
-                    activePointer = event.getPointerId(pointer)
-                    touchX = event.getX(pointer)
-                    touchY = event.getY(pointer)
+                    follow(event, event.actionIndex)
                     dragTracker?.onDown(touchX, touchY)
                 }
             }
@@ -347,6 +337,20 @@ class KeyView(
             }
         }
         return true
+    }
+
+    private fun follow(event: MotionEvent, pointer: Int) {
+        activePointer = event.getPointerId(pointer)
+        touchX = event.getX(pointer)
+        touchY = event.getY(pointer)
+    }
+
+    private fun press(event: MotionEvent, pointer: Int) {
+        follow(event, pointer)
+        roll?.press(this)
+        KeyFeedback.press(this)
+        dragTracker?.onDown(touchX, touchY)
+        beginPress()
     }
 
     private fun beginPress() {
