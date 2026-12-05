@@ -9,6 +9,7 @@ import kotlin.math.abs
 internal class SpaceCursor(
     private val key: KeyView,
     private val roll: KeyRoll,
+    private val onEnter: () -> Unit,
     private val mover: Mover,
 ) : KeyView.DragTracker {
     fun interface Mover {
@@ -85,6 +86,7 @@ internal class SpaceCursor(
         isActive = true
         anchorX = anchor
         key.startDrag()
+        onEnter()
         crossfade(TAG_CURSOR, CURSOR_LABEL)
     }
 

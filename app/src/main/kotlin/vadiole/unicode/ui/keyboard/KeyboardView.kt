@@ -76,6 +76,7 @@ class KeyboardView(
     private val userConfig: UserConfig,
     private val recentRepository: RecentRepository,
     private val favoriteRepository: FavoriteRepository,
+    private val lessons: KeyboardLessons,
     private val tableController: TableController,
     private val stylesController: LetterStylesController,
     private val delegate: Delegate,
@@ -188,6 +189,7 @@ class KeyboardView(
             val sequence = sequences.textOf(codePoint.value)
             if (sequence == null && !favoriteRepository.contains(codePoint)) favoriteRepository.taught = true
             val result = if (sequence != null) favoriteRepository.toggle(sequence) else favoriteRepository.toggle(codePoint)
+            if (result == CharRow.FavoriteToggle.ADDED && accessibility.isTouchExplorationEnabled) lessons.done(KeyboardLessons.STAR)
             val moved = result == CharRow.FavoriteToggle.ADDED || result == CharRow.FavoriteToggle.REMOVED
             if (isTopRow && moved && !topRowsDirty) followFocus(codePoint, source as CharRow)
             return result
@@ -421,7 +423,10 @@ class KeyboardView(
         pressScale = false,
     ).apply {
         contentDescription = context.getString(R.string.keyboard_styles)
-        setOnClickListener { setPanel(Panel.STYLES) }
+        setOnClickListener {
+            lessons.done(KeyboardLessons.STYLES)
+            setPanel(Panel.STYLES)
+        }
     }
     private val headerRow = object : LinearLayout(context) {
         @SuppressLint("ClickableViewAccessibility")
@@ -475,6 +480,7 @@ class KeyboardView(
         override fun onKeyboardPicker() = delegate.onKeyboardPicker()
         override fun onFindInTable(codePoint: Int) = findInTable(codePoint)
         override fun onMoveCursor(steps: Int): Int = delegate.onMoveCursor(steps)
+        override fun onCursorMode() = lessons.done(KeyboardLessons.SPACE)
 
         override fun onPeek(codePoint: Int, key: KeyView) {
             stylesPeekJob?.cancel()
@@ -568,7 +574,7 @@ class KeyboardView(
                 },
             ).apply {
                 contentDescription = context.getString(R.string.keyboard_space_description)
-                dragTracker = SpaceCursor(this, roll) { steps -> delegate.onMoveCursor(steps) }
+                dragTracker = SpaceCursor(this, roll, onEnter = { lessons.done(KeyboardLessons.SPACE) }) { steps -> delegate.onMoveCursor(steps) }
             },
             linearParams(0, keyHeight, weight = 1f),
         )
@@ -694,7 +700,10 @@ class KeyboardView(
             return rollLeading + rollBlocks.size
         }
 
-        override fun onRollCommit(index: Int) = jumpTo(index)
+        override fun onRollCommit(index: Int) {
+            lessons.done(KeyboardLessons.ROLL)
+            jumpTo(index)
+        }
 
         override fun onRollLand(index: Int) = landOn(index)
 
@@ -1258,6 +1267,7 @@ class KeyboardView(
         holdOrigin = row
         isHoldGesture = true
         peek = Peek.HOLDING
+        lessons.done(KeyboardLessons.HOLD)
         KeyFeedback.hold(row)
         if (KeyVariants.holdHidesPreview) keyPreview.hide(row, animate = true) else row.previewCell(index, owner = row)
         holdCell(row, position, index)
@@ -1276,6 +1286,7 @@ class KeyboardView(
         if (position == RecyclerView.NO_POSITION || (position == heldRow && column == heldColumn)) return
         if (!KeyVariants.holdHidesPreview) target.previewCell(column, owner = origin)
         KeyFeedback.tick(origin)
+        lessons.done(KeyboardLessons.SLIDE)
         holdCell(target, position, column)
     }
 
@@ -1494,6 +1505,7 @@ class KeyboardView(
             header.nameOverride = favoritesFull
             return
         }
+        lessons.done(KeyboardLessons.STAR)
         starButton.pop()
     }
 

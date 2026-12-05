@@ -150,6 +150,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             UnicodeApp.userConfig,
             UnicodeApp.recentRepository,
             UnicodeApp.favoriteRepository,
+            UnicodeApp.keyboardLessons,
             tableController,
             stylesController,
             this,
