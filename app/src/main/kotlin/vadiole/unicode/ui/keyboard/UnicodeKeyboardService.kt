@@ -54,7 +54,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private var ui: Context = this
     private var uiLocales: LocaleList? = null
     private val tableController = TableController(UnicodeApp.unicodeStorage, UnicodeApp.userConfig)
-    private var isPrivateField = false
+    private var isRecording = true
     private var needsShow = false
     private var fallbackShownAt = 0L
     private var isBackConsumed = false
@@ -215,7 +215,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         val isFallbackStale = fallbackShownAt > 0 && SystemClock.elapsedRealtime() - fallbackShownAt > FRESH_CRASH_MS
         if (isFallbackStale || !restarting && isLanguageChanged()) setInputView(onCreateInputView())
         val isIncognito = Build.VERSION.SDK_INT >= 26 && info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
-        isPrivateField = isIncognito || isPassword(info.inputType)
+        isRecording = !isIncognito && takesSymbols(info.inputType)
         val view = keyboardView ?: return
         resumePackage = info.packageName
         val action = enterAction(info)
@@ -335,7 +335,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             return true
         }
         val isCommitted = stylesController.commitText(codePoint.char)
-        if (isCommitted && !isPrivateField && !Character.isISOControl(codePoint.value)) UnicodeApp.recentRepository.record(codePoint)
+        if (isCommitted && isRecording && !Character.isISOControl(codePoint.value)) UnicodeApp.recentRepository.record(codePoint)
         return isCommitted
     }
 

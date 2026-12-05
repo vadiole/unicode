@@ -82,6 +82,32 @@ class KeyboardInputTest {
     }
 
     @Test
+    fun textFieldsTakeSymbols() {
+        assertTrue(takesSymbols(InputType.TYPE_NULL))
+        assertTrue(takesSymbols(InputType.TYPE_CLASS_TEXT))
+        assertTrue(takesSymbols(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS))
+        assertTrue(takesSymbols(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI or InputType.TYPE_TEXT_FLAG_MULTI_LINE))
+        assertTrue(takesSymbols(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE))
+    }
+
+    @Test
+    fun numberPhoneAndDateFieldsDontTakeSymbols() {
+        assertFalse(takesSymbols(InputType.TYPE_CLASS_NUMBER))
+        assertFalse(takesSymbols(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED))
+        assertFalse(takesSymbols(InputType.TYPE_CLASS_PHONE))
+        assertFalse(takesSymbols(InputType.TYPE_CLASS_DATETIME))
+        assertFalse(takesSymbols(InputType.TYPE_CLASS_DATETIME or InputType.TYPE_DATETIME_VARIATION_TIME))
+    }
+
+    @Test
+    fun passwordFieldsDontTakeSymbols() {
+        assertFalse(takesSymbols(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD))
+        assertFalse(takesSymbols(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD))
+        assertFalse(takesSymbols(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS))
+        assertFalse(takesSymbols(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD))
+    }
+
+    @Test
     fun spokenNameIsLowercaseEnglish() {
         assertEquals("no-break space", spokenName("NO-BREAK SPACE", "NBSP"))
         assertEquals("zero width joiner", spokenName("ZERO WIDTH JOINER", "ZWJ"))

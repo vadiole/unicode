@@ -43,5 +43,10 @@ fun isPassword(inputType: Int): Boolean {
     }
 }
 
+fun takesSymbols(inputType: Int): Boolean = when (inputType and InputType.TYPE_MASK_CLASS) {
+    InputType.TYPE_CLASS_NUMBER, InputType.TYPE_CLASS_PHONE, InputType.TYPE_CLASS_DATETIME -> false
+    else -> !isPassword(inputType)
+}
+
 fun spokenName(name: String?, label: String): String =
     if (name.isNullOrBlank()) label.toList().joinToString(" ") else name.lowercase(Locale.ROOT)
