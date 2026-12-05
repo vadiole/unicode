@@ -113,9 +113,9 @@
     <string name="favorites_show_all_description">Pokaż wszystkie ulubione</string>
     <string name="favorites_hint">Dotknięcie kopiuje, przeciągnięcie przenosi.</string>
     <string name="favorites_empty_title">Nie masz jeszcze ulubionych</string>
-    <string name="favorites_empty_body">Otwórz znak i dotknij gwiazdki obok jego nazwy. Na klawiaturze Unicode przytrzymaj znak, a potem dotknij gwiazdki.</string>
-    <string name="favorites_empty_body_app">Otwórz znak i dotknij gwiazdki obok jego nazwy.</string>
-    <string name="favorites_empty_body_talkback">Otwórz znak i włącz Ulubione obok jego nazwy albo użyj akcji Dodaj do ulubionych na dowolnym znaku.</string>
+    <string name="favorites_empty_body">Otwórz znak i dotknij przycisku „Dodaj do ulubionych”. Na klawiaturze Unicode przytrzymaj znak, a potem dotknij gwiazdki.</string>
+    <string name="favorites_empty_body_app">Otwórz znak i dotknij przycisku „Dodaj do ulubionych”.</string>
+    <string name="favorites_empty_body_talkback">Użyj akcji „Dodaj do ulubionych” na dowolnym znaku.</string>
     <string name="favorites_removed_state">Usunięto z ulubionych</string>
     <string name="favorites_move_up">Przenieś w górę</string>
     <string name="favorites_move_down">Przenieś w dół</string>

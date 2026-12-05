@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorites_empty_body_hold">Πατήστε παρατεταμένα έναν χαρακτήρα και, στη συνέχεια, πατήστε «Προσθήκη στα αγαπημένα» ή το αστέρι στο πληκτρολόγιο Unicode.</string>
+    <string name="favorites_empty_body_hold_app">Πατήστε παρατεταμένα έναν χαρακτήρα και, στη συνέχεια, πατήστε «Προσθήκη στα αγαπημένα».</string>
+</resources>

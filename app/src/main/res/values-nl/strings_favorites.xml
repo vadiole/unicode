@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorites_empty_body_hold">Houd een teken ingedrukt en tik dan op ‘Toevoegen aan favorieten’ of op de ster van het Unicode-toetsenbord.</string>
+    <string name="favorites_empty_body_hold_app">Houd een teken ingedrukt en tik dan op ‘Toevoegen aan favorieten’.</string>
+</resources>

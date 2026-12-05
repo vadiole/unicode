@@ -113,9 +113,9 @@
     <string name="favorites_show_all_description">お気に入りをすべて表示</string>
     <string name="favorites_hint">タップでコピー、ドラッグで並べ替え</string>
     <string name="favorites_empty_title">お気に入りはまだありません</string>
-    <string name="favorites_empty_body">文字を開き、名前の横にある星をタップします。Unicode キーボードでは、文字を長押ししてから星をタップします。</string>
-    <string name="favorites_empty_body_app">文字を開き、名前の横にある星をタップします。</string>
-    <string name="favorites_empty_body_talkback">文字を開いて名前の横の「お気に入り」をオンにするか、任意の文字で「お気に入りに追加」アクションを使用します。</string>
+    <string name="favorites_empty_body">文字を開き、「お気に入りに追加」をタップします。Unicode キーボードでは、文字を長押ししてから星をタップします。</string>
+    <string name="favorites_empty_body_app">文字を開き、「お気に入りに追加」をタップします。</string>
+    <string name="favorites_empty_body_talkback">任意の文字で「お気に入りに追加」アクションを使用します。</string>
     <string name="favorites_removed_state">お気に入りから削除済み</string>
     <string name="favorites_move_up">上に移動</string>
     <string name="favorites_move_down">下に移動</string>

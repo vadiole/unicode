@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorites_empty_body_hold">Нажмите и удерживайте символ, затем нажмите «Добавить в избранное» или звёздочку на клавиатуре Unicode.</string>
+    <string name="favorites_empty_body_hold_app">Нажмите и удерживайте символ, затем нажмите «Добавить в избранное».</string>
+</resources>

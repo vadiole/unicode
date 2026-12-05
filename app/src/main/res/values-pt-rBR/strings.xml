@@ -113,9 +113,9 @@
     <string name="favorites_show_all_description">Ver todos os favoritos</string>
     <string name="favorites_hint">Toque para copiar. Arraste para reordenar.</string>
     <string name="favorites_empty_title">Nenhum favorito ainda</string>
-    <string name="favorites_empty_body">Abra um caractere e toque na estrela ao lado do nome. No teclado Unicode, toque e mantenha pressionado um caractere e depois toque na estrela.</string>
-    <string name="favorites_empty_body_app">Abra um caractere e toque na estrela ao lado do nome.</string>
-    <string name="favorites_empty_body_talkback">Abra um caractere e ative Favorito ao lado do nome, ou use a ação Adicionar aos favoritos em qualquer caractere.</string>
+    <string name="favorites_empty_body">Abra um caractere e toque em “Adicionar aos favoritos”. No teclado Unicode, toque e mantenha pressionado um caractere e depois toque na estrela.</string>
+    <string name="favorites_empty_body_app">Abra um caractere e toque em “Adicionar aos favoritos”.</string>
+    <string name="favorites_empty_body_talkback">Use a ação “Adicionar aos favoritos” em qualquer caractere.</string>
     <string name="favorites_removed_state">Removido dos favoritos</string>
     <string name="favorites_move_up">Mover para cima</string>
     <string name="favorites_move_down">Mover para baixo</string>

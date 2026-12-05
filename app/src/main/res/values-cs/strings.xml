@@ -113,9 +113,9 @@
     <string name="favorites_show_all_description">Zobrazit všechny oblíbené</string>
     <string name="favorites_hint">Klepnutím zkopíruješ, tažením změníš pořadí.</string>
     <string name="favorites_empty_title">Zatím žádné oblíbené</string>
-    <string name="favorites_empty_body">Otevři znak a klepni na hvězdičku vedle jeho názvu. Na klávesnici Unicode podrž znak a pak klepni na hvězdičku.</string>
-    <string name="favorites_empty_body_app">Otevři znak a klepni na hvězdičku vedle jeho názvu.</string>
-    <string name="favorites_empty_body_talkback">Otevři znak a zapni Oblíbené vedle jeho názvu, nebo u libovolného znaku použij akci Přidat do oblíbených.</string>
+    <string name="favorites_empty_body">Otevři znak a klepni na „Přidat do oblíbených“. Na klávesnici Unicode podrž znak a pak klepni na hvězdičku.</string>
+    <string name="favorites_empty_body_app">Otevři znak a klepni na „Přidat do oblíbených“.</string>
+    <string name="favorites_empty_body_talkback">U libovolného znaku použij akci „Přidat do oblíbených“.</string>
     <string name="favorites_removed_state">Odebráno z oblíbených</string>
     <string name="favorites_move_up">Posunout nahoru</string>
     <string name="favorites_move_down">Posunout dolů</string>

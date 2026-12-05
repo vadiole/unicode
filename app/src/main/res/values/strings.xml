@@ -79,7 +79,7 @@
     <string name="keyboard_header_collapsed">Collapsed</string>
     <string name="keyboard_search_empty">Search by name or code</string>
     <string name="keyboard_suggested">Suggested</string>
-    <!-- First row of the keyboard's Favorites section while it has no favorites, next to a star icon. The keyboard title above it says Favorites. "The star" is the star-shaped icon that appears in the keyboard header while a character is held. Translate it as the shape, not as "favorite". Use the same words as the keyboard sentence of favorites_empty_body. -->
+    <!-- First row of the keyboard's Favorites section while it has no favorites, next to a star icon. The keyboard title above it says Favorites. "The star" is the star-shaped icon that appears in the keyboard header while a character is held. Translate it as the shape, not as "favorite". Use the same words as the keyboard sentence of favorites_empty_body, and as "Touch &amp; hold a character, then tap" in favorites_empty_body_hold. -->
     <string name="keyboard_favorites_empty">Touch &amp; hold a character, then tap the star to add it here.</string>
     <!-- The same row while TalkBack is on. Spoken only. "Add to favorites" must match favorites_add. -->
     <string name="keyboard_favorites_empty_talkback">Use the Add to favorites action on any character to add it here.</string>
@@ -165,9 +165,9 @@
     <string name="letter_style_sans_bold_italic">Sans-serif bold italic</string>
     <!-- Fixed-width letters, like a typewriter. -->
     <string name="letter_style_monospace">Monospace</string>
-    <!-- Characters the user chose to keep at hand. Keyboard section title, keyboard block list entry, first entry of the app's block list, search section header, screen title and Settings row. Same style as "Recents". -->
+    <!-- Characters the user chose to keep at hand. Keyboard section title, first entry of the keyboard's block list, search section header, Favorites screen title, and the label and tooltip of the star button in the main screen's top bar that opens that screen. Same style as "Recents". -->
     <string name="favorites_title">Favorites</string>
-    <!-- Label and tooltip of the star toggle next to a character's name. TalkBack reads it with the state, for example "Favorite, on". Use the word that reads naturally before on/off. It may be the same word as favorites_title. -->
+    <!-- The star toggle in the keyboard's peek, which adds the held character to favorites. TalkBack reads it with the state, for example "Favorite, on". Use the word that reads naturally before on/off. It may be the same word as favorites_title. -->
     <string name="favorite">Favorite</string>
     <!-- Toast shown once, after the first favorite is added in the app, when the Unicode keyboard is turned on. "The keyboard" is this app's Unicode keyboard. Android cuts toasts after 2 lines, and at large text only about 45 characters fit, so keep it as short as the language allows. "Search" is the app's search before anything is typed. -->
     <string name="favorites_first_added">Favorites show first in search and the keyboard.</string>
@@ -181,9 +181,9 @@
     <string name="favorite_state">Favorite</string>
     <!-- Spoken by TalkBack on older Android versions for a character that is in favorites. %1$s is the character's name, for example "em dash, favorite". Never shown. -->
     <string name="favorite_cell_description">%1$s, favorite</string>
-    <!-- TalkBack action on a character that is not a favorite, and on a removed row of the Favorites screen. -->
+    <!-- Row in a character's details while it isn't a favorite, next to Copy to clipboard and Add to collection. Tapping it changes the row to favorites_remove. Also the TalkBack action on a character that isn't a favorite, and on a removed row of the Favorites screen. -->
     <string name="favorites_add">Add to favorites</string>
-    <!-- TalkBack action on a character that is a favorite. -->
+    <!-- The same row while the character is a favorite. Tapping it changes the row back to favorites_add. Also the TalkBack action on a favorite. -->
     <string name="favorites_remove">Remove from favorites</string>
     <!-- Spoken only by TalkBack, right after the action. Never shown. The implied subject is the character just acted on. In languages with gender, use the form for this app's word for character, or an impersonal form, and use the same choice in favorites_removed and favorites_removed_state. -->
     <string name="favorites_added">Added to favorites</string>
@@ -201,12 +201,12 @@
     <string name="favorites_hint">Tap to copy. Drag to reorder.</string>
     <!-- Title of the Favorites screen when it is empty. -->
     <string name="favorites_empty_title">No favorites yet</string>
-    <!-- Body of the empty Favorites screen, shown only when the Unicode keyboard is turned on. "Open a character" means opening its details sheet. "The star" is the star-shaped icon. Translate it as the shape, not as "favorite". "Unicode keyboard" must match settings_keyboard. -->
-    <string name="favorites_empty_body">Open a character and tap the star next to its name. In the Unicode keyboard, touch &amp; hold a character, then tap the star.</string>
-    <!-- Body of the empty Favorites screen when the Unicode keyboard is not turned on. "Open a character" means opening its details sheet. "The star" is the star-shaped icon. Translate it as the shape, not as "favorite". Use the same wording as the first sentence of favorites_empty_body. -->
-    <string name="favorites_empty_body_app">Open a character and tap the star next to its name.</string>
-    <!-- Body of the empty Favorites screen, shown only while TalkBack is on. "Favorite" must match the string favorite, and "Add to favorites" must match favorites_add. -->
-    <string name="favorites_empty_body_talkback">Open a character and turn on Favorite next to its name, or use the Add to favorites action on any character.</string>
+    <!-- Body of the empty Favorites screen when Tap to collect (settings_dock) is off, so tapping a character opens its details, and the Unicode keyboard is turned on. "Add to favorites" is the exact text of the button (favorites_add). Put it in your language's quotation marks, for example «Добавить в избранное» or „Zu Favoriten hinzufügen“, and don't change its words to fit the sentence. "The star" is the star-shaped icon in the keyboard. Translate it as the shape, not as "favorite". "Unicode keyboard" must match settings_keyboard. The sentence after "In the Unicode keyboard," must use the same words as the whole clause "Touch &amp; hold a character, then tap the star" in keyboard_favorites_empty. -->
+    <string name="favorites_empty_body">Open a character and tap Add to favorites. In the Unicode keyboard, touch &amp; hold a character, then tap the star.</string>
+    <!-- Body of the empty Favorites screen when Tap to collect (settings_dock) is off and the Unicode keyboard is not turned on. "Add to favorites" is the exact text of the button (favorites_add). Put it in your language's quotation marks, for example «Добавить в избранное» or „Zu Favoriten hinzufügen“, and don't change its words to fit the sentence. Use the same wording as the first sentence of favorites_empty_body. -->
+    <string name="favorites_empty_body_app">Open a character and tap Add to favorites.</string>
+    <!-- Body of the empty Favorites screen, shown only while TalkBack is on. Spoken. "Add to favorites" is the exact text of the button (favorites_add). Put it in your language's quotation marks, for example «Добавить в избранное» or „Zu Favoriten hinzufügen“, and don't change its words to fit the sentence. -->
+    <string name="favorites_empty_body_talkback">Use the Add to favorites action on any character.</string>
     <!-- TalkBack state of a row on the Favorites screen whose character was just removed and can still be added back. Never shown. The implied subject is the character, as in favorites_removed. -->
     <string name="favorites_removed_state">Removed from favorites</string>
     <!-- TalkBack action that moves a favorite one place earlier in the list. -->

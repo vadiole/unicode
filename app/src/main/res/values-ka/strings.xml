@@ -113,9 +113,9 @@
     <string name="favorites_show_all_description">ყველა რჩეულის ჩვენება</string>
     <string name="favorites_hint">შეხებით დააკოპირეთ, გადათრევით გადაალაგეთ.</string>
     <string name="favorites_empty_title">რჩეულები ჯერ არ არის</string>
-    <string name="favorites_empty_body">გახსენით სიმბოლო და შეეხეთ ვარსკვლავს მისი სახელის გვერდით. Unicode კლავიატურაზე ხანგრძლივად შეეხეთ სიმბოლოს, შემდეგ კი ვარსკვლავს.</string>
-    <string name="favorites_empty_body_app">გახსენით სიმბოლო და შეეხეთ ვარსკვლავს მისი სახელის გვერდით.</string>
-    <string name="favorites_empty_body_talkback">გახსენით სიმბოლო და ჩართეთ „რჩეული“ მისი სახელის გვერდით, ან გამოიყენეთ მოქმედება „რჩეულებში დამატება“ ნებისმიერ სიმბოლოზე.</string>
+    <string name="favorites_empty_body">გახსენით სიმბოლო და შეეხეთ ღილაკს „რჩეულებში დამატება“. Unicode კლავიატურაზე ხანგრძლივად შეეხეთ სიმბოლოს, შემდეგ კი ვარსკვლავს.</string>
+    <string name="favorites_empty_body_app">გახსენით სიმბოლო და შეეხეთ ღილაკს „რჩეულებში დამატება“.</string>
+    <string name="favorites_empty_body_talkback">ნებისმიერ სიმბოლოზე გამოიყენეთ მოქმედება „რჩეულებში დამატება“.</string>
     <string name="favorites_removed_state">ამოიშალა რჩეულებიდან</string>
     <string name="favorites_move_up">ზემოთ გადატანა</string>
     <string name="favorites_move_down">ქვემოთ გადატანა</string>

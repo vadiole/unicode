@@ -113,9 +113,9 @@
     <string name="favorites_show_all_description">Vis alle favoritter</string>
     <string name="favorites_hint">Trykk for å kopiere, dra for å flytte.</string>
     <string name="favorites_empty_title">Ingen favoritter ennå</string>
-    <string name="favorites_empty_body">Åpne et tegn og trykk på stjernen ved siden av navnet. På Unicode-tastaturet trykker og holder du på et tegn og trykker deretter på stjernen.</string>
-    <string name="favorites_empty_body_app">Åpne et tegn og trykk på stjernen ved siden av navnet.</string>
-    <string name="favorites_empty_body_talkback">Åpne et tegn og slå på Favoritt ved siden av navnet, eller bruk handlingen Legg til i favoritter på et hvilket som helst tegn.</string>
+    <string name="favorites_empty_body">Åpne et tegn og trykk på «Legg til i favoritter». På Unicode-tastaturet trykker og holder du på et tegn og trykker deretter på stjernen.</string>
+    <string name="favorites_empty_body_app">Åpne et tegn og trykk på «Legg til i favoritter».</string>
+    <string name="favorites_empty_body_talkback">Bruk handlingen «Legg til i favoritter» på et hvilket som helst tegn.</string>
     <string name="favorites_removed_state">Fjernet fra favoritter</string>
     <string name="favorites_move_up">Flytt opp</string>
     <string name="favorites_move_down">Flytt ned</string>

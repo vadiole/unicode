@@ -113,9 +113,9 @@
     <string name="favorites_show_all_description">Tüm favorileri göster</string>
     <string name="favorites_hint">Dokunarak kopyalayın, sürükleyerek sıralayın.</string>
     <string name="favorites_empty_title">Henüz favori yok</string>
-    <string name="favorites_empty_body">Bir karakter açın ve adının yanındaki yıldıza dokunun. Unicode klavyesinde bir karaktere dokunup basılı tutun, ardından yıldıza dokunun.</string>
-    <string name="favorites_empty_body_app">Bir karakter açın ve adının yanındaki yıldıza dokunun.</string>
-    <string name="favorites_empty_body_talkback">Bir karakter açın ve adının yanındaki Favori seçeneğini açın ya da herhangi bir karakterde Favorilere ekle işlemini kullanın.</string>
+    <string name="favorites_empty_body">Bir karakter açın ve “Favorilere ekle” düğmesine dokunun. Unicode klavyesinde bir karaktere dokunup basılı tutun, ardından yıldıza dokunun.</string>
+    <string name="favorites_empty_body_app">Bir karakter açın ve “Favorilere ekle” düğmesine dokunun.</string>
+    <string name="favorites_empty_body_talkback">Herhangi bir karakterde “Favorilere ekle” işlemini kullanın.</string>
     <string name="favorites_removed_state">Favorilerden kaldırıldı</string>
     <string name="favorites_move_up">Yukarı taşı</string>
     <string name="favorites_move_down">Aşağı taşı</string>

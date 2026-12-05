@@ -61,7 +61,7 @@ import vadiole.unicode.ui.settings.KeyboardStatus
 class FavoritesScreen(
     context: Context,
     private val repository: FavoriteRepository,
-    userConfig: UserConfig,
+    private val userConfig: UserConfig,
     private val abbreviations: () -> Map<CodePoint, String>,
     onBack: () -> Unit,
 ) : Screen(context) {
@@ -103,6 +103,8 @@ class FavoritesScreen(
     private var lastTickTime = 0L
     private var toast: Toast? = null
     private val favoritesListener = FavoriteRepository.Listener { if (!isOwnWrite) rebuild() }
+    private val accessibility = context.getSystemService(AccessibilityManager::class.java)
+    private val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener { updateEmptyState() }
 
     private val cellDelegate: FavoriteCell.Delegate = object : FavoriteCell.Delegate {
         override fun onCopy(cell: FavoriteCell) {
@@ -382,6 +384,7 @@ class FavoritesScreen(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         repository.addListener(favoritesListener)
+        accessibility.addTouchExplorationStateChangeListener(touchExplorationListener)
         rebuild()
         if (unicodeStorage.loadedData == null) {
             launch {
@@ -393,6 +396,7 @@ class FavoritesScreen(
 
     override fun onDetachedFromWindow() {
         repository.removeListener(favoritesListener)
+        accessibility.removeTouchExplorationStateChangeListener(touchExplorationListener)
         list.removeCallbacks(handleHold)
         velocityTracker?.recycle()
         velocityTracker = null
@@ -416,10 +420,11 @@ class FavoritesScreen(
         val empty = rows.isEmpty()
         emptyView.visibility = if (empty) VISIBLE else GONE
         if (!empty) return
+        val hold = userConfig.dockEnabled
         val body = when {
-            context.getSystemService(AccessibilityManager::class.java).isTouchExplorationEnabled -> R.string.favorites_empty_body_talkback
-            KeyboardStatus.isEnabled(context) -> R.string.favorites_empty_body
-            else -> R.string.favorites_empty_body_app
+            accessibility.isTouchExplorationEnabled -> R.string.favorites_empty_body_talkback
+            KeyboardStatus.isEnabled(context) -> if (hold) R.string.favorites_empty_body_hold else R.string.favorites_empty_body
+            else -> if (hold) R.string.favorites_empty_body_hold_app else R.string.favorites_empty_body_app
         }
         emptyBody.setText(body)
     }

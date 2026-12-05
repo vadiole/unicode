@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="favorites_empty_body_hold">Hold fingeren på et tegn, og tryk derefter på »Føj til favoritter« eller på stjernen på Unicode-tastaturet.</string>
+    <string name="favorites_empty_body_hold_app">Hold fingeren på et tegn, og tryk derefter på »Føj til favoritter«.</string>
+</resources>
