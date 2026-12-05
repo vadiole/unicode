@@ -92,6 +92,7 @@ class KeyboardView(
     private var topFavorites = IntArray(0)
     private var topRecents = IntArray(0)
     private var isSuggested = false
+    private var fillsSuggested = !KeyVariants.suggestedOnlyWhenEmpty
     private var showsHint = false
     private var isHintRequested = false
     private var topRowChars = emptyArray<CodePointArray>()
@@ -671,6 +672,7 @@ class KeyboardView(
         stylesController.finishRun()
         reset()
         KeyVariants.load(userConfig)
+        fillsSuggested = !KeyVariants.suggestedOnlyWhenEmpty
         loadSurfaces()
         loadRows()
         maxRecentRows = KeyboardRows.maxRecentRows(visibleRows)
@@ -714,8 +716,16 @@ class KeyboardView(
         KeyVariants.load(userConfig)
         loadSurfaces()
         if (!resize.isActive && loadRows()) applyRecentRows(KeyboardRows.maxRecentRows(visibleRows))
+        applySuggestedFill()
         applyControls()
         if (panel == Panel.STYLES) stylesController.recheckCaps()
+    }
+
+    private fun applySuggestedFill() {
+        val fills = !KeyVariants.suggestedOnlyWhenEmpty
+        if (fills == fillsSuggested) return
+        fillsSuggested = fills
+        if (isTouching) topRowsDirty = true else applyTopRowsChange()
     }
 
     private fun applyControls() {
@@ -1312,6 +1322,7 @@ class KeyboardView(
             recentsFilter = recentsFilter,
             recentLimit = spanCount * maxRecentRows,
             recentsEnabled = userConfig.recentsEnabled,
+            fillsUntilFull = fillsSuggested,
             favoritesHint = isHintRequested || KeyVariants.favoritesHintAlways || !favoriteRepository.taught,
         )
         topFavorites = result.favorites
