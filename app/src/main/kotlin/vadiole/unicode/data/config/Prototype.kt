@@ -28,7 +28,7 @@ enum class Prototype(val key: String, val title: String, vararg val options: Str
     Backspace("backspace", "Keyboard backspace", "One code point", "What you see"),
     PreviewSize("previewSize", "Key preview size", "Compact", "Small", "Before"),
     HapticStrength("vibrationDefault", "Keyboard vibration default", "25%", "15%", "40%", "System"),
-    SpaceCursorStep("spaceCursorStep", "Space cursor step", "10 dp", "14 dp"),
+    SpaceCursorStep("spaceCursorPace", "Space cursor step", "14 dp, like Gboard", "10 dp"),
     BottomLeftKey("bottomLeftKey", "Keyboard bottom-left key", "Switch keyboard", "More options"),
 }
 

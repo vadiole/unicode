@@ -4,7 +4,6 @@ import android.os.SystemClock
 import android.view.ViewConfiguration
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.SpringAnimator
-import vadiole.unicode.ui.common.dp
 import kotlin.math.abs
 
 internal class SpaceCursor(
@@ -16,8 +15,9 @@ internal class SpaceCursor(
         fun move(steps: Int): Int
     }
 
-    private val startDistance = START_DISTANCE.dp(key.context).toFloat()
-    private val stepDistance = STEP_DISTANCE.dp(key.context).toFloat()
+    private val density = key.resources.displayMetrics.density
+    private var startDistance = 0f
+    private var stepDistance = 0f
     private val color = key.context.getColor(R.color.windowTextSecondary)
     private val spaceLabel = key.label
     private val labelSpring = SpringAnimator(LABEL_STIFFNESS, minVisibleChange = LABEL_MIN_CHANGE, value = 1f, onUpdate = { key.setMorph(it) })
@@ -39,6 +39,9 @@ internal class SpaceCursor(
         downTime = SystemClock.uptimeMillis()
         isAfterCommit = downTime - roll.lastCommit < FAST_TYPING
         isActive = false
+        val isFine = KeyVariants.spaceCursorFine
+        startDistance = (if (isFine) FINE_START else START_DISTANCE) * density
+        stepDistance = (if (isFine) FINE_STEP else STEP_DISTANCE) * density
     }
 
     override fun onHold() {
@@ -93,8 +96,10 @@ internal class SpaceCursor(
     }
 
     private companion object {
-        const val START_DISTANCE = 12
-        const val STEP_DISTANCE = 10
+        const val START_DISTANCE = 20
+        const val STEP_DISTANCE = 14
+        const val FINE_START = 12
+        const val FINE_STEP = 10
         const val FAST_TYPING = 300L
         const val FAST_TYPING_WINDOW = 200L
         const val LABEL_STIFFNESS = 1500f

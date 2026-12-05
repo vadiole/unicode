@@ -100,7 +100,7 @@ internal object KeyVariants {
         private set
     val vibrationSystem: Boolean
         get() = vibrationDefault == KeyboardVibration.SYSTEM
-    var spaceCursorStepWide = false
+    var spaceCursorFine = false
         private set
     var bottomLeftMenu = false
         private set
@@ -125,7 +125,7 @@ internal object KeyVariants {
         backspaceGrapheme = userConfig.prototype(Prototype.Backspace) == 1
         previewSize = userConfig.prototype(Prototype.PreviewSize)
         vibrationDefault = userConfig.prototype(Prototype.HapticStrength)
-        spaceCursorStepWide = userConfig.prototype(Prototype.SpaceCursorStep) == 1
+        spaceCursorFine = userConfig.prototype(Prototype.SpaceCursorStep) == 1
         bottomLeftMenu = userConfig.prototype(Prototype.BottomLeftKey) == 1
     }
 }
