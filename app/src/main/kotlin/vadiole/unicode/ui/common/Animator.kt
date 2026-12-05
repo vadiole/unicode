@@ -7,4 +7,8 @@ val animatorsEnabled: Boolean
     get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled()
 
 val animatorDurationScale: Float
-    get() = if (Build.VERSION.SDK_INT >= 33) ValueAnimator.getDurationScale() else 1f
+    get() = when {
+        Build.VERSION.SDK_INT >= 33 -> ValueAnimator.getDurationScale()
+        !animatorsEnabled -> 0f
+        else -> 1f
+    }

@@ -63,10 +63,11 @@ import vadiole.unicode.ui.table.CharRow
 class KeyboardPreview(context: Context, private val scope: CoroutineScope) : FrameLayout(context) {
     private val userConfig = UnicodeApp.userConfig
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
-    private val cellWidth = CELL_WIDTH.dp(context)
+    private val cellWidth = KeyboardView.MIN_CELL.dp(context)
+    private val gridInset = KeyboardView.TABLE_PADDING.dp(context)
     private val starSlot = KeyboardView.STAR_WIDTH.dp(context)
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
-    private var span = PreviewScript.span(minOf(resources.displayMetrics.widthPixels, maxContentWidth(context)) - 32.dp(context), cellWidth)
+    private var span = PreviewScript.span(minOf(resources.displayMetrics.widthPixels, maxContentWidth(context)) - 32.dp(context) - 2 * gridInset, cellWidth)
     private var rowCodes = fittedRows(span)
     private val field = FieldLine(context)
     private val header = KeyboardHeader(context, chevron = false).apply {
@@ -80,7 +81,7 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
         descendantFocusability = FOCUS_BLOCK_DESCENDANTS
         addView(field, linearParams(matchParent, wrapContent))
         addView(header, linearParams(matchParent, HEADER_HEIGHT.dp(context)))
-        for (row in rows) addView(row, linearParams(matchParent, wrapContent))
+        for (row in rows) addView(row, rowParams())
     }
     private val dotRadius = DOT_SIZE.dp(context) / 2f
     private val dotColor = context.getColor(R.color.windowTextPrimary)
@@ -240,7 +241,7 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        val fitting = PreviewScript.span(w, cellWidth)
+        val fitting = PreviewScript.span(w - 2 * gridInset, cellWidth)
         if (fitting != span) post { rebuildRows(fitting) }
     }
 
@@ -310,6 +311,8 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
         targets.y[target] = inner.top + row.top + row.height / 2f
     }
 
+    private fun rowParams() = linearParams(matchParent, wrapContent, marginLeft = gridInset, marginRight = gridInset)
+
     private fun fittedRows(span: Int) = arrayOf(PreviewScript.fit(PreviewScript.ROW_1, span), PreviewScript.fit(PreviewScript.ROW_2, span))
 
     private fun buildRows(): Array<CharRow> = Array(rowCodes.size) { index ->
@@ -324,7 +327,7 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
         rowCodes = fittedRows(span)
         for (row in rows) inner.removeView(row)
         rows = buildRows()
-        for (row in rows) inner.addView(row, linearParams(matchParent, wrapContent))
+        for (row in rows) inner.addView(row, rowParams())
         appliedBeat = NONE
     }
 
@@ -515,7 +518,6 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
         const val KEY_TIME = "preview.time"
         const val KEY_WRAPS = "preview.wraps"
         const val KEY_LAST = "preview.last"
-        const val CELL_WIDTH = 40
         const val PADDING = 8
         const val HEADER_HEIGHT = 44
         const val FIELD_HEIGHT = 44

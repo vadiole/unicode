@@ -113,7 +113,7 @@ class KeyPopup(private val host: ViewGroup, private val onChoose: (Char) -> Unit
             ((hostX - bounds.left) / cellWidth).toInt().coerceIn(0, count - 1)
         }
         if (next == highlight) return
-        if (next != NONE && highlight != NONE) KeyFeedback.tick(owner)
+        if (next != NONE && highlight != NONE) KeyFeedback.step(owner)
         setHighlight(next)
         host.invalidate()
     }

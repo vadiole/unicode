@@ -9,6 +9,7 @@ import vadiole.unicode.R
 import vadiole.unicode.data.config.Prototype
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.FloatingSurfaceDrawable
+import vadiole.unicode.ui.common.dp
 
 internal object KeyboardSurfaces {
     const val TONAL = 0
@@ -142,10 +143,14 @@ internal object KeyboardSurfaces {
     }
 }
 
-internal fun FloatingSurfaceDrawable.paintAsKey() {
+internal fun FloatingSurfaceDrawable.paintAsKey(context: Context) {
     setFill(KeyboardSurfaces.key)
     drawsBorder = KeyboardSurfaces.keyEdge == KeyboardSurfaces.BORDER
+    val shade = if (KeyboardSurfaces.keyEdge == KeyboardSurfaces.SHADE) KeyboardSurfaces.keyShade else 0
+    setShade(shade, keyShadeOffset(context))
 }
+
+internal fun keyShadeOffset(context: Context): Float = maxOf(1f, Math.round(1f.dp(context)).toFloat())
 
 internal fun View.refreshKeySurfaces() {
     when (this) {

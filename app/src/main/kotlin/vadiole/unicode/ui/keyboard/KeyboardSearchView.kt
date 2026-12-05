@@ -29,10 +29,10 @@ import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.DotsLoader
 import vadiole.unicode.ui.common.FloatingSurfaceDrawable
 import vadiole.unicode.ui.common.IconButton
-import vadiole.unicode.ui.common.LiveStatus
 import vadiole.unicode.ui.common.ScrollEdgeDecoration
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_BODY
+import vadiole.unicode.ui.common.announceStatus
 import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
@@ -155,7 +155,6 @@ class KeyboardSearchView(
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
         visibility = GONE
     }
-    private val statusView = LiveStatus(context)
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
     private val loader = DotsLoader(context).apply { visibility = GONE }
     private var isLoaderPending = false
@@ -191,7 +190,6 @@ class KeyboardSearchView(
         val results = FrameLayout(context).apply {
             addView(resultsView, frameParams(matchParent, matchParent))
             addView(messageView, frameParams(matchParent, matchParent))
-            addView(statusView, frameParams(1, 1))
             addView(loader, frameParams(wrapContent, wrapContent, gravity = Gravity.CENTER))
         }
         addView(results, linearParams(matchParent, rowHeight * sizing.resultRows, weight = 1f))
@@ -212,7 +210,7 @@ class KeyboardSearchView(
     }
 
     fun refreshSurfaces() {
-        pill.paintAsKey()
+        pill.paintAsKey(context)
         resultsEdge.setColor(KeyboardSurfaces.surface)
         resultsView.invalidate()
     }
@@ -287,7 +285,6 @@ class KeyboardSearchView(
         adapter.notifyDataSetChanged()
         messageView.visibility = GONE
         queryView.status = ""
-        statusView.clear()
         hideLoader()
     }
 
@@ -416,7 +413,7 @@ class KeyboardSearchView(
         messageView.text = if (isShowingRecents) emptyHint else noResults
         messageView.visibility = if (shownCount == 0) VISIBLE else GONE
         queryView.status = if (showsFallback) noResults else ""
-        if (changed && showsFallback) statusView.say(noResults)
+        if (changed && showsFallback) announceStatus(noResults)
         if (changed) settleResults()
     }
 

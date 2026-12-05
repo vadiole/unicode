@@ -538,7 +538,11 @@ class KeyboardView(
         applyHeaderEdge()
     }
     private var isSearchEnsured = false
-    private val loader = DotsLoader(context)
+    private val loader = FrameLayout(context).apply {
+        setBackgroundColor(KeyboardSurfaces.surface)
+        isClickable = true
+        addView(DotsLoader(context), frameParams(wrapContent, wrapContent, gravity = Gravity.CENTER))
+    }
     private var loaderShownAt = 0L
     private var isBlocksOpen = false
     private val favoritesTitle = context.getString(R.string.favorites_title)
@@ -911,6 +915,7 @@ class KeyboardView(
         backgroundPaint.color = KeyboardSurfaces.surface
         edgePaint.color = KeyboardSurfaces.border
         gridFade.setColor(KeyboardSurfaces.surface)
+        loader.setBackgroundColor(KeyboardSurfaces.surface)
         backdrop?.setColor(KeyboardSurfaces.surface)
         applyHeaderEdge()
         stage.refreshKeySurfaces()
@@ -1564,7 +1569,7 @@ class KeyboardView(
         loader.alpha = 1f
         if (loader.parent != null) return
         loaderShownAt = SystemClock.uptimeMillis()
-        content.addView(loader, frameParams(wrapContent, wrapContent))
+        content.addView(loader, frameParams(matchParent, matchParent))
     }
 
     private fun hideLoader() {
@@ -1575,9 +1580,13 @@ class KeyboardView(
         val row = rowHeight()
         val freeRows = visibleRows - topRows
         loader.visibility = if (freeRows > 0) VISIBLE else INVISIBLE
-        val top = headerHeight + topRows * row + (freeRows * row - loader.measuredHeight) / 2
-        val left = (content.width - loader.measuredWidth) / 2
-        loader.layout(left, top, left + loader.measuredWidth, top + loader.measuredHeight)
+        if (freeRows <= 0) return
+        val top = headerHeight + topRows * row
+        loader.measure(
+            MeasureSpec.makeMeasureSpec(content.width, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(freeRows * row, MeasureSpec.EXACTLY),
+        )
+        loader.layout(0, top, content.width, top + freeRows * row)
     }
 
     private fun bindStylesTable(isLoading: Boolean = loadJob?.isActive == true) {
@@ -2323,7 +2332,7 @@ class KeyboardView(
         private const val RESIZE_BUTTON = 1
         private const val RESIZE_DRAG = 2
         private const val LINGER_SHORT = 1500L
-        private const val TABLE_PADDING = 8
+        const val TABLE_PADDING = 8
         private const val TOP_ROWS_DIVIDER_INSET = 8
         private const val CHROME_HEIGHT = 104
         private const val PANEL_STIFFNESS = 700f
@@ -2332,7 +2341,7 @@ class KeyboardView(
         private const val CROSSFADE_START = 0.25f
         private const val CROSSFADE_END = 0.75f
         private const val MAX_WIDTH = 800
-        private const val MIN_CELL = 45
+        const val MIN_CELL = 45
         private const val MIN_SPAN = 8
         private const val MAX_SPAN = 16
     }

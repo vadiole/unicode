@@ -65,7 +65,7 @@ class StyleChipCell(context: Context) : View(context) {
 
     private fun applySurface() {
         surfaceVersion = KeyboardSurfaces.version
-        surface.paintAsKey()
+        surface.paintAsKey(context)
         val radius = KeyboardSurfaces.chipRadius
         if (radius == maskRadius) return
         maskRadius = radius
@@ -167,7 +167,8 @@ class StyleChipCell(context: Context) : View(context) {
         if (alpha >= 1f) {
             surface.draw(canvas)
         } else if (alpha > 0f) {
-            val save = canvas.saveLayerAlpha(inset.toFloat(), inset.toFloat(), (width - inset).toFloat(), (height - inset).toFloat(), (alpha * 255f).toInt())
+            val bottom = height - inset + surface.shadeOffset
+            val save = canvas.saveLayerAlpha(inset.toFloat(), inset.toFloat(), (width - inset).toFloat(), bottom, (alpha * 255f).toInt())
             surface.draw(canvas)
             canvas.restoreToCount(save)
         }

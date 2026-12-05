@@ -1,6 +1,9 @@
 package vadiole.unicode.ui.keyboard
 
 import android.content.Context
+import android.graphics.Paint
+import android.text.StaticLayout
+import android.text.TextPaint
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -19,8 +22,11 @@ class KeyboardHintRow(context: Context, private val spanCount: Int) : TextView(c
     private val iconSize = ICON_SIZE.dp(context)
     private val verticalPadding = VERTICAL_PADDING.dp(context)
     private val baseTextSize = TEXT_SECONDARY.sp(context)
-    private val minTextSize = TEXT_CAPTION.sp(context)
+    private val minTextSize = minOf(TEXT_CAPTION.sp(context), TEXT_CAPTION.dp(context))
+    private val measurePaint = TextPaint(Paint.ANTI_ALIAS_FLAG)
     private var cellWidth = -1
+    private var fittedWidth = -1
+    private var fittedText = ""
 
     init {
         layoutParams = RecyclerView.LayoutParams(matchParent, wrapContent)
@@ -38,31 +44,49 @@ class KeyboardHintRow(context: Context, private val spanCount: Int) : TextView(c
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val cell = MeasureSpec.getSize(widthMeasureSpec) / spanCount
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        val cell = width / spanCount
         if (cell != cellWidth) {
             cellWidth = cell
             val start = maxOf(0, (cell - iconSize) / 2)
             setPaddingRelative(start, verticalPadding, start, verticalPadding)
             compoundDrawablePadding = maxOf(0, cell - start - iconSize)
             minHeight = cell
-            fitToRow(cell - verticalPadding * 2)
+        }
+        if (width != fittedWidth || !TextUtils.equals(text, fittedText)) {
+            fittedWidth = width
+            fittedText = text.toString()
+            fitToRow(width - compoundPaddingLeft - compoundPaddingRight, cell - verticalPadding * 2)
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
-    private fun fitToRow(available: Int) {
-        paint.textSize = baseTextSize
-        val lineShare = paint.fontMetrics.let { it.descent - it.ascent } / baseTextSize
-        val twoLines = available / (MAX_LINES * lineShare)
-        val lines = if (twoLines >= minTextSize) MAX_LINES else 1
-        val size = (available / (lines * lineShare)).coerceIn(minTextSize, baseTextSize)
+    private fun fitToRow(textWidth: Int, available: Int) {
+        measurePaint.set(paint)
+        measurePaint.textSize = baseTextSize
+        val lineShare = measurePaint.fontMetrics.let { it.descent - it.ascent } / baseTextSize
+        var lines = 1
+        var size = minOf(baseTextSize, available / lineShare)
+        if (!fits(size, lines, textWidth)) {
+            lines = MAX_LINES
+            size = (available / (lines * lineShare)).coerceIn(minTextSize, baseTextSize)
+            while (size > minTextSize && !fits(size, lines, textWidth)) size = maxOf(minTextSize, size * SHRINK)
+        }
         maxLines = lines
         setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+    }
+
+    private fun fits(size: Float, lines: Int, textWidth: Int): Boolean {
+        if (textWidth <= 0) return true
+        measurePaint.textSize = size
+        val layout = StaticLayout.Builder.obtain(text, 0, text.length, measurePaint, textWidth).setIncludePad(false).build()
+        return layout.lineCount <= lines
     }
 
     private companion object {
         const val MAX_LINES = 2
         const val ICON_SIZE = 24
         const val VERTICAL_PADDING = 4
+        const val SHRINK = 0.92f
     }
 }

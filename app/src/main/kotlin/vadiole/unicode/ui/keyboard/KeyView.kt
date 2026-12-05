@@ -102,7 +102,7 @@ class KeyView(
         style = Paint.Style.STROKE
         strokeWidth = borderWidth
     }
-    private val shadeOffset = maxOf(1f, Math.round(1f.dp(context)).toFloat())
+    private val shadeOffset = keyShadeOffset(context)
     private var radius = 0f
     private var edge = KeyboardSurfaces.FILL
     private var surfaceVersion = -1

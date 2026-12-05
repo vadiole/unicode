@@ -39,6 +39,10 @@ class FloatingSurfaceDrawable(
         strokeCap = Paint.Cap.ROUND
         color = context.getColor(R.color.floatingBorder)
     }
+    private val shadePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    var shadeOffset = 0f
+        private set
 
     var drawsBorder = true
         set(value) {
@@ -50,6 +54,13 @@ class FloatingSurfaceDrawable(
     fun setFill(@ColorInt color: Int) {
         if (surfacePaint.color == color) return
         surfacePaint.color = color
+        invalidateSelf()
+    }
+
+    fun setShade(@ColorInt color: Int, offset: Float) {
+        if (shadePaint.color == color && shadeOffset == offset) return
+        shadePaint.color = color
+        shadeOffset = offset
         invalidateSelf()
     }
 
@@ -86,6 +97,11 @@ class FloatingSurfaceDrawable(
     override fun draw(canvas: Canvas) {
         if (surfacePath.isEmpty) return
         shadow?.draw(canvas)
+        if (shadePaint.color != 0 && shadeOffset != 0f) {
+            canvas.translate(0f, shadeOffset)
+            canvas.drawPath(surfacePath, shadePaint)
+            canvas.translate(0f, -shadeOffset)
+        }
         canvas.drawPath(surfacePath, surfacePaint)
         if (drawsBorder) canvas.drawPath(borderPath, borderPaint)
     }
