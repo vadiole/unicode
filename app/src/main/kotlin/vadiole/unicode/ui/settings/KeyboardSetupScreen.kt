@@ -7,7 +7,7 @@ import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import android.text.SpannableString
+import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.view.MotionEvent
 import android.view.View
@@ -96,6 +96,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
             KeyVariants.load(userConfig)
             if (prototype == Prototype.VibrationDefault) resetStrength()
             if (prototype == Prototype.BlockRoll) updateLessons()
+            if (prototype == Prototype.BottomLeftKey) switchNote.text = switchNoteText()
             preview?.refreshVariants()
             if (tryField.hasFocus()) inputMethodManager.restartInput(tryField)
         }
@@ -146,6 +147,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         lessonCell(KeyboardLessons.ROLL, LessonCell.Leading.icon(context, R.drawable.ic_roll), R.string.keyboard_lesson_roll),
     )
     private val starLesson = lessonCells.first { it.lesson == KeyboardLessons.STAR }
+    private val stylesLesson = lessonCells.first { it.lesson == KeyboardLessons.STYLES }
     private var shownLessons = emptyList<LessonCell>()
     private var lessonsForTalkBack = false
     private val lessonsBox = FrameLayout(context)
@@ -153,9 +155,10 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         lessonCells.firstOrNull { it.lesson == lesson }?.setDone(true, animate = hasWindowFocus() && isShown)
     }
     private val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener { updateLessons() }
+    private val switchNote = list.makeFootnote(switchNoteText())
     private val readyContent = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        addView(list.makeFootnote(switchNote()), linearParams(matchParent, wrapContent))
+        addView(switchNote, linearParams(matchParent, wrapContent))
         addView(
             list.makeHeader(context.getString(R.string.keyboard_lessons_title)),
             linearParams(matchParent, wrapContent, marginTop = 24.dp(context), marginBottom = 8.dp(context)),
@@ -301,6 +304,10 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         if (talkBack != lessonsForTalkBack) {
             lessonsForTalkBack = talkBack
             starLesson.setLabel(context.getString(if (talkBack) R.string.keyboard_lesson_star_talkback else R.string.keyboard_lesson_star))
+            stylesLesson.setLabel(
+                context.getString(if (talkBack) R.string.keyboard_lesson_styles_talkback else R.string.keyboard_lesson_styles),
+                context.getString(R.string.keyboard_lesson_styles_note),
+            )
         }
         if (shown == shownLessons) return
         shownLessons = shown
@@ -332,14 +339,17 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         }
     }
 
-    private fun switchNote(): CharSequence {
-        val key = context.getString(R.string.keyboard_previous)
-        val note = context.getString(R.string.keyboard_setup_switch_note, key)
-        val start = note.indexOf(key)
-        val icon = context.getDrawable(R.drawable.ic_keyboard)?.mutate()
-        if (start < 0 || icon == null) return note
+    private fun switchNoteText(): CharSequence {
+        val inMenu = KeyVariants.bottomLeftMenu
+        val key = context.getString(if (inMenu) R.string.keyboard_more_options else R.string.keyboard_previous)
+        val template = context.getString(if (inMenu) R.string.keyboard_setup_switch_note_menu else R.string.keyboard_setup_switch_note, ICON_SLOT)
+        val start = template.indexOf(ICON_SLOT)
+        if (start < 0) return template
+        val note = SpannableStringBuilder(template).replace(start, start + ICON_SLOT.length, key)
+        val icon = context.getDrawable(if (inMenu) R.drawable.ic_more_horiz else R.drawable.ic_keyboard)?.mutate() ?: return note
         icon.setTint(context.getColor(R.color.windowTextSecondary))
-        return SpannableString(note).apply { setSpan(InlineIconSpan(icon), start, start + key.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+        note.setSpan(InlineIconSpan(icon), start, start + key.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        return note
     }
 
     private fun updateState() {

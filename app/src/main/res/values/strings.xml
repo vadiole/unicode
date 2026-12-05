@@ -81,7 +81,7 @@
     <string name="keyboard_suggested">Suggested</string>
     <!-- First row of the keyboard's Favorites section while it has no favorites, next to a star icon. The keyboard title above it says Favorites. "The star" is the star-shaped icon that appears in the keyboard header while a character is held. Translate it as the shape, not as "favorite". Use the same words as the keyboard sentence of favorites_empty_body, and as "Touch &amp; hold a character, then tap" in favorites_empty_body_hold. -->
     <string name="keyboard_favorites_empty">Touch &amp; hold a character, then tap the star to add it here.</string>
-    <!-- The same row while TalkBack is on. Spoken only. "Add to favorites" must match favorites_add. -->
+    <!-- The same row while TalkBack is on. Spoken only. "Add to favorites" must match favorites_add. Put Add to favorites in your language's quotation marks, as in favorites_empty_body_talkback. -->
     <string name="keyboard_favorites_empty_talkback">Use the Add to favorites action on any character to add it here.</string>
     <string name="keyboard_setup_enable">Turn on in Android settings</string>
     <!-- Replaces keyboard_setup_enable once the keyboard is turned on and opens the same Android screen -->
@@ -93,8 +93,8 @@
     <string name="keyboard_setup_try">Type here to try it</string>
     <!-- Value next to a row when the Unicode keyboard is turned on in Android settings -->
     <string name="keyboard_setup_on">On</string>
-    <!-- Answers the warning Android shows when the user turns on any keyboard. While the user drags or holds the space bar to move the cursor, the keyboard reads the one character after the cursor so it stops at the end of the text; it reads nothing else. -->
-    <string name="keyboard_setup_note">Android shows this warning for every keyboard. Unicode reads only the character after the cursor, and only while you move the cursor with the space bar. It has no internet access.</string>
+    <!-- Answers the warning Android shows when any keyboard is turned on, which says the keyboard may collect all text typed. Shown before and after that warning, so don't refer to it as "this". While the user drags or holds the space bar to move the cursor, the keyboard reads the one character after the cursor so it stops at the end of the text; it reads nothing else. -->
+    <string name="keyboard_setup_note">Android warns that every keyboard may collect what you type. Unicode reads only the character after the cursor, and only while you move the cursor with the space bar. It has no internet access.</string>
     <string name="keyboard_action_search">Search</string>
     <string name="keyboard_action_send">Send</string>
     <string name="keyboard_action_go">Go</string>
@@ -121,6 +121,8 @@
     <string name="keyboard_setup_intro">A keyboard for typing Unicode characters in any app.</string>
     <!-- Footnote on the keyboard screen once the keyboard is ready. %1$s is drawn as a keyboard icon, the key in the bottom-left corner of the Unicode keyboard, and TalkBack reads it as keyboard_previous (the key's own name), so keep %1$s and let the sentence work whether it is read or seen as an icon. "Its switch key" is the key on the person's usual keyboard that changes keyboards, often a globe. -->
     <string name="keyboard_setup_switch_note">Tap %1$s to return to your usual keyboard. To come back, use its switch key.</string>
+    <!-- Same footnote as keyboard_setup_switch_note when Switch keyboard is in the keyboard's More options menu. %1$s is drawn as the ⋯ icon and TalkBack reads it as keyboard_more_options. "Switch keyboard" must match keyboard_previous; put it in your language's quotation marks, as in favorites_empty_body_talkback. -->
+    <string name="keyboard_setup_switch_note_menu">To return to your usual keyboard, tap %1$s, then Switch keyboard. To come back, use its switch key.</string>
     <!-- Header on the keyboard screen above a list of gestures to try on the Unicode keyboard. Each row gets a check once the person has done that gesture. -->
     <string name="keyboard_lessons_title">Things to try</string>
     <!-- Row in Things to try, no period. While a character on the keyboard is held, its name and code appear at the top of the keyboard. "Touch & hold" is the gesture name, as in keyboard_favorites_empty. -->
@@ -128,13 +130,15 @@
     <!-- Row in Things to try that follows keyboard_lesson_hold, no period: without lifting the finger, slide to other characters to see their names. -->
     <string name="keyboard_lesson_slide">Keep holding and slide to see others</string>
     <!-- Row in Things to try, no period. The star appears next to the held character's name (keyboard_lesson_hold). "Add to favorites" matches favorites_add. Translate star as the shape, as in keyboard_favorites_empty. -->
-    <string name="keyboard_lesson_star">Tap the star next to the name to add it to favorites</string>
-    <!-- Replaces keyboard_lesson_star while TalkBack is on, no period. "Add to favorites" is the name of the accessibility action and must match favorites_add exactly. -->
+    <string name="keyboard_lesson_star">Tap the star next to the name to add the character to favorites</string>
+    <!-- Replaces keyboard_lesson_star while TalkBack is on, no period. "Add to favorites" is the name of the accessibility action and must match favorites_add exactly. Put Add to favorites in your language's quotation marks, as in favorites_empty_body_talkback. -->
     <string name="keyboard_lesson_star_talkback">Use the Add to favorites action on a character</string>
     <!-- Row in Things to try, no period: drag sideways on the keyboard's space bar to move the text cursor. -->
     <string name="keyboard_lesson_space">Drag the space bar to move the cursor</string>
     <!-- Row in Things to try, no period. Keep Aa as is: it is the label of the key that opens letter styles. "Letter styles" matches keyboard_styles, lowercase if your language allows. -->
     <string name="keyboard_lesson_styles">Tap Aa to type in letter styles</string>
+    <!-- Replaces keyboard_lesson_styles while TalkBack is on, no period. TalkBack users hear the Aa button by its name, so this names it. "Letter styles" must match keyboard_styles exactly; put it in your language's quotation marks, as in favorites_empty_body_talkback. The button sits in the keyboard's title row, above the grid of characters. -->
+    <string name="keyboard_lesson_styles_talkback">Use the Letter styles button above the characters</string>
     <!-- Second line under keyboard_lesson_styles. Styled letters are separate Unicode characters, not formatting, so screen readers often read each one by its name and search may not match them with plain letters. -->
     <string name="keyboard_lesson_styles_note">Screen readers may spell out styled letters one by one, and search in other apps may not find them.</string>
     <!-- Row in Things to try, no period. The block name at the top of the keyboard can be dragged sideways to move to the next or previous Unicode block. "Block" is the same word as in table_choose_block. -->
@@ -265,8 +269,8 @@
     <string name="favorites_move_down">Move down</string>
     <!-- Spoken only by TalkBack after Move up or Move down. %1$d is the row's new position and %2$d the number of favorites, for example "3 of 12". -->
     <string name="favorites_position">%1$d of %2$d</string>
-    <!-- Body of the empty Favorites screen when Tap to collect (settings_dock) is on, so touching and holding a character opens its details, and the Unicode keyboard is turned on. "Add to favorites" is the exact text of the button (favorites_add). Put it in your language's quotation marks, for example «Добавить в избранное» or „Zu Favoriten hinzufügen“, and don't change its words to fit the sentence. "The star" is the star-shaped icon in the keyboard. Translate it as the shape, not as "favorite". "Unicode keyboard" must match settings_keyboard. "Touch &amp; hold a character, then tap" uses the same words as keyboard_favorites_empty. In the keyboard, the person also touches and holds, then taps the star; the sentence names both final taps once. -->
-    <string name="favorites_empty_body_hold">Touch &amp; hold a character, then tap Add to favorites, or the star in the Unicode keyboard.</string>
+    <!-- Body of the empty Favorites screen when Tap to collect (settings_dock) is on, so touching and holding a character opens its details, and the Unicode keyboard is turned on. "Add to favorites" is the exact text of the button (favorites_add). Put it in your language's quotation marks, for example «Добавить в избранное» or „Zu Favoriten hinzufügen“, and don't change its words to fit the sentence. "The star" is the star-shaped icon in the keyboard. Translate it as the shape, not as "favorite". "Unicode keyboard" must match settings_keyboard. "Touch &amp; hold a character, then tap" uses the same words as keyboard_favorites_empty. The second sentence follows the same touch &amp; hold in the keyboard, and "tap the star" uses the same words as keyboard_favorites_empty. -->
+    <string name="favorites_empty_body_hold">Touch &amp; hold a character, then tap Add to favorites. In the Unicode keyboard, tap the star.</string>
     <!-- Body of the empty Favorites screen when Tap to collect (settings_dock) is on and the Unicode keyboard is not turned on. "Add to favorites" is the exact text of the button (favorites_add). Put it in your language's quotation marks, for example «Добавить в избранное» or „Zu Favoriten hinzufügen“, and don't change its words to fit the sentence. Use the same wording as the first part of favorites_empty_body_hold. -->
     <string name="favorites_empty_body_hold_app">Touch &amp; hold a character, then tap Add to favorites.</string>
     <!-- Value next to Unicode keyboard (settings_keyboard) in Settings while the keyboard is turned off in Android settings. Pair of keyboard_setup_on: use the same grammatical form as your translation of it, for example ru Включена → Выключена. -->
