@@ -38,7 +38,7 @@ class IconButton(
     private var progressSpring: SpringAnimator? = null
     private var scaleSpring: SpringAnimator? = null
     private var offsetSpring: SpringAnimator? = null
-    private val shakeVelocity = SHAKE_VELOCITY.dp(context)
+    private val shakeVelocity = SwapIcon.SHAKE_VELOCITY.dp(context)
     private val insets = Rect(-1, -1, -1, -1)
 
     var iconProgress = 0f
@@ -85,8 +85,9 @@ class IconButton(
     }
 
     fun animateIconProgress(target: Float) {
-        val spring = progressSpring ?: SpringAnimator(PROGRESS_STIFFNESS, minVisibleChange = 0.002f, onUpdate = { iconProgress = it })
-            .also { progressSpring = it }
+        val spring = progressSpring ?: SpringAnimator(
+            SwapIcon.PROGRESS_STIFFNESS, minVisibleChange = SwapIcon.MIN_VISIBLE_CHANGE, onUpdate = { iconProgress = it },
+        ).also { progressSpring = it }
         if (!spring.isRunning) spring.value = iconProgress
         spring.animateTo(target)
     }
@@ -97,15 +98,16 @@ class IconButton(
     }
 
     fun pop() {
-        val spring = scaleSpring ?: SpringAnimator(POP_STIFFNESS, POP_DAMPING, minVisibleChange = 0.002f, onUpdate = { iconScale = it })
-            .also { scaleSpring = it }
-        impulse(spring, iconScale, POP_VELOCITY, 1f)
+        val spring = scaleSpring ?: SpringAnimator(
+            SwapIcon.POP_STIFFNESS, SwapIcon.POP_DAMPING, minVisibleChange = SwapIcon.MIN_VISIBLE_CHANGE, onUpdate = { iconScale = it },
+        ).also { scaleSpring = it }
+        SwapIcon.impulse(spring, iconScale, SwapIcon.POP_VELOCITY, 1f)
     }
 
     fun shake() {
-        val spring = offsetSpring ?: SpringAnimator(SHAKE_STIFFNESS, SHAKE_DAMPING, onUpdate = { iconOffsetX = it })
+        val spring = offsetSpring ?: SpringAnimator(SwapIcon.SHAKE_STIFFNESS, SwapIcon.SHAKE_DAMPING, onUpdate = { iconOffsetX = it })
             .also { offsetSpring = it }
-        impulse(spring, iconOffsetX, shakeVelocity, 0f)
+        SwapIcon.impulse(spring, iconOffsetX, shakeVelocity, 0f)
     }
 
     fun stopImpulses() {
@@ -113,12 +115,6 @@ class IconButton(
         offsetSpring?.cancel()
         iconScale = 1f
         iconOffsetX = 0f
-    }
-
-    private fun impulse(spring: SpringAnimator, value: Float, velocity: Float, target: Float) {
-        if (!spring.isRunning) spring.value = value
-        spring.velocity += velocity
-        spring.animateTo(target)
     }
 
     override fun getAccessibilityClassName(): CharSequence =
@@ -226,45 +222,15 @@ class IconButton(
 
     private fun drawIcon(canvas: Canvas) {
         val alt = altIcon
-        if (alt == null || iconProgress <= 0f) {
+        if (alt == null) {
             currentIcon.alpha = 255
             currentIcon.draw(canvas)
             return
         }
-        if (iconProgress >= 1f) {
-            alt.alpha = 255
-            alt.draw(canvas)
-            return
-        }
-        drawSwapping(canvas, currentIcon, (iconProgress / SWAP_LENGTH).coerceIn(0f, 1f), out = true)
-        drawSwapping(canvas, alt, ((iconProgress - SWAP_IN_START) / SWAP_LENGTH).coerceIn(0f, 1f), out = false)
-    }
-
-    private fun drawSwapping(canvas: Canvas, icon: Drawable, t: Float, out: Boolean) {
-        val visible = if (out) 1f - t else t
-        if (visible <= 0f) return
-        val scale = SWAP_MIN_SCALE + (1f - SWAP_MIN_SCALE) * visible
-        val rotation = if (out) SWAP_ROTATION * t else -SWAP_ROTATION * (1f - t)
-        val count = canvas.save()
-        canvas.rotate(rotation, pivotX, pivotY)
-        canvas.scale(scale, scale, pivotX, pivotY)
-        icon.alpha = (255 * visible).toInt()
-        icon.draw(canvas)
-        canvas.restoreToCount(count)
+        SwapIcon.draw(canvas, currentIcon, alt, iconProgress, pivotX, pivotY)
     }
 
     companion object {
-        private const val SWAP_IN_START = 0.2f
-        private const val SWAP_LENGTH = 0.5f
-        private const val SWAP_MIN_SCALE = 0.5f
-        private const val SWAP_ROTATION = 90f
-        private const val PROGRESS_STIFFNESS = 700f
-        private const val POP_STIFFNESS = 700f
-        private const val POP_DAMPING = 0.5f
-        private const val POP_VELOCITY = -5.8f
-        private const val SHAKE_STIFFNESS = 1200f
-        private const val SHAKE_DAMPING = 0.3f
-        private const val SHAKE_VELOCITY = 300f
         private const val TOGGLE_BUTTON_CLASS = "android.widget.ToggleButton"
     }
 }

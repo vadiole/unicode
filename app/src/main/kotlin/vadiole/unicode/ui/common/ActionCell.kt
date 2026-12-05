@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.drawable.Drawable
 import android.text.TextPaint
 import android.view.Gravity
 import android.widget.TextView
@@ -104,6 +105,11 @@ open class ActionCell(
     fun setIcon(@DrawableRes iconId: Int) {
         setCompoundDrawablesWithIntrinsicBounds(0, 0, iconId, 0)
         iconWidth = context.getDrawable(iconId)?.intrinsicWidth ?: 0
+    }
+
+    fun setIconDrawable(drawable: Drawable) {
+        setCompoundDrawablesWithIntrinsicBounds(null, null, drawable, null)
+        iconWidth = drawable.intrinsicWidth
     }
 
     fun setChevron() {
