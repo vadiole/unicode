@@ -11,8 +11,8 @@ import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.straddleAlpha
 
 internal class GridFade(context: Context, private val bandHeight: Int) {
-    private val top = ScrollEdge(floatArrayOf(0f, 0.4f, 0.75f, 1f), floatArrayOf(1f, 0.8f, 0.5f, 0f))
-    private val bottom = ScrollEdge(floatArrayOf(0f, 0.4f, 0.75f, 1f), floatArrayOf(0f, 0.5f, 0.8f, 1f))
+    private val top = ScrollEdge(RAMP_STOPS, RAMP_ALPHAS)
+    private val bottom = ScrollEdge(RAMP_STOPS, floatArrayOf(0f, 0.5f, 0.8f, 1f))
     private val minOpaque = MIN_OPAQUE.dp(context).toFloat()
     private val maxOpaque = (bandHeight - HEADER_GAP.dp(context)).toFloat()
     private val bottomRamp = BOTTOM_RAMP.dp(context).toFloat()
@@ -33,11 +33,11 @@ internal class GridFade(context: Context, private val bandHeight: Int) {
         return true
     }
 
-    fun draw(canvas: Canvas, width: Float, list: RecyclerView, bottomEdge: Float) {
+    fun draw(canvas: Canvas, width: Float, list: RecyclerView, bottomEdge: Float, drawsTop: Boolean) {
         val alpha = list.alpha
         if (list.visibility != View.VISIBLE || alpha <= 0f || list.childCount == 0) return
         val first = list.getChildAt(0)
-        if (first.top + first.translationY < list.paddingTop) {
+        if (drawsTop && first.top + first.translationY < list.paddingTop) {
             top.drawSolid(canvas, 0f, 0f, width, opaqueEnd, alpha)
             top.drawRamp(canvas, 0f, opaqueEnd, width, bandHeight.toFloat(), alpha)
         }
@@ -62,6 +62,8 @@ internal class GridFade(context: Context, private val bandHeight: Int) {
         const val HEADER_GAP = 4
         const val BOTTOM_RAMP = 10
         private const val DEBUG_COLOR = 0x80FF0080.toInt()
+        val RAMP_STOPS = floatArrayOf(0f, 0.4f, 0.75f, 1f)
+        val RAMP_ALPHAS = floatArrayOf(1f, 0.8f, 0.5f, 0f)
 
         fun opaqueEnd(contentBottom: Float, min: Float, max: Float): Float = contentBottom.coerceIn(min, maxOf(min, max))
     }

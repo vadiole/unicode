@@ -40,9 +40,10 @@ class KeyboardSurfacesTest {
     }
 
     @Test
-    fun frostedDrawsAsFadeUntilItsHeaderIsBuilt() {
+    fun frostedDrawsAsFadeBelowApi31() {
+        assertEquals(FADE, KeyboardSurfaces.effectiveHeaderEdge(FROSTED, 23))
         assertEquals(FADE, KeyboardSurfaces.effectiveHeaderEdge(FROSTED, 30))
-        assertEquals(FADE, KeyboardSurfaces.effectiveHeaderEdge(FROSTED, 31))
+        assertEquals(FROSTED, KeyboardSurfaces.effectiveHeaderEdge(FROSTED, 31))
         assertEquals(CLIP, KeyboardSurfaces.effectiveHeaderEdge(CLIP, 23))
     }
 
@@ -69,12 +70,17 @@ class KeyboardSurfacesTest {
     }
 
     @Test
-    fun storedFrostedShowsFadeAndIsUnavailableUntilItsHeaderIsBuilt() {
+    fun storedFrostedShowsFadeAndIsUnavailableBelowApi31() {
         val picked = picks(Prototype.HeaderEdge to FROSTED)
-        for (sdk in intArrayOf(29, 31)) {
-            assertEquals(FADE, KeyboardSurfaces.forcedOption(Prototype.HeaderEdge, picked, sdk))
-            assertFalse(KeyboardSurfaces.isOptionAvailable(Prototype.HeaderEdge, FROSTED, picked, sdk))
-        }
+        assertEquals(FADE, KeyboardSurfaces.forcedOption(Prototype.HeaderEdge, picked, 30))
+        assertFalse(KeyboardSurfaces.isOptionAvailable(Prototype.HeaderEdge, FROSTED, picked, 30))
+    }
+
+    @Test
+    fun frostedIsFreeFromApi31() {
+        val picked = picks(Prototype.HeaderEdge to FROSTED)
+        assertNull(KeyboardSurfaces.forcedOption(Prototype.HeaderEdge, picked, 31))
+        assertTrue(KeyboardSurfaces.isOptionAvailable(Prototype.HeaderEdge, FROSTED, picked, 31))
     }
 
     @Test

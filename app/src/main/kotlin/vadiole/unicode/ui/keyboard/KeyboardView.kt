@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.os.Build
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -51,6 +52,7 @@ import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.showsLayoutBounds
 import vadiole.unicode.ui.common.systemBarsAndCutout
+import vadiole.unicode.ui.common.underlapAlpha
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.table.CharRow
 import vadiole.unicode.ui.table.TableAdapter
@@ -301,18 +303,30 @@ class KeyboardView(
     private val headerHeight = HEADER_HEIGHT.dp(context)
     private val gridFade = GridFade(context, headerHeight)
     private var isUnderHeader = false
+    private var backdrop: HeaderBackdrop? = null
+    private val frostRamp = FROST_RAMP.dp(context).toFloat()
     private val content: FrameLayout = object : FrameLayout(context) {
+        private val drawChildren: (Canvas) -> Unit = { super.dispatchDraw(it) }
+
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val rowHeight = (MeasureSpec.getSize(widthMeasureSpec) - tableView.paddingLeft - tableView.paddingRight) / spanCount
             super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(headerHeight + rowHeight * visibleRows, MeasureSpec.EXACTLY))
         }
 
         override fun dispatchDraw(canvas: Canvas) {
-            super.dispatchDraw(canvas)
+            val backdrop = backdrop?.takeIf { isUnderHeader && canvas.isHardwareAccelerated }
+            val frost = if (backdrop == null) 0f else maxOf(listFrost(tableView), listFrost(blocksView))
+            if (backdrop != null && frost > 0f) {
+                backdrop.setPlates(gridFade.opaqueEnd, leadingPlateEnd(), trailingPlateStart())
+                backdrop.draw(canvas, width, height, frost, drawChildren)
+            } else {
+                super.dispatchDraw(canvas)
+            }
             if (!isUnderHeader) return
             val width = width.toFloat()
-            gridFade.draw(canvas, width, tableView, listBottomEdge(tableView))
-            gridFade.draw(canvas, width, blocksView, listBottomEdge(blocksView))
+            val drawsTop = frost <= 0f
+            gridFade.draw(canvas, width, tableView, listBottomEdge(tableView), drawsTop)
+            gridFade.draw(canvas, width, blocksView, listBottomEdge(blocksView), drawsTop)
             if (showsLayoutBounds) gridFade.drawDebug(canvas, width)
         }
     }
@@ -545,7 +559,10 @@ class KeyboardView(
         tableGroup.addView(gridStack, linearParams(matchParent, wrapContent))
         tableGroup.addView(keys, linearParams(matchParent, wrapContent))
         gridFade.setColor(KeyboardSurfaces.surface)
-        header.onContentBottomChanged = { if (gridFade.setContentBottom(header.contentBottom) && isUnderHeader) content.invalidate() }
+        header.onContentChanged = {
+            val moved = gridFade.setContentBottom(header.contentBottom)
+            if (isUnderHeader && (moved || backdrop != null)) content.invalidate()
+        }
         applyHeaderEdge()
         stage.addView(tableGroup, frameParams(matchParent, wrapContent, gravity = Gravity.BOTTOM))
         column.addView(stage, linearParams(matchParent, wrapContent))
@@ -593,6 +610,7 @@ class KeyboardView(
 
     fun setStylesAvailable(available: Boolean) {
         stylesButton.visibility = if (available) VISIBLE else GONE
+        if (backdrop != null) content.invalidate()
         if (!available && panel == Panel.STYLES) setPanel(null, animate = false)
     }
 
@@ -607,6 +625,7 @@ class KeyboardView(
         backgroundPaint.color = KeyboardSurfaces.surface
         edgePaint.color = KeyboardSurfaces.border
         gridFade.setColor(KeyboardSurfaces.surface)
+        backdrop?.setColor(KeyboardSurfaces.surface)
         applyHeaderEdge()
         stage.refreshKeySurfaces()
         searchView?.refreshSurfaces()
@@ -620,6 +639,7 @@ class KeyboardView(
     private fun applyHeaderEdge() {
         val underHeader = KeyboardSurfaces.headerEdge != KeyboardSurfaces.CLIP && !accessibility.isTouchExplorationEnabled
         isUnderHeader = underHeader
+        applyBackdrop(underHeader && KeyboardSurfaces.headerEdge == KeyboardSurfaces.FROSTED)
         val padding = if (underHeader) headerHeight else 0
         val margin = if (underHeader) 0 else headerHeight
         for (list in arrayOf<CollectionView>(tableView, blocksView)) {
@@ -629,6 +649,32 @@ class KeyboardView(
             list.requestLayout()
         }
         content.invalidate()
+    }
+
+    private fun applyBackdrop(frosted: Boolean) {
+        if (frosted && Build.VERSION.SDK_INT >= KeyboardSurfaces.FROSTED_MIN_SDK) {
+            if (backdrop == null) backdrop = FrostedHeader(context, headerHeight).apply { setColor(KeyboardSurfaces.surface) }
+        } else {
+            backdrop?.release()
+            backdrop = null
+        }
+    }
+
+    private fun listFrost(list: RecyclerView): Float {
+        if (list.visibility != VISIBLE || list.alpha <= 0f || list.childCount == 0) return 0f
+        val first = list.layoutManager?.findViewByPosition(0) ?: return list.alpha
+        return list.alpha * underlapAlpha(list.paddingTop.toFloat(), first.top + first.translationY, frostRamp)
+    }
+
+    private fun leadingPlateEnd(): Float = headerFrame.left + header.left + header.contentEnd
+
+    private fun trailingPlateStart(): Float {
+        var start = headerRow.width
+        for (index in headerRow.indexOfChild(headerFrame) + 1 until headerRow.childCount) {
+            val child = headerRow.getChildAt(index)
+            if (child.visibility == VISIBLE) start = minOf(start, child.left)
+        }
+        return start.toFloat()
     }
 
     private fun listBottomEdge(list: RecyclerView): Float = (list.height - list.paddingBottom).toFloat()
@@ -1363,6 +1409,7 @@ class KeyboardView(
         private val HINT_ROW = CodePointArray(0)
         const val STAR_WIDTH = 44
         private const val HEADER_HEIGHT = 44
+        private const val FROST_RAMP = 8
         private const val SLOT_IN_STIFFNESS = 900f
         private const val SLOT_OUT_STIFFNESS = 1500f
         private const val SLOT_MIN_SCALE = 0.8f

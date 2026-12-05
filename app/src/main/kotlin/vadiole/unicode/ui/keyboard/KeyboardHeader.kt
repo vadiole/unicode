@@ -71,6 +71,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     private val sidePadding = 16f.dp(context)
     private val glyphWidth = 28f.dp(context)
     private val gap = 12f.dp(context)
+    private val contentGap = 8f.dp(context)
     private var fittedTitle: CharSequence = ""
     private var fittedName: CharSequence = ""
     private var wrappedName: StaticLayout? = null
@@ -87,11 +88,14 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
             field = value
             fit()
         }
-    var onContentBottomChanged: (() -> Unit)? = null
+    var onContentChanged: (() -> Unit)? = null
     private var titleBottom = 0f
     private var peekBottom = 0f
     val contentBottom: Float
         get() = if (isPeeking) peekBottom else titleBottom
+    val contentEnd: Float
+        get() = if (isPeeking) width.toFloat() else sidePadding + titleWidth + chevronSize + contentGap
+    private var notifiedContentEnd = 0f
     var nameOverride: String? = null
         set(value) {
             if (field == value) return
@@ -185,7 +189,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         val wasPeeking = isPeeking
         isPeeking = true
         fit()
-        if (!wasPeeking) onContentBottomChanged?.invoke()
+        if (!wasPeeking) onContentChanged?.invoke()
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
         ViewCompat.setStateDescription(this, null)
         contentDescription = "$name, $code"
@@ -199,7 +203,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_NONE
         updateDescription()
         invalidate()
-        onContentBottomChanged?.invoke()
+        onContentChanged?.invoke()
     }
 
     private fun updateDescription() {
@@ -228,7 +232,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         val glyphBottom = center + (glyphPaint.descent() - glyphPaint.ascent()) * glyphSize / glyphPaint.textSize / 2f
         val wrapBottom = center + wrapPaint.descent() - wrapPaint.ascent()
         peekBottom = maxOf(glyphBottom, wrapBottom, textBottom(namePaint, h), textBottom(codePaint, h))
-        onContentBottomChanged?.invoke()
+        onContentChanged?.invoke()
     }
 
     private fun textBottom(paint: Paint, h: Int) = h / 2f + (paint.descent() - paint.ascent()) / 2f
@@ -245,6 +249,10 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
                 maskPath.addSquircle(maskRect, KeyboardSurfaces.chipRadius.dp(context))
                 mask.invalidateSelf()
             }
+        }
+        if (contentEnd != notifiedContentEnd) {
+            notifiedContentEnd = contentEnd
+            onContentChanged?.invoke()
         }
         invalidate()
     }

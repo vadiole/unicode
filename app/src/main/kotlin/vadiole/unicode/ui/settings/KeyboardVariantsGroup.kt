@@ -2,7 +2,6 @@ package vadiole.unicode.ui.settings
 
 import android.content.Context
 import android.graphics.drawable.RotateDrawable
-import android.os.Build
 import android.view.View
 import android.widget.LinearLayout
 import androidx.core.view.ViewCompat
@@ -115,8 +114,6 @@ class KeyboardVariantsGroup(context: Context, private val userConfig: UserConfig
         const val CHANGED = "changed"
         const val CHEVRON_STIFFNESS = 900f
         const val MAX_LEVEL = 10_000
-        val FROSTED_LABELS = mapOf(
-            KeyboardSurfaces.FROSTED to if (Build.VERSION.SDK_INT < KeyboardSurfaces.FROSTED_MIN_SDK) "Frosted (31+)" else "Frosted (not built yet)",
-        )
+        val FROSTED_LABELS = mapOf(KeyboardSurfaces.FROSTED to "Frosted (31+)")
     }
 }
