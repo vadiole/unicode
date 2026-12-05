@@ -20,7 +20,7 @@ import vadiole.unicode.ui.common.onClick
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.keyboard.KeyboardSurfaces
 
-class KeyboardVariantsGroup(context: Context, private val userConfig: UserConfig, private val onChanged: () -> Unit) : LinearLayout(context) {
+class KeyboardVariantsGroup(context: Context, private val userConfig: UserConfig, private val onChanged: (Prototype) -> Unit) : LinearLayout(context) {
     private val chevron = RotateDrawable().apply {
         drawable = context.getDrawable(R.drawable.ic_chevron_down)
         fromDegrees = 0f
@@ -48,7 +48,7 @@ class KeyboardVariantsGroup(context: Context, private val userConfig: UserConfig
             userConfig.setPrototype(prototype, option)
             refresh()
             updateDescription()
-            onChanged()
+            onChanged(prototype)
         }
     }
     private val body = LinearLayout(context).apply {

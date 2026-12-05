@@ -19,6 +19,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import vadiole.unicode.BuildConfig
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp
+import vadiole.unicode.data.config.Prototype
 import vadiole.unicode.ui.UnicodeActivity
 import vadiole.unicode.ui.common.ActionCell
 import vadiole.unicode.ui.common.Screen
@@ -97,13 +98,18 @@ class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context
     private val list: SettingsList = SettingsList(context).apply {
         add(SettingsGroup(context, listOf(enableCell, switchCell)))
         addFootnote(context.getString(R.string.keyboard_setup_note))
-        if (BuildConfig.PROTOTYPES) add(KeyboardVariantsGroup(context, UnicodeApp.userConfig) { if (tryField.hasFocus()) inputMethodManager.restartInput(tryField) })
+        if (BuildConfig.PROTOTYPES) {
+            add(KeyboardVariantsGroup(context, UnicodeApp.userConfig) { prototype ->
+                if (prototype == Prototype.VibrationDefault) resetStrength()
+                if (tryField.hasFocus()) inputMethodManager.restartInput(tryField)
+            })
+        }
         add(tryField)
         addFootnote(context.getString(R.string.keyboard_setup_tips))
         addFootnote(context.getString(R.string.keyboard_setup_styles))
         addFootnote(context.getString(R.string.keyboard_setup_return))
         addFootnote(context.getString(R.string.keyboard_setup_come_back))
-        add(vibrationGroup, marginTop = 24.dp(context), marginBottom = -strengthCell.touchBelow)
+        add(vibrationGroup, marginTop = 24.dp(context))
     }
     private val vibrationNote = list.addFootnote(context.getString(R.string.keyboard_vibration_note))
     private val selectionObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
@@ -180,13 +186,23 @@ class KeyboardSetupScreen(context: Context, onBack: () -> Unit) : Screen(context
     }
 
     private fun updateStrength() {
-        val isOn = userConfig.keyboardVibration
+        val isOn = userConfig.keyboardVibration && !KeyVariants.vibrationSystem
         strengthCell.slider.isEnabled = isOn
         strengthCell.alpha = if (isOn) 1f else DISABLED_ALPHA
     }
 
+    private fun resetStrength() {
+        KeyVariants.load(userConfig)
+        userConfig.keyboardVibrationStrength = -1f
+        KeyFeedback.load(context, userConfig)
+        val strength = KeyFeedback.strength(userConfig)
+        strengthCell.slider.value = strength
+        strengthCell.setValue(strength)
+        updateStrength()
+    }
+
     private fun saveStrength(value: Float) {
-        if (value == userConfig.keyboardVibrationStrength) return
+        if (value == KeyFeedback.strength(userConfig)) return
         userConfig.keyboardVibrationStrength = value
         KeyFeedback.load(context, userConfig)
         KeyFeedback.press(strengthCell.slider)
