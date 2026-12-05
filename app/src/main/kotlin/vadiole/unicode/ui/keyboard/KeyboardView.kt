@@ -2,6 +2,7 @@ package vadiole.unicode.ui.keyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
@@ -80,12 +81,11 @@ class KeyboardView(
 
     private val maxWidth = MAX_WIDTH.dp(context)
     private val spanCount = (minOf(resources.displayMetrics.widthPixels, maxWidth) / MIN_CELL.dp(context)).coerceIn(MIN_SPAN, MAX_SPAN)
-    private val visibleRows = run {
-        val rowHeight = (minOf(resources.displayMetrics.widthPixels, maxWidth) - 2 * TABLE_PADDING.dp(context)) / spanCount
-        val available = resources.configuration.screenHeightDp.dp(context) * SCREEN_SHARE - CHROME_HEIGHT.dp(context)
-        if (rowHeight <= 0) MIN_ROWS else (available / rowHeight).toInt().coerceIn(MIN_ROWS, MAX_ROWS)
-    }
-    private val maxRecentRows = if (visibleRows <= 3) 1 else 2
+    private val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    private val estimatedRowHeight = KeyboardRows.rowHeight(minOf(resources.displayMetrics.widthPixels, maxWidth), 2 * TABLE_PADDING.dp(context), spanCount)
+    private var measuredRowHeight = 0
+    private var visibleRows = heightRows().rows(storedRows)
+    private var maxRecentRows = KeyboardRows.maxRecentRows(visibleRows)
     private var recents = CodePointArray(0)
     private var topFavorites = IntArray(0)
     private var topRecents = IntArray(0)
@@ -309,7 +309,8 @@ class KeyboardView(
         private val drawChildren: (Canvas) -> Unit = { super.dispatchDraw(it) }
 
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-            val rowHeight = (MeasureSpec.getSize(widthMeasureSpec) - tableView.paddingLeft - tableView.paddingRight) / spanCount
+            val rowHeight = KeyboardRows.rowHeight(MeasureSpec.getSize(widthMeasureSpec), tableView.paddingLeft + tableView.paddingRight, spanCount)
+            measuredRowHeight = rowHeight
             super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(headerHeight + rowHeight * visibleRows, MeasureSpec.EXACTLY))
         }
 
@@ -581,6 +582,8 @@ class KeyboardView(
         reset()
         KeyVariants.load(userConfig)
         loadSurfaces()
+        loadRows()
+        maxRecentRows = KeyboardRows.maxRecentRows(visibleRows)
         isHintRequested = false
         starButton.setAltIconColor(context.getColor(if (userConfig.favoritesGold) R.color.favoriteGold else R.color.windowTextPrimary))
         val scale = userConfig.tableCharacterScale
@@ -617,7 +620,35 @@ class KeyboardView(
     fun onInputRestarted() {
         KeyVariants.load(userConfig)
         loadSurfaces()
+        if (loadRows()) applyRecentRows(KeyboardRows.maxRecentRows(visibleRows))
         if (panel == Panel.STYLES) stylesController.recheckCaps()
+    }
+
+    private var storedRows: Int
+        get() = if (isLandscape) userConfig.keyboardRowsLandscape else userConfig.keyboardRowsPortrait
+        set(value) {
+            if (isLandscape) userConfig.keyboardRowsLandscape = value else userConfig.keyboardRowsPortrait = value
+        }
+
+    private fun heightRows(): KeyboardRows = KeyboardRows.of(
+        screenHeight = resources.configuration.screenHeightDp.dp(context),
+        chrome = CHROME_HEIGHT.dp(context),
+        rowHeight = KeyboardRows.rowHeightOrEstimate(measuredRowHeight, estimatedRowHeight),
+        default = if (KeyVariants.defaultHeight == 1) DefaultHeight.COMPACT else DefaultHeight.TALL,
+    )
+
+    private fun loadRows(): Boolean {
+        val rows = heightRows().rows(storedRows)
+        if (rows == visibleRows) return false
+        visibleRows = rows
+        content.requestLayout()
+        return true
+    }
+
+    private fun applyRecentRows(rows: Int) {
+        if (rows == maxRecentRows) return
+        maxRecentRows = rows
+        if (isTouching) topRowsDirty = true else applyTopRowsChange()
     }
 
     private fun loadSurfaces() {
@@ -1422,9 +1453,6 @@ class KeyboardView(
         private const val TABLE_PADDING = 8
         private const val TOP_ROWS_DIVIDER_INSET = 8
         private const val CHROME_HEIGHT = 104
-        private const val SCREEN_SHARE = 0.35f
-        private const val MIN_ROWS = 2
-        private const val MAX_ROWS = 5
         private const val PANEL_STIFFNESS = 700f
         private const val BLOCKS_STIFFNESS = 900f
         private const val BLOCKS_SHIFT = 12
