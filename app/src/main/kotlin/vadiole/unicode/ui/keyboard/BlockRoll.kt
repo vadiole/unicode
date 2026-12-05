@@ -22,7 +22,6 @@ class BlockRoll {
 
     val distance: Float get() = abs(position - index)
     val drawPosition: Float get() = position + rubberBand(excess)
-    val neighbour: Int get() = neighbourOf(position, index, count)
 
     fun start(count: Int, startIndex: Int) {
         this.count = count
@@ -47,8 +46,6 @@ class BlockRoll {
         committedThisGesture = true
         return true
     }
-
-    fun alpha(committed: Boolean): Float = unitAlpha(distance, committed)
 
     fun isTap(): Boolean = !committedThisGesture && distance + abs(excess) < FADE_START
 

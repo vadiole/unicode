@@ -26,8 +26,8 @@ class BlockRollTest {
     }
 
     private fun BlockRoll.alphaOf(unit: Int): Float = when (unit) {
-        index -> alpha(committed = true)
-        neighbour -> alpha(committed = false)
+        index -> BlockRoll.unitAlpha(distance, committed = true)
+        BlockRoll.neighbourOf(position, index, count) -> BlockRoll.unitAlpha(distance, committed = false)
         else -> 0f
     }
 
@@ -189,8 +189,8 @@ class BlockRollTest {
     fun committedNameStaysOpaqueUntilHalfAStep() {
         val roll = roll(start = 2)
         roll.slide(0.45f)
-        assertEquals(1f, roll.alpha(committed = true), 0f)
-        assertEquals(-1, roll.neighbour)
+        assertEquals(1f, BlockRoll.unitAlpha(roll.distance, committed = true), 0f)
+        assertEquals(-1, BlockRoll.neighbourOf(roll.position, roll.index, roll.count))
         assertEquals(0f, roll.alphaOf(3), 0f)
     }
 
@@ -209,8 +209,8 @@ class BlockRollTest {
         assertEquals(-1, BlockRoll.neighbourOf(-0.55f, 0, 5))
         val roll = roll(count = 5, start = 4)
         roll.drag(1f)
-        assertEquals(-1, roll.neighbour)
-        assertEquals(1f, roll.alpha(committed = true), 0f)
+        assertEquals(-1, BlockRoll.neighbourOf(roll.position, roll.index, roll.count))
+        assertEquals(1f, BlockRoll.unitAlpha(roll.distance, committed = true), 0f)
     }
 
     @Test
