@@ -314,6 +314,7 @@ class KeyboardView(
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val hitRect = Rect()
     private var landingCodePoint = -1
+    private val restoredPlace = RestoredPlace()
     private val favoritesFull = context.getString(R.string.favorites_full)
     private val lingerTimeout = Runnable { if (peek == Peek.LINGERING && !isTouching) endPeek() }
     private val blocksView = KeyboardBlocksView(context) { block ->
@@ -704,7 +705,9 @@ class KeyboardView(
         val resume = lastResume?.takeIf { it.matches(packageName, SystemClock.elapsedRealtime(), KeyVariants.reopenPlace) }
         val anchored = resume?.takeIf { it.hasAnchor && tableController.isCurrent() }
         val row = if (anchored == null) 0 else anchorRow(anchored.anchor)
-        tableView.scrollToPositionTop(row, anchored?.offsetFor(spanCount, rowHeight()) ?: 0)
+        val offset = anchored?.offsetFor(spanCount, rowHeight()) ?: 0
+        tableView.scrollToPositionTop(row, offset)
+        restoredPlace.restore(anchored?.anchor ?: KeyboardResume.NO_ANCHOR, offset)
         header.title = titleOf(row) ?: blockAt(row)?.name.orEmpty()
         setBlocksOpen(false, animate = false)
         val target = if (resume?.stylesOpen == true && stylesButton.visibility == VISIBLE) Panel.STYLES else null
@@ -712,8 +715,8 @@ class KeyboardView(
     }
 
     fun resumeState(packageName: String?, at: Long): KeyboardResume = KeyboardResume(
-        anchor = anchorCodePoint(),
-        offset = tableView.firstVisibleRowOffset,
+        anchor = placeAnchor(),
+        offset = placeOffset(),
         spanCount = spanCount,
         rowHeight = rowHeight(),
         packageName = packageName,
@@ -723,7 +726,9 @@ class KeyboardView(
 
     private fun rowHeight() = KeyboardRows.rowHeightOrEstimate(measuredRowHeight, estimatedRowHeight)
 
-    private fun anchorCodePoint(): Int = table.codePointAt(tableView.firstVisibleRow - topRows, spanCount)
+    private fun placeAnchor(): Int = restoredPlace.anchorOr(table.codePointAt(tableView.firstVisibleRow - topRows, spanCount))
+
+    private fun placeOffset(): Int = restoredPlace.offsetOr(tableView.firstVisibleRowOffset)
 
     private fun anchorRow(codePoint: Int): Int = topRows + table.rowOf(codePoint, spanCount)
 
@@ -759,8 +764,8 @@ class KeyboardView(
         val hides = !KeyVariants.showControls
         if (hides == hidesControls) return
         if (heldRow >= topRows) endPeek(snap = true)
-        val offset = tableView.firstVisibleRowOffset
-        val anchor = anchorCodePoint()
+        val offset = placeOffset()
+        val anchor = placeAnchor()
         hidesControls = hides
         adapter.notifyDataSetChanged()
         if (anchor != KeyboardResume.NO_ANCHOR) tableView.scrollToPositionTop(anchorRow(anchor), offset)
@@ -1744,6 +1749,7 @@ class KeyboardView(
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
+        restoredPlace.onGridLayout(tableView.isShown && !tableView.isLayoutRequested, tableView.firstVisibleRow)
         applyResizeFrame()
         menu?.takeIf { it.visibility != GONE }?.let { placeMenu(it) }
     }
