@@ -89,6 +89,9 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         private set
     var peekedCodePoint = -1
         private set
+    private var isQuietPeek = false
+    private val announcesPeek: Boolean
+        get() = isPeeking && !isQuietPeek
     var trailingInset = 0f
         set(value) {
             if (field == value) return
@@ -161,7 +164,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
             field = value
             if (!isPeeking) return
             fit()
-            contentDescription = "${value ?: name}, $code"
+            if (!isQuietPeek) contentDescription = "${value ?: name}, $code"
         }
     private val chevronSize = if (chevron) 24.dp(context) else 0
     private val chevronDrawable = context.getDrawable(R.drawable.ic_chevron_down)!!.mutate().apply {
@@ -221,7 +224,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         ViewCompat.setAccessibilityDelegate(this, object : AccessibilityDelegateCompat() {
             override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
                 super.onInitializeAccessibilityNodeInfo(host, info)
-                if (isPeeking) return
+                if (announcesPeek) return
                 info.addAction(if (isExpanded) AccessibilityActionCompat.ACTION_COLLAPSE else AccessibilityActionCompat.ACTION_EXPAND)
                 val delegate = rollDelegate ?: return
                 if (!stepsByAccessibility(delegate)) return
@@ -233,7 +236,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
             override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
                 val toggles = (action == AccessibilityNodeInfo.ACTION_EXPAND && !isExpanded) ||
                     (action == AccessibilityNodeInfo.ACTION_COLLAPSE && isExpanded)
-                if (toggles && !isPeeking) return performClick()
+                if (toggles && !announcesPeek) return performClick()
                 when (action) {
                     R.id.action_previous_block -> return stepBlock(-1)
                     R.id.action_next_block -> return stepBlock(1)
@@ -244,7 +247,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     }
 
     private fun stepsByAccessibility(delegate: RollDelegate): Boolean =
-        KeyVariants.blockRoll != BlockRoll.OFF && isClickable && !isPeeking && !isExpanded && delegate.canRoll(byTouch = false) &&
+        KeyVariants.blockRoll != BlockRoll.OFF && isClickable && !announcesPeek && !isExpanded && delegate.canRoll(byTouch = false) &&
             delegate.sectionCount() > 1
 
     private fun stepBlock(direction: Int): Boolean {
@@ -265,13 +268,14 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     fun endStepAnnouncement() {
         if (!isStepAnnouncing) return
         isStepAnnouncing = false
-        if (!isPeeking) accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_NONE
+        if (!announcesPeek) accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_NONE
         updateDescription()
     }
 
-    fun peek(char: CharObj, abbreviation: String?) {
+    fun peek(char: CharObj, abbreviation: String?, announce: Boolean = true) {
         cancelRoll()
         isStepAnnouncing = false
+        isQuietPeek = !announce
         glyph = when {
             abbreviation != null -> abbreviation
             isMark(char.codePointRaw) -> BlockList.MARK_BASE + char.char
@@ -290,6 +294,11 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         isPeeking = true
         fit()
         if (!wasPeeking) onContentChanged?.invoke()
+        if (!announce) {
+            accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_NONE
+            updateDescription()
+            return
+        }
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
         ViewCompat.setStateDescription(this, null)
         contentDescription = "$name, $code"
@@ -298,6 +307,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     fun endPeek() {
         if (!isPeeking) return
         isPeeking = false
+        isQuietPeek = false
         isStepAnnouncing = false
         peekedCodePoint = -1
         nameOverride = null
@@ -308,7 +318,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     }
 
     private fun updateDescription() {
-        if (isPeeking) return
+        if (announcesPeek) return
         if (!chevron) {
             contentDescription = title
             return

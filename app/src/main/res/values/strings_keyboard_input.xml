@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TalkBack only, never shown. Spoken right after the keyboard types a character that has no visible shape, such as a no-break space. %1$s is the character's official Unicode name in lowercase English, for example "no-break space", or, rarely, its abbreviation spelled out letter by letter, for example "Z W J"; keep it in English, TalkBack reads it with an English voice. "Typed" uses the same verb as keyboard_setup_try. A label form with a colon is fine if your language needs it, for example de "Eingegeben: %1$s", ru "Введено: %1$s". -->
+    <string name="keyboard_typed">Typed %1$s</string>
+</resources>

@@ -1,5 +1,6 @@
 package vadiole.unicode.ui.keyboard
 
+import android.text.InputType
 import android.view.inputmethod.EditorInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -61,5 +62,35 @@ class KeyboardInputTest {
         assertFalse(isLineBreak(0x09))
         assertFalse(isLineBreak(0x2028))
         assertFalse(isLineBreak(0x85))
+    }
+
+    @Test
+    fun passwordFieldsAreText() {
+        assertTrue(isPassword(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD))
+        assertTrue(isPassword(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD))
+        assertTrue(isPassword(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS))
+        assertTrue(isPassword(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD))
+    }
+
+    @Test
+    fun otherFieldsAreNotPasswords() {
+        assertFalse(isPassword(InputType.TYPE_CLASS_TEXT))
+        assertFalse(isPassword(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS))
+        assertFalse(isPassword(InputType.TYPE_CLASS_NUMBER))
+        assertFalse(isPassword(InputType.TYPE_CLASS_PHONE or InputType.TYPE_NUMBER_VARIATION_PASSWORD))
+        assertFalse(isPassword(InputType.TYPE_NULL))
+    }
+
+    @Test
+    fun spokenNameIsLowercaseEnglish() {
+        assertEquals("no-break space", spokenName("NO-BREAK SPACE", "NBSP"))
+        assertEquals("zero width joiner", spokenName("ZERO WIDTH JOINER", "ZWJ"))
+    }
+
+    @Test
+    fun spokenNameSpellsLabelWithoutName() {
+        assertEquals("Z W J", spokenName(null, "ZWJ"))
+        assertEquals("V S 1 6", spokenName("", "VS16"))
+        assertEquals("3 / M S P", spokenName(" ", "3/MSP"))
     }
 }

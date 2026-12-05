@@ -1,7 +1,9 @@
 package vadiole.unicode.ui.keyboard
 
+import android.text.InputType
 import android.view.inputmethod.EditorInfo
 import androidx.annotation.DrawableRes
+import java.util.Locale
 import vadiole.unicode.R
 
 fun enterAction(imeOptions: Int, actionId: Int, hasActionLabel: Boolean): Int? {
@@ -28,3 +30,18 @@ fun enterIcon(action: Int?): EnterIcon = when (action) {
 }
 
 fun isLineBreak(codePoint: Int) = codePoint == 0x0A || codePoint == 0x0D
+
+fun isPassword(inputType: Int): Boolean {
+    val variation = inputType and InputType.TYPE_MASK_VARIATION
+    return when (inputType and InputType.TYPE_MASK_CLASS) {
+        InputType.TYPE_CLASS_TEXT -> variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
+            variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
+            variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
+
+        InputType.TYPE_CLASS_NUMBER -> variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD
+        else -> false
+    }
+}
+
+fun spokenName(name: String?, label: String): String =
+    if (name.isNullOrBlank()) label.toList().joinToString(" ") else name.lowercase(Locale.ROOT)

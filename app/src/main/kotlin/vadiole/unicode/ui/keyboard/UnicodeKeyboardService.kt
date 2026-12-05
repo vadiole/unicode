@@ -210,6 +210,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         val action = enterAction(info)
         view.setEnterAction(enterDescription(info, action), enterIcon(action), animate = isWindowVisible)
         view.setStylesAvailable(allowsStyles(info.inputType), animate = isWindowVisible)
+        view.setPasswordField(isPassword(info.inputType))
         if (restarting && !needsShow) {
             view.onInputRestarted()
         } else {
@@ -315,14 +316,15 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         }
     }
 
-    override fun onChar(codePoint: CodePoint) {
-        if (codePoint.value == 0) return
+    override fun onChar(codePoint: CodePoint): Boolean {
+        if (codePoint.value == 0) return false
         if (isLineBreak(codePoint.value)) {
             onEnter()
-            return
+            return true
         }
         val isCommitted = stylesController.commitText(codePoint.char)
         if (isCommitted && !isPrivateField && !Character.isISOControl(codePoint.value)) UnicodeApp.recentRepository.record(codePoint)
+        return isCommitted
     }
 
     override fun onSpace() {
@@ -502,18 +504,6 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             -> false
 
             else -> true
-        }
-    }
-
-    private fun isPassword(inputType: Int): Boolean {
-        val variation = inputType and InputType.TYPE_MASK_VARIATION
-        return when (inputType and InputType.TYPE_MASK_CLASS) {
-            InputType.TYPE_CLASS_TEXT -> variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
-                variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
-                variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
-
-            InputType.TYPE_CLASS_NUMBER -> variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            else -> false
         }
     }
 
