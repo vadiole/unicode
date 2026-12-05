@@ -28,7 +28,6 @@ class TopBar(
     private val favoritesIconHalf = 12.dp(context)
     private val sidePadding = if (centerTitle) 0 else 16.dp(context)
     private val titleEndPadding = if (centerTitle) 0 else 8.dp(context)
-    private var reservedWidth = slotWidth * if (centerTitle) 2 else 1
     private var titleLeadPadding = sidePadding
     private var titleLeadMargin = 0
     private val chevron = context.getDrawable(R.drawable.ic_chevron_down)!!.mutate().apply {
@@ -69,6 +68,12 @@ class TopBar(
     private var isFavoritesBeforeTitle = false
     private val isFavoritesLeading: Boolean
         get() = centerTitle || isFavoritesBeforeTitle
+    private val reservedWidth: Int
+        get() = when {
+            isFavoritesLeading -> slotWidth * 2
+            favoritesButton != null -> slotWidth + settingsSize
+            else -> slotWidth
+        }
 
     private val titlePaint = Paint(titleView.paint)
     private val borderHeight = borderWidth(context).toInt().toFloat()
@@ -97,7 +102,6 @@ class TopBar(
     fun setFavoritesStyle(beforeTitle: Boolean) {
         if (centerTitle || favoritesButton == null || isFavoritesBeforeTitle == beforeTitle) return
         isFavoritesBeforeTitle = beforeTitle
-        reservedWidth = if (beforeTitle) slotWidth * 2 else slotWidth + settingsSize
         titleLeadPadding = if (beforeTitle) settingsMargin else sidePadding
         titleLeadMargin = if (beforeTitle) slotWidth else 0
         titleView.setPadding(titleLeadPadding, 0, titleEndPadding, 0)
