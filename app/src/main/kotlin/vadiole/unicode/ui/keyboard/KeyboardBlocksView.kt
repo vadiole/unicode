@@ -23,7 +23,12 @@ class KeyboardBlocksView(
 ) : CollectionView(context) {
     private var list = BlockList.EMPTY
     private val rowHeight = 48.dp(context)
-    private val blocksLayoutManager = LinearLayoutManager(context)
+    private val blocksLayoutManager = object : LinearLayoutManager(context) {
+        override fun calculateExtraLayoutSpace(state: State, extraLayoutSpace: IntArray) {
+            super.calculateExtraLayoutSpace(state, extraLayoutSpace)
+            if (keepsRowsUnderPadding) extraLayoutSpace[0] = maxOf(extraLayoutSpace[0], paddingTop)
+        }
+    }
     private val clickListener = OnClickListener { cell ->
         val position = getChildAdapterPosition(cell)
         if (position in list.blocks.indices) onSelected(list.blocks[position])

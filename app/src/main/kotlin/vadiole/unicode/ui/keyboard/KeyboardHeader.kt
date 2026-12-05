@@ -87,6 +87,11 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
             field = value
             fit()
         }
+    var onContentBottomChanged: (() -> Unit)? = null
+    private var titleBottom = 0f
+    private var peekBottom = 0f
+    val contentBottom: Float
+        get() = if (isPeeking) peekBottom else titleBottom
     var nameOverride: String? = null
         set(value) {
             if (field == value) return
@@ -177,8 +182,10 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         code = char.infoValues[0]
         peekedCodePoint = char.codePointRaw
         nameOverride = null
+        val wasPeeking = isPeeking
         isPeeking = true
         fit()
+        if (!wasPeeking) onContentBottomChanged?.invoke()
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
         ViewCompat.setStateDescription(this, null)
         contentDescription = "$name, $code"
@@ -192,6 +199,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_NONE
         updateDescription()
         invalidate()
+        onContentBottomChanged?.invoke()
     }
 
     private fun updateDescription() {
@@ -210,8 +218,20 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         namePaint.textSize = minOf(nameSize, maxText)
         codePaint.textSize = minOf(codeSize, maxText)
         wrapPaint.textSize = minOf(codeSize, h * MAX_WRAP_SHARE)
+        measureContentBottom(h)
         fit()
     }
+
+    private fun measureContentBottom(h: Int) {
+        val center = h / 2f
+        titleBottom = maxOf(textBottom(titlePaint, h), center + chevronSize / 2f)
+        val glyphBottom = center + (glyphPaint.descent() - glyphPaint.ascent()) * glyphSize / glyphPaint.textSize / 2f
+        val wrapBottom = center + wrapPaint.descent() - wrapPaint.ascent()
+        peekBottom = maxOf(glyphBottom, wrapBottom, textBottom(namePaint, h), textBottom(codePaint, h))
+        onContentBottomChanged?.invoke()
+    }
+
+    private fun textBottom(paint: Paint, h: Int) = h / 2f + (paint.descent() - paint.ascent()) / 2f
 
     private fun fit() {
         val content = width - sidePadding * 2
