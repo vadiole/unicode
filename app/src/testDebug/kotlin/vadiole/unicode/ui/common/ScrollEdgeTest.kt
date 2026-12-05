@@ -1,5 +1,6 @@
 package vadiole.unicode.ui.common
 
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -29,5 +30,19 @@ class ScrollEdgeTest {
     @Test
     fun `a zero ramp never shades`() {
         assertEquals(0f, straddleAlpha(80f, 120f, 100f, 0f))
+    }
+
+    @Test
+    fun `the leading fade appears only once the first item passes the start`() {
+        assertEquals(0f, underlapAlpha(8f, 8f, 16f))
+        assertEquals(0f, underlapAlpha(8f, 20f, 16f))
+        assertEquals(0.5f, underlapAlpha(8f, 0f, 16f), 1e-4f)
+        assertEquals(1f, underlapAlpha(8f, -40f, 16f))
+        assertEquals(0f, underlapAlpha(8f, -40f, 0f))
+    }
+
+    @Test
+    fun `mirrored stops keep each alpha at the same distance from the opaque edge`() {
+        assertArrayEquals(floatArrayOf(0f, 0.25f, 0.6f, 1f), mirroredStops(floatArrayOf(0f, 0.4f, 0.75f, 1f)), 1e-6f)
     }
 }

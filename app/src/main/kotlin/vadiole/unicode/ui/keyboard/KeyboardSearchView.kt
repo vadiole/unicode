@@ -28,6 +28,7 @@ import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.DotsLoader
 import vadiole.unicode.ui.common.FloatingSurfaceDrawable
 import vadiole.unicode.ui.common.IconButton
+import vadiole.unicode.ui.common.ScrollEdgeDecoration
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.cancelTouches
@@ -120,12 +121,18 @@ class KeyboardSearchView(
         visibility = INVISIBLE
         setOnClickListener { setQuery("") }
     }
+    private val resultsEdge = ScrollEdgeDecoration(
+        horizontal = false,
+        startRamp = RESULTS_TOP_EDGE.dp(context).toFloat(),
+        endRamp = RESULTS_BOTTOM_EDGE.dp(context).toFloat(),
+    )
     private val resultsView = object : CollectionView(context) {
         override fun shouldDelayChildPressedState() = false
     }.apply {
         layoutManager = LinearLayoutManager(context)
         clipChildren = true
         adapter = this@KeyboardSearchView.adapter
+        addItemDecoration(resultsEdge)
     }
     private val resultsSpring = SpringAnimator(RESULTS_STIFFNESS, minVisibleChange = 0.002f, value = 1f, onUpdate = { applyResults(it) })
     private val messageView = TextView(context).apply {
@@ -189,7 +196,11 @@ class KeyboardSearchView(
         refreshSurfaces()
     }
 
-    fun refreshSurfaces() = pill.paintAsKey()
+    fun refreshSurfaces() {
+        pill.paintAsKey()
+        resultsEdge.setColor(KeyboardSurfaces.surface)
+        resultsView.invalidate()
+    }
 
     private fun addBottomRow() {
         val half = 3.dp(context)
@@ -411,6 +422,8 @@ class KeyboardSearchView(
         const val RESULTS_STIFFNESS = 900f
         const val RESULTS_DIP = 0.8f
         const val RESULTS_SHIFT = 4
+        const val RESULTS_TOP_EDGE = 12
+        const val RESULTS_BOTTOM_EDGE = 10
         val SWALLOWED_KEYS = intArrayOf(
             KeyEvent.KEYCODE_TAB,
             KeyEvent.KEYCODE_DPAD_UP,
