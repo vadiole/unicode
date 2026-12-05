@@ -34,29 +34,30 @@ internal class FrostedHeader(context: Context, private val bandHeight: Int) : He
     private val surfacePaint = Paint()
     private val dividerPaint = Paint().apply { color = context.getColor(R.color.windowDivider) }
     private val dividerAlpha = dividerPaint.alpha
-    private val leadingPaint = Paint()
-    private val trailingPaint = Paint()
+    private val platePaint = Paint()
+    private val leadingFeatherPaint = Paint()
+    private val trailingFeatherPaint = Paint()
+    private val leadingRamp = LinearGradient(0f, 0f, 1f, 0f, OPAQUE, CLEAR, Shader.TileMode.CLAMP)
+    private val trailingRamp = LinearGradient(0f, 0f, 1f, 0f, CLEAR, OPAQUE, Shader.TileMode.CLAMP)
     private var surface = 0
     private var opaqueEnd = Float.NaN
-    private var leadingEnd = Float.NaN
-    private var trailingStart = Float.NaN
-    private var platesWidth = 0
-    private var isMerged = false
-    private var hasTrailing = false
+    private var leadingEnd = 0f
+    private var trailingStart = 0f
+    private var platesValid = false
 
     override fun setColor(surface: Int) {
         if (this.surface == surface) return
         this.surface = surface
         surfacePaint.color = surface
-        platesWidth = 0
+        platesValid = false
     }
 
     override fun setPlates(opaqueEnd: Float, leadingEnd: Float, trailingStart: Float) {
-        if (opaqueEnd == this.opaqueEnd && leadingEnd == this.leadingEnd && trailingStart == this.trailingStart) return
-        this.opaqueEnd = opaqueEnd
         this.leadingEnd = leadingEnd
         this.trailingStart = trailingStart
-        platesWidth = 0
+        if (opaqueEnd == this.opaqueEnd) return
+        this.opaqueEnd = opaqueEnd
+        platesValid = false
     }
 
     override fun draw(canvas: Canvas, width: Int, height: Int, frost: Float, drawChildren: (Canvas) -> Unit) {
@@ -65,7 +66,7 @@ internal class FrostedHeader(context: Context, private val bandHeight: Int) : He
         gridNode.endRecording()
         canvas.drawRenderNode(gridNode)
         if (blurWidth != width) recordBlur(width)
-        if (platesWidth != width) buildPlates(width)
+        if (!platesValid) buildPlates()
 
         val band = bandHeight.toFloat()
         val right = width.toFloat()
@@ -78,11 +79,17 @@ internal class FrostedHeader(context: Context, private val bandHeight: Int) : He
         surfacePaint.alpha = (FROST_TINT * frost * 255f).roundToInt()
         canvas.drawRect(0f, 0f, right, band, surfacePaint)
         val plateAlpha = (frost * 255f).roundToInt()
-        leadingPaint.alpha = plateAlpha
-        canvas.drawRect(0f, 0f, if (isMerged) right else leadingEnd + feather, band, leadingPaint)
-        if (hasTrailing && !isMerged) {
-            trailingPaint.alpha = plateAlpha
-            canvas.drawRect(trailingStart - feather, 0f, right, band, trailingPaint)
+        platePaint.alpha = plateAlpha
+        val hasTrailing = trailingStart < right
+        if (hasTrailing && platesMerge(leadingEnd, trailingStart, feather)) {
+            canvas.drawRect(0f, 0f, right, band, platePaint)
+        } else {
+            canvas.drawRect(0f, 0f, leadingEnd, band, platePaint)
+            drawFeather(canvas, leadingEnd, band, leadingFeatherPaint, plateAlpha)
+            if (hasTrailing) {
+                canvas.drawRect(trailingStart, 0f, right, band, platePaint)
+                drawFeather(canvas, trailingStart - feather, band, trailingFeatherPaint, plateAlpha)
+            }
         }
         canvas.restoreToCount(save)
 
@@ -98,28 +105,25 @@ internal class FrostedHeader(context: Context, private val bandHeight: Int) : He
         blurNode.endRecording()
     }
 
-    private fun buildPlates(width: Int) {
-        platesWidth = width
-        val band = bandHeight.toFloat()
-        val positions = bandProfile(opaqueEnd, band)
-        val rgb = surface and 0xFFFFFF
-        val colors = IntArray(PROFILE_ALPHAS.size) { rgb or ((PROFILE_ALPHAS[it] * 255f).roundToInt() shl 24) }
-        hasTrailing = trailingStart < width
-        isMerged = hasTrailing && platesMerge(leadingEnd, trailingStart, feather)
-        val vertical = LinearGradient(0f, 0f, 0f, band, colors, positions, Shader.TileMode.CLAMP)
-        leadingPaint.shader = if (isMerged) {
-            vertical
-        } else {
-            feathered(vertical, LinearGradient(leadingEnd, 0f, leadingEnd + feather, 0f, OPAQUE, CLEAR, Shader.TileMode.CLAMP))
-        }
-        trailingPaint.shader = if (isMerged || !hasTrailing) {
-            null
-        } else {
-            feathered(vertical, LinearGradient(trailingStart - feather, 0f, trailingStart, 0f, CLEAR, OPAQUE, Shader.TileMode.CLAMP))
-        }
+    private fun drawFeather(canvas: Canvas, left: Float, band: Float, paint: Paint, alpha: Int) {
+        paint.alpha = alpha
+        val save = canvas.save()
+        canvas.translate(left, 0f)
+        canvas.scale(feather, 1f)
+        canvas.drawRect(0f, 0f, 1f, band, paint)
+        canvas.restoreToCount(save)
     }
 
-    private fun feathered(vertical: Shader, horizontal: Shader): Shader = ComposeShader(vertical, horizontal, BlendMode.DST_IN)
+    private fun buildPlates() {
+        platesValid = true
+        val band = bandHeight.toFloat()
+        val rgb = surface and 0xFFFFFF
+        val colors = IntArray(PROFILE_ALPHAS.size) { rgb or ((PROFILE_ALPHAS[it] * 255f).roundToInt() shl 24) }
+        val vertical = LinearGradient(0f, 0f, 0f, band, colors, bandProfile(opaqueEnd, band), Shader.TileMode.CLAMP)
+        platePaint.shader = vertical
+        leadingFeatherPaint.shader = ComposeShader(vertical, leadingRamp, BlendMode.DST_IN)
+        trailingFeatherPaint.shader = ComposeShader(vertical, trailingRamp, BlendMode.DST_IN)
+    }
 
     override fun release() {
         gridNode.discardDisplayList()
