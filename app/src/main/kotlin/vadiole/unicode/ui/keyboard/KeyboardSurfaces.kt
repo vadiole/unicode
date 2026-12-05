@@ -23,7 +23,8 @@ internal object KeyboardSurfaces {
     const val FROSTED = 1
     const val CLIP = 2
 
-    private const val FROSTED_MIN_SDK = 31
+    const val FROSTED_MIN_SDK = 31
+    private const val HAS_FROSTED_HEADER = false
     private val KEY = floatArrayOf(8f, 6f, 10f, 14f)
     private val LETTER = floatArrayOf(8f, 6f, 10f, 9f)
     private val BUBBLE = floatArrayOf(11f, 9f, 13f, 14f)
@@ -112,7 +113,9 @@ internal object KeyboardSurfaces {
 
     fun effectiveKeyEdge(surface: Int, keyEdge: Int): Int = if (surface != TONAL && keyEdge != SHADE) BORDER else keyEdge
 
-    fun effectiveHeaderEdge(headerEdge: Int, sdk: Int): Int = if (headerEdge == FROSTED && sdk < FROSTED_MIN_SDK) FADE else headerEdge
+    fun effectiveHeaderEdge(headerEdge: Int, sdk: Int): Int = if (headerEdge == FROSTED && !isFrostedAvailable(sdk)) FADE else headerEdge
+
+    private fun isFrostedAvailable(sdk: Int): Boolean = HAS_FROSTED_HEADER && sdk >= FROSTED_MIN_SDK
 
     fun forcedOption(prototype: Prototype, userConfig: UserConfig): Int? = forcedOption(prototype, userConfig::prototype, Build.VERSION.SDK_INT)
 
@@ -131,7 +134,7 @@ internal object KeyboardSurfaces {
 
     fun isOptionAvailable(prototype: Prototype, index: Int, picks: (Prototype) -> Int, sdk: Int): Boolean = when (prototype) {
         Prototype.KeyEdge -> index != FILL || picks(Prototype.KeyboardSurface) == TONAL
-        Prototype.HeaderEdge -> index != FROSTED || sdk >= FROSTED_MIN_SDK
+        Prototype.HeaderEdge -> index != FROSTED || isFrostedAvailable(sdk)
         else -> true
     }
 }
