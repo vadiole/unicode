@@ -303,6 +303,7 @@ class KeyboardView(
     private val editFavoritesLabel = context.getString(R.string.favorites_edit_description)
     private val keyboardSettingsLabel = context.getString(R.string.keyboard_settings)
     private val resizeLabel = context.getString(R.string.keyboard_resize)
+    private val switchKeyboardLabel = context.getString(R.string.keyboard_previous)
     private val headerFrame = FrameLayout(context).apply {
         clipChildren = false
         clipToPadding = false
@@ -521,6 +522,10 @@ class KeyboardView(
     private val tableView: TableView = TableView(context, adapter, spanCount, tableDelegate)
 
     private lateinit var enterKey: KeyView
+    private lateinit var cornerKey: KeyView
+    private var isMenuInCorner = false
+    private val menuAnchor: View
+        get() = if (isMenuInCorner) cornerKey else menuButton
 
     private val keys = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
@@ -536,12 +541,12 @@ class KeyboardView(
                 insets = Rect(edge, top, half, edge),
                 roll = roll,
                 flushable = false,
-                onPress = { delegate.onPreviousKeyboard() },
+                onPress = { if (!isMenuInCorner) delegate.onPreviousKeyboard() else if (isMenuOpen) closeMenu(animate = true) else openMenu() },
                 onHold = { delegate.onKeyboardPicker() },
             ).apply {
-                contentDescription = context.getString(R.string.keyboard_previous)
+                contentDescription = switchKeyboardLabel
                 replaceAccessibilityAction(this, ACTION_LONG_CLICK, context.getString(R.string.keyboard_choose), null)
-            },
+            }.also { cornerKey = it },
             linearParams(squareWidth + edge + half, keyHeight),
         )
         addView(
@@ -730,6 +735,7 @@ class KeyboardView(
         reset()
         KeyVariants.load(userConfig)
         KeyFeedback.load(context, userConfig)
+        applyMenuPlace()
         typedEcho.loadLinger(accessibility)
         fillsSuggested = !KeyVariants.suggestedOnlyWhenEmpty
         if (typingLocale != startersLocale) {
@@ -812,6 +818,7 @@ class KeyboardView(
     fun onInputRestarted() {
         KeyVariants.load(userConfig)
         KeyFeedback.load(context, userConfig)
+        applyMenuPlace()
         loadSurfaces()
         if (!resize.isActive && loadRows()) applyRecentRows(KeyboardRows.maxRecentRows(visibleRows))
         applySuggestedFill()
@@ -987,6 +994,7 @@ class KeyboardView(
         val rows = heightRows()
         view.setItems(
             listOfNotNull(
+                if (isMenuInCorner) KeyboardMenu.Item(R.drawable.ic_keyboard, switchKeyboardLabel, isEnabled = true) { switchKeyboard() } else null,
                 if (rows.canResize) KeyboardMenu.Item(R.drawable.ic_resize, resizeLabel, isEnabled = true) { enterResize(rows) } else null,
                 KeyboardMenu.Item(R.drawable.ic_star, editFavoritesLabel, isUnlocked) { openApp(AppDestination.FAVORITES) },
                 KeyboardMenu.Item(R.drawable.ic_settings, keyboardSettingsLabel, isUnlocked) { openApp(AppDestination.KEYBOARD_SETTINGS) },
@@ -1021,7 +1029,29 @@ class KeyboardView(
             snap(menuSpring, 0f, ::applyMenu, ::settleMenu)
         }
         delegate.onBackTargetChanged()
-        if (returnsFocus) focusLater(menuButton)
+        if (returnsFocus) focusLater(menuAnchor)
+    }
+
+    private fun switchKeyboard() {
+        closeMenu(animate = false)
+        delegate.onPreviousKeyboard()
+    }
+
+    private fun applyMenuPlace() {
+        val inCorner = KeyVariants.bottomLeftMenu
+        if (inCorner == isMenuInCorner) return
+        closeMenu(animate = false)
+        isMenuInCorner = inCorner
+        cornerKey.setIcon(if (inCorner) R.drawable.ic_more_horiz else R.drawable.ic_keyboard, animate = false)
+        cornerKey.contentDescription = if (inCorner) context.getString(R.string.keyboard_more_options) else switchKeyboardLabel
+        header.leadingInset = if (inCorner) 0f else MENU_INSET.dp(context).toFloat()
+        if (inCorner) {
+            hideMenuButton()
+            menuButton.visibility = GONE
+        } else {
+            menuButton.visibility = VISIBLE
+            showMenuButton(animate = false)
+        }
     }
 
     private fun openApp(destination: AppDestination) {
@@ -1071,7 +1101,7 @@ class KeyboardView(
         if (animate) {
             setFadeLayer(LAYER_TYPE_HARDWARE, resizeBar, headerRow, keys)
             resizeModeSpring.animateTo(0f)
-            focusLater(menuButton)
+            focusLater(menuAnchor)
         } else if (resizeModeSpring.isRunning || resizeModeSpring.value != 0f) {
             snap(resizeModeSpring, 0f, ::applyResizeMode, ::settleResizeMode)
         }
@@ -1153,23 +1183,32 @@ class KeyboardView(
     }
 
     private fun limitMenu(view: KeyboardMenu): Int {
+        val margin = MENU_MARGIN.dp(context)
+        if (isMenuInCorner) {
+            hitRect.set(0, 0, cornerKey.width, cornerKey.height)
+            offsetDescendantRectToMyCoords(cornerKey, hitRect)
+            val bottom = hitRect.top + MENU_OVERLAP.dp(context)
+            view.setLimits(column.width - margin * 2, bottom - column.top - margin)
+            return bottom
+        }
         hitRect.set(0, 0, headerRow.width, headerRow.height)
         offsetDescendantRectToMyCoords(headerRow, hitRect)
-        val margin = MENU_MARGIN.dp(context)
         val top = hitRect.bottom - MENU_OVERLAP.dp(context)
         view.setLimits(column.width - margin * 2, column.bottom - margin - top)
         return top
     }
 
     private fun placeMenu(view: KeyboardMenu) {
-        val top = limitMenu(view)
+        val edge = limitMenu(view)
         val left = column.left + MENU_MARGIN.dp(context)
         view.measureWithinLimits()
+        val top = if (isMenuInCorner) edge - view.measuredHeight else edge
         view.layout(left, top, left + view.measuredWidth, top + view.measuredHeight)
-        hitRect.set(0, 0, menuButton.width, menuButton.height)
-        offsetDescendantRectToMyCoords(menuButton, hitRect)
-        view.pivotX = hitRect.left + menuButton.paddingLeft + (menuButton.width - menuButton.paddingLeft) / 2f - left
-        view.pivotY = hitRect.exactCenterY() - top
+        val anchor = menuAnchor
+        hitRect.set(0, 0, anchor.width, anchor.height)
+        offsetDescendantRectToMyCoords(anchor, hitRect)
+        view.pivotX = hitRect.left + anchor.paddingLeft + (anchor.width - anchor.paddingLeft) / 2f - left
+        view.pivotY = if (isMenuInCorner) view.measuredHeight.toFloat() else hitRect.exactCenterY() - top
     }
 
     private fun hideMenuButton() {
@@ -1179,6 +1218,7 @@ class KeyboardView(
     }
 
     private fun showMenuButton(animate: Boolean) {
+        if (isMenuInCorner) return
         if (menuButtonSpring.target == 1f && (animate || !menuButtonSpring.isRunning)) return
         menuButton.visibility = VISIBLE
         if (animate) {
@@ -1194,6 +1234,7 @@ class KeyboardView(
     }
 
     private fun settleMenuButton() {
+        if (isMenuInCorner) return
         val alpha = menuButton.alpha
         menuButton.visibility = if (alpha == 0f) INVISIBLE else VISIBLE
         menuButton.importantForAccessibility = if (alpha == 1f) IMPORTANT_FOR_ACCESSIBILITY_AUTO else IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -1981,7 +2022,7 @@ class KeyboardView(
 
     private fun startsMenuDismiss(event: MotionEvent): Boolean {
         val view = menu ?: return false
-        if (!isMenuOpen || isInside(view, event.x, event.y) || isInside(menuButton, event.x, event.y)) return false
+        if (!isMenuOpen || isInside(view, event.x, event.y) || isInside(menuAnchor, event.x, event.y)) return false
         closeMenu(animate = true)
         return true
     }
@@ -2033,7 +2074,7 @@ class KeyboardView(
     private fun isInRollZone(x: Float, y: Float): Boolean {
         if (!isInside(header, x, y)) return false
         val local = x - hitRect.left
-        val start = maxOf(header.leadingInset, (menuButton.right - header.left).toFloat())
+        val start = if (isMenuInCorner) header.leadingInset else maxOf(header.leadingInset, (menuButton.right - header.left).toFloat())
         return local >= start && local <= header.width - header.trailingInset
     }
 
