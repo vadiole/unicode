@@ -26,6 +26,11 @@ class SettingsList(context: Context) : ScrollView(context) {
     private val bottomPadding = 24.dp(context)
     private val focusedRect = Rect()
     private var imeBottom = 0
+    var suppressReveal = false
+        set(value) {
+            field = value
+            if (value) removeCallbacks(revealFocusedRunnable)
+        }
     private val revealFocusedRunnable = Runnable {
         val focused = findFocus() ?: return@Runnable
         focusedRect.set(0, 0, focused.width, focused.height)
@@ -58,8 +63,13 @@ class SettingsList(context: Context) : ScrollView(context) {
 
     fun remove(view: View) = content.removeView(view)
 
+    val maxScrollY: Int
+        get() = maxOf(0, content.height - height)
+
+    fun stopScroll() = fling(0)
+
     fun revealFocused() {
-        if (imeBottom == 0) return
+        if (imeBottom == 0 || suppressReveal) return
         removeCallbacks(revealFocusedRunnable)
         post(revealFocusedRunnable)
     }
