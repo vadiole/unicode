@@ -106,7 +106,11 @@ internal class ResizeController(private val view: View, private val touchSlop: I
         return true
     }
 
-    fun step(direction: Int): Boolean = stepTo(shownRows + direction)
+    fun step(direction: Int): Boolean {
+        if (!stepTo(shownRows + direction)) return false
+        KeyFeedback.step(view)
+        return true
+    }
 
     fun touchLift(): Float = model.touchLift(liveRows, committedRows)
 
@@ -115,8 +119,9 @@ internal class ResizeController(private val view: View, private val touchSlop: I
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> down(event)
             MotionEvent.ACTION_MOVE -> move(event)
-            MotionEvent.ACTION_POINTER_UP -> if (event.getPointerId(event.actionIndex) == pointerId) release(event)
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> release(event)
+            MotionEvent.ACTION_POINTER_UP -> if (event.getPointerId(event.actionIndex) == pointerId) lift(event)
+            MotionEvent.ACTION_UP -> lift(event)
+            MotionEvent.ACTION_CANCEL -> release(event)
         }
     }
 
@@ -161,6 +166,11 @@ internal class ResizeController(private val view: View, private val touchSlop: I
         if (target == shownRows) return
         show(target)
         KeyFeedback.step(view)
+    }
+
+    private fun lift(event: MotionEvent) {
+        velocityTracker?.addMovement(event)
+        release(event)
     }
 
     private fun release(event: MotionEvent?) {
