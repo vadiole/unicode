@@ -854,6 +854,7 @@ class KeyboardView(
             ),
         )
         view.refreshSurface()
+        limitMenu(view)
         view.visibility = VISIBLE
         view.isInteractive = true
         setMenuModal(true)
@@ -1012,13 +1013,18 @@ class KeyboardView(
         for (view in arrayOf(content, keys, header, stylesButton, searchButton)) view.importantForAccessibility = mode
     }
 
-    private fun placeMenu(view: KeyboardMenu) {
+    private fun limitMenu(view: KeyboardMenu): Int {
         hitRect.set(0, 0, headerRow.width, headerRow.height)
         offsetDescendantRectToMyCoords(headerRow, hitRect)
         val margin = MENU_MARGIN.dp(context)
-        val left = column.left + margin
         val top = hitRect.bottom - MENU_OVERLAP.dp(context)
         view.setLimits(column.width - margin * 2, column.bottom - margin - top)
+        return top
+    }
+
+    private fun placeMenu(view: KeyboardMenu) {
+        val top = limitMenu(view)
+        val left = column.left + MENU_MARGIN.dp(context)
         view.measureWithinLimits()
         view.layout(left, top, left + view.measuredWidth, top + view.measuredHeight)
         hitRect.set(0, 0, menuButton.width, menuButton.height)
@@ -1045,6 +1051,7 @@ class KeyboardView(
 
     private fun applyMenuButton(progress: Float) {
         menuButton.alpha = progress
+        menuButton.isEnabled = progress == 1f
     }
 
     private fun settleMenuButton() {

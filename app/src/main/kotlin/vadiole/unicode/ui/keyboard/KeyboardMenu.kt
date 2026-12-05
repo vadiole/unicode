@@ -43,7 +43,7 @@ internal class KeyboardMenu(context: Context) : FrameLayout(context) {
     private val minWidth = MIN_WIDTH.dp(context)
     private val maxWidth = MAX_WIDTH.dp(context)
     private var widthLimit = maxWidth
-    private var heightLimit = Int.MAX_VALUE
+    private var heightLimit = 0
     private val stack = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val rows = ArrayList<MenuItemView>(3)
     private var focusedRow: MenuItemView? = null
