@@ -1,0 +1,74 @@
+package vadiole.unicode.ui.keyboard
+
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.math.sign
+import kotlin.math.sqrt
+
+class KeyboardRows(val auto: Int, val max: Int, val rowHeight: Int) {
+    val min: Int get() = MIN_ROWS
+    val canResize: Boolean get() = max > min
+
+    fun rows(stored: Int): Int = if (stored == AUTO) auto else stored.coerceIn(min, max)
+
+    fun snapTarget(liveRows: Float, current: Int): Int {
+        val up = ceil(liveRows + 0.5f - SNAP_HYSTERESIS).toInt() - 1
+        val down = floor(liveRows - 0.5f + SNAP_HYSTERESIS).toInt() + 1
+        val target = when {
+            up > current -> up
+            down < current -> down
+            else -> current
+        }
+        return target.coerceIn(min, max)
+    }
+
+    fun inflate(rows: Float): Float = (max + 0.5f - rows) * rowHeight
+
+    fun touchLift(liveRows: Float, committedRows: Int): Float =
+        inflate(committedRows.toFloat()) - inflate(maxOf(liveRows, committedRows.toFloat()))
+
+    fun revealHeight(tableGroupHeight: Int, liveRows: Float): Int = tableGroupHeight - inflate(liveRows).roundToInt()
+
+    fun insetOffset(stageHeight: Int, tableGroupHeight: Int, committedRows: Int): Int =
+        stageHeight - tableGroupHeight + inflate(committedRows.toFloat()).roundToInt()
+
+    companion object {
+        const val AUTO = 0
+        const val MIN_ROWS = 2
+        const val MAX_ROWS = 8
+        const val MAX_SHARE = 0.55f
+        const val SNAP_HYSTERESIS = 0.1f
+
+        fun of(screenHeight: Int, chrome: Int, rowHeight: Int, default: DefaultHeight): KeyboardRows {
+            if (rowHeight <= 0) return KeyboardRows(MIN_ROWS, MIN_ROWS, rowHeight)
+            val auto = fit(screenHeight, chrome, rowHeight, default.share).coerceIn(MIN_ROWS, default.cap)
+            val max = fit(screenHeight, chrome, rowHeight, MAX_SHARE).coerceIn(auto, MAX_ROWS)
+            return KeyboardRows(auto, max, rowHeight)
+        }
+
+        fun rowHeight(width: Int, horizontalPadding: Int, spanCount: Int): Int = (width - horizontalPadding) / spanCount
+
+        fun rowHeightOrEstimate(measured: Int, estimated: Int): Int = if (measured > 0) measured else estimated
+
+        fun maxRecentRows(rows: Int): Int = if (rows <= 3) 1 else 2
+
+        fun settleVelocity(liveRows: Float, target: Float, velocity: Float, stiffness: Float): Float {
+            val distance = target - liveRows
+            if (distance * velocity <= 0f) return 0f
+            return sign(velocity) * min(abs(velocity), sqrt(stiffness) * abs(distance))
+        }
+
+        fun rubberBand(over: Float): Float = 0.5f * (1f - 1f / (1f + 2f * abs(over))) * sign(over)
+
+        private fun fit(screenHeight: Int, chrome: Int, rowHeight: Int, share: Float): Int =
+            floor((screenHeight * share - chrome) / rowHeight).toInt()
+    }
+}
+
+enum class DefaultHeight(val share: Float, val cap: Int) {
+    TALL(0.40f, 6),
+    COMPACT(0.35f, 5),
+}
