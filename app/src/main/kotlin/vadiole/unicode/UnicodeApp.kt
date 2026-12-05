@@ -12,6 +12,7 @@ import vadiole.unicode.data.UnicodeStorage
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.RecentRepository
 import vadiole.unicode.data.config.UserConfig
+import vadiole.unicode.ui.keyboard.KeyboardLessons
 import vadiole.unicode.ui.table.TableController
 
 @SuppressLint("StaticFieldLeak")
@@ -97,5 +98,9 @@ class UnicodeApp : Application() {
         private var favoriteRepositoryInternal: FavoriteRepository? = null
         val favoriteRepository: FavoriteRepository
             get() = requireNotNull(favoriteRepositoryInternal)
+
+        val keyboardLessons: KeyboardLessons by lazy(LazyThreadSafetyMode.NONE) {
+            KeyboardLessons(userConfig.keyboardLessons) { userConfig.keyboardLessons = it }
+        }
     }
 }
