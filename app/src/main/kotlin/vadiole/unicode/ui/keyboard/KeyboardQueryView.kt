@@ -5,7 +5,9 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.Build
 import android.os.Bundle
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
@@ -14,8 +16,13 @@ import vadiole.unicode.R
 import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.sp
+import kotlin.math.hypot
 
-class KeyboardQueryView(context: Context, private val onTextSet: (String) -> Unit) : View(context) {
+class KeyboardQueryView(
+    context: Context,
+    private val onTextSet: (String) -> Unit,
+    private val onPlaceCaret: () -> Unit,
+) : View(context) {
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = TEXT_BODY.sp(context)
         color = context.getColor(R.color.windowTextPrimary)
@@ -29,6 +36,15 @@ class KeyboardQueryView(context: Context, private val onTextSet: (String) -> Uni
     private val caretPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.getColor(R.color.searchFieldCursor)
     }
+    private val selectionPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = context.getColor(R.color.windowTextSelection)
+    }
+    private val selectionPadding = 2f.dp(context)
+    private val selectionRadius = 4f.dp(context)
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private var downX = 0f
+    private var downY = 0f
+    private var isTapping = false
     private val icon = context.getDrawable(R.drawable.ic_search)!!.mutate().apply {
         setTint(context.getColor(R.color.windowTextSecondary))
     }
@@ -78,6 +94,15 @@ class KeyboardQueryView(context: Context, private val onTextSet: (String) -> Uni
             restartBlink()
         }
 
+    var isQueryReplacing = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (!value) isTapping = false
+            restartBlink()
+            sendSelectionChanged()
+        }
+
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
     }
@@ -92,14 +117,65 @@ class KeyboardQueryView(context: Context, private val onTextSet: (String) -> Uni
             info.hintText = hint
             info.isShowingHintText = query.isEmpty()
         }
-        info.setTextSelection(query.length, query.length)
+        info.setTextSelection(if (isQueryReplacing) 0 else query.length, query.length)
         info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_TEXT)
+        if (isQueryReplacing) {
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK)
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_SELECTION)
+        }
     }
 
-    override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
-        if (action != AccessibilityNodeInfo.ACTION_SET_TEXT) return super.performAccessibilityAction(action, arguments)
-        onTextSet(arguments?.getCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE)?.toString().orEmpty())
+    override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean = when (action) {
+        AccessibilityNodeInfo.ACTION_SET_TEXT -> {
+            onTextSet(arguments?.getCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE)?.toString().orEmpty())
+            true
+        }
+        AccessibilityNodeInfo.ACTION_CLICK -> isQueryReplacing && performClick()
+        AccessibilityNodeInfo.ACTION_SET_SELECTION -> isQueryReplacing && isCollapsed(arguments) && performClick()
+        else -> super.performAccessibilityAction(action, arguments)
+    }
+
+    private fun isCollapsed(arguments: Bundle?): Boolean {
+        val start = arguments?.getInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, -1) ?: -1
+        val end = arguments?.getInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, -1) ?: -1
+        return start == end
+    }
+
+    override fun performClick(): Boolean {
+        super.performClick()
+        if (!isQueryReplacing) return false
+        onPlaceCaret()
         return true
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                if (!isQueryReplacing) return false
+                downX = event.x
+                downY = event.y
+                isTapping = true
+            }
+            MotionEvent.ACTION_MOVE -> if (isTapping && hypot(event.x - downX, event.y - downY) > touchSlop) isTapping = false
+            MotionEvent.ACTION_UP -> if (isTapping) {
+                isTapping = false
+                performClick()
+            }
+            MotionEvent.ACTION_CANCEL -> isTapping = false
+        }
+        return true
+    }
+
+    private fun sendSelectionChanged() {
+        if (!accessibility.isEnabled || !isShown) return
+        @Suppress("DEPRECATION")
+        val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_VIEW_TEXT_SELECTION_CHANGED)
+        onInitializeAccessibilityEvent(event)
+        event.text.add(query)
+        event.fromIndex = if (isQueryReplacing) 0 else query.length
+        event.toIndex = query.length
+        event.itemCount = query.length
+        parent?.requestSendAccessibilityEvent(this, event)
     }
 
     private fun sendTextChanged(before: String, after: String) {
@@ -124,7 +200,7 @@ class KeyboardQueryView(context: Context, private val onTextSet: (String) -> Uni
     private fun restartBlink() {
         removeCallbacks(blink)
         isCaretOn = true
-        if (isActive && isAttachedToWindow && windowVisibility == VISIBLE) postDelayed(blink, BLINK_INTERVAL)
+        if (isActive && !isQueryReplacing && isAttachedToWindow && windowVisibility == VISIBLE) postDelayed(blink, BLINK_INTERVAL)
         invalidate()
     }
 
@@ -158,9 +234,14 @@ class KeyboardQueryView(context: Context, private val onTextSet: (String) -> Uni
         if (query.isEmpty()) {
             canvas.drawText(hint, textLeft + caretWidth + caretGap * 3, baseline, hintPaint)
         } else {
+            if (isQueryReplacing) {
+                val top = baseline + textPaint.ascent() - selectionPadding
+                val bottom = baseline + textPaint.descent() + selectionPadding
+                canvas.drawRoundRect(textLeft + shift, top, textLeft + shift + textWidth, bottom, selectionRadius, selectionRadius, selectionPaint)
+            }
             canvas.drawText(query, textLeft + shift, baseline, textPaint)
         }
-        if (isCaretOn) {
+        if (isCaretOn && !isQueryReplacing) {
             val left = if (query.isEmpty()) textLeft else textLeft + shift + textWidth + caretGap
             val top = (height - caretHeight) / 2f
             canvas.drawRoundRect(left, top, left + caretWidth, top + caretHeight, caretWidth / 2f, caretWidth / 2f, caretPaint)

@@ -940,6 +940,11 @@ class KeyboardView(
 
     fun onSearchKey(event: KeyEvent): Boolean = panel == Panel.SEARCH && searchView?.onKey(event) == true
 
+    fun forgetSearch() {
+        if (panel == Panel.SEARCH) setPanel(null, animate = false)
+        searchView?.forget()
+    }
+
     fun reset() {
         cancelLookup()
         isTouching = false

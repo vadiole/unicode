@@ -242,6 +242,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         keyboardView?.cancelPopup()
         saveResume()
         keyboardView?.reset()
+        keyboardView?.forgetSearch()
         super.onWindowHidden()
         setShowing(false)
         UnicodeApp.recentRepository.flush()

@@ -53,6 +53,7 @@ class KeyboardSearchView(
     private val delegate: Delegate,
 ) : LinearLayout(context), KeyboardPanel {
     private val matchHighlighter = SearchHighlighter(context.getColor(R.color.searchMatchHighlight))
+    private val edit = KeyboardQueryEdit(MAX_QUERY)
     private var query = ""
     private var searchJob: Job? = null
     private var isShowingRecents = true
@@ -107,7 +108,11 @@ class KeyboardSearchView(
     }
 
     private val roll = KeyRoll()
-    private val queryView = KeyboardQueryView(context) { text -> setQuery(text.take(MAX_QUERY)) }
+    private val queryView = KeyboardQueryView(
+        context,
+        onTextSet = ::setQuery,
+        onPlaceCaret = ::placeCaret,
+    )
     private val clearButton = IconButton(
         context,
         icon = context.getDrawable(R.drawable.ic_close)!!,
@@ -189,7 +194,7 @@ class KeyboardSearchView(
             onKeyDown = null,
             onKey = { type(it) },
             onKeyAccessibility = null,
-            onDelete = { delete() },
+            onDelete = ::delete,
         )
         addView(letters, linearParams(matchParent, wrapContent))
         addBottomRow()
@@ -244,13 +249,15 @@ class KeyboardSearchView(
         resultsSpring.value = 1f
         applyResults(1f)
         queryView.isActive = true
-        setQuery("", force = true)
+        edit.open()
+        applyQuery(force = true)
         if (accessibility.isTouchExplorationEnabled) {
             queryView.post { queryView.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
         }
     }
 
     override fun close() {
+        edit.close()
         queryView.isActive = false
         searchJob?.cancel()
         searchController.cancel()
@@ -260,8 +267,10 @@ class KeyboardSearchView(
 
     override fun reset() {
         searchController.reset()
+        edit.reset()
         query = ""
         queryView.query = ""
+        queryView.isQueryReplacing = false
         clearButton.visibility = INVISIBLE
         isShowingRecents = true
         adapter.notifyDataSetChanged()
@@ -287,9 +296,10 @@ class KeyboardSearchView(
 
     fun onKey(event: KeyEvent): Boolean {
         when (event.keyCode) {
-            KeyEvent.KEYCODE_DEL -> delete()
+            KeyEvent.KEYCODE_DEL -> delete(isRepeat = event.repeatCount > 0)
             KeyEvent.KEYCODE_ESCAPE -> delegate.onCloseSearch()
             KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> if (event.repeatCount == 0) pickTopResult()
+            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MOVE_END -> placeCaret()
             in SWALLOWED_KEYS -> Unit
             else -> {
                 if (event.isCtrlPressed || event.isMetaPressed) return false
@@ -309,17 +319,31 @@ class KeyboardSearchView(
     private fun type(char: Char) = type(char.toString())
 
     private fun type(text: String) {
-        if (query.length + text.length > MAX_QUERY) return
-        if (text == " " && (query.isEmpty() || query.endsWith(' '))) return
-        setQuery(query + text)
+        if (edit.type(text)) applyQuery()
     }
 
-    private fun delete() {
-        if (query.isNotEmpty()) setQuery(query.dropLast(1))
+    private fun delete(isRepeat: Boolean) {
+        if (edit.delete(isRepeat)) applyQuery()
     }
 
-    private fun setQuery(value: String, force: Boolean = false) {
-        if (value == query && !force) return
+    private fun placeCaret() {
+        if (edit.placeCaret()) applyQuery()
+    }
+
+    private fun setQuery(value: String) {
+        edit.set(value)
+        applyQuery()
+    }
+
+    fun forget() = edit.forget()
+
+    private fun applyQuery(force: Boolean = false) {
+        val value = edit.text
+        if (value != query || force) search(value)
+        queryView.isQueryReplacing = edit.isReplacing
+    }
+
+    private fun search(value: String) {
         query = value
         queryView.query = value
         clearButton.visibility = if (value.isEmpty()) INVISIBLE else VISIBLE
@@ -429,10 +453,8 @@ class KeyboardSearchView(
             KeyEvent.KEYCODE_DPAD_UP,
             KeyEvent.KEYCODE_DPAD_DOWN,
             KeyEvent.KEYCODE_DPAD_LEFT,
-            KeyEvent.KEYCODE_DPAD_RIGHT,
             KeyEvent.KEYCODE_DPAD_CENTER,
             KeyEvent.KEYCODE_MOVE_HOME,
-            KeyEvent.KEYCODE_MOVE_END,
             KeyEvent.KEYCODE_PAGE_UP,
             KeyEvent.KEYCODE_PAGE_DOWN,
             KeyEvent.KEYCODE_FORWARD_DEL,
