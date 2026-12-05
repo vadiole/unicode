@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.os.Build
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -42,7 +43,6 @@ import vadiole.unicode.data.config.FavoriteList
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.RecentRepository
 import vadiole.unicode.data.config.UserConfig
-import vadiole.unicode.data.lowerBound
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.DotsLoader
 import vadiole.unicode.ui.common.IconButton
@@ -671,7 +671,7 @@ class KeyboardView(
         ensureTable()
     }
 
-    fun show(recents: CodePointArray, typingLocale: Locale) {
+    fun show(recents: CodePointArray, typingLocale: Locale, lastResume: KeyboardResume?, packageName: String?, animate: Boolean) {
         stylesController.finishRun()
         reset()
         KeyVariants.load(userConfig)
@@ -701,11 +701,31 @@ class KeyboardView(
         } else {
             updateTopRows(notify = true)
         }
-        tableView.scrollToPositionTop(0)
+        val resume = lastResume?.takeIf { it.matches(packageName, SystemClock.elapsedRealtime(), KeyVariants.reopenPlace) }
+        val anchored = resume?.takeIf { it.hasAnchor && tableController.isCurrent() }
+        val row = if (anchored == null) 0 else anchorRow(anchored.anchor)
+        tableView.scrollToPositionTop(row, anchored?.offsetFor(spanCount, rowHeight()) ?: 0)
+        header.title = titleOf(row) ?: blockAt(row)?.name.orEmpty()
         setBlocksOpen(false, animate = false)
-        setPanel(null, animate = false)
-        header.title = titleOf(0) ?: tableController.getBlock(table.tableIndex(0))?.name.orEmpty()
+        val target = if (resume?.stylesOpen == true && stylesButton.visibility == VISIBLE) Panel.STYLES else null
+        setPanel(target, animate = animate && isLaidOut)
     }
+
+    fun resumeState(packageName: String?, at: Long): KeyboardResume = KeyboardResume(
+        anchor = anchorCodePoint(),
+        offset = tableView.firstVisibleRowOffset,
+        spanCount = spanCount,
+        rowHeight = rowHeight(),
+        packageName = packageName,
+        at = at,
+        stylesOpen = panel == Panel.STYLES,
+    )
+
+    private fun rowHeight() = KeyboardRows.rowHeightOrEstimate(measuredRowHeight, estimatedRowHeight)
+
+    private fun anchorCodePoint(): Int = table.codePointAt(tableView.firstVisibleRow - topRows, spanCount)
+
+    private fun anchorRow(codePoint: Int): Int = topRows + table.rowOf(codePoint, spanCount)
 
     fun setEnterAction(description: CharSequence) {
         enterDescription = description
@@ -713,10 +733,10 @@ class KeyboardView(
         stylesView?.setEnterDescription(description)
     }
 
-    fun setStylesAvailable(available: Boolean) {
+    fun setStylesAvailable(available: Boolean, animate: Boolean) {
         stylesButton.visibility = if (available) VISIBLE else GONE
         if (backdrop != null) content.invalidate()
-        if (!available && panel == Panel.STYLES) setPanel(null, animate = false)
+        if (!available && panel == Panel.STYLES) setPanel(null, animate = animate && isLaidOut)
     }
 
     fun onInputRestarted() {
@@ -739,13 +759,11 @@ class KeyboardView(
         val hides = !KeyVariants.showControls
         if (hides == hidesControls) return
         if (heldRow >= topRows) endPeek(snap = true)
-        val row = tableView.firstVisibleRow
         val offset = tableView.firstVisibleRowOffset
-        val storage = table.storage
-        val anchor = if (row < topRows) -1 else storage.getOrElse(table.tableIndex((row - topRows) * spanCount)) { -1 }
+        val anchor = anchorCodePoint()
         hidesControls = hides
         adapter.notifyDataSetChanged()
-        if (anchor >= 0) tableView.scrollToPositionTop(topRows + table.keyboardIndex(storage.lowerBound(anchor)) / spanCount, offset)
+        if (anchor != KeyboardResume.NO_ANCHOR) tableView.scrollToPositionTop(anchorRow(anchor), offset)
     }
 
     private var storedRows: Int
@@ -757,7 +775,7 @@ class KeyboardView(
     private fun heightRows(): KeyboardRows = KeyboardRows.of(
         screenHeight = resources.configuration.screenHeightDp.dp(context),
         chrome = CHROME_HEIGHT.dp(context),
-        rowHeight = KeyboardRows.rowHeightOrEstimate(measuredRowHeight, estimatedRowHeight),
+        rowHeight = rowHeight(),
         default = if (KeyVariants.defaultHeight == 1) DefaultHeight.COMPACT else DefaultHeight.TALL,
     )
 
@@ -1422,8 +1440,9 @@ class KeyboardView(
         header.title = titleOf(row) ?: currentBlock()?.name ?: return
     }
 
-    private fun currentBlock(): Block? {
-        val row = tableView.firstVisibleRow
+    private fun currentBlock(): Block? = blockAt(tableView.firstVisibleRow)
+
+    private fun blockAt(row: Int): Block? {
         if (row < topRows) return null
         val table = table
         val first = (row - topRows) * spanCount

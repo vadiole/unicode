@@ -106,4 +106,32 @@ class KeyboardTableTest {
         assertFalse(table.isFor(full, hidesControls = false))
         assertFalse(table.isFor(full.copyOf(), hidesControls = true))
     }
+
+    @Test
+    fun anchorRowSurvivesAnotherColumnCount() {
+        val table = KeyboardTable.of(full, hidesControls = true)
+        val anchor = table.codePointAt(3, 2)
+        assertEquals(0x7E, anchor)
+        assertEquals(3, table.rowOf(anchor, 2))
+        assertEquals(1, table.rowOf(anchor, 4))
+        assertEquals(anchor, table.row(table.rowOf(anchor, 4), 4)[2])
+    }
+
+    @Test
+    fun hiddenOrMissingAnchorLandsOnTheNextShownRow() {
+        val table = KeyboardTable.of(full, hidesControls = true)
+        assertEquals(table.rowOf(0xA0, 2), table.rowOf(0x85, 2))
+        assertEquals(table.rowOf(0x2190, 2), table.rowOf(0x2000, 2))
+        assertEquals(0, table.rowOf(0x05, 2))
+        assertEquals((table.size - 1) / 2, table.rowOf(0x10FFFF, 2))
+        assertEquals(0, KeyboardTable.of(IntArray(0), hidesControls = true).rowOf(0x41, 2))
+    }
+
+    @Test
+    fun codePointAtIsOnlyForTableRows() {
+        val table = KeyboardTable.of(full, hidesControls = true)
+        assertEquals(0x20, table.codePointAt(0, 4))
+        assertEquals(KeyboardResume.NO_ANCHOR, table.codePointAt(-1, 4))
+        assertEquals(KeyboardResume.NO_ANCHOR, table.codePointAt((table.size + 3) / 4, 4))
+    }
 }

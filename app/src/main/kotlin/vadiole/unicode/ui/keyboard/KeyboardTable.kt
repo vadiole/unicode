@@ -30,6 +30,13 @@ class KeyboardTable private constructor(
         return out
     }
 
+    fun codePointAt(row: Int, spanCount: Int): Int {
+        val index = row * spanCount
+        return if (row < 0 || index >= size) KeyboardResume.NO_ANCHOR else storage[tableIndex(index)]
+    }
+
+    fun rowOf(codePoint: Int, spanCount: Int): Int = if (size == 0) 0 else minOf(keyboardIndex(storage.lowerBound(codePoint)), size - 1) / spanCount
+
     fun isFor(storage: IntArray, hidesControls: Boolean) = storage === this.storage && hidesControls == this.hidesControls
 
     companion object {

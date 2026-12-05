@@ -62,6 +62,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private var backCallback: Any? = null
     private var isCursorRtl = false
     private var isWindowVisible = false
+    private var resumePackage: String? = null
     private val cursorGate = CursorGate(CURSOR_SETTLE)
     private val output = object : LetterStylesController.Output {
         override fun compose(text: String): Boolean = wrote(text, currentInputConnection?.setComposingText(text, 1) == true)
@@ -109,6 +110,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         stylesController.finishRun()
         keyboardView?.cancelPopup()
         keyboardView?.finishResize(animate = false)
+        if (isWindowVisible) saveResume()
         keyboardView = null
         setShowing(true)
         fallbackShownAt = 0L
@@ -146,6 +148,11 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             keyboardView = it
             paintNavigationBar(KeyboardSurfaces.surface)
         }
+    }
+
+    private fun saveResume() {
+        val view = keyboardView ?: return
+        lastResume = view.resumeState(resumePackage, SystemClock.elapsedRealtime())
     }
 
     private fun paintNavigationBar(color: Int) {
@@ -199,14 +206,15 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         val isIncognito = Build.VERSION.SDK_INT >= 26 && info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
         isPrivateField = isIncognito || isPassword(info.inputType)
         val view = keyboardView ?: return
-        val isRestart = restarting && !needsShow
-        if (!isRestart) {
-            needsShow = false
-            view.show(UnicodeApp.recentRepository.getRecents(), typingLocale(info))
-        }
+        resumePackage = info.packageName
         view.setEnterAction(enterDescription(info))
-        view.setStylesAvailable(allowsStyles(info.inputType))
-        if (isRestart) view.onInputRestarted()
+        view.setStylesAvailable(allowsStyles(info.inputType), animate = isWindowVisible)
+        if (restarting && !needsShow) {
+            view.onInputRestarted()
+        } else {
+            needsShow = false
+            view.show(UnicodeApp.recentRepository.getRecents(), typingLocale(info), lastResume, info.packageName, animate = isWindowVisible)
+        }
         paintNavigationBar(KeyboardSurfaces.surface)
         updateBackCallback()
     }
@@ -215,6 +223,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         stylesController.finishRun()
         keyboardView?.cancelPopup()
         keyboardView?.finishResize(animate = false)
+        saveResume()
         super.onFinishInputView(finishingInput)
         setShowing(false)
         UnicodeApp.recentRepository.flush()
@@ -229,6 +238,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         isWindowVisible = false
         stylesController.finishRun()
         keyboardView?.cancelPopup()
+        saveResume()
         keyboardView?.reset()
         super.onWindowHidden()
         setShowing(false)
@@ -238,6 +248,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     override fun onDestroy() {
         isAlive = false
         keyboardView?.finishResize(animate = false)
+        if (isShowing) saveResume()
         keyboardView = null
         setShowing(false)
         UnicodeApp.recentRepository.flush()
@@ -516,6 +527,8 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         @Volatile
         var isShowing = false
             private set
+
+        private var lastResume: KeyboardResume? = null
 
         fun enable(context: Context) {
             context.packageManager.setComponentEnabledSetting(
