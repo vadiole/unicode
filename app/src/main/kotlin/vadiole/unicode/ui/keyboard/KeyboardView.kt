@@ -2063,7 +2063,7 @@ class KeyboardView(
     }
 
     private fun endsEchoAtMenu(event: MotionEvent): Boolean {
-        if (peek != Peek.ECHO || !isInside(menuButton, event.x, event.y, visibleOnly = false)) return false
+        if (isMenuInCorner || peek != Peek.ECHO || !isInside(menuButton, event.x, event.y, visibleOnly = false)) return false
         endPeek()
         return true
     }
