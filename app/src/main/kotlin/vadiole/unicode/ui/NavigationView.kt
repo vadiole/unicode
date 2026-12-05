@@ -2,6 +2,7 @@ package vadiole.unicode.ui
 
 import android.content.Context
 import android.os.Build
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
@@ -210,6 +211,8 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
     }
 
     fun saveState() = tableScreen.saveState()
+
+    fun onUnhandledKey(event: KeyEvent) = !isBackEnabled.value && tableScreen.onZoomKey(event)
 
     private fun showSettings() {
         if (nav.current() is SettingsScreen) return

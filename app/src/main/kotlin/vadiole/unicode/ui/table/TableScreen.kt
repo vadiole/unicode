@@ -737,19 +737,19 @@ class TableScreen(
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.isCtrlPressed && !searchBar.isExpanded()) {
-            val direction = when (event.keyCode) {
-                KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_PLUS, KeyEvent.KEYCODE_NUMPAD_ADD -> -1
-                KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_NUMPAD_SUBTRACT -> 1
-                KeyEvent.KEYCODE_0, KeyEvent.KEYCODE_NUMPAD_0 -> 0
-                else -> null
-            }
-            if (direction != null) {
-                if (event.action == KeyEvent.ACTION_DOWN) zoom.stepAtCenter(direction, announce = false)
-                return true
-            }
+        return onZoomKey(event) || super.dispatchKeyEvent(event)
+    }
+
+    fun onZoomKey(event: KeyEvent): Boolean {
+        if (!event.isCtrlPressed || searchBar.isExpanded()) return false
+        val direction = when (event.keyCode) {
+            KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_PLUS, KeyEvent.KEYCODE_NUMPAD_ADD -> -1
+            KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_NUMPAD_SUBTRACT -> 1
+            KeyEvent.KEYCODE_0, KeyEvent.KEYCODE_NUMPAD_0 -> 0
+            else -> return false
         }
-        return super.dispatchKeyEvent(event)
+        if (event.action == KeyEvent.ACTION_DOWN) zoom.stepAtCenter(direction, announce = false)
+        return true
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
