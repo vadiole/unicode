@@ -123,6 +123,37 @@
     <string name="keyboard_caps_lock">Verrouillage des majuscules</string>
     <string name="keyboard_caps_lock_action">Activer le verrouillage des majuscules</string>
     <string name="keyboard_not_styled">Sans style</string>
+    <string name="keyboard_setup_step">%3$s, étape %1$d sur %2$d</string>
+    <string name="keyboard_setup_intro">Un clavier pour saisir des caractères Unicode dans n’importe quelle appli.</string>
+    <string name="keyboard_setup_switch_note">Appuyez sur %1$s pour revenir à votre clavier habituel. Pour retrouver Unicode, utilisez sa touche de changement de clavier.</string>
+    <string name="keyboard_lessons_title">À essayer</string>
+    <string name="keyboard_lesson_hold">Appuyez de manière prolongée sur un caractère pour voir son nom</string>
+    <string name="keyboard_lesson_slide">Sans relâcher, faites glisser pour en voir d\'autres</string>
+    <string name="keyboard_lesson_star">Touchez l\'étoile à côté du nom pour l\'ajouter aux favoris</string>
+    <string name="keyboard_lesson_star_talkback">Utilisez l\'action Ajouter aux favoris sur un caractère</string>
+    <string name="keyboard_lesson_space">Faites glisser la barre d\'espace pour déplacer le curseur</string>
+    <string name="keyboard_lesson_styles">Touchez Aa pour écrire en styles de lettres</string>
+    <string name="keyboard_lesson_styles_note">Les lecteurs d\'écran peuvent épeler les lettres stylisées une à une, et la recherche dans d\'autres applis risque de ne pas les trouver.</string>
+    <string name="keyboard_lesson_roll">Faites glisser le nom du bloc sur le côté pour changer de bloc</string>
+    <string name="keyboard_lesson_try_action">Essayer</string>
+    <string name="keyboard_lesson_done">Terminé</string>
+    <string name="keyboard_more_options">Plus d’options</string>
+    <string name="keyboard_settings">Paramètres du clavier</string>
+    <string name="keyboard_resize">Redimensionner</string>
+    <plurals name="keyboard_rows">
+        <item quantity="one">%1$d ligne</item>
+        <item quantity="many">%1$d lignes</item>
+        <item quantity="other">%1$d lignes</item>
+    </plurals>
+    <string name="keyboard_height">Hauteur du clavier</string>
+    <string name="keyboard_resize_reset">Par défaut</string>
+    <string name="keyboard_resize_done">Terminé</string>
+    <string name="keyboard_previous_block">Bloc précédent</string>
+    <string name="keyboard_next_block">Bloc suivant</string>
+    <string name="keyboard_typed">Tapé\u00A0: %1$s</string>
+    <string name="keyboard_vibration">Vibration</string>
+    <string name="keyboard_vibration_strength">Intensité des vibrations</string>
+    <string name="keyboard_vibration_note">Lorsque le retour haptique au toucher est désactivé dans les paramètres Android, le clavier ne vibre pas.</string>
     <string name="letter_style_plain">Normal</string>
     <string name="letter_style_bold">Gras</string>
     <string name="letter_style_italic">Italique</string>
@@ -144,4 +175,7 @@
     <string name="letter_style_sans_italic">Sans serif italique</string>
     <string name="letter_style_sans_bold_italic">Sans serif gras italique</string>
     <string name="letter_style_monospace">Chasse fixe</string>
+    <string name="favorites_empty_body_hold">Appuyez de manière prolongée sur un caractère, puis touchez «\u00A0Ajouter aux favoris\u00A0» ou l\'étoile du clavier Unicode.</string>
+    <string name="favorites_empty_body_hold_app">Appuyez de manière prolongée sur un caractère, puis touchez «\u00A0Ajouter aux favoris\u00A0».</string>
+    <string name="keyboard_setup_off">Désactivé</string>
 </resources>

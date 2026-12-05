@@ -123,6 +123,36 @@
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Aktivera Caps Lock</string>
     <string name="keyboard_not_styled">Utan stil</string>
+    <string name="keyboard_setup_step">%3$s, steg %1$d av %2$d</string>
+    <string name="keyboard_setup_intro">Ett tangentbord för att skriva Unicode-tecken i alla appar.</string>
+    <string name="keyboard_setup_switch_note">Tryck på %1$s för att gå tillbaka till ditt vanliga tangentbord. Kom tillbaka till Unicode med dess tangent för att byta tangentbord.</string>
+    <string name="keyboard_lessons_title">Saker att prova</string>
+    <string name="keyboard_lesson_hold">Tryck länge på ett tecken för att se dess namn</string>
+    <string name="keyboard_lesson_slide">Håll kvar och dra för att se andra</string>
+    <string name="keyboard_lesson_star">Tryck på stjärnan bredvid namnet för att lägga till det i favoriter</string>
+    <string name="keyboard_lesson_star_talkback">Använd åtgärden Lägg till i favoriter på ett tecken</string>
+    <string name="keyboard_lesson_space">Dra i mellanslagstangenten för att flytta markören</string>
+    <string name="keyboard_lesson_styles">Tryck på Aa för att skriva med bokstavsstilar</string>
+    <string name="keyboard_lesson_styles_note">Skärmläsare kan stava stiliserade bokstäver en i taget, och sökningar i andra appar kanske inte hittar dem.</string>
+    <string name="keyboard_lesson_roll">Dra blocknamnet åt sidan för att byta block</string>
+    <string name="keyboard_lesson_try_action">Prova</string>
+    <string name="keyboard_lesson_done">Klart</string>
+    <string name="keyboard_more_options">Fler alternativ</string>
+    <string name="keyboard_settings">Tangentbordsinställningar</string>
+    <string name="keyboard_resize">Ändra storlek</string>
+    <plurals name="keyboard_rows">
+        <item quantity="one">%1$d rad</item>
+        <item quantity="other">%1$d rader</item>
+    </plurals>
+    <string name="keyboard_height">Tangentbordshöjd</string>
+    <string name="keyboard_resize_reset">Återställ</string>
+    <string name="keyboard_resize_done">Klar</string>
+    <string name="keyboard_previous_block">Föregående block</string>
+    <string name="keyboard_next_block">Nästa block</string>
+    <string name="keyboard_typed">Skrivet: %1$s</string>
+    <string name="keyboard_vibration">Vibration</string>
+    <string name="keyboard_vibration_strength">Vibrationsstyrka</string>
+    <string name="keyboard_vibration_note">När haptisk feedback vid tryck är avstängd i Android-inställningarna vibrerar inte tangentbordet.</string>
     <string name="letter_style_plain">Normal</string>
     <string name="letter_style_bold">Fet</string>
     <string name="letter_style_italic">Kursiv</string>
@@ -144,4 +174,7 @@
     <string name="letter_style_sans_italic">Sans serif kursiv</string>
     <string name="letter_style_sans_bold_italic">Sans serif fet kursiv</string>
     <string name="letter_style_monospace">Fast bredd</string>
+    <string name="favorites_empty_body_hold">Tryck länge på ett tecken och sedan på ”Lägg till i favoriter” eller på stjärnan på Unicode-tangentbordet.</string>
+    <string name="favorites_empty_body_hold_app">Tryck länge på ett tecken och sedan på ”Lägg till i favoriter”.</string>
+    <string name="keyboard_setup_off">Av</string>
 </resources>

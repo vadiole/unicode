@@ -123,6 +123,36 @@
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Ενεργοποίηση Caps Lock</string>
     <string name="keyboard_not_styled">Χωρίς στυλ</string>
+    <string name="keyboard_setup_step">%3$s, βήμα %1$d από %2$d</string>
+    <string name="keyboard_setup_intro">Ένα πληκτρολόγιο για πληκτρολόγηση χαρακτήρων Unicode σε οποιαδήποτε εφαρμογή.</string>
+    <string name="keyboard_setup_switch_note">Πατήστε %1$s για να επιστρέψετε στο συνηθισμένο σας πληκτρολόγιο. Για να ξαναέρθετε στο Unicode, χρησιμοποιήστε το πλήκτρο αλλαγής πληκτρολογίου του.</string>
+    <string name="keyboard_lessons_title">Δοκιμάστε</string>
+    <string name="keyboard_lesson_hold">Πατήστε παρατεταμένα έναν χαρακτήρα για να δείτε το όνομά του</string>
+    <string name="keyboard_lesson_slide">Συνεχίστε να πατάτε και σύρετε για να δείτε άλλους</string>
+    <string name="keyboard_lesson_star">Πατήστε το αστέρι δίπλα στο όνομα για προσθήκη στα αγαπημένα</string>
+    <string name="keyboard_lesson_star_talkback">Χρησιμοποιήστε την ενέργεια Προσθήκη στα αγαπημένα σε έναν χαρακτήρα</string>
+    <string name="keyboard_lesson_space">Σύρετε το πλήκτρο διαστήματος για να μετακινήσετε τον δρομέα</string>
+    <string name="keyboard_lesson_styles">Πατήστε Aa για να γράψετε με στυλ γραμμάτων</string>
+    <string name="keyboard_lesson_styles_note">Οι αναγνώστες οθόνης μπορεί να διαβάζουν τα μορφοποιημένα γράμματα ένα ένα και η αναζήτηση σε άλλες εφαρμογές μπορεί να μην τα βρίσκει.</string>
+    <string name="keyboard_lesson_roll">Σύρετε το όνομα του μπλοκ στο πλάι για να αλλάξετε μπλοκ</string>
+    <string name="keyboard_lesson_try_action">Δοκιμή</string>
+    <string name="keyboard_lesson_done">Ολοκληρώθηκε</string>
+    <string name="keyboard_more_options">Περισσότερες επιλογές</string>
+    <string name="keyboard_settings">Ρυθμίσεις πληκτρολογίου</string>
+    <string name="keyboard_resize">Αλλαγή μεγέθους</string>
+    <plurals name="keyboard_rows">
+        <item quantity="one">%1$d σειρά</item>
+        <item quantity="other">%1$d σειρές</item>
+    </plurals>
+    <string name="keyboard_height">Ύψος πληκτρολογίου</string>
+    <string name="keyboard_resize_reset">Επαναφορά</string>
+    <string name="keyboard_resize_done">Τέλος</string>
+    <string name="keyboard_previous_block">Προηγούμενο μπλοκ</string>
+    <string name="keyboard_next_block">Επόμενο μπλοκ</string>
+    <string name="keyboard_typed">Πληκτρολογήθηκε: %1$s</string>
+    <string name="keyboard_vibration">Δόνηση</string>
+    <string name="keyboard_vibration_strength">Ένταση δόνησης</string>
+    <string name="keyboard_vibration_note">Όταν η απόκριση αφής είναι απενεργοποιημένη στις ρυθμίσεις του Android, το πληκτρολόγιο δεν δονείται.</string>
     <string name="letter_style_plain">Απλό</string>
     <string name="letter_style_bold">Έντονο</string>
     <string name="letter_style_italic">Πλάγιο</string>
@@ -144,4 +174,7 @@
     <string name="letter_style_sans_italic">Sans-serif πλάγιο</string>
     <string name="letter_style_sans_bold_italic">Sans-serif έντονο πλάγιο</string>
     <string name="letter_style_monospace">Σταθερού πλάτους</string>
+    <string name="favorites_empty_body_hold">Πατήστε παρατεταμένα έναν χαρακτήρα και, στη συνέχεια, πατήστε «Προσθήκη στα αγαπημένα» ή το αστέρι στο πληκτρολόγιο Unicode.</string>
+    <string name="favorites_empty_body_hold_app">Πατήστε παρατεταμένα έναν χαρακτήρα και, στη συνέχεια, πατήστε «Προσθήκη στα αγαπημένα».</string>
+    <string name="keyboard_setup_off">Ανενεργό</string>
 </resources>

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="keyboard_vibration">Trillen</string>
-    <string name="keyboard_vibration_strength">Trilsterkte</string>
-    <string name="keyboard_vibration_note">Als aanraakfeedback uitstaat in de Android-instellingen, trilt het toetsenbord niet.</string>
-</resources>

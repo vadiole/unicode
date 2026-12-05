@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="keyboard_vibration">振动</string>
-    <string name="keyboard_vibration_strength">振动强度</string>
-    <string name="keyboard_vibration_note">如果在 Android 设置中关闭了触感反馈，键盘不会振动。</string>
-</resources>

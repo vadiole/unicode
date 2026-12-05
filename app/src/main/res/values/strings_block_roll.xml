@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- TalkBack only: accessibility action on the keyboard's title, also listed in TalkBack's Actions menu, Switch Access and Voice Access. Moves the character grid to the previous Unicode block (a named range such as "Arrows"). Use the same word for "block" as in table_choose_block. The first steps can be the keyboard's Favorites and Recents sections, so keep the word as general as table_choose_block allows. Keep it short. -->
-    <string name="keyboard_previous_block">Previous block</string>
-    <!-- TalkBack only: accessibility action on the keyboard's title, also listed in TalkBack's Actions menu, Switch Access and Voice Access. Moves the character grid to the next Unicode block (a named range such as "Arrows"). Use the same word for "block" as in table_choose_block. The first steps can be the keyboard's Favorites and Recents sections, so keep the word as general as table_choose_block allows. Keep it short. -->
-    <string name="keyboard_next_block">Next block</string>
-</resources>

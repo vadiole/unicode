@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="keyboard_vibration">Vibriranje</string>
-    <string name="keyboard_vibration_strength">Moč vibriranja</string>
-    <string name="keyboard_vibration_note">Ko je v nastavitvah Androida izklopljen odziv na dotik, tipkovnica ne vibrira.</string>
-</resources>

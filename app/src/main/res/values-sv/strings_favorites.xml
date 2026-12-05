@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="favorites_empty_body_hold">Tryck länge på ett tecken och sedan på ”Lägg till i favoriter” eller på stjärnan på Unicode-tangentbordet.</string>
-    <string name="favorites_empty_body_hold_app">Tryck länge på ett tecken och sedan på ”Lägg till i favoriter”.</string>
-    <string name="keyboard_setup_off">Av</string>
-</resources>

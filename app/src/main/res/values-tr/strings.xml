@@ -123,6 +123,36 @@
     <string name="keyboard_caps_lock">Büyük harf kilidi</string>
     <string name="keyboard_caps_lock_action">Büyük harf kilidini aç</string>
     <string name="keyboard_not_styled">Stilsiz</string>
+    <string name="keyboard_setup_step">%3$s, %1$d. adım (toplam %2$d)</string>
+    <string name="keyboard_setup_intro">Herhangi bir uygulamada Unicode karakterleri yazmak için bir klavye.</string>
+    <string name="keyboard_setup_switch_note">Her zamanki klavyenize dönmek için %1$s tuşuna dokunun. Unicode\'a geri gelmek için o klavyenin klavye değiştirme tuşunu kullanın.</string>
+    <string name="keyboard_lessons_title">Deneyebilecekleriniz</string>
+    <string name="keyboard_lesson_hold">Adını görmek için bir karaktere dokunup basılı tutun</string>
+    <string name="keyboard_lesson_slide">Basılı tutarken diğerlerini görmek için kaydırın</string>
+    <string name="keyboard_lesson_star">Favorilere eklemek için adın yanındaki yıldıza dokunun</string>
+    <string name="keyboard_lesson_star_talkback">Bir karakterde Favorilere ekle işlemini kullanın</string>
+    <string name="keyboard_lesson_space">İmleci taşımak için boşluk tuşunu sürükleyin</string>
+    <string name="keyboard_lesson_styles">Harf stilleriyle yazmak için Aa\'ya dokunun</string>
+    <string name="keyboard_lesson_styles_note">Ekran okuyucular stilli harflerin her birini ayrı okuyabilir ve diğer uygulamalardaki arama bunları bulamayabilir.</string>
+    <string name="keyboard_lesson_roll">Blok değiştirmek için blok adını yana sürükleyin</string>
+    <string name="keyboard_lesson_try_action">Dene</string>
+    <string name="keyboard_lesson_done">Tamamlandı</string>
+    <string name="keyboard_more_options">Diğer seçenekler</string>
+    <string name="keyboard_settings">Klavye ayarları</string>
+    <string name="keyboard_resize">Yeniden boyutlandır</string>
+    <plurals name="keyboard_rows">
+        <item quantity="one">%1$d satır</item>
+        <item quantity="other">%1$d satır</item>
+    </plurals>
+    <string name="keyboard_height">Klavye yüksekliği</string>
+    <string name="keyboard_resize_reset">Sıfırla</string>
+    <string name="keyboard_resize_done">Bitti</string>
+    <string name="keyboard_previous_block">Önceki blok</string>
+    <string name="keyboard_next_block">Sonraki blok</string>
+    <string name="keyboard_typed">Yazıldı: %1$s</string>
+    <string name="keyboard_vibration">Titreşim</string>
+    <string name="keyboard_vibration_strength">Titreşim gücü</string>
+    <string name="keyboard_vibration_note">Android ayarlarında dokunma geri bildirimi kapalıyken klavye titremez.</string>
     <string name="letter_style_plain">Normal</string>
     <string name="letter_style_bold">Kalın</string>
     <string name="letter_style_italic">İtalik</string>
@@ -144,4 +174,7 @@
     <string name="letter_style_sans_italic">Tırnaksız italik</string>
     <string name="letter_style_sans_bold_italic">Tırnaksız kalın italik</string>
     <string name="letter_style_monospace">Eş aralıklı</string>
+    <string name="favorites_empty_body_hold">Bir karaktere dokunup basılı tutun, ardından “Favorilere ekle” düğmesine ya da Unicode klavyesindeki yıldıza dokunun.</string>
+    <string name="favorites_empty_body_hold_app">Bir karaktere dokunup basılı tutun, ardından “Favorilere ekle” düğmesine dokunun.</string>
+    <string name="keyboard_setup_off">Kapalı</string>
 </resources>

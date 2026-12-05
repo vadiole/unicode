@@ -123,6 +123,36 @@
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Slå Caps Lock til</string>
     <string name="keyboard_not_styled">Uden stil</string>
+    <string name="keyboard_setup_step">%3$s, trin %1$d af %2$d</string>
+    <string name="keyboard_setup_intro">Et tastatur til at skrive Unicode-tegn i alle apps.</string>
+    <string name="keyboard_setup_switch_note">Tryk på %1$s for at gå tilbage til dit sædvanlige tastatur. Brug dets tast til at skifte tastatur for at komme tilbage til Unicode.</string>
+    <string name="keyboard_lessons_title">Ting, du kan prøve</string>
+    <string name="keyboard_lesson_hold">Hold fingeren på et tegn for at se dets navn</string>
+    <string name="keyboard_lesson_slide">Bliv ved med at holde, og glid for at se andre</string>
+    <string name="keyboard_lesson_star">Tryk på stjernen ved navnet for at føje tegnet til favoritter</string>
+    <string name="keyboard_lesson_star_talkback">Brug handlingen Føj til favoritter på et tegn</string>
+    <string name="keyboard_lesson_space">Træk mellemrumstasten for at flytte markøren</string>
+    <string name="keyboard_lesson_styles">Tryk på Aa for at skrive med bogstavstile</string>
+    <string name="keyboard_lesson_styles_note">Skærmlæsere kan stave formaterede bogstaver ét ad gangen, og søgning i andre apps finder dem måske ikke.</string>
+    <string name="keyboard_lesson_roll">Træk bloknavnet til siden for at skifte blok</string>
+    <string name="keyboard_lesson_try_action">Prøv det</string>
+    <string name="keyboard_lesson_done">Udført</string>
+    <string name="keyboard_more_options">Flere valgmuligheder</string>
+    <string name="keyboard_settings">Tastaturindstillinger</string>
+    <string name="keyboard_resize">Tilpas størrelse</string>
+    <plurals name="keyboard_rows">
+        <item quantity="one">%1$d række</item>
+        <item quantity="other">%1$d rækker</item>
+    </plurals>
+    <string name="keyboard_height">Tastaturhøjde</string>
+    <string name="keyboard_resize_reset">Nulstil</string>
+    <string name="keyboard_resize_done">Udført</string>
+    <string name="keyboard_previous_block">Forrige blok</string>
+    <string name="keyboard_next_block">Næste blok</string>
+    <string name="keyboard_typed">Skrevet: %1$s</string>
+    <string name="keyboard_vibration">Vibration</string>
+    <string name="keyboard_vibration_strength">Vibrationsstyrke</string>
+    <string name="keyboard_vibration_note">Når berøringsfeedback er slået fra i Android-indstillingerne, vibrerer tastaturet ikke.</string>
     <string name="letter_style_plain">Almindelig</string>
     <string name="letter_style_bold">Fed</string>
     <string name="letter_style_italic">Kursiv</string>
@@ -144,4 +174,7 @@
     <string name="letter_style_sans_italic">Sans serif kursiv</string>
     <string name="letter_style_sans_bold_italic">Sans serif fed kursiv</string>
     <string name="letter_style_monospace">Fast bredde</string>
+    <string name="favorites_empty_body_hold">Hold fingeren på et tegn, og tryk derefter på »Føj til favoritter« eller på stjernen på Unicode-tastaturet.</string>
+    <string name="favorites_empty_body_hold_app">Hold fingeren på et tegn, og tryk derefter på »Føj til favoritter«.</string>
+    <string name="keyboard_setup_off">Fra</string>
 </resources>

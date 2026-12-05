@@ -123,6 +123,38 @@
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Vklopi Caps Lock</string>
     <string name="keyboard_not_styled">Brez sloga</string>
+    <string name="keyboard_setup_step">%3$s, korak %1$d od %2$d</string>
+    <string name="keyboard_setup_intro">Tipkovnica za vnos znakov Unicode v kateri koli aplikaciji.</string>
+    <string name="keyboard_setup_switch_note">Za vrnitev na običajno tipkovnico tapnite %1$s. Za vrnitev na Unicode uporabite njeno tipko za menjavo tipkovnice.</string>
+    <string name="keyboard_lessons_title">Preizkusite</string>
+    <string name="keyboard_lesson_hold">Pridržite znak, da vidite njegovo ime</string>
+    <string name="keyboard_lesson_slide">Ne spustite in podrsajte, da vidite druge</string>
+    <string name="keyboard_lesson_star">Tapnite zvezdico ob imenu, da znak dodate med priljubljene</string>
+    <string name="keyboard_lesson_star_talkback">Na znaku uporabite dejanje Dodaj med priljubljene</string>
+    <string name="keyboard_lesson_space">Povlecite preslednico, da premaknete kazalec</string>
+    <string name="keyboard_lesson_styles">Tapnite Aa za tipkanje v slogih črk</string>
+    <string name="keyboard_lesson_styles_note">Bralniki zaslona lahko oblikovane črke črkujejo eno za drugo, iskanje v drugih aplikacijah pa jih morda ne bo našlo.</string>
+    <string name="keyboard_lesson_roll">Povlecite ime bloka vstran, da zamenjate blok</string>
+    <string name="keyboard_lesson_try_action">Preizkusi</string>
+    <string name="keyboard_lesson_done">Opravljeno</string>
+    <string name="keyboard_more_options">Več možnosti</string>
+    <string name="keyboard_settings">Nastavitve tipkovnice</string>
+    <string name="keyboard_resize">Spremeni velikost</string>
+    <plurals name="keyboard_rows">
+        <item quantity="one">%1$d vrstica</item>
+        <item quantity="two">%1$d vrstici</item>
+        <item quantity="few">%1$d vrstice</item>
+        <item quantity="other">%1$d vrstic</item>
+    </plurals>
+    <string name="keyboard_height">Višina tipkovnice</string>
+    <string name="keyboard_resize_reset">Ponastavi</string>
+    <string name="keyboard_resize_done">Končano</string>
+    <string name="keyboard_previous_block">Prejšnji blok</string>
+    <string name="keyboard_next_block">Naslednji blok</string>
+    <string name="keyboard_typed">Natipkano: %1$s</string>
+    <string name="keyboard_vibration">Vibriranje</string>
+    <string name="keyboard_vibration_strength">Moč vibriranja</string>
+    <string name="keyboard_vibration_note">Ko je v nastavitvah Androida izklopljen odziv na dotik, tipkovnica ne vibrira.</string>
     <string name="letter_style_plain">Navadno</string>
     <string name="letter_style_bold">Krepko</string>
     <string name="letter_style_italic">Ležeče</string>
@@ -144,4 +176,7 @@
     <string name="letter_style_sans_italic">Ležeče brez serifov</string>
     <string name="letter_style_sans_bold_italic">Krepko ležeče brez serifov</string>
     <string name="letter_style_monospace">Enakomerna širina</string>
+    <string name="favorites_empty_body_hold">Pridržite znak, nato tapnite »Dodaj med priljubljene« ali zvezdico na tipkovnici Unicode.</string>
+    <string name="favorites_empty_body_hold_app">Pridržite znak, nato tapnite »Dodaj med priljubljene«.</string>
+    <string name="keyboard_setup_off">Izklopljeno</string>
 </resources>

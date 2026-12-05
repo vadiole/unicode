@@ -123,6 +123,35 @@
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Caps Lock をオンにする</string>
     <string name="keyboard_not_styled">スタイルなし</string>
+    <string name="keyboard_setup_step">%3$s、ステップ %1$d（全 %2$d ステップ）</string>
+    <string name="keyboard_setup_intro">どのアプリでも Unicode 文字を入力できるキーボード。</string>
+    <string name="keyboard_setup_switch_note">%1$s をタップすると、いつものキーボードに戻ります。Unicode に戻るには、そのキーボードの切り替えキーを使います。</string>
+    <string name="keyboard_lessons_title">試せること</string>
+    <string name="keyboard_lesson_hold">文字を長押しすると名前が表示されます</string>
+    <string name="keyboard_lesson_slide">押したままスライドすると、ほかの文字も表示されます</string>
+    <string name="keyboard_lesson_star">名前の横の星をタップすると、お気に入りに追加されます</string>
+    <string name="keyboard_lesson_star_talkback">文字で「お気に入りに追加」アクションを使用します</string>
+    <string name="keyboard_lesson_space">スペースバーをドラッグするとカーソルが移動します</string>
+    <string name="keyboard_lesson_styles">Aa をタップすると、文字スタイルで入力できます</string>
+    <string name="keyboard_lesson_styles_note">スクリーンリーダーではスタイル付きの文字が 1 文字ずつ読み上げられることがあり、ほかのアプリの検索では見つからない場合があります。</string>
+    <string name="keyboard_lesson_roll">ブロック名を横にドラッグすると、ブロックが切り替わります</string>
+    <string name="keyboard_lesson_try_action">試す</string>
+    <string name="keyboard_lesson_done">完了</string>
+    <string name="keyboard_more_options">その他のオプション</string>
+    <string name="keyboard_settings">キーボードの設定</string>
+    <string name="keyboard_resize">サイズを変更</string>
+    <plurals name="keyboard_rows">
+        <item quantity="other">%1$d 行</item>
+    </plurals>
+    <string name="keyboard_height">キーボードの高さ</string>
+    <string name="keyboard_resize_reset">リセット</string>
+    <string name="keyboard_resize_done">完了</string>
+    <string name="keyboard_previous_block">前のブロック</string>
+    <string name="keyboard_next_block">次のブロック</string>
+    <string name="keyboard_typed">入力済み：%1$s</string>
+    <string name="keyboard_vibration">バイブレーション</string>
+    <string name="keyboard_vibration_strength">バイブレーションの強さ</string>
+    <string name="keyboard_vibration_note">Android の設定でタッチ操作のフィードバックがオフのときは、キーボードは振動しません。</string>
     <string name="letter_style_plain">標準</string>
     <string name="letter_style_bold">太字</string>
     <string name="letter_style_italic">斜体</string>
@@ -144,4 +173,7 @@
     <string name="letter_style_sans_italic">サンセリフ斜体</string>
     <string name="letter_style_sans_bold_italic">サンセリフ太字斜体</string>
     <string name="letter_style_monospace">等幅</string>
+    <string name="favorites_empty_body_hold">文字を長押ししてから、「お気に入りに追加」または Unicode キーボードの星をタップします。</string>
+    <string name="favorites_empty_body_hold_app">文字を長押ししてから「お気に入りに追加」をタップします。</string>
+    <string name="keyboard_setup_off">オフ</string>
 </resources>

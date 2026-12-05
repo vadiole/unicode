@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="favorites_empty_body_hold">Tieni premuto un carattere, poi tocca «Aggiungi ai preferiti» o la stella nella tastiera Unicode.</string>
-    <string name="favorites_empty_body_hold_app">Tieni premuto un carattere, poi tocca «Aggiungi ai preferiti».</string>
-    <string name="keyboard_setup_off">Disattivata</string>
-</resources>

@@ -123,6 +123,38 @@
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Zapnout Caps Lock</string>
     <string name="keyboard_not_styled">Bez stylu</string>
+    <string name="keyboard_setup_step">%3$s, krok %1$d z %2$d</string>
+    <string name="keyboard_setup_intro">Klávesnice pro psaní znaků Unicode v jakékoli aplikaci.</string>
+    <string name="keyboard_setup_switch_note">Klepnutím na %1$s se vrátíš k obvyklé klávesnici. Zpět na Unicode se dostaneš její klávesou pro přepnutí klávesnice.</string>
+    <string name="keyboard_lessons_title">Co vyzkoušet</string>
+    <string name="keyboard_lesson_hold">Podrž znak a uvidíš jeho název</string>
+    <string name="keyboard_lesson_slide">Nepouštěj a posunutím prstu uvidíš další</string>
+    <string name="keyboard_lesson_star">Klepnutím na hvězdičku vedle názvu přidáš znak do oblíbených</string>
+    <string name="keyboard_lesson_star_talkback">Použij u znaku akci Přidat do oblíbených</string>
+    <string name="keyboard_lesson_space">Tažením mezerníku posuneš kurzor</string>
+    <string name="keyboard_lesson_styles">Klepnutím na Aa můžeš psát ve stylech písma</string>
+    <string name="keyboard_lesson_styles_note">Čtečky obrazovky můžou stylizovaná písmena hláskovat jedno po druhém a vyhledávání v jiných aplikacích je nemusí najít.</string>
+    <string name="keyboard_lesson_roll">Tažením názvu bloku do strany přepneš blok</string>
+    <string name="keyboard_lesson_try_action">Vyzkoušet</string>
+    <string name="keyboard_lesson_done">Hotovo</string>
+    <string name="keyboard_more_options">Další možnosti</string>
+    <string name="keyboard_settings">Nastavení klávesnice</string>
+    <string name="keyboard_resize">Změnit velikost</string>
+    <plurals name="keyboard_rows">
+        <item quantity="one">%1$d řádek</item>
+        <item quantity="few">%1$d řádky</item>
+        <item quantity="many">%1$d řádku</item>
+        <item quantity="other">%1$d řádků</item>
+    </plurals>
+    <string name="keyboard_height">Výška klávesnice</string>
+    <string name="keyboard_resize_reset">Obnovit</string>
+    <string name="keyboard_resize_done">Hotovo</string>
+    <string name="keyboard_previous_block">Předchozí blok</string>
+    <string name="keyboard_next_block">Další blok</string>
+    <string name="keyboard_typed">Napsáno: %1$s</string>
+    <string name="keyboard_vibration">Vibrace</string>
+    <string name="keyboard_vibration_strength">Síla vibrací</string>
+    <string name="keyboard_vibration_note">Když je v nastavení Androidu vypnutá odezva při dotyku, klávesnice nevibruje.</string>
     <string name="letter_style_plain">Obyčejný</string>
     <string name="letter_style_bold">Tučný</string>
     <string name="letter_style_italic">Kurzíva</string>
@@ -144,4 +176,7 @@
     <string name="letter_style_sans_italic">Bezpatková kurzíva</string>
     <string name="letter_style_sans_bold_italic">Bezpatková tučná kurzíva</string>
     <string name="letter_style_monospace">Neproporcionální</string>
+    <string name="favorites_empty_body_hold">Podrž znak a pak klepni na „Přidat do oblíbených“, nebo na hvězdičku na klávesnici Unicode.</string>
+    <string name="favorites_empty_body_hold_app">Podrž znak a pak klepni na „Přidat do oblíbených“.</string>
+    <string name="keyboard_setup_off">Vypnuto</string>
 </resources>

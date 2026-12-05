@@ -123,6 +123,36 @@
     <string name="keyboard_caps_lock">Feststelltaste</string>
     <string name="keyboard_caps_lock_action">Feststelltaste aktivieren</string>
     <string name="keyboard_not_styled">Ohne Stil</string>
+    <string name="keyboard_setup_step">%3$s, Schritt %1$d von %2$d</string>
+    <string name="keyboard_setup_intro">Eine Tastatur zum Eingeben von Unicode-Zeichen in jeder App.</string>
+    <string name="keyboard_setup_switch_note">Tippe auf %1$s, um zu deiner gewohnten Tastatur zurückzukehren. Zurück zu Unicode kommst du mit deren Taste zum Tastaturwechsel.</string>
+    <string name="keyboard_lessons_title">Zum Ausprobieren</string>
+    <string name="keyboard_lesson_hold">Halte ein Zeichen gedrückt, um seinen Namen zu sehen</string>
+    <string name="keyboard_lesson_slide">Halte gedrückt und zieh weiter, um andere zu sehen</string>
+    <string name="keyboard_lesson_star">Tippe auf den Stern neben dem Namen, um das Zeichen zu Favoriten hinzuzufügen</string>
+    <string name="keyboard_lesson_star_talkback">Nutze bei einem Zeichen die Aktion Zu Favoriten hinzufügen</string>
+    <string name="keyboard_lesson_space">Zieh die Leertaste, um den Cursor zu bewegen</string>
+    <string name="keyboard_lesson_styles">Tippe auf Aa, um in Schriftstilen zu schreiben</string>
+    <string name="keyboard_lesson_styles_note">Screenreader buchstabieren gestylte Buchstaben eventuell einzeln, und die Suche in anderen Apps findet sie vielleicht nicht.</string>
+    <string name="keyboard_lesson_roll">Zieh den Blocknamen zur Seite, um den Block zu wechseln</string>
+    <string name="keyboard_lesson_try_action">Ausprobieren</string>
+    <string name="keyboard_lesson_done">Erledigt</string>
+    <string name="keyboard_more_options">Weitere Optionen</string>
+    <string name="keyboard_settings">Tastatureinstellungen</string>
+    <string name="keyboard_resize">Größe ändern</string>
+    <plurals name="keyboard_rows">
+        <item quantity="one">%1$d Zeile</item>
+        <item quantity="other">%1$d Zeilen</item>
+    </plurals>
+    <string name="keyboard_height">Tastaturhöhe</string>
+    <string name="keyboard_resize_reset">Standard</string>
+    <string name="keyboard_resize_done">Fertig</string>
+    <string name="keyboard_previous_block">Vorheriger Block</string>
+    <string name="keyboard_next_block">Nächster Block</string>
+    <string name="keyboard_typed">Eingegeben: %1$s</string>
+    <string name="keyboard_vibration">Vibration</string>
+    <string name="keyboard_vibration_strength">Vibrationsstärke</string>
+    <string name="keyboard_vibration_note">Wenn haptisches Feedback bei Berührung in den Android-Einstellungen aus ist, vibriert die Tastatur nicht.</string>
     <string name="letter_style_plain">Normal</string>
     <string name="letter_style_bold">Fett</string>
     <string name="letter_style_italic">Kursiv</string>
@@ -144,4 +174,7 @@
     <string name="letter_style_sans_italic">Serifenlos kursiv</string>
     <string name="letter_style_sans_bold_italic">Serifenlos fett kursiv</string>
     <string name="letter_style_monospace">Monospace</string>
+    <string name="favorites_empty_body_hold">Halte ein Zeichen gedrückt und tippe dann auf „Zu Favoriten hinzufügen“ oder auf der Unicode-Tastatur auf den Stern.</string>
+    <string name="favorites_empty_body_hold_app">Halte ein Zeichen gedrückt und tippe dann auf „Zu Favoriten hinzufügen“.</string>
+    <string name="keyboard_setup_off">Aus</string>
 </resources>

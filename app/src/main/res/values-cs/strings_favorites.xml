@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="favorites_empty_body_hold">Podrž znak a pak klepni na „Přidat do oblíbených“, nebo na hvězdičku na klávesnici Unicode.</string>
-    <string name="favorites_empty_body_hold_app">Podrž znak a pak klepni na „Přidat do oblíbených“.</string>
-    <string name="keyboard_setup_off">Vypnuto</string>
-</resources>

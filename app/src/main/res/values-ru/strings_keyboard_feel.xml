@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="keyboard_vibration">Вибрация</string>
-    <string name="keyboard_vibration_strength">Сила вибрации</string>
-    <string name="keyboard_vibration_note">Если в настройках Android выключен виброотклик при касании, клавиатура не вибрирует.</string>
-</resources>

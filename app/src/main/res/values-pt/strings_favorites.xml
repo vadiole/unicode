@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="favorites_empty_body_hold">Toque sem soltar num caráter e, em seguida, toque em «Adicionar aos favoritos» ou na estrela do teclado Unicode.</string>
-    <string name="favorites_empty_body_hold_app">Toque sem soltar num caráter e, em seguida, toque em «Adicionar aos favoritos».</string>
-    <string name="keyboard_setup_off">Desativado</string>
-</resources>

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="favorites_empty_body_hold">长按字符，然后点按“添加到收藏”或 Unicode 键盘中的星标。</string>
-    <string name="favorites_empty_body_hold_app">长按字符，然后点按“添加到收藏”。</string>
-    <string name="keyboard_setup_off">已关闭</string>
-</resources>

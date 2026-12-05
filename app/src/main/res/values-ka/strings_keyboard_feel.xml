@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="keyboard_vibration">ვიბრაცია</string>
-    <string name="keyboard_vibration_strength">ვიბრაციის სიძლიერე</string>
-    <string name="keyboard_vibration_note">როცა Android-ის პარამეტრებში შეხების უკუკავშირი გამორთულია, კლავიატურა არ ვიბრირებს.</string>
-</resources>

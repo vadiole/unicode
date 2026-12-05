@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="favorites_empty_body_hold">Bir karaktere dokunup basılı tutun, ardından “Favorilere ekle” düğmesine ya da Unicode klavyesindeki yıldıza dokunun.</string>
-    <string name="favorites_empty_body_hold_app">Bir karaktere dokunup basılı tutun, ardından “Favorilere ekle” düğmesine dokunun.</string>
-    <string name="keyboard_setup_off">Kapalı</string>
-</resources>

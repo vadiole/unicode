@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="favorites_empty_body_hold">Appuyez de manière prolongée sur un caractère, puis touchez «\u00A0Ajouter aux favoris\u00A0» ou l\'étoile du clavier Unicode.</string>
-    <string name="favorites_empty_body_hold_app">Appuyez de manière prolongée sur un caractère, puis touchez «\u00A0Ajouter aux favoris\u00A0».</string>
-    <string name="keyboard_setup_off">Désactivé</string>
-</resources>

@@ -123,6 +123,35 @@
     <string name="keyboard_caps_lock">大写锁定</string>
     <string name="keyboard_caps_lock_action">开启大写锁定</string>
     <string name="keyboard_not_styled">无样式</string>
+    <string name="keyboard_setup_step">%3$s，第 %1$d 步，共 %2$d 步</string>
+    <string name="keyboard_setup_intro">可在任何应用中输入 Unicode 字符的键盘。</string>
+    <string name="keyboard_setup_switch_note">点按%1$s可回到常用键盘。要回到 Unicode，请使用该键盘上的切换键。</string>
+    <string name="keyboard_lessons_title">试试这些</string>
+    <string name="keyboard_lesson_hold">长按字符即可查看名称</string>
+    <string name="keyboard_lesson_slide">按住不放并滑动，即可查看其他字符</string>
+    <string name="keyboard_lesson_star">点按名称旁的星标，即可添加到收藏</string>
+    <string name="keyboard_lesson_star_talkback">对字符使用“添加到收藏”操作</string>
+    <string name="keyboard_lesson_space">拖动空格键即可移动光标</string>
+    <string name="keyboard_lesson_styles">点按 Aa 即可使用字母样式输入</string>
+    <string name="keyboard_lesson_styles_note">屏幕阅读器可能会逐个读出样式字母，其他应用的搜索也可能找不到它们。</string>
+    <string name="keyboard_lesson_roll">向一侧拖动区块名称即可切换区块</string>
+    <string name="keyboard_lesson_try_action">试试</string>
+    <string name="keyboard_lesson_done">已完成</string>
+    <string name="keyboard_more_options">更多选项</string>
+    <string name="keyboard_settings">键盘设置</string>
+    <string name="keyboard_resize">调整大小</string>
+    <plurals name="keyboard_rows">
+        <item quantity="other">%1$d 行</item>
+    </plurals>
+    <string name="keyboard_height">键盘高度</string>
+    <string name="keyboard_resize_reset">重置</string>
+    <string name="keyboard_resize_done">完成</string>
+    <string name="keyboard_previous_block">上一个区块</string>
+    <string name="keyboard_next_block">下一个区块</string>
+    <string name="keyboard_typed">已输入：%1$s</string>
+    <string name="keyboard_vibration">振动</string>
+    <string name="keyboard_vibration_strength">振动强度</string>
+    <string name="keyboard_vibration_note">如果在 Android 设置中关闭了触感反馈，键盘不会振动。</string>
     <string name="letter_style_plain">常规</string>
     <string name="letter_style_bold">粗体</string>
     <string name="letter_style_italic">斜体</string>
@@ -144,4 +173,7 @@
     <string name="letter_style_sans_italic">无衬线斜体</string>
     <string name="letter_style_sans_bold_italic">无衬线粗斜体</string>
     <string name="letter_style_monospace">等宽</string>
+    <string name="favorites_empty_body_hold">长按字符，然后点按“添加到收藏”或 Unicode 键盘中的星标。</string>
+    <string name="favorites_empty_body_hold_app">长按字符，然后点按“添加到收藏”。</string>
+    <string name="keyboard_setup_off">已关闭</string>
 </resources>

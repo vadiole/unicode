@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="favorites_empty_body_hold">Pridržite znak, nato tapnite »Dodaj med priljubljene« ali zvezdico na tipkovnici Unicode.</string>
-    <string name="favorites_empty_body_hold_app">Pridržite znak, nato tapnite »Dodaj med priljubljene«.</string>
-    <string name="keyboard_setup_off">Izklopljeno</string>
-</resources>

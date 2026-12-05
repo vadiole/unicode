@@ -123,6 +123,38 @@
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Включить Caps Lock</string>
     <string name="keyboard_not_styled">Без стиля</string>
+    <string name="keyboard_setup_step">%3$s, шаг %1$d из %2$d</string>
+    <string name="keyboard_setup_intro">Клавиатура для ввода символов Unicode в любом приложении.</string>
+    <string name="keyboard_setup_switch_note">Нажмите клавишу %1$s, чтобы вернуться к обычной клавиатуре. Чтобы снова открыть Unicode, используйте на ней клавишу смены клавиатуры.</string>
+    <string name="keyboard_lessons_title">Что попробовать</string>
+    <string name="keyboard_lesson_hold">Нажмите и удерживайте символ, чтобы увидеть его название</string>
+    <string name="keyboard_lesson_slide">Не отпуская, проведите пальцем, чтобы увидеть другие</string>
+    <string name="keyboard_lesson_star">Нажмите на звёздочку рядом с названием, чтобы добавить символ в избранное</string>
+    <string name="keyboard_lesson_star_talkback">Используйте действие «Добавить в избранное» на символе</string>
+    <string name="keyboard_lesson_space">Проведите по пробелу, чтобы переместить курсор</string>
+    <string name="keyboard_lesson_styles">Нажмите Aa, чтобы печатать стилями букв</string>
+    <string name="keyboard_lesson_styles_note">Программы чтения с экрана могут читать стилизованные буквы по одной, а поиск в других приложениях может их не найти.</string>
+    <string name="keyboard_lesson_roll">Проведите по названию блока в сторону, чтобы сменить блок</string>
+    <string name="keyboard_lesson_try_action">Попробовать</string>
+    <string name="keyboard_lesson_done">Готово</string>
+    <string name="keyboard_more_options">Другие параметры</string>
+    <string name="keyboard_settings">Настройки клавиатуры</string>
+    <string name="keyboard_resize">Изменить размер</string>
+    <plurals name="keyboard_rows">
+        <item quantity="one">%1$d ряд</item>
+        <item quantity="few">%1$d ряда</item>
+        <item quantity="many">%1$d рядов</item>
+        <item quantity="other">%1$d ряда</item>
+    </plurals>
+    <string name="keyboard_height">Высота клавиатуры</string>
+    <string name="keyboard_resize_reset">Сбросить</string>
+    <string name="keyboard_resize_done">Готово</string>
+    <string name="keyboard_previous_block">Предыдущий блок</string>
+    <string name="keyboard_next_block">Следующий блок</string>
+    <string name="keyboard_typed">Введено: %1$s</string>
+    <string name="keyboard_vibration">Вибрация</string>
+    <string name="keyboard_vibration_strength">Сила вибрации</string>
+    <string name="keyboard_vibration_note">Если в настройках Android выключен виброотклик при касании, клавиатура не вибрирует.</string>
     <string name="letter_style_plain">Обычный</string>
     <string name="letter_style_bold">Жирный</string>
     <string name="letter_style_italic">Курсив</string>
@@ -144,4 +176,7 @@
     <string name="letter_style_sans_italic">Курсив без засечек</string>
     <string name="letter_style_sans_bold_italic">Жирный курсив без засечек</string>
     <string name="letter_style_monospace">Моноширинный</string>
+    <string name="favorites_empty_body_hold">Нажмите и удерживайте символ, затем нажмите «Добавить в избранное» или звёздочку на клавиатуре Unicode.</string>
+    <string name="favorites_empty_body_hold_app">Нажмите и удерживайте символ, затем нажмите «Добавить в избранное».</string>
+    <string name="keyboard_setup_off">Выключена</string>
 </resources>
