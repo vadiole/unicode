@@ -39,6 +39,9 @@ internal class HeaderBandRouter(private val root: View, private val touchSlop: I
         return handled
     }
 
+    val isCatchingMotion: Boolean
+        get() = route == HEADER
+
     fun cancel() {
         val target = list
         if (route == LIST && target != null) {
@@ -144,17 +147,8 @@ internal class HeaderBandRouter(private val root: View, private val touchSlop: I
         return true
     }
 
-    private fun obtainDown(shiftX: Float, shiftY: Float): MotionEvent {
-        properties[0].clear()
-        properties[0].id = pointerId
-        properties[0].toolType = MotionEvent.TOOL_TYPE_FINGER
-        coords[0].clear()
-        coords[0].x = downX - shiftX
-        coords[0].y = downY - shiftY
-        coords[0].pressure = 1f
-        coords[0].size = 1f
-        return MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, 1, properties, coords, 0, 0, 1f, 1f, 0, 0, source, 0)
-    }
+    private fun obtainDown(shiftX: Float, shiftY: Float): MotionEvent =
+        obtainFingerDown(downTime, pointerId, downX - shiftX, downY - shiftY, source, properties, coords)
 
     private fun direction(event: MotionEvent): Int {
         val index = event.findPointerIndex(pointerId)
@@ -179,4 +173,24 @@ internal class HeaderBandRouter(private val root: View, private val touchSlop: I
             else -> HORIZONTAL
         }
     }
+}
+
+internal fun obtainFingerDown(
+    downTime: Long,
+    pointerId: Int,
+    x: Float,
+    y: Float,
+    source: Int,
+    properties: Array<MotionEvent.PointerProperties> = arrayOf(MotionEvent.PointerProperties()),
+    coords: Array<MotionEvent.PointerCoords> = arrayOf(MotionEvent.PointerCoords()),
+): MotionEvent {
+    properties[0].clear()
+    properties[0].id = pointerId
+    properties[0].toolType = MotionEvent.TOOL_TYPE_FINGER
+    coords[0].clear()
+    coords[0].x = x
+    coords[0].y = y
+    coords[0].pressure = 1f
+    coords[0].size = 1f
+    return MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, 1, properties, coords, 0, 0, 1f, 1f, 0, 0, source, 0)
 }

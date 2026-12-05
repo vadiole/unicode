@@ -31,6 +31,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import vadiole.unicode.BuildConfig
 import vadiole.unicode.R
@@ -228,7 +229,11 @@ class KeyboardView(
     private val tableDelegate = object : TableView.Delegate {
         override fun onBlockChanged(name: String?) = Unit
         override fun onScrollProgressChanged(progress: Float) {
-            if (tableView.scrollState != RecyclerView.SCROLL_STATE_IDLE) updateTitle()
+            if (tableView.scrollState != RecyclerView.SCROLL_STATE_IDLE) {
+                rolledIndex = -1
+                header.endStepAnnouncement()
+                updateTitle()
+            }
             if (isUnderHeader) content.invalidate()
         }
     }
@@ -317,19 +322,16 @@ class KeyboardView(
     private val restoredPlace = RestoredPlace()
     private val favoritesFull = context.getString(R.string.favorites_full)
     private val lingerTimeout = Runnable { if (peek == Peek.LINGERING && !isTouching) endPeek() }
-    private val blocksView = KeyboardBlocksView(context) { block ->
+    private var rollLeading = 1
+    private var rollBlocks = emptyArray<Block>()
+    private var rolledIndex = -1
+    private var headerDownIsFirst = false
+    private var jumpPending = false
+    private val blocksView = KeyboardBlocksView(context) { section ->
         tableView.stopScroll()
-        val row = when (block.id) {
-            LeadingBlock.FAVORITES_ID -> {
-                if (favoriteRows == 0) requestHint()
-                0
-            }
-            LeadingBlock.RECENTS_ID -> favoriteRows
-            else -> topRows + table.keyboardIndex(tableController.getPosition(block)) / spanCount
-        }
-        tableView.scrollToPositionTop(row)
+        tableView.scrollToPositionTop(sectionRow(section))
         setBlocksOpen(false)
-        header.title = block.name
+        landOn(section)
     }.apply {
         visibility = INVISIBLE
         alpha = 0f
@@ -592,7 +594,7 @@ class KeyboardView(
 
         override fun headerBandList(): RecyclerView = if (isBlocksOpen) blocksView else tableView
 
-        override fun isTitleClaimed(): Boolean = false
+        override fun isTitleClaimed(): Boolean = header.isRolling
 
         override fun dispatchNormally(event: MotionEvent): Boolean = dispatchToChildren(event)
     })
@@ -643,8 +645,31 @@ class KeyboardView(
     private var isResizeFrameApplied = false
     private val resizeClip = Rect()
 
+    private val blockRoll = object : KeyboardHeader.RollDelegate {
+        override fun canRoll(byTouch: Boolean): Boolean = canRollBlocks() && (!byTouch || headerDownIsFirst)
+
+        override fun sectionCount(): Int = leadingSections() + tableController.blocks.size
+
+        override fun startIndex(): Int = currentSection().coerceIn(0, sectionCount() - 1)
+
+        override fun nameAt(index: Int): String = sectionName(index)
+
+        override fun onRollStart(): Int {
+            tableView.stopScroll()
+            snapshotSections()
+            return rollLeading + rollBlocks.size
+        }
+
+        override fun onRollCommit(index: Int) = jumpTo(index)
+
+        override fun onRollLand(index: Int) = landOn(index)
+
+        override fun allowsTap(): Boolean = !bandRouter.isCatchingMotion
+    }
+
     init {
         setWillNotDraw(false)
+        header.rollDelegate = blockRoll
         tableView.setPadding(TABLE_PADDING.dp(context), 0, TABLE_PADDING.dp(context), 0)
         tableView.addItemDecoration(topRowsDivider)
         column.orientation = LinearLayout.VERTICAL
@@ -895,6 +920,9 @@ class KeyboardView(
         finishResize(animate = false)
         endPeek(snap = true)
         stylesView?.endTouchPeek()
+        header.cancelRoll()
+        rolledIndex = -1
+        jumpPending = false
     }
 
     private val isMenuOpen: Boolean
@@ -1230,7 +1258,7 @@ class KeyboardView(
         slotSpring.animateTo(1f)
     }
 
-    private fun endPeek(snap: Boolean = false) {
+    private fun endPeek(snap: Boolean = false, animateMenu: Boolean = !snap) {
         removeCallbacks(lingerTimeout)
         holdOrigin?.let { keyPreview.hide(it) }
         holdOrigin = null
@@ -1252,7 +1280,7 @@ class KeyboardView(
             slotSpring.stiffness = SLOT_OUT_STIFFNESS
             slotSpring.animateTo(0f)
         }
-        showMenuButton(animate = !snap)
+        showMenuButton(animate = animateMenu)
     }
 
     private fun applySlot(progress: Float) {
@@ -1331,7 +1359,10 @@ class KeyboardView(
         setPanel(null, focus = header)
         tableView.stopScroll()
         tableView.scrollToPositionTop(topRows + table.keyboardIndex(index) / spanCount)
-        tableController.getBlock(index)?.let { header.title = it.name }
+        val block = tableController.getBlock(index) ?: return
+        header.title = block.name
+        val position = tableController.blocks.indexOf(block)
+        rolledIndex = if (position < 0) -1 else leadingSections() + position
     }
 
     private fun shownTable(isLoading: Boolean = loadJob?.isActive == true): IntArray? =
@@ -1339,6 +1370,7 @@ class KeyboardView(
 
     private fun updateTopRows(notify: Boolean) {
         topRowsDirty = false
+        val oldLeading = leadingSections()
         val oldRows = topRows
         val oldChars = topRowChars
         val wasAtTop = notify && tableView.firstVisibleRow == 0 && tableView.firstVisibleRowOffset == 0
@@ -1368,6 +1400,7 @@ class KeyboardView(
             CodePointArray(chars.copyOfRange(start, minOf(chars.size, start + spanCount)))
         }
         if (heldRow >= 0) remapHeld(oldRows)
+        if (leadingSections() != oldLeading) rolledIndex = -1
         if (!notify) return
         for (row in 0 until minOf(oldRows, topRows)) {
             if (!oldChars[row].storage.contentEquals(topRowChars[row].storage)) adapter.notifyItemChanged(row)
@@ -1442,7 +1475,9 @@ class KeyboardView(
     private fun updateTitle() {
         val row = tableView.firstVisibleRow
         if (row < 0) return
-        header.title = titleOf(row) ?: currentBlock()?.name ?: return
+        val title = titleOf(row) ?: currentBlock()?.name ?: return
+        if (title != header.title) rolledIndex = -1
+        header.title = title
     }
 
     private fun currentBlock(): Block? = blockAt(tableView.firstVisibleRow)
@@ -1467,6 +1502,56 @@ class KeyboardView(
         }
     }
 
+    private fun leadingSections(): Int = BlockRoll.leadingSections(topRows, favoriteRows)
+
+    private fun snapshotSections() {
+        rollLeading = leadingSections()
+        rollBlocks = tableController.blocks
+    }
+
+    private fun currentSection(): Int {
+        val leading = leadingSections()
+        val blocks = tableController.blocks
+        return if (rolledIndex in 0 until leading + blocks.size) rolledIndex else currentBlocksIndex(leading, blocks)
+    }
+
+    private fun sectionName(section: Int): String = when {
+        section == 0 -> favoritesTitle
+        section < rollLeading -> recentsLabel()
+        else -> rollBlocks.getOrNull(section - rollLeading)?.name.orEmpty()
+    }
+
+    private fun sectionRow(section: Int): Int {
+        val block = rollBlocks.getOrNull(section - rollLeading)
+        return BlockRoll.rowOf(section, rollLeading, favoriteRows, topRows, if (block == null) 0 else blockStart(block), spanCount)
+    }
+
+    private fun blockStart(block: Block): Int = table.keyboardIndex(tableController.getPosition(block))
+
+    private fun canRollBlocks(ignoringPeek: Boolean = false): Boolean =
+        KeyVariants.blockRoll != BlockRoll.OFF && (ignoringPeek || peek == Peek.IDLE) && panel == null && !isBlocksOpen && !isMenuOpen &&
+            !resize.isActive && loadJob?.isActive != true && tableController.blocks.isNotEmpty()
+
+    private fun jumpTo(section: Int) {
+        tableView.scrollToPositionTop(sectionRow(section))
+        if (jumpPending) return
+        jumpPending = true
+        tableView.doOnPreDraw { jumpPending = false }
+    }
+
+    private fun landOn(section: Int) {
+        header.title = sectionName(section)
+        if (section == 0 && favoriteRows == 0) {
+            if (isTouching) {
+                isHintRequested = true
+                topRowsDirty = true
+            } else {
+                requestHint()
+            }
+        }
+        rolledIndex = section
+    }
+
     private fun setBlocksOpen(open: Boolean, animate: Boolean = true) {
         if (open == isBlocksOpen) {
             if (!animate) snap(blocksSpring, if (open) 1f else 0f, ::applyBlocks, ::settleBlocks)
@@ -1477,13 +1562,12 @@ class KeyboardView(
             if (blockList.blocks.isEmpty()) return
             endPeek(snap = true)
             tableView.stopScroll()
+            snapshotSections()
             val shownLabels = labels
-            val leading = ArrayList<LeadingBlock>(2)
+            val leading = ArrayList<LeadingBlock>(rollLeading)
             leading += LeadingBlock.of(LeadingBlock.FAVORITES_ID, favoritesTitle, topFavorites, shownLabels)
-            if (topRows > favoriteRows) {
-                leading += LeadingBlock.of(LeadingBlock.RECENTS_ID, recentsLabel(), topRecents, shownLabels)
-            }
-            blocksView.show(blockList, leading, currentBlocksIndex(leading.size, blockList.blocks), content.height - headerHeight)
+            if (rollLeading > 1) leading += LeadingBlock.of(LeadingBlock.RECENTS_ID, recentsLabel(), topRecents, shownLabels)
+            blocksView.show(blockList, leading, currentSection(), content.height - headerHeight)
         }
         isBlocksOpen = open
         delegate.onBackTargetChanged()
@@ -1583,6 +1667,7 @@ class KeyboardView(
         val content = view as KeyboardPanel
         if (target != null) {
             bandRouter.cancel()
+            header.cancelRoll()
             tableGroup.cancelTouches()
             closeMenu(animate = false)
             finishResize(animate = false)
@@ -1715,6 +1800,8 @@ class KeyboardView(
             isTouching = true
             isHoldGesture = false
             trackDown(event)
+            header.finishSettle()
+            headerDownIsFirst = isInside(header, event.x, event.y)
             isConsumingHeader = startsHeaderDismiss(event)
         }
         val handled = when {
@@ -1722,10 +1809,8 @@ class KeyboardView(
                 dismissFromHeader(event)
                 true
             }
-            else -> {
-                beforeDispatch(event)
-                bandRouter.dispatch(event)
-            }
+            beforeDispatch(event) -> true
+            else -> bandRouter.dispatch(event)
         }
         if (topRowsDirty && !isTouching) applyTopRowsChange()
         return handled
@@ -1759,7 +1844,7 @@ class KeyboardView(
 
     private fun dismissFromHeader(event: MotionEvent) {
         when (event.actionMasked) {
-            MotionEvent.ACTION_MOVE -> if (isPastSlop(event)) endPeek()
+            MotionEvent.ACTION_MOVE -> if (isPastSlop(event) && !handOffToRoll(event)) endPeek()
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 isConsumingHeader = false
                 isTouching = false
@@ -1768,10 +1853,31 @@ class KeyboardView(
         }
     }
 
-    private fun beforeDispatch(event: MotionEvent) {
+    private fun handOffToRoll(event: MotionEvent): Boolean {
+        if (event.pointerCount != 1 || event.getPointerId(0) != downPointer) return false
+        if (abs(event.x - downX) <= abs(event.y - downY) || !isInRollZone(downX, downY) || !canRollBlocks(ignoringPeek = true)) return false
+        endPeek(snap = true, animateMenu = true)
+        isConsumingHeader = false
+        headerDownIsFirst = true
+        val down = obtainFingerDown(event.downTime, downPointer, downX, downY, event.source)
+        beforeDispatch(down)
+        bandRouter.dispatch(down)
+        down.recycle()
+        bandRouter.dispatch(event)
+        return true
+    }
+
+    private fun isInRollZone(x: Float, y: Float): Boolean {
+        if (!isInside(header, x, y)) return false
+        val local = x - hitRect.left
+        val start = maxOf(header.leadingInset, (menuButton.right - header.left).toFloat())
+        return local >= start && local <= header.width - header.trailingInset
+    }
+
+    private fun beforeDispatch(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                if (peek == Peek.IDLE) return
+                if (peek == Peek.IDLE) return false
                 removeCallbacks(lingerTimeout)
                 when {
                     isInside(starSlot, event.x, event.y) -> peek = Peek.LINGERING
@@ -1780,6 +1886,8 @@ class KeyboardView(
                 }
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
+                if (header.isRolling) header.endRoll()
+                if (jumpPending) return true
                 val index = event.actionIndex
                 when (peek) {
                     Peek.PENDING -> endPeek()
@@ -1807,6 +1915,7 @@ class KeyboardView(
                 endPeek()
             }
         }
+        return false
     }
 
     private fun trackDown(event: MotionEvent) {
@@ -1842,7 +1951,12 @@ class KeyboardView(
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
         removeCallbacks(prewarmPreview)
-        if (visibility == VISIBLE) post(prewarmPreview) else cancelPopup()
+        if (visibility == VISIBLE) {
+            post(prewarmPreview)
+        } else {
+            cancelPopup()
+            header.cancelRoll()
+        }
     }
 
     override fun onDetachedFromWindow() {

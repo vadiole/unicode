@@ -556,7 +556,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         rollState = if (event.actionMasked == MotionEvent.ACTION_UP) ROLL_NONE else ROLL_IGNORED
         if (roll.committedThisGesture) rollDelegate?.onRollLand(roll.index)
         settle(from, settleVelocity)
-        if (isTap) performClick()
+        if (isTap && rollDelegate?.allowsTap() != false) performClick()
     }
 
     private fun settle(from: Float, velocity: Float) {
@@ -715,6 +715,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         fun onRollStart(): Int
         fun onRollCommit(index: Int)
         fun onRollLand(index: Int)
+        fun allowsTap(): Boolean
     }
 
     private companion object {

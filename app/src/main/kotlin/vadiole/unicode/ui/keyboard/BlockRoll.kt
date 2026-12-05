@@ -115,6 +115,14 @@ class BlockRoll {
         fun shouldTick(travelSinceTickDp: Float, baseDp: Float, firstCommit: Boolean): Boolean =
             firstCommit || travelSinceTickDp >= baseDp
 
+        fun leadingSections(topRows: Int, favoriteRows: Int): Int = if (topRows > favoriteRows) 2 else 1
+
+        fun rowOf(section: Int, leading: Int, favoriteRows: Int, topRows: Int, blockStart: Int, spanCount: Int): Int = when {
+            section <= 0 -> 0
+            section < leading -> favoriteRows
+            else -> topRows + blockStart / spanCount
+        }
+
         private fun smoothstep(from: Float, to: Float, x: Float): Float {
             val t = ((x - from) / (to - from)).coerceIn(0f, 1f)
             return t * t * (3f - 2f * t)

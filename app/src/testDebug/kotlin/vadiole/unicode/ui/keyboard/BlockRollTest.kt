@@ -303,4 +303,21 @@ class BlockRollTest {
         assertEquals(0f, roll.releaseVelocity(3f), 0f)
         assertEquals(-sqrt(BlockRoll.SETTLE_STIFFNESS) * shown, roll.releaseVelocity(-40f), 1e-4f)
     }
+
+    @Test
+    fun recentsAreASectionOnlyWhileTheyShowRows() {
+        assertEquals(1, BlockRoll.leadingSections(topRows = 0, favoriteRows = 0))
+        assertEquals(1, BlockRoll.leadingSections(topRows = 2, favoriteRows = 2))
+        assertEquals(2, BlockRoll.leadingSections(topRows = 3, favoriteRows = 1))
+    }
+
+    @Test
+    fun sectionsMapToTheRowsThePickerJumpsTo() {
+        assertEquals(0, BlockRoll.rowOf(0, leading = 2, favoriteRows = 2, topRows = 4, blockStart = 0, spanCount = 9))
+        assertEquals(2, BlockRoll.rowOf(1, leading = 2, favoriteRows = 2, topRows = 4, blockStart = 0, spanCount = 9))
+        assertEquals(4, BlockRoll.rowOf(2, leading = 2, favoriteRows = 2, topRows = 4, blockStart = 8, spanCount = 9))
+        assertEquals(5, BlockRoll.rowOf(2, leading = 2, favoriteRows = 2, topRows = 4, blockStart = 9, spanCount = 9))
+        assertEquals(3, BlockRoll.rowOf(1, leading = 1, favoriteRows = 1, topRows = 1, blockStart = 20, spanCount = 9))
+    }
+
 }

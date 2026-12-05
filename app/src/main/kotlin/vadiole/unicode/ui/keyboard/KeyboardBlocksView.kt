@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import vadiole.unicode.R
-import vadiole.unicode.data.Block
 import vadiole.unicode.data.BlockList
 import vadiole.unicode.ui.common.CollectionItemDecoration
 import vadiole.unicode.ui.common.CollectionView
@@ -19,7 +18,7 @@ import vadiole.unicode.ui.table.selector.withLeading
 
 class KeyboardBlocksView(
     context: Context,
-    private val onSelected: (Block) -> Unit,
+    private val onSelected: (section: Int) -> Unit,
 ) : CollectionView(context) {
     private var list = BlockList.EMPTY
     private val rowHeight = 48.dp(context)
@@ -31,7 +30,7 @@ class KeyboardBlocksView(
     }
     private val clickListener = OnClickListener { cell ->
         val position = getChildAdapterPosition(cell)
-        if (position in list.blocks.indices) onSelected(list.blocks[position])
+        if (position in list.blocks.indices) onSelected(position)
     }
 
     var isInteractive = false
