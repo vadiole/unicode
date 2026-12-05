@@ -90,7 +90,10 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
     private val variantsGroup = if (BuildConfig.PROTOTYPES) {
         KeyboardVariantsGroup(context, userConfig) { prototype ->
+            KeyVariants.load(userConfig)
             if (prototype == Prototype.VibrationDefault) resetStrength()
+            if (prototype == Prototype.BlockRoll) updateLessons()
+            preview?.refreshVariants()
             if (tryField.hasFocus()) inputMethodManager.restartInput(tryField)
         }
     } else {
@@ -463,7 +466,6 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
 
     private fun resetStrength() {
-        KeyVariants.load(userConfig)
         userConfig.keyboardVibrationStrength = -1f
         KeyFeedback.load(context, userConfig)
         val strength = KeyFeedback.strength(userConfig)

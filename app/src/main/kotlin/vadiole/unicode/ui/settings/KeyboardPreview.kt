@@ -31,6 +31,7 @@ import vadiole.unicode.data.CharObj
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.config.Prototype
+import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.SquircleDrawable
 import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.animatorsEnabled
@@ -43,7 +44,9 @@ import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.maxContentWidth
 import vadiole.unicode.ui.common.sp
 import vadiole.unicode.ui.common.wrapContent
+import vadiole.unicode.ui.keyboard.KeyVariants
 import vadiole.unicode.ui.keyboard.KeyboardHeader
+import vadiole.unicode.ui.keyboard.KeyboardSurfaces
 import vadiole.unicode.ui.keyboard.KeyboardView
 import vadiole.unicode.ui.settings.PreviewScript.ALMOST_EQUAL
 import vadiole.unicode.ui.settings.PreviewScript.ARROW
@@ -89,6 +92,11 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
     private val starFilled = context.getDrawable(R.drawable.ic_star_filled)!!.mutate().apply {
         setTint(context.getColor(if (userConfig.favoritesGold) R.color.favoriteGold else R.color.windowTextPrimary))
     }
+    private val card = SquircleDrawable(groupRadius(context))
+    private val menu = context.getDrawable(R.drawable.ic_more_horiz)!!.mutate().apply { setTint(dotColor) }
+    private val menuCenter = MENU_CENTER.dp(context)
+    private var hasMenu = false
+    private val menuSpring = SpringAnimator(MENU_STIFFNESS, minVisibleChange = 0.002f, value = 1f, onUpdate = { invalidate() })
     private val targets = PreviewScript.Targets().apply { density = resources.displayMetrics.density }
     private val frame = PreviewScript.Frame()
     private var appliedBeat = NONE
@@ -135,9 +143,8 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
         get() = userConfig.prototype(Prototype.SetupPreview) == STILL || !animatorsEnabled || accessibility.isTouchExplorationEnabled
 
     init {
-        background = SquircleDrawable(groupRadius(context)).apply {
-            colors = ColorStateList.valueOf(context.getColor(R.color.layer1))
-        }
+        background = card
+        refreshVariants()
         setPadding(0, PADDING.dp(context), 0, PADDING.dp(context))
         addView(inner)
         contentDescription = context.getString(R.string.keyboard_setup_intro)
@@ -151,6 +158,15 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
             insets
         }
         if (isStillForced) finish()
+    }
+
+    fun refreshVariants() {
+        KeyboardSurfaces.load(context, userConfig)
+        val surface = KeyboardSurfaces.surface
+        card.colors = ColorStateList.valueOf(if (surface == context.getColor(R.color.layer0)) context.getColor(R.color.layer1) else surface)
+        hasMenu = !KeyVariants.bottomLeftMenu
+        header.leadingInset = if (hasMenu) MENU_INSET.dp(context).toFloat() else 0f
+        invalidate()
     }
 
     fun replay() {
@@ -230,6 +246,15 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
+        val menuAlpha = menuSpring.value
+        if (hasMenu && menuAlpha > 0f) {
+            val cx = (inner.left + header.left + menuCenter).toInt()
+            val cy = inner.top + header.top + header.height / 2
+            val half = menu.intrinsicWidth / 2
+            menu.setBounds(cx - half, cy - half, cx + half, cy + half)
+            menu.alpha = (255 * menuAlpha).roundToInt()
+            menu.draw(canvas)
+        }
         if (shownDotAlpha > 0f) {
             val radius = dotRadius * (DOT_HOVER_SCALE + (1f - DOT_HOVER_SCALE) * shownPressed)
             val fill = DOT_HOVER_FILL + (DOT_PRESSED_FILL - DOT_HOVER_FILL) * shownPressed
@@ -386,15 +411,23 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
             appliedPeek = peek
             if (char == null) {
                 header.endPeek()
+                if (animatorsEnabled && !isFinished) menuSpring.animateTo(1f) else snapMenu(1f)
             } else {
                 header.peek(char, null)
                 header.accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_NONE
+                snapMenu(0f)
             }
         }
         if (beat.starFilled != isStarFilled) {
             isStarFilled = beat.starFilled
             invalidate()
         }
+    }
+
+    private fun snapMenu(alpha: Float) {
+        menuSpring.cancel()
+        menuSpring.value = alpha
+        invalidate()
     }
 
     private class FieldLine(context: Context) : View(context) {
@@ -458,6 +491,9 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
         const val FIELD_HEIGHT = 44
         const val DOT_SIZE = 36
         const val STAR_SIZE = 24
+        const val MENU_CENTER = 30
+        const val MENU_INSET = 40
+        const val MENU_STIFFNESS = 900f
         const val DOT_HOVER_SCALE = 0.8f
         const val DOT_HOVER_FILL = 0.05f
         const val DOT_PRESSED_FILL = 0.12f
