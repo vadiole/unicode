@@ -23,6 +23,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.Accessibilit
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
+import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -92,6 +93,8 @@ class KeyboardView(
     private var topFavorites = IntArray(0)
     private var topRecents = IntArray(0)
     private var isSuggested = false
+    private var startersLocale: Locale? = null
+    private var starters = KeyboardStarters.of(KeyboardStarters.FALLBACK_QUOTES, null)
     private var fillsSuggested = !KeyVariants.suggestedOnlyWhenEmpty
     private var showsHint = false
     private var isHintRequested = false
@@ -668,11 +671,15 @@ class KeyboardView(
         ensureTable()
     }
 
-    fun show(recents: CodePointArray) {
+    fun show(recents: CodePointArray, typingLocale: Locale) {
         stylesController.finishRun()
         reset()
         KeyVariants.load(userConfig)
         fillsSuggested = !KeyVariants.suggestedOnlyWhenEmpty
+        if (typingLocale != startersLocale) {
+            startersLocale = typingLocale
+            starters = KeyboardStarters.forLocale(typingLocale)
+        }
         loadSurfaces()
         loadRows()
         maxRecentRows = KeyboardRows.maxRecentRows(visibleRows)
@@ -1317,7 +1324,7 @@ class KeyboardView(
         val result = KeyboardTopRows.compose(
             favorites = favoriteRepository.codePoints(),
             recents = recents.storage,
-            starters = STARTER_CHARS,
+            starters = starters,
             filter = shownFilter,
             recentsFilter = recentsFilter,
             recentLimit = spanCount * maxRecentRows,
@@ -1876,10 +1883,5 @@ class KeyboardView(
         private const val MIN_CELL = 45
         private const val MIN_SPAN = 8
         private const val MAX_SPAN = 16
-        private val STARTER_CHARS = intArrayOf(
-            0x2014, 0x2013, 0x2026, 0x00AB, 0x00BB, 0x201C, 0x201D, 0x00A0,
-            0x2192, 0x2190, 0x00D7, 0x00B1, 0x2260, 0x2248, 0x00B0, 0x2022,
-            0x2713, 0x2605, 0x00F7, 0x2264, 0x2265, 0x202F, 0x200B,
-        )
     }
 }

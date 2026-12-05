@@ -138,7 +138,7 @@ class KeyboardTopRowsTest {
         assertArrayEquals(intArrayOf(0x41), result.recents)
     }
 
-    private val localeStarters = IntArray(23) { 0x2000 + it }
+    private val localeStarters = KeyboardStarters.of(KeyboardStarters.FALLBACK_QUOTES, null)
     private val twoRows = 2 * 8
 
     @Test

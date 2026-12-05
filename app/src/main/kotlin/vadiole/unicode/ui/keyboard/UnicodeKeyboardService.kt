@@ -35,6 +35,7 @@ import androidx.core.os.ConfigurationCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.updatePadding
+import java.util.Locale
 import kotlin.math.abs
 import vadiole.unicode.FRESH_CRASH_MS
 import vadiole.unicode.R
@@ -201,7 +202,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         val isRestart = restarting && !needsShow
         if (!isRestart) {
             needsShow = false
-            view.show(UnicodeApp.recentRepository.getRecents())
+            view.show(UnicodeApp.recentRepository.getRecents(), typingLocale(info))
         }
         view.setEnterAction(enterDescription(info))
         view.setStylesAvailable(allowsStyles(info.inputType))
@@ -452,6 +453,11 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         val token = window.window?.attributes?.token ?: return false
         @Suppress("DEPRECATION")
         return getSystemService(InputMethodManager::class.java).switchToNextInputMethod(token, false)
+    }
+
+    private fun typingLocale(info: EditorInfo): Locale {
+        if (Build.VERSION.SDK_INT >= 24) info.hintLocales?.get(0)?.let { return it }
+        return ConfigurationCompat.getLocales(Resources.getSystem().configuration)[0] ?: Locale.ROOT
     }
 
     private fun appLocales(): LocaleList? =
