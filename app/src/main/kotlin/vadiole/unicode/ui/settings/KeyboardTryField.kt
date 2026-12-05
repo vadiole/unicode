@@ -12,6 +12,7 @@ import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.TextField
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
+import vadiole.unicode.ui.common.groupRadius
 import vadiole.unicode.ui.common.setCursorDrawable
 
 class KeyboardTryField(context: Context) : TextField(context) {
@@ -20,7 +21,7 @@ class KeyboardTryField(context: Context) : TextField(context) {
         setTextColor(context.getColor(R.color.windowTextPrimary))
         setHintTextColor(context.getColor(R.color.windowTextSecondary))
         highlightColor = context.getColor(R.color.windowTextSelection)
-        background = SquircleDrawable(13.dp(context)).apply {
+        background = SquircleDrawable(groupRadius(context)).apply {
             colors = ColorStateList.valueOf(context.getColor(R.color.layer1))
         }
         hint = context.getString(R.string.keyboard_setup_try)

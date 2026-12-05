@@ -49,7 +49,7 @@ class SliderCell(
     }
 
     fun setCorners(top: Boolean, bottom: Boolean) {
-        val radius = 13.dp(context)
+        val radius = groupRadius(context)
         val t = if (top) radius else 0
         val b = if (bottom) radius else 0
         card = SquircleDrawable(0, t, t, b, b).apply {

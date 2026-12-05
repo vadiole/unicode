@@ -23,7 +23,7 @@ open class ActionCell(
     bottomItem: Boolean = false,
     middleItem: Boolean = false,
 ) : TextView(context) {
-    private val radius = 13.dp(context).toFloat()
+    private val radius = groupRadius(context).toFloat()
     private val valueGap = 16.dp(context)
     private val iconGap = 4.dp(context)
     private val valuePaint = TextPaint(Paint.ANTI_ALIAS_FLAG)

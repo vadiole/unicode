@@ -22,6 +22,7 @@ import vadiole.unicode.ui.common.PrototypeCell
 import vadiole.unicode.ui.common.SliderCell
 import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.groupRadius
 import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.HoldActionCell
 import vadiole.unicode.ui.common.ToggleCell
@@ -205,7 +206,7 @@ class SettingsScreen(
         revealLayout.offsetDescendantRectToMyCoords(characterSizeCell, sliderBounds)
         bounds.union(sliderBounds)
         val path = Path().apply {
-            addSquircle(RectF(bounds), 13f.dp(context))
+            addSquircle(RectF(bounds), groupRadius(context).toFloat())
         }
         revealLayout.reveal(path)
     }

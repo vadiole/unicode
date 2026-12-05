@@ -15,3 +15,5 @@ fun Float.sp(context: Context) = TypedValue.applyDimension(TypedValue.COMPLEX_UN
 fun hairline(context: Context): Int = maxOf(1, Math.round(0.5f.dp(context)))
 
 fun maxContentWidth(context: Context): Int = 600.dp(context)
+
+fun groupRadius(context: Context): Int = 13.dp(context)
