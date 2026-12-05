@@ -9,6 +9,7 @@ import android.text.TextUtils
 import android.text.style.BackgroundColorSpan
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -31,11 +32,12 @@ import vadiole.unicode.ui.common.onClick
 import vadiole.unicode.ui.common.onLongClick
 import java.util.Locale
 
-class SearchResultCell(context: Context, delegate: Delegate, singleLine: Boolean = false) : FrameLayout(context) {
+class SearchResultCell(context: Context, private val delegate: Delegate, singleLine: Boolean = false) : FrameLayout(context) {
 
     interface Delegate {
         fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float)
         fun onLongClick(codePoint: CodePoint)
+        fun onPress(source: View) = Unit
     }
 
     private val highlightColor = context.getColor(R.color.searchMatchHighlight)
@@ -99,6 +101,11 @@ class SearchResultCell(context: Context, delegate: Delegate, singleLine: Boolean
                 delegate.onLongClick(codePoint)
             }
         }
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN && codePoint != null) delegate.onPress(charView)
+        return super.dispatchTouchEvent(event)
     }
 
     fun bind(data: SearchResult, abbreviations: Map<CodePoint, String>, tokens: Array<String>?) {
