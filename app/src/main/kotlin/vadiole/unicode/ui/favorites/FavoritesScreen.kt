@@ -35,6 +35,7 @@ import vadiole.unicode.UnicodeApp.Companion.unicodeStorage
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.config.FavoriteList
 import vadiole.unicode.data.config.FavoriteRepository
+import vadiole.unicode.data.config.FavoriteText
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.data.worker
 import vadiole.unicode.ui.common.CollectionView
@@ -156,13 +157,13 @@ class FavoritesScreen(
             val cell = holder.itemView as? FavoriteCell ?: return
             val row = rows[position - 1]
             val abbreviation = if (row.codePoint >= 0) abbreviations()[CodePoint(row.codePoint)] else null
-            cell.bind(row.text, row.codePoint, nameOf(row.codePoint), abbreviation, row.dimmed)
+            cell.bind(row.text, row.codePoint, nameOf(row), abbreviation, row.dimmed)
         }
 
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int, payloads: MutableList<Any>) {
             val cell = holder.itemView as? FavoriteCell
             if (cell != null && payloads.isNotEmpty() && payloads.all { it === NAME_LOADED }) {
-                cell.updateName(nameOf(rows[position - 1].codePoint))
+                cell.updateName(nameOf(rows[position - 1]))
             } else {
                 super.onBindViewHolder(holder, position, payloads)
             }
@@ -543,10 +544,9 @@ class FavoritesScreen(
         }
     }
 
-    private fun nameOf(codePoint: Int): String? {
-        if (codePoint < 0) return null
+    private fun nameOf(row: Row): String? {
         val data = unicodeStorage.loadedData ?: return null
-        return data.name(codePoint).orEmpty()
+        return if (row.codePoint >= 0) data.name(row.codePoint).orEmpty() else FavoriteText.name(row.text) { data.name(it) }.orEmpty()
     }
 
     private fun storeIndex(position: Int): Int {

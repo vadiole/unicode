@@ -30,6 +30,7 @@ import androidx.recyclerview.widget.RecyclerView
 import java.util.Locale
 import vadiole.unicode.R
 import vadiole.unicode.data.BlockList
+import vadiole.unicode.data.config.FavoriteText
 import vadiole.unicode.data.isMark
 import vadiole.unicode.ui.common.CharTextView
 import vadiole.unicode.ui.common.IconButton
@@ -192,16 +193,8 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
         this.codePoint = codePoint
         glyph.text = if (codePoint >= 0 && isMark(codePoint)) BlockList.MARK_BASE + text else text
         glyph.abbreviation = abbreviation
-        if (codePoint >= 0) {
-            updateName(name)
-            code.text = codeLabel(codePoint)
-            code.visibility = VISIBLE
-        } else {
-            this.name.text = text
-            this.name.visibility = VISIBLE
-            code.visibility = GONE
-            contentDescription = text
-        }
+        updateName(name)
+        code.text = if (codePoint >= 0) FavoriteText.code(codePoint) else FavoriteText.codes(text)
         reset()
         isDimmed = dimmed
         applyDim(if (dimmed) 1f else 0f)
@@ -210,14 +203,13 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
     }
 
     fun updateName(name: String?) {
-        if (codePoint < 0) return
         this.name.text = name.orEmpty()
         this.name.visibility = when {
             name == null -> INVISIBLE
             name.isEmpty() -> GONE
             else -> VISIBLE
         }
-        contentDescription = spokenName(codePoint)
+        contentDescription = if (codePoint >= 0) spokenName(codePoint) else name?.lowercase(Locale.ROOT) ?: text
     }
 
     fun setDimmed(dimmed: Boolean) {
@@ -359,7 +351,5 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
         private const val LIFT_STIFFNESS = 800f
         private const val LIFT_SCALE = 1.015f
         private const val LARGE_FONT_SCALE = 1.3f
-
-        private fun codeLabel(codePoint: Int) = "U+" + Integer.toHexString(codePoint).uppercase(Locale.ROOT).padStart(4, '0')
     }
 }
