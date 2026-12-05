@@ -5,9 +5,12 @@ import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.ColorFilter
 import android.graphics.Paint
+import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
@@ -53,6 +56,19 @@ class KeyPreview(private val anchor: View) {
     private var isLeaving = false
     private var bubbleWidth = 0
     private var bubbleHeight = 0
+    private var exitProgress = 0f
+    private var windowRoot: View? = null
+    private var bandX = 0
+    private var bandY = 0
+
+    private val bubble = object : Drawable() {
+        override fun draw(canvas: Canvas) = drawBubble(canvas, bounds.left.toFloat(), bounds.top.toFloat())
+        override fun setAlpha(alpha: Int) = Unit
+        override fun setColorFilter(colorFilter: ColorFilter?) = Unit
+
+        @Deprecated("Deprecated in Java")
+        override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+    }
 
     private val overlay = object : View(context) {
         init {
@@ -60,13 +76,7 @@ class KeyPreview(private val anchor: View) {
             visibility = INVISIBLE
         }
 
-        override fun onDraw(canvas: Canvas) {
-            val text = text ?: return
-            surface.draw(canvas)
-            textPaint.textSize = textSize
-            val baseline = (bubbleHeight - textPaint.descent() - textPaint.ascent()) / 2f
-            canvas.drawText(text, textX, baseline, textPaint)
-        }
+        override fun onDraw(canvas: Canvas) = drawBubble(canvas, bandX.toFloat(), bandY.toFloat())
     }
     private val popup = PopupWindow(overlay).apply {
         isTouchable = false
@@ -131,13 +141,25 @@ class KeyPreview(private val anchor: View) {
             bubbleWidth = width
             bubbleHeight = height
             surface.setBounds(0, 0, width, height)
-            overlay.pivotX = width / 2f
-            overlay.pivotY = height.toFloat()
         }
         val minX = anchorLocation[0] + gutter
         val maxX = anchorLocation[0] + anchor.width - gutter - width
         val x = (sourceLocation[0] + centerX - width / 2f).toInt().coerceIn(minX, maxOf(minX, maxX))
-        if (!placeWindow(x, y, width, height)) return
+        val root = anchor.rootView
+        if (y >= 0 && y + height <= root.height) {
+            if (windowRoot !== root) {
+                windowRoot?.overlay?.remove(bubble)
+                root.overlay.add(bubble)
+                windowRoot = root
+            }
+            overlay.visibility = View.INVISIBLE
+            bubble.setBounds(x, y, x + width, y + height)
+        } else {
+            leaveWindowRoot()
+            if (!placeBand()) return
+            bandX = x - anchorLocation[0]
+            bandY = y - ceiling
+        }
         this.text = text
         this.owner = owner
         shownAt = SystemClock.uptimeMillis()
@@ -158,8 +180,12 @@ class KeyPreview(private val anchor: View) {
         val start = margin + measured / 2f
         val end = width - margin - measured / 2f
         textX = if (start < end) (sourceLocation[0] + centerX - x).coerceIn(start, end) else width / 2f
-        overlay.visibility = View.VISIBLE
-        overlay.invalidate()
+        if (windowRoot != null) {
+            bubble.invalidateSelf()
+        } else {
+            overlay.visibility = View.VISIBLE
+            overlay.invalidate()
+        }
     }
 
     fun hide(source: View? = null, animate: Boolean = false) {
@@ -181,7 +207,8 @@ class KeyPreview(private val anchor: View) {
     fun prewarm() {
         if (popup.isShowing || !canShow()) return
         anchor.getLocationInWindow(anchorLocation)
-        placeWindow(anchorLocation[0] + gutter, anchorLocation[1] - extra, baseWidth, baseHeight)
+        if (anchorLocation[1] - extra >= 0) return
+        placeBand()
     }
 
     fun dismiss() {
@@ -191,11 +218,33 @@ class KeyPreview(private val anchor: View) {
 
     private fun canShow(): Boolean = anchor.windowToken != null && anchor.windowVisibility == View.VISIBLE && anchor.width > 0
 
+    private fun drawBubble(canvas: Canvas, left: Float, top: Float) {
+        val text = text ?: return
+        val save = if (exitProgress > 0f) {
+            canvas.saveLayerAlpha(left, top, left + bubbleWidth, top + bubbleHeight, ((1f - exitProgress) * 255).toInt())
+        } else {
+            canvas.save()
+        }
+        canvas.translate(left, top)
+        if (exitProgress > 0f) {
+            val scale = 1f - (1f - EXIT_SCALE) * exitInterpolator.getInterpolation(exitProgress)
+            canvas.scale(scale, scale, bubbleWidth / 2f, bubbleHeight.toFloat())
+        }
+        surface.draw(canvas)
+        textPaint.textSize = textSize
+        val baseline = (bubbleHeight - textPaint.descent() - textPaint.ascent()) / 2f
+        canvas.drawText(text, textX, baseline, textPaint)
+        canvas.restoreToCount(save)
+    }
+
     private fun applyExit(progress: Float) {
-        val scale = 1f - (1f - EXIT_SCALE) * exitInterpolator.getInterpolation(progress)
-        overlay.alpha = 1f - progress
-        overlay.scaleX = scale
-        overlay.scaleY = scale
+        exitProgress = progress
+        if (windowRoot != null) bubble.invalidateSelf() else overlay.invalidate()
+    }
+
+    private fun leaveWindowRoot() {
+        windowRoot?.overlay?.remove(bubble)
+        windowRoot = null
     }
 
     private fun stopLeaving() {
@@ -212,9 +261,14 @@ class KeyPreview(private val anchor: View) {
         text = null
         owner = null
         overlay.visibility = View.INVISIBLE
+        leaveWindowRoot()
     }
 
-    private fun placeWindow(x: Int, y: Int, width: Int, height: Int): Boolean {
+    private fun placeBand(): Boolean {
+        val x = anchorLocation[0]
+        val y = anchorLocation[1] - extra
+        val width = anchor.width
+        val height = maxOf(0, -y) + (baseHeight * MAX_SCALE).toInt()
         if (!popup.isShowing) {
             popup.width = width
             popup.height = height
