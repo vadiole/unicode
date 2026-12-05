@@ -123,6 +123,11 @@ class BlockRoll {
             else -> topRows + blockStart / spanCount
         }
 
+        fun landingColumn(blockStart: Int, blockEnd: Int, spanCount: Int): Int {
+            val column = blockStart % spanCount
+            return if (column != 0 && blockEnd - blockStart in 1 until spanCount) column else -1
+        }
+
         private fun smoothstep(from: Float, to: Float, x: Float): Float {
             val t = ((x - from) / (to - from)).coerceIn(0f, 1f)
             return t * t * (3f - 2f * t)

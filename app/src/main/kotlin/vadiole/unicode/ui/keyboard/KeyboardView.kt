@@ -40,6 +40,7 @@ import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.CharObj
 import vadiole.unicode.data.UnicodeStorage
+import vadiole.unicode.data.lowerBound
 import vadiole.unicode.data.config.FavoriteList
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.RecentRepository
@@ -1550,6 +1551,20 @@ class KeyboardView(
             }
         }
         rolledIndex = section
+        rollBlocks.getOrNull(section - rollLeading)?.let { markLanding(it) }
+    }
+
+    private fun markLanding(block: Block) {
+        val table = table
+        val start = blockStart(block)
+        val column = BlockRoll.landingColumn(start, table.keyboardIndex(table.storage.lowerBound(block.end + 1)), spanCount)
+        if (column < 0) return
+        val row = topRows + start / spanCount
+        val codePoint = table.storage[table.tableIndex(start)]
+        tableView.doOnPreDraw {
+            val target = tableView.findViewHolderForLayoutPosition(row)?.itemView as? CharRow ?: return@doOnPreDraw
+            if (column < target.cellCount && target.codePointAt(column).value == codePoint) target.flashRing(column)
+        }
     }
 
     private fun setBlocksOpen(open: Boolean, animate: Boolean = true) {

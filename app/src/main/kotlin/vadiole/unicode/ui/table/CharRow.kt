@@ -11,6 +11,7 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.ShapeDrawable
 import android.graphics.drawable.shapes.OvalShape
+import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
@@ -24,6 +25,7 @@ import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.config.FavoriteList
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.ui.common.PressFade
+import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.showsLayoutBounds
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.rippleDrawable
@@ -81,6 +83,10 @@ class CharRow(
         strokeWidth = RING_WIDTH.dp(context)
         color = context.getColor(R.color.windowTextSecondary)
     }
+    private val ringAlpha = ringPaint.alpha
+    private var flashIndex = -1
+    private var flashStart = 0L
+    private var flashFades = true
     private val pressRunnable = object : Runnable {
         override fun run() = showPress()
     }
@@ -188,6 +194,7 @@ class CharRow(
         clearHighlight()
         charRipples.fill(false)
         markIndex = -1
+        flashIndex = -1
         clearRipple()
         invalidate()
         accessibility?.onContentChanged()
@@ -291,6 +298,27 @@ class CharRow(
         highlightIndex = index
         invalidate()
         handler.postDelayed(clearHighlightRunnable, 2000)
+    }
+
+    fun flashRing(index: Int) {
+        if (index !in codePoints.indices) return
+        flashIndex = index
+        flashStart = SystemClock.uptimeMillis()
+        flashFades = animatorsEnabled
+        invalidate()
+    }
+
+    private fun drawFlash(canvas: Canvas, centerX: Float) {
+        val elapsed = SystemClock.uptimeMillis() - flashStart
+        if (elapsed >= FLASH_DURATION) {
+            flashIndex = -1
+            return
+        }
+        val alpha = if (flashFades) 1f - elapsed.toFloat() / FLASH_DURATION else 1f
+        ringPaint.alpha = (ringAlpha * alpha).toInt()
+        canvas.drawCircle(centerX, charPivotY, rippleRadius - ringPaint.strokeWidth / 2f, ringPaint)
+        ringPaint.alpha = ringAlpha
+        if (flashFades) postInvalidateOnAnimation() else postInvalidateDelayed(FLASH_DURATION - elapsed)
     }
 
     private fun clearHighlight() {
@@ -408,6 +436,7 @@ class CharRow(
     }
 
     private fun beginPress(index: Int, x: Float, y: Float) {
+        flashIndex = -1
         if (typing) roll?.press(this)
         startRipple(index, x, y)
         isPressShown = false
@@ -584,6 +613,7 @@ class CharRow(
         clearRipple()
         removeCallbacks(clearHighlightRunnable)
         clearHighlight()
+        flashIndex = -1
         super.onDetachedFromWindow()
     }
 
@@ -627,6 +657,8 @@ class CharRow(
             }
             if (isMarked && isMarkRing) {
                 canvas.drawCircle(charCoordX, charPivotY, rippleRadius - ringPaint.strokeWidth / 2f, ringPaint)
+            } else if (index == flashIndex) {
+                drawFlash(canvas, charCoordX)
             }
             val scale = inkScales[index]
             val bitmap = sprites
@@ -727,6 +759,7 @@ class CharRow(
         const val FILL_FADE = 80L
         const val CELL_HYSTERESIS = 4f
         const val RING_WIDTH = 1.5f
+        const val FLASH_DURATION = 600L
         const val PREVIEW_TINT = 0x66FF3B30
         const val STRETCHED_TINT = 0x66007AFF
     }

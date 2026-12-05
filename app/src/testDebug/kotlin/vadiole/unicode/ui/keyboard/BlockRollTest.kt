@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import vadiole.unicode.data.config.Prototype
+import vadiole.unicode.data.lowerBound
 import kotlin.math.abs
 import kotlin.math.sqrt
 
@@ -320,4 +321,27 @@ class BlockRollTest {
         assertEquals(3, BlockRoll.rowOf(1, leading = 1, favoriteRows = 1, topRows = 1, blockStart = 20, spanCount = 9))
     }
 
+    @Test
+    fun landingIsMarkedOnlyForAShortBlockThatStartsMidRow() {
+        assertEquals(4, BlockRoll.landingColumn(blockStart = 13, blockEnd = 16, spanCount = 9))
+        assertEquals(-1, BlockRoll.landingColumn(blockStart = 18, blockEnd = 21, spanCount = 9))
+        assertEquals(-1, BlockRoll.landingColumn(blockStart = 13, blockEnd = 22, spanCount = 9))
+        assertEquals(-1, BlockRoll.landingColumn(blockStart = 13, blockEnd = 13, spanCount = 9))
+        assertEquals(8, BlockRoll.landingColumn(blockStart = 17, blockEnd = 25, spanCount = 9))
+    }
+
+    @Test
+    fun blocksLandThroughTheKeyboardTableWhenControlsAreHidden() {
+        val storage = ((0x00..0xFF) + (0x2190..0x2192)).toIntArray()
+        val table = KeyboardTable.of(storage, hidesControls = true)
+        fun start(first: Int) = table.keyboardIndex(storage.lowerBound(first))
+        fun end(last: Int) = table.keyboardIndex(storage.lowerBound(last + 1))
+        assertEquals(0, start(0x00))
+        assertEquals(0x7F - 0x20, start(0x80))
+        assertEquals(table.storage.indexOf(0xA0), table.tableIndex(start(0x80)))
+        assertEquals(-1, BlockRoll.landingColumn(start(0x80), end(0xFF), spanCount = 9))
+        val arrows = start(0x2190)
+        assertEquals(arrows % 9, BlockRoll.landingColumn(arrows, end(0x21FF), spanCount = 9))
+        assertEquals(3, end(0x21FF) - arrows)
+    }
 }
