@@ -222,7 +222,9 @@ class KeyboardView(
     }
 
     private val header = KeyboardHeader(context).apply {
+        id = generateViewId()
         trailingInset = STAR_WIDTH.dp(context).toFloat()
+        leadingInset = MENU_INSET.dp(context).toFloat()
         setOnClickListener { if (!isPeeking) setBlocksOpen(!isBlocksOpen) }
     }
     private val starButton = IconButton(
@@ -249,11 +251,41 @@ class KeyboardView(
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         addView(starButton, frameParams(matchParent, matchParent))
     }
+    private val menuButton = IconButton(
+        context,
+        icon = context.getDrawable(R.drawable.ic_more_horiz)!!,
+        size = 44.dp(context),
+        floating = false,
+        pressScale = false,
+    ).apply {
+        setPadding(MENU_BUTTON_START.dp(context), 0, 0, 0)
+        contentDescription = context.getString(R.string.keyboard_more_options)
+        accessibilityTraversalBefore = header.id
+        setOnClickListener { if (isMenuOpen) closeMenu(animate = true) else openMenu() }
+    }
+    private val menuButtonSpring = SpringAnimator(
+        SLOT_IN_STIFFNESS,
+        minVisibleChange = 0.002f,
+        value = 1f,
+        onUpdate = { applyMenuButton(it) },
+        onEnd = { canceled -> if (!canceled) settleMenuButton() },
+    )
+    private var menu: KeyboardMenu? = null
+    private val menuSpring = SpringAnimator(
+        SLOT_IN_STIFFNESS,
+        minVisibleChange = 0.002f,
+        onUpdate = { applyMenu(it) },
+        onEnd = { canceled -> if (!canceled) settleMenu() },
+    )
+    private var isConsumingMenuDismiss = false
+    private val editFavoritesLabel = context.getString(R.string.favorites_edit_description)
+    private val keyboardSettingsLabel = context.getString(R.string.keyboard_settings)
     private val headerFrame = FrameLayout(context).apply {
         clipChildren = false
         clipToPadding = false
         addView(header, frameParams(matchParent, matchParent))
         addView(starSlot, frameParams(STAR_WIDTH.dp(context), matchParent, gravity = Gravity.END))
+        addView(menuButton, frameParams(MENU_SLOT_WIDTH.dp(context), matchParent, gravity = Gravity.START))
     }
     private val slotSpring = SpringAnimator(
         SLOT_IN_STIFFNESS,
@@ -539,7 +571,8 @@ class KeyboardView(
 
     private val bandRouter = HeaderBandRouter(this, touchSlop, object : HeaderBandRouter.Host {
         override fun routesHeaderBand(x: Float, y: Float): Boolean =
-            isUnderHeader && peek == Peek.IDLE && panel == null && isInside(headerFrame, x, y) && !isInside(starSlot, x, y)
+            isUnderHeader && peek == Peek.IDLE && panel == null && !isMenuOpen && isInside(headerFrame, x, y) &&
+                !isInside(starSlot, x, y) && !isInside(menuButton, x, y)
 
         override fun headerBandList(): RecyclerView = if (isBlocksOpen) blocksView else tableView
 
@@ -712,10 +745,11 @@ class KeyboardView(
     private fun listBottomEdge(list: RecyclerView): Float = (list.height - list.paddingBottom).toFloat()
 
     val hasBackTarget: Boolean
-        get() = panel != null || isBlocksOpen
+        get() = isMenuOpen || panel != null || isBlocksOpen
 
     fun handleBack(): Boolean {
         when {
+            isMenuOpen -> closeMenu(animate = true)
             panel != null -> setPanel(null)
             isBlocksOpen -> setBlocksOpen(false)
             else -> return false
@@ -735,15 +769,133 @@ class KeyboardView(
         isTouching = false
         isHoldGesture = false
         isConsumingHeader = false
+        isConsumingMenuDismiss = false
         bandRouter.cancel()
+        closeMenu(animate = false)
         endPeek(snap = true)
         stylesView?.endTouchPeek()
+    }
+
+    private val isMenuOpen: Boolean
+        get() = menuSpring.target == 1f
+
+    private fun openMenu() {
+        if (peek != Peek.IDLE || panel != null) return
+        setBlocksOpen(false)
+        val view = menu ?: KeyboardMenu(context).also {
+            menu = it
+            it.visibility = GONE
+            addView(it, frameParams(wrapContent, wrapContent))
+        }
+        val isUnlocked = !delegate.isDeviceLocked
+        view.setItems(
+            listOf(
+                KeyboardMenu.Item(R.drawable.ic_star, editFavoritesLabel, isUnlocked) { openApp(AppDestination.FAVORITES) },
+                KeyboardMenu.Item(R.drawable.ic_settings, keyboardSettingsLabel, isUnlocked) { openApp(AppDestination.KEYBOARD_SETTINGS) },
+            ),
+        )
+        view.refreshSurface()
+        view.visibility = VISIBLE
+        view.isInteractive = true
+        setMenuModal(true)
+        setFadeLayer(LAYER_TYPE_HARDWARE, view)
+        menuSpring.stiffness = SLOT_IN_STIFFNESS
+        menuSpring.animateTo(1f)
+        delegate.onBackTargetChanged()
+        view.firstItem?.let { focusLater(it) }
+    }
+
+    fun closeMenu(animate: Boolean) {
+        val view = menu ?: return
+        if (!isMenuOpen) {
+            if (!animate && menuSpring.isRunning) snap(menuSpring, 0f, ::applyMenu, ::settleMenu)
+            return
+        }
+        val returnsFocus = animate && view.hasAccessibilityFocus
+        view.isInteractive = false
+        setMenuModal(false)
+        if (animate) {
+            setFadeLayer(LAYER_TYPE_HARDWARE, view)
+            menuSpring.stiffness = SLOT_OUT_STIFFNESS
+            menuSpring.animateTo(0f)
+        } else {
+            snap(menuSpring, 0f, ::applyMenu, ::settleMenu)
+        }
+        delegate.onBackTargetChanged()
+        if (returnsFocus) focusLater(menuButton)
+    }
+
+    private fun openApp(destination: AppDestination) {
+        closeMenu(animate = false)
+        delegate.onOpenApp(destination)
+    }
+
+    private fun applyMenu(progress: Float) {
+        val view = menu ?: return
+        val scale = MENU_MIN_SCALE + (1f - MENU_MIN_SCALE) * progress
+        view.alpha = progress
+        view.scaleX = scale
+        view.scaleY = scale
+    }
+
+    private fun settleMenu() {
+        val view = menu ?: return
+        if (!isMenuOpen) view.visibility = GONE
+        setFadeLayer(LAYER_TYPE_NONE, view)
+    }
+
+    private fun setMenuModal(modal: Boolean) {
+        val mode = if (modal) IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        for (view in arrayOf(content, keys, header, stylesButton, searchButton)) view.importantForAccessibility = mode
+    }
+
+    private fun placeMenu(view: KeyboardMenu) {
+        hitRect.set(0, 0, headerRow.width, headerRow.height)
+        offsetDescendantRectToMyCoords(headerRow, hitRect)
+        val margin = MENU_MARGIN.dp(context)
+        val left = column.left + margin
+        val top = hitRect.bottom - MENU_OVERLAP.dp(context)
+        view.setLimits(column.width - margin * 2, column.bottom - margin - top)
+        view.measureWithinLimits()
+        view.layout(left, top, left + view.measuredWidth, top + view.measuredHeight)
+        hitRect.set(0, 0, menuButton.width, menuButton.height)
+        offsetDescendantRectToMyCoords(menuButton, hitRect)
+        view.pivotX = hitRect.left + menuButton.paddingLeft + (menuButton.width - menuButton.paddingLeft) / 2f - left
+        view.pivotY = hitRect.exactCenterY() - top
+    }
+
+    private fun hideMenuButton() {
+        if (menuButtonSpring.target == 0f && !menuButtonSpring.isRunning) return
+        if (menuButton.isPressed) menuButton.cancelTouches()
+        snap(menuButtonSpring, 0f, ::applyMenuButton, ::settleMenuButton)
+    }
+
+    private fun showMenuButton(animate: Boolean) {
+        if (menuButtonSpring.target == 1f && (animate || !menuButtonSpring.isRunning)) return
+        menuButton.visibility = VISIBLE
+        if (animate) {
+            menuButtonSpring.animateTo(1f)
+        } else {
+            snap(menuButtonSpring, 1f, ::applyMenuButton, ::settleMenuButton)
+        }
+    }
+
+    private fun applyMenuButton(progress: Float) {
+        menuButton.alpha = progress
+    }
+
+    private fun settleMenuButton() {
+        val alpha = menuButton.alpha
+        menuButton.visibility = if (alpha == 0f) INVISIBLE else VISIBLE
+        menuButton.importantForAccessibility = if (alpha == 1f) IMPORTANT_FOR_ACCESSIBILITY_AUTO else IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
     private fun startHold(row: CharRow, index: Int) {
         val position = tableView.getChildAdapterPosition(row)
         if (position == RecyclerView.NO_POSITION) return
         removeCallbacks(lingerTimeout)
+        closeMenu(animate = false)
+        hideMenuButton()
         holdOrigin = row
         isHoldGesture = true
         peek = Peek.HOLDING
@@ -832,6 +984,7 @@ class KeyboardView(
 
     private fun showPeek(char: CharObj) {
         header.peek(char, labels[CodePoint(char.codePointRaw)])
+        hideMenuButton()
         starSlot.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_AUTO
         if (starSlot.visibility == VISIBLE) {
             syncStar(animate = true)
@@ -865,6 +1018,7 @@ class KeyboardView(
             slotSpring.stiffness = SLOT_OUT_STIFFNESS
             slotSpring.animateTo(0f)
         }
+        showMenuButton(animate = !snap)
     }
 
     private fun applySlot(progress: Float) {
@@ -1192,6 +1346,7 @@ class KeyboardView(
         if (target != null) {
             bandRouter.cancel()
             tableGroup.cancelTouches()
+            closeMenu(animate = false)
             endPeek(snap = true)
             tableView.stopScroll()
             if (target == Panel.SEARCH) ensureSearch()
@@ -1293,6 +1448,11 @@ class KeyboardView(
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) isConsumingMenuDismiss = startsMenuDismiss(event)
+        if (isConsumingMenuDismiss) {
+            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) isConsumingMenuDismiss = false
+            return true
+        }
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             isTouching = true
             isHoldGesture = false
@@ -1320,6 +1480,18 @@ class KeyboardView(
         if (peek == Peek.PENDING) return true
         isTouching = false
         return false
+    }
+
+    private fun startsMenuDismiss(event: MotionEvent): Boolean {
+        val view = menu ?: return false
+        if (!isMenuOpen || isInside(view, event.x, event.y) || isInside(menuButton, event.x, event.y)) return false
+        closeMenu(animate = true)
+        return true
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        menu?.takeIf { it.visibility != GONE }?.let { placeMenu(it) }
     }
 
     private fun startsHeaderDismiss(event: MotionEvent): Boolean =
@@ -1453,6 +1625,12 @@ class KeyboardView(
         private const val SLOT_IN_STIFFNESS = 900f
         private const val SLOT_OUT_STIFFNESS = 1500f
         private const val SLOT_MIN_SCALE = 0.8f
+        private const val MENU_SLOT_WIDTH = 52
+        private const val MENU_BUTTON_START = 8
+        private const val MENU_INSET = 40
+        private const val MENU_MARGIN = 8
+        private const val MENU_OVERLAP = 2
+        private const val MENU_MIN_SCALE = 0.92f
         private const val LINGER_SHORT = 1500L
         private const val TABLE_PADDING = 8
         private const val TOP_ROWS_DIVIDER_INSET = 8

@@ -88,13 +88,19 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
             field = value
             fit()
         }
+    var leadingInset = 0f
+        set(value) {
+            if (field == value) return
+            field = value
+            fit()
+        }
     var onContentChanged: (() -> Unit)? = null
     private var titleBottom = 0f
     private var peekBottom = 0f
     val contentBottom: Float
         get() = if (isPeeking) peekBottom else titleBottom
     val contentEnd: Float
-        get() = if (isPeeking) width.toFloat() else sidePadding + titleWidth + chevronSize + contentGap
+        get() = if (isPeeking) width.toFloat() else titleStart + titleWidth + chevronSize + contentGap
     private var notifiedContentEnd = 0f
     var nameOverride: String? = null
         set(value) {
@@ -114,6 +120,8 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     private val collapsedState = context.getString(R.string.keyboard_header_collapsed)
     private val maskInsetX = 8f.dp(context)
     private val maskInsetY = 4f.dp(context)
+    private val titleStart: Float
+        get() = sidePadding + leadingInset
     private val maskRect = RectF()
     private val maskPath = Path()
     private val maskPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -240,11 +248,12 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     private fun fit() {
         val content = width - sidePadding * 2
         if (content > 0f) {
-            fittedTitle = TextUtils.ellipsize(title, titlePaint, content - chevronSize, TextUtils.TruncateAt.END)
+            fittedTitle = TextUtils.ellipsize(title, titlePaint, content - leadingInset - chevronSize, TextUtils.TruncateAt.END)
             titleWidth = titlePaint.measureText(fittedTitle, 0, fittedTitle.length)
             if (isPeeking) fitName(content)
             if (chevron) {
-                maskRect.set(sidePadding - maskInsetX, maskInsetY, sidePadding + titleWidth + chevronSize + maskInsetX / 2f, height - maskInsetY)
+                val maskLeft = if (leadingInset > 0f) titleStart - maskInsetX / 2f else sidePadding - maskInsetX
+                maskRect.set(maskLeft, maskInsetY, titleStart + titleWidth + chevronSize + maskInsetX / 2f, height - maskInsetY)
                 maskPath.rewind()
                 maskPath.addSquircle(maskRect, KeyboardSurfaces.chipRadius.dp(context))
                 mask.invalidateSelf()
@@ -281,9 +290,9 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
 
     override fun onDraw(canvas: Canvas) {
         if (!isPeeking) {
-            canvas.drawText(fittedTitle, 0, fittedTitle.length, sidePadding, baseline(titlePaint), titlePaint)
+            canvas.drawText(fittedTitle, 0, fittedTitle.length, titleStart, baseline(titlePaint), titlePaint)
             if (!chevron) return
-            val left = (sidePadding + titleWidth).toInt()
+            val left = (titleStart + titleWidth).toInt()
             val top = (height - chevronSize) / 2
             chevronDrawable.setBounds(left, top, left + chevronSize, top + chevronSize)
             val save = canvas.save()

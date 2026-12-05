@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TalkBack name and tooltip of the button at the start of the keyboard's title row. It opens a short menu with Edit favorites and Keyboard settings. Use the platform's usual words for an overflow menu button. Also the TalkBack title of that menu. -->
+    <string name="keyboard_more_options">More options</string>
+    <!-- Keyboard menu item. Opens the app's screen titled settings_keyboard ("Unicode keyboard"). A shorter form such as "Settings" is fine when the menu makes the keyboard clear. It may wrap. -->
+    <string name="keyboard_settings">Keyboard settings</string>
+</resources>

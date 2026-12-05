@@ -193,7 +193,7 @@
     <string name="favorites_removed">Removed from favorites</string>
     <!-- Text button on the Favorites header in search. It opens the screen where favorites are reordered and removed. -->
     <string name="favorites_edit">Edit</string>
-    <!-- Spoken by TalkBack for the Edit button above. -->
+    <!-- Spoken by TalkBack for the Edit button above. Also a menu item in the keyboard's More options menu, shown as text. -->
     <string name="favorites_edit_description">Edit favorites</string>
     <!-- Text button on the Favorites header in search, shown instead of Edit when not all favorites fit in the first rows. Tapping it shows the rest of the favorites right there in the list. Then the button becomes Edit. Keep it short. -->
     <string name="favorites_show_all">Show all</string>
