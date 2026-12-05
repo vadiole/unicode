@@ -1902,6 +1902,7 @@ class KeyboardView(
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
                 if (header.isRolling) header.endRoll()
+                headerDownIsFirst = false
                 if (jumpPending) return true
                 val index = event.actionIndex
                 when (peek) {

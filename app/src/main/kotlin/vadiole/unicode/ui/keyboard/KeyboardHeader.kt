@@ -474,6 +474,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
 
     private fun claim(event: MotionEvent, index: Int): Boolean {
         val delegate = rollDelegate ?: return false
+        if (isPeeking || !delegate.canRoll(byTouch = true)) return false
         val count = delegate.onRollStart()
         if (count < 2) return false
         cancelPress(event)
@@ -579,6 +580,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
 
     fun endRoll() {
         finishSettle()
+        if (rollState == ROLL_WATCH) rollState = ROLL_NONE
         if (rollState != ROLL_ACTIVE) return
         rollState = ROLL_IGNORED
         roll.land()
