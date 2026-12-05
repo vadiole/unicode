@@ -83,9 +83,21 @@ class Nav(private val container: FrameLayout) {
         container.addView(screen, matchParent())
     }
 
-    fun push(screen: Screen, animate: Boolean = true) {
+    fun push(screen: Screen, animate: Boolean = true, overRoot: Boolean = false) {
         cancelPeek()
         clearBackState()
+        if (overRoot) {
+            transition?.end()
+            val shown = stack.last()
+            while (stack.size > 1) {
+                val dropped = stack.removeAt(stack.lastIndex)
+                if (dropped !== shown || !animate) container.removeView(dropped)
+            }
+            if (animate && shown !in stack) {
+                pushOver(screen, shown)
+                return
+            }
+        }
         if (!animate) {
             transition?.end()
             stack.lastOrNull()?.visibility = View.INVISIBLE
@@ -100,11 +112,13 @@ class Nav(private val container: FrameLayout) {
             pushFromExit(screen, exiting)
             return
         }
-        val previous = stack.lastOrNull()
+        transition?.end()
+        pushOver(screen, stack.lastOrNull())
+    }
+
+    private fun pushOver(screen: Screen, previous: Screen?) {
         stack.add(screen)
         container.addView(screen, matchParent())
-
-        transition?.end()
         val offset = offset()
         screen.alpha = 0f
         screen.translationX = offset
@@ -177,6 +191,16 @@ class Nav(private val container: FrameLayout) {
                 removeScrim()
             },
         )
+    }
+
+    fun popTo(screen: Screen): Boolean {
+        val index = stack.indexOf(screen)
+        if (index < 0 || index == stack.lastIndex) return false
+        cancelPeek()
+        clearBackState()
+        transition?.end()
+        while (stack.size > index + 2) container.removeView(stack.removeAt(index + 1))
+        return pop()
     }
 
     fun pop(): Boolean {

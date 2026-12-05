@@ -337,15 +337,34 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
     fun showKeyboardSetup(animate: Boolean = true) {
         if (nav.current() is KeyboardSetupScreen) return
         hideDetailsBottomSheet()
-        UnicodeKeyboardService.enable(context)
-        pushScreen(KeyboardSetupScreen(context, { nav.isBackInProgress }) { hideSettings() }, animate)
+        pushScreen(keyboardSetupScreen(), animate)
     }
 
     fun showFavorites(animate: Boolean = true) {
         if (nav.current() is FavoritesScreen) return
         hideDetailsBottomSheet()
-        pushScreen(FavoritesScreen(context, favoriteRepository, userConfig, { tableController.abbreviations }) { hideSettings() }, animate)
+        pushScreen(favoritesScreen(), animate)
     }
+
+    fun showFromKeyboard(favorites: Boolean) {
+        val open = nav.screens().lastOrNull { if (favorites) it is FavoritesScreen else it is KeyboardSetupScreen }
+        if (open != null && open === nav.current()) return
+        hideDetailsBottomSheet()
+        if (open != null) {
+            dismissFavoriteOverlays()
+            nav.popTo(open)
+            updateBackEnabled()
+        } else {
+            pushScreen(if (favorites) favoritesScreen() else keyboardSetupScreen(), animate = true, overRoot = true)
+        }
+    }
+
+    private fun keyboardSetupScreen(): KeyboardSetupScreen {
+        UnicodeKeyboardService.enable(context)
+        return KeyboardSetupScreen(context, { nav.isBackInProgress }) { hideSettings() }
+    }
+
+    private fun favoritesScreen() = FavoritesScreen(context, favoriteRepository, userConfig, { tableController.abbreviations }) { hideSettings() }
 
     private fun onFavoriteLanded(key: String) {
         if (favoriteRepository.indexOf(key) < 0 || nav.current() !== tableScreen) return
@@ -365,10 +384,14 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
         super.onDetachedFromWindow()
     }
 
-    private fun pushScreen(screen: Screen, animate: Boolean) {
+    private fun dismissFavoriteOverlays() {
         favoritesOverlay.dismiss { true }
         favoriteLandingView.fade()
-        nav.push(screen, animate)
+    }
+
+    private fun pushScreen(screen: Screen, animate: Boolean, overRoot: Boolean = false) {
+        dismissFavoriteOverlays()
+        nav.push(screen, animate, overRoot)
         screen.requestApplyInsets()
         updateBackEnabled()
     }

@@ -99,8 +99,8 @@ class UnicodeActivity : Activity() {
             if (isFavorites) navigationView.showFavorites(animate = false)
         }
         navigationView.post {
-            if (!isColdStart && isKeyboardSettings) navigationView.showKeyboardSetup()
-            if (!isColdStart && isFavorites) navigationView.showFavorites()
+            if (!isColdStart && isKeyboardSettings) navigationView.showFromKeyboard(favorites = false)
+            if (!isColdStart && isFavorites) navigationView.showFromKeyboard(favorites = true)
             if (codePointValue != null && codePointValue in 1..917999) {
                 val codePoint = CodePoint(codePointValue)
                 navigationView.showDetailsBottomSheet(codePoint, skipAnimation = true)
