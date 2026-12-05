@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_previous_block">上一个区块</string>
+    <string name="keyboard_next_block">下一个区块</string>
+</resources>

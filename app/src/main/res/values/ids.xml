@@ -3,4 +3,6 @@
     <item name="action_toggle_favorite" type="id" />
     <item name="action_move_up" type="id" />
     <item name="action_move_down" type="id" />
+    <item name="action_previous_block" type="id" />
+    <item name="action_next_block" type="id" />
 </resources>

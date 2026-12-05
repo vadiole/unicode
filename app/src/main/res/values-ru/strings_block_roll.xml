@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_previous_block">Предыдущий блок</string>
+    <string name="keyboard_next_block">Следующий блок</string>
+</resources>
