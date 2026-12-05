@@ -27,6 +27,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.recyclerview.widget.RecyclerView
+import vadiole.unicode.ui.table.inEnglish
 import java.util.Locale
 import vadiole.unicode.R
 import vadiole.unicode.data.BlockList
@@ -210,7 +211,7 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
             name.isEmpty() -> GONE
             else -> VISIBLE
         }
-        contentDescription = if (codePoint >= 0) spokenName(codePoint) else name?.takeIf { it.isNotEmpty() }?.lowercase(Locale.ROOT) ?: text
+        contentDescription = if (codePoint >= 0) spokenName(codePoint) else name?.takeIf { it.isNotEmpty() }?.lowercase(Locale.ROOT)?.let(::inEnglish) ?: text
     }
 
     fun setDimmed(dimmed: Boolean) {

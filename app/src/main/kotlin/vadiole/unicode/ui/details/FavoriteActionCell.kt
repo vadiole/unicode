@@ -6,6 +6,7 @@ import android.text.StaticLayout
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.ActionCell
 import vadiole.unicode.ui.common.SwapIconDrawable
+import vadiole.unicode.ui.common.announceStatus
 
 class FavoriteActionCell(
     context: Context,
@@ -43,10 +44,7 @@ class FavoriteActionCell(
 
     fun shake() = icon.shake()
 
-    fun announce(text: String) {
-        @Suppress("DEPRECATION")
-        announceForAccessibility(text)
-    }
+    fun announce(text: String) = announceStatus(text)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)

@@ -47,7 +47,8 @@ internal object KeyFeedback {
     }
 
     fun hold(view: View) {
-        if (isOn) perform(view, HapticFeedbackConstants.LONG_PRESS)
+        if (!isOn) return
+        if (scaled?.hold() != true) perform(view, HapticFeedbackConstants.LONG_PRESS)
     }
 
     fun tick(view: View) {
@@ -55,11 +56,12 @@ internal object KeyFeedback {
         val now = SystemClock.uptimeMillis()
         if (now - lastTick < tickInterval) return
         lastTick = now
-        perform(view, tickConstant)
+        if (scaled?.tick() != true) perform(view, tickConstant)
     }
 
     fun step(view: View) {
-        if (isOn) perform(view, stepConstant)
+        if (!isOn) return
+        if (scaled?.step() != true) perform(view, stepConstant)
     }
 
     private fun perform(view: View, constant: Int) {

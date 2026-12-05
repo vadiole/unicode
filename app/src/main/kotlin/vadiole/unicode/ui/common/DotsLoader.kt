@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.SystemClock
 import android.view.View
+import android.view.animation.LinearInterpolator
 import kotlin.math.abs
 import vadiole.unicode.R
 
@@ -38,10 +39,22 @@ class DotsLoader(context: Context) : View(context) {
         if (animate && isShown) postInvalidateOnAnimation()
     }
 
-    private companion object {
-        const val COUNT = 5
-        const val PERIOD = 500L
-        const val MIN_ALPHA = 0.3f
-        const val MAX_SCALE = 1.3f
+    companion object {
+        const val MIN_SHOWN = 300L
+        const val FADE_DURATION = 120L
+        private const val COUNT = 5
+        private const val PERIOD = 500L
+        private const val MIN_ALPHA = 0.3f
+        private const val MAX_SCALE = 1.3f
     }
+}
+
+fun View.fadeOutLoader(shownAt: Long, onEnd: () -> Unit) {
+    animate()
+        .alpha(0f)
+        .setStartDelay((DotsLoader.MIN_SHOWN - (SystemClock.uptimeMillis() - shownAt)).coerceAtLeast(0))
+        .setDuration(DotsLoader.FADE_DURATION)
+        .setInterpolator(LinearInterpolator())
+        .withEndAction(onEnd)
+        .start()
 }

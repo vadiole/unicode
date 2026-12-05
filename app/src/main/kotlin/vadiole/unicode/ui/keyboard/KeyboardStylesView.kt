@@ -25,6 +25,7 @@ import vadiole.unicode.R
 import vadiole.unicode.data.CharObj
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.CollectionView
+import vadiole.unicode.ui.common.DISABLED_ALPHA
 import vadiole.unicode.ui.common.IconButton
 import vadiole.unicode.ui.common.ScrollEdgeDecoration
 import vadiole.unicode.ui.common.SpringAnimator
@@ -82,13 +83,14 @@ class KeyboardStylesView(
         floating = false,
         pressScale = false,
     ).apply {
+        setPadding(0, 0, KeyboardView.HEADER_END.dp(context), 0)
         contentDescription = context.getString(R.string.details_find_in_table)
         setOnClickListener { findInTable() }
     }
     private val headerRow = LinearLayout(context).apply {
         orientation = HORIZONTAL
         addView(header, linearParams(0, matchParent, weight = 1f))
-        addView(findButton, linearParams(wrapContent, matchParent, marginRight = 4.dp(context)))
+        addView(findButton, linearParams(wrapContent, matchParent))
     }
 
     private val chipClick = OnClickListener { cell -> select(cell as StyleChipCell) }
@@ -842,7 +844,6 @@ class KeyboardStylesView(
         private const val SPECIMEN_SINGLE = "a"
         private const val INK_REFERENCE = 'x'
         private const val POPUP = "|&/-'!?."
-        private const val DISABLED_ALPHA = 0.38f
         private const val STRIP_PADDING = 8
         private const val MIN_CHIP_WIDTH = 64
         private const val HALF_CHIP = 0.5f

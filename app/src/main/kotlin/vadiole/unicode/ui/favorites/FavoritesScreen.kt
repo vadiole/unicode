@@ -25,6 +25,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import vadiole.unicode.ui.common.announceStatus
 import kotlin.math.E
 import kotlin.math.abs
 import kotlin.math.sign
@@ -574,10 +575,7 @@ class FavoritesScreen(
         return list.getChildViewHolder(cell).bindingAdapterPosition
     }
 
-    private fun announce(cell: FavoriteCell, text: String) {
-        @Suppress("DEPRECATION")
-        cell.announceForAccessibility(text)
-    }
+    private fun announce(cell: FavoriteCell, text: String) = cell.announceStatus(text)
 
     private fun showToast(text: String, duration: Int) {
         toast?.cancel()

@@ -10,6 +10,7 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.text.Layout
+import android.text.SpannableStringBuilder
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
@@ -37,6 +38,7 @@ import vadiole.unicode.ui.common.rippleDrawable
 import vadiole.unicode.ui.common.showsLayoutBounds
 import vadiole.unicode.ui.common.sp
 import androidx.core.os.ConfigurationCompat
+import vadiole.unicode.ui.table.inEnglish
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.floor
@@ -165,7 +167,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
             field = value
             if (!isPeeking) return
             fit()
-            if (!isQuietPeek) contentDescription = "${value ?: name}, $spokenCode"
+            if (!isQuietPeek) contentDescription = peekDescription()
         }
     private val chevronSize = if (chevron) 24.dp(context) else 0
     private val chevronDrawable = context.getDrawable(R.drawable.ic_chevron_down)!!.mutate().apply {
@@ -311,7 +313,13 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         }
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
         ViewCompat.setStateDescription(this, null)
-        contentDescription = "$name, $spokenCode"
+        contentDescription = peekDescription()
+    }
+
+    private fun peekDescription(): CharSequence {
+        val override = nameOverride
+        val shown = if (override == null) inEnglish(name) else override
+        return SpannableStringBuilder(shown).append(", ").append(spokenCode)
     }
 
     fun endPeek() {
@@ -446,20 +454,24 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     private fun baseline(paint: Paint) = (height - paint.descent() - paint.ascent()) / 2f
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (event.actionMasked == MotionEvent.ACTION_DOWN) startGesture(event)
-        return when (rollState) {
+        val action = event.actionMasked
+        if (action == MotionEvent.ACTION_DOWN) startGesture(event)
+        val handled = when (rollState) {
             ROLL_NONE -> super.onTouchEvent(event)
             ROLL_WATCH -> watch(event)
             ROLL_ACTIVE -> rollWith(event)
             else -> {
-                if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) rollState = ROLL_NONE
+                if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) rollState = ROLL_NONE
                 true
             }
         }
+        val isDeciding = rollState == ROLL_WATCH && action != MotionEvent.ACTION_UP && action != MotionEvent.ACTION_CANCEL
+        if (rollState != ROLL_ACTIVE && !isDeciding) resumeSettle()
+        return handled
     }
 
     private fun startGesture(event: MotionEvent) {
-        finishSettle()
+        if (isSettling) settleSpring.cancel()
         rollState = ROLL_NONE
         val delegate = rollDelegate ?: return
         if (!chevron || KeyVariants.blockRoll == BlockRoll.OFF || !isEnabled || !isClickable) return
@@ -505,7 +517,8 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         tracker.clear()
         tracker.addMovement(event)
         rollStart = delegate.startIndex().coerceIn(0, count - 1)
-        roll.start(count, rollStart)
+        if (isSettling && count == roll.count && rollStart == roll.index) roll.start(count, rollStart, shownPosition) else roll.start(count, rollStart)
+        isSettling = false
         speedsUp = KeyVariants.blockRoll == BlockRoll.SPEEDS_UP
         baseStep = BlockRoll.stepDp(KeyVariants.blockRollStep).toFloat().dp(context)
         stepWidth = baseStep
@@ -590,6 +603,10 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         spring.value = from
         spring.velocity = velocity
         spring.animateTo(target)
+    }
+
+    private fun resumeSettle() {
+        if (isSettling && !settleSpring.isRunning) settle(shownPosition, 0f)
     }
 
     fun finishSettle() {

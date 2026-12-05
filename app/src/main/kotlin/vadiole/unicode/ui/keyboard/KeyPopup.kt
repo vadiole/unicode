@@ -142,7 +142,7 @@ class KeyPopup(private val host: ViewGroup, private val onChoose: (Char) -> Unit
         if (index == NONE) return
         val left = bounds.left + cellWidth * index
         highlightRect.set(left + highlightInset, bounds.top + highlightInset, left + cellWidth - highlightInset, bounds.bottom - highlightInset)
-        highlightPath.addSquircle(highlightRect, KeyboardSurfaces.highlightRadius.dp(context))
+        highlightPath.addSquircle(highlightRect, (KeyboardSurfaces.bubbleRadius - HIGHLIGHT_INSET).dp(context))
     }
 
     private fun dismiss() {

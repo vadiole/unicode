@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Rect
 import android.graphics.drawable.InsetDrawable
+import android.os.SystemClock
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyCharacterMap
@@ -28,6 +29,7 @@ import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.DotsLoader
 import vadiole.unicode.ui.common.FloatingSurfaceDrawable
 import vadiole.unicode.ui.common.IconButton
+import vadiole.unicode.ui.common.LiveStatus
 import vadiole.unicode.ui.common.ScrollEdgeDecoration
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_BODY
@@ -153,13 +155,17 @@ class KeyboardSearchView(
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
         visibility = GONE
     }
-    private val statusView = View(context).apply { accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE }
-    private val clearStatus = Runnable { statusView.contentDescription = null }
+    private val statusView = LiveStatus(context)
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
     private val loader = DotsLoader(context).apply { visibility = GONE }
     private var isLoaderPending = false
+    private var loaderShownAt = 0L
+    private var isRevealPending = false
+    private var revealChanges = false
+    private val reveal = Runnable { revealResults() }
     private val showLoader = Runnable {
         isLoaderPending = false
+        loaderShownAt = SystemClock.uptimeMillis()
         resultsView.visibility = INVISIBLE
         messageView.visibility = GONE
         loader.visibility = VISIBLE
@@ -267,6 +273,7 @@ class KeyboardSearchView(
         searchController.cancel()
         isLoaderPending = false
         removeCallbacks(showLoader)
+        finishReveal()
     }
 
     override fun reset() {
@@ -280,21 +287,22 @@ class KeyboardSearchView(
         adapter.notifyDataSetChanged()
         messageView.visibility = GONE
         queryView.status = ""
-        removeCallbacks(clearStatus)
-        statusView.contentDescription = null
+        statusView.clear()
         hideLoader()
     }
 
     private fun hideLoader() {
         isLoaderPending = false
+        isRevealPending = false
         removeCallbacks(showLoader)
+        removeCallbacks(reveal)
         loader.visibility = GONE
         resultsView.visibility = VISIBLE
     }
 
     override fun onDetachedFromWindow() {
+        finishReveal()
         removeCallbacks(showLoader)
-        removeCallbacks(clearStatus)
         super.onDetachedFromWindow()
     }
 
@@ -384,14 +392,31 @@ class KeyboardSearchView(
             searchController.resultCount > 0 -> searchController.result(0).codePoint
             else -> null
         }
-        val changed = count != shownCount || first != shownFirst || loader.visibility == VISIBLE
+        revealChanges = revealChanges || count != shownCount || first != shownFirst || loader.visibility == VISIBLE
         shownCount = count
         shownFirst = first
+        removeCallbacks(reveal)
+        val wait = DotsLoader.MIN_SHOWN - (SystemClock.uptimeMillis() - loaderShownAt)
+        if (loader.visibility == VISIBLE && wait > 0) {
+            isRevealPending = true
+            postDelayed(reveal, wait)
+            return
+        }
+        revealResults()
+    }
+
+    private fun finishReveal() {
+        if (isRevealPending) revealResults()
+    }
+
+    private fun revealResults() {
+        val changed = revealChanges
+        revealChanges = false
         hideLoader()
         messageView.text = if (isShowingRecents) emptyHint else noResults
-        messageView.visibility = if (count == 0) VISIBLE else GONE
+        messageView.visibility = if (shownCount == 0) VISIBLE else GONE
         queryView.status = if (showsFallback) noResults else ""
-        if (changed && showsFallback) announce(noResults)
+        if (changed && showsFallback) statusView.say(noResults)
         if (changed) settleResults()
     }
 
@@ -399,12 +424,6 @@ class KeyboardSearchView(
         val empty = searchController.emptySearch
         val favorites = empty.favorites
         return if (position < favorites.size) searchController.favoriteResult(favorites[position]) else empty.recents[position - favorites.size]
-    }
-
-    private fun announce(text: String) {
-        removeCallbacks(clearStatus)
-        statusView.contentDescription = text
-        postDelayed(clearStatus, STATUS_HOLD)
     }
 
     private fun settleResults() {
@@ -444,7 +463,6 @@ class KeyboardSearchView(
     private companion object {
         const val FIELD_INSET = 8
         const val PILL_INSET = 2
-        const val STATUS_HOLD = 5000L
         const val LOADER_DELAY = 300L
         const val MAX_QUERY = 48
         const val RESULTS_STIFFNESS = 900f

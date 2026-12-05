@@ -20,7 +20,9 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
 import android.widget.Button
 import android.widget.SeekBar
+import androidx.core.view.ViewCompat
 import vadiole.unicode.R
+import vadiole.unicode.ui.common.DISABLED_ALPHA
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.SquircleDrawable
 import vadiole.unicode.ui.common.TEXT_BODY
@@ -33,6 +35,7 @@ import vadiole.unicode.ui.common.fontSemibold
 import vadiole.unicode.ui.common.rippleDrawable
 import vadiole.unicode.ui.common.showsLayoutBounds
 import vadiole.unicode.ui.common.sp
+import kotlin.math.roundToInt
 
 internal class ResizeBar(context: Context, private val delegate: Delegate) : ViewGroup(context) {
     interface Delegate {
@@ -140,6 +143,7 @@ internal class ResizeBar(context: Context, private val delegate: Delegate) : Vie
         val half = (grabberWidth + (grabberDragWidth - grabberWidth) * grabberProgress) / 2f
         val center = width / 2f
         grabberRect.set(center - half, grabberTop, center + half, grabberTop + grabberHeight)
+        grabberPaint.alpha = ((GRABBER_ALPHA + (1f - GRABBER_ALPHA) * grabberProgress) * 255).roundToInt()
         canvas.drawRoundRect(grabberRect, grabberHeight / 2f, grabberHeight / 2f, grabberPaint)
     }
 
@@ -278,14 +282,11 @@ internal class ResizeBar(context: Context, private val delegate: Delegate) : Vie
         override fun hasOverlappingRendering(): Boolean = false
 
         private fun announce() {
-            if (accessibility?.isEnabled != true || value == announced) return
+            ViewCompat.setStateDescription(this, value)
+            if (Build.VERSION.SDK_INT >= 30 || accessibility?.isEnabled != true || value == announced) return
             val isFirst = announced == null
             announced = value
-            if (Build.VERSION.SDK_INT >= 30) {
-                stateDescription = value
-            } else if (!isFirst) {
-                sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_SELECTED)
-            }
+            if (!isFirst) sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_SELECTED)
         }
 
         override fun getAccessibilityClassName(): CharSequence = SeekBar::class.java.name
@@ -296,7 +297,6 @@ internal class ResizeBar(context: Context, private val delegate: Delegate) : Vie
             info.rangeInfo = AccessibilityNodeInfo.RangeInfo.obtain(
                 AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_INT, min.toFloat(), max.toFloat(), rows.toFloat(),
             )
-            if (Build.VERSION.SDK_INT >= 30) info.stateDescription = value else info.text = value
             if (rows > min) info.addAction(AccessibilityAction.ACTION_SCROLL_BACKWARD)
             if (rows < max) info.addAction(AccessibilityAction.ACTION_SCROLL_FORWARD)
         }
@@ -314,13 +314,13 @@ internal class ResizeBar(context: Context, private val delegate: Delegate) : Vie
         const val GRABBER_WIDTH = 32
         const val GRABBER_DRAG_WIDTH = 40
         const val GRABBER_STIFFNESS = 700f
+        const val GRABBER_ALPHA = 0.5f
         const val BUTTON_PADDING = 12
         const val MIN_BUTTON_WIDTH = 64
         const val BUTTON_SHARE = 0.3f
         const val MAX_TEXT_SHARE = 0.45f
         const val MASK_INSET_X = 4
         const val MASK_INSET_Y = 4
-        const val DISABLED_ALPHA = 0.38f
         const val DEBUG_BUTTON = 0x3334C759
     }
 }

@@ -20,6 +20,7 @@ import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import vadiole.unicode.BuildConfig
 import vadiole.unicode.R
+import vadiole.unicode.ui.common.DISABLED_ALPHA
 import vadiole.unicode.ui.common.PressFade
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_SECONDARY
@@ -27,6 +28,7 @@ import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.borderWidth
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.sp
+import kotlin.math.roundToInt
 
 class KeyView(
     context: Context,
@@ -90,8 +92,8 @@ class KeyView(
     private val shapeRect = RectF()
     private val shapePath = Path()
     private val borderPath = Path()
-    private val pressColor = context.getColor(R.color.ripple)
-    private val pressPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = pressColor }
+    private var pressColor = 0
+    private val pressPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pressFade = if (BuildConfig.PROTOTYPES) PressFade(this, FILL_FADE) else null
     private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val shadePaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -234,6 +236,7 @@ class KeyView(
         if (standalone) {
             radius = STANDALONE_RADIUS.dp(context)
             keyPaint.color = context.getColor(R.color.keyboardKey)
+            pressColor = context.getColor(R.color.keyboardKeyPress)
             edge = KeyboardSurfaces.FILL
             return
         }
@@ -241,6 +244,7 @@ class KeyView(
         radius = (if (letter) KeyboardSurfaces.letterRadius else KeyboardSurfaces.keyRadius).dp(context)
         keyPaint.color = KeyboardSurfaces.key
         shadePaint.color = KeyboardSurfaces.keyShade
+        pressColor = KeyboardSurfaces.keyPress
         borderPaint.color = KeyboardSurfaces.border
         edge = KeyboardSurfaces.keyEdge
     }
@@ -655,7 +659,7 @@ class KeyView(
     }
 
     override fun onDraw(canvas: Canvas) {
-        val save = if (isEnabled) canvas.save() else canvas.saveLayerAlpha(null, DISABLED_ALPHA)
+        val save = if (isEnabled) canvas.save() else canvas.saveLayerAlpha(null, DISABLED_LAYER_ALPHA)
         if (!flat) drawSurface(canvas)
         drawPress(canvas)
         drawIcon(canvas, previousIcon, iconMorph.outAlpha)
@@ -678,6 +682,7 @@ class KeyView(
     private fun drawPress(canvas: Canvas) {
         val alpha = if (isPressed) 1f else pressFade?.alpha ?: 0f
         if (alpha <= 0f) return
+        pressPaint.color = pressColor
         pressPaint.alpha = (Color.alpha(pressColor) * alpha).toInt()
         canvas.drawPath(shapePath, pressPaint)
     }
@@ -740,10 +745,10 @@ class KeyView(
     }
 
     private companion object {
+        val DISABLED_LAYER_ALPHA = (DISABLED_ALPHA * 255).roundToInt()
         const val MAX_LABEL_WIDTH = 0.7f
         const val INK_SHARE = 0.75f
         const val X_HEIGHT_SAMPLE = "x"
-        const val DISABLED_ALPHA = 97
         const val FILL_FADE = 80L
         const val STANDALONE_RADIUS = 8f
         const val ICON_STIFFNESS = 900f

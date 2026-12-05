@@ -16,7 +16,6 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.LinearInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.recyclerview.widget.RecyclerView
@@ -52,6 +51,7 @@ import vadiole.unicode.ui.common.DotsLoader
 import vadiole.unicode.ui.common.TopBar
 import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.fadeOutLoader
 import vadiole.unicode.ui.common.isLandscape
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.ime
@@ -735,16 +735,7 @@ class TableScreen(
         }
     }
 
-    private fun hideLoader(shownAt: Long) {
-        val delay = LOADER_MIN_DURATION - (SystemClock.uptimeMillis() - shownAt)
-        loader.animate()
-            .alpha(0f)
-            .setStartDelay(delay.coerceAtLeast(0))
-            .setDuration(LOADER_FADE_DURATION)
-            .setInterpolator(LinearInterpolator())
-            .withEndAction { loader.visibility = GONE }
-            .start()
-    }
+    private fun hideLoader(shownAt: Long) = loader.fadeOutLoader(shownAt) { loader.visibility = GONE }
 
     private fun firstVisibleCodePoint(chars: CodePointArray = tableController.tableChars): Int {
         val row = tableView.firstVisibleRow
@@ -1171,8 +1162,6 @@ class TableScreen(
         const val VIEW_TYPE_FAVORITES = 2
         const val COLLAPSED_FAVORITE_ROWS = 3
         const val DEBUG_LOADER = "debug.loader"
-        const val LOADER_MIN_DURATION = 300L
-        const val LOADER_FADE_DURATION = 120L
     }
 
     interface Delegate {

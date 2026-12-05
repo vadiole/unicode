@@ -12,6 +12,8 @@ import android.widget.FrameLayout
 import android.window.BackEvent
 import androidx.annotation.RequiresApi
 import androidx.core.view.doOnLayout
+import vadiole.unicode.ui.common.LiveStatus
+import vadiole.unicode.ui.common.StatusHost
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan
@@ -45,7 +47,7 @@ import vadiole.unicode.ui.table.dock.DockController
 import vadiole.unicode.ui.table.dock.FlyOverlay
 import vadiole.unicode.ui.table.search.SearchController
 
-class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
+class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, StatusHost {
     private val scaledTouchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val scaledMinimumFlingVelocity = ViewConfiguration.get(context).scaledMinimumFlingVelocity
     private val openAnimation = SpringAnimator(
@@ -214,6 +216,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
     private val favoriteLandingView = FavoriteLandingView(context) {
         if (dimView.isVisible) dimView.alpha / MAX_DIM else 0f
     }
+    private val status = LiveStatus(context)
     private val favoritesListener = FavoriteRepository.Listener {
         favoritesOverlay.dismiss { favoriteRepository.indexOf(it) < 0 }
     }
@@ -222,6 +225,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
         clipChildren = false
         isMotionEventSplittingEnabled = false
         addView(screenContainer, frameParams(matchParent, matchParent))
+        addView(status, frameParams(1, 1))
         nav.setRoot(tableScreen)
         tableScreen.setDockEnabled(userConfig.dockEnabled)
 
@@ -288,6 +292,8 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
         sheet.setDockEnabled(enabled)
         if (!isDetailsOpenOrOpening) sheet.doOnLayout { it.translationY = it.measuredHeight.toFloat() }
     }
+
+    override fun announce(text: CharSequence) = status.say(text)
 
     fun saveState() = tableScreen.saveState()
 

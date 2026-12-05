@@ -23,11 +23,13 @@ class BlockRoll {
     val distance: Float get() = abs(position - index)
     val drawPosition: Float get() = position + rubberBand(excess)
 
-    fun start(count: Int, startIndex: Int) {
+    fun start(count: Int, startIndex: Int) = start(count, startIndex, startIndex.coerceIn(0, maxOf(count - 1, 0)).toFloat())
+
+    fun start(count: Int, startIndex: Int, shown: Float) {
         this.count = count
         index = startIndex.coerceIn(0, last)
-        position = index.toFloat()
-        excess = 0f
+        position = shown.coerceIn(0f, last.toFloat())
+        excess = unRubberBand(shown - position)
         committedThisGesture = false
     }
 
@@ -87,6 +89,12 @@ class BlockRoll {
         fun rubberBand(excess: Float): Float {
             val e = abs(excess)
             return sign(excess) * RUBBER_BAND * e / (RUBBER_BAND + e)
+        }
+
+        fun unRubberBand(shown: Float): Float {
+            val o = abs(shown)
+            if (o >= RUBBER_BAND) return sign(shown) * MAX_EXCESS
+            return sign(shown) * min(RUBBER_BAND * o / (RUBBER_BAND - o), MAX_EXCESS)
         }
 
         fun unitAlpha(distance: Float, committed: Boolean): Float {

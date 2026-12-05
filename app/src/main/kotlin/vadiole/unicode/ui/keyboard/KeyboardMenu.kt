@@ -21,6 +21,7 @@ import androidx.annotation.DrawableRes
 import androidx.core.os.ConfigurationCompat
 import androidx.core.view.ViewCompat
 import vadiole.unicode.R
+import vadiole.unicode.ui.common.DISABLED_ALPHA
 import vadiole.unicode.ui.common.FloatingSurfaceDrawable
 import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.addSquircle
@@ -199,7 +200,7 @@ internal class KeyboardMenu(context: Context) : FrameLayout(context) {
         private fun updateHighlight() {
             highlightRect.set(highlightInsetX, highlightInsetY, width - highlightInsetX, height - highlightInsetY)
             highlightPath.rewind()
-            highlightPath.addSquircle(highlightRect, KeyboardSurfaces.highlightRadius.dp(context))
+            highlightPath.addSquircle(highlightRect, (KeyboardSurfaces.bubbleRadius - HIGHLIGHT_INSET_X).dp(context))
         }
 
         override fun drawableStateChanged() {
@@ -242,6 +243,5 @@ internal class KeyboardMenu(context: Context) : FrameLayout(context) {
         const val LABEL_PADDING = 6
         const val HIGHLIGHT_INSET_X = 4
         const val HIGHLIGHT_INSET_Y = 2
-        const val DISABLED_ALPHA = 0.38f
     }
 }

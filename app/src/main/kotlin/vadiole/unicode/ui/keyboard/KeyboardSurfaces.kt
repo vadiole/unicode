@@ -27,7 +27,6 @@ internal object KeyboardSurfaces {
     private val KEY = floatArrayOf(8f, 6f, 10f, 14f)
     private val LETTER = floatArrayOf(8f, 6f, 10f, 9f)
     private val BUBBLE = floatArrayOf(11f, 9f, 13f, 14f)
-    private val HIGHLIGHT = floatArrayOf(8f, 6f, 10f, 9f)
     private val CHIP = floatArrayOf(8f, 6f, 10f, 12f)
 
     var version = 0
@@ -43,6 +42,10 @@ internal object KeyboardSurfaces {
 
     @ColorInt
     var keyShade = 0
+        private set
+
+    @ColorInt
+    var keyPress = 0
         private set
 
     @ColorInt
@@ -64,8 +67,6 @@ internal object KeyboardSurfaces {
         private set
     var bubbleRadius = BUBBLE[0]
         private set
-    var highlightRadius = HIGHLIGHT[0]
-        private set
     var chipRadius = CHIP[0]
         private set
     var keyEdge = FILL
@@ -73,28 +74,30 @@ internal object KeyboardSurfaces {
     var headerEdge = FADE
         private set
 
-    fun load(context: Context, userConfig: UserConfig): Boolean {
+    fun load(context: Context, userConfig: UserConfig) {
         val surfaceOption = userConfig.prototype(Prototype.KeyboardSurface)
         val corners = userConfig.prototype(Prototype.KeyCorners).coerceIn(0, KEY.lastIndex)
         val tonal = surfaceOption == TONAL
         val newSurface = context.getColor(if (tonal) R.color.keyboardSurface else R.color.layer0)
         val newKey = context.getColor(if (tonal) R.color.keyboardKey else R.color.layer1)
         val newShade = context.getColor(R.color.keyboardKeyShade)
+        val newPress = context.getColor(R.color.keyboardKeyPress)
         val newFloating = context.getColor(if (tonal) R.color.keyboardFloating else R.color.layer1)
         val newFloatingText = context.getColor(if (tonal) R.color.keyboardFloatingTextSecondary else R.color.characterAbbreviation)
         val newBorder = context.getColor(R.color.floatingBorder)
         val newHasEdge = surfaceOption != SAME_AS_APP
         val newKeyEdge = effectiveKeyEdge(surfaceOption, userConfig.prototype(Prototype.KeyEdge))
         val newHeaderEdge = effectiveHeaderEdge(userConfig.prototype(Prototype.HeaderEdge), Build.VERSION.SDK_INT)
-        val changed = newSurface != surface || newKey != key || newShade != keyShade || newFloating != floating ||
+        val changed = newSurface != surface || newKey != key || newShade != keyShade || newPress != keyPress || newFloating != floating ||
             newFloatingText != floatingTextSecondary || newBorder != border || newHasEdge != hasEdge ||
             KEY[corners] != keyRadius || LETTER[corners] != letterRadius || BUBBLE[corners] != bubbleRadius ||
-            HIGHLIGHT[corners] != highlightRadius || CHIP[corners] != chipRadius ||
+            CHIP[corners] != chipRadius ||
             newKeyEdge != keyEdge || newHeaderEdge != headerEdge
-        if (!changed) return false
+        if (!changed) return
         surface = newSurface
         key = newKey
         keyShade = newShade
+        keyPress = newPress
         floating = newFloating
         floatingTextSecondary = newFloatingText
         border = newBorder
@@ -102,12 +105,10 @@ internal object KeyboardSurfaces {
         keyRadius = KEY[corners]
         letterRadius = LETTER[corners]
         bubbleRadius = BUBBLE[corners]
-        highlightRadius = HIGHLIGHT[corners]
         chipRadius = CHIP[corners]
         keyEdge = newKeyEdge
         headerEdge = newHeaderEdge
         version++
-        return true
     }
 
     fun effectiveKeyEdge(surface: Int, keyEdge: Int): Int = if (surface != TONAL && keyEdge != SHADE) BORDER else keyEdge

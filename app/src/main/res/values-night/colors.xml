@@ -22,6 +22,7 @@
     <color name="keyboardSurface">#FF1C1C1F</color>
     <color name="keyboardKey">#FF2C2C31</color>
     <color name="keyboardKeyShade">#66000000</color>
+    <color name="keyboardKeyPress">#29FFFFFF</color>
     <color name="keyboardFloating">#FF38383E</color>
     <color name="keyboardFloatingTextSecondary">#FFA6A6A8</color>
 </resources>

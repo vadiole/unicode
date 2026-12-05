@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.TypedValue
 import kotlin.math.ceil
 
+const val DISABLED_ALPHA = 0.38f
+
 fun Float.dp(context: Context) = this * context.resources.displayMetrics.density
 
 fun Int.dp(context: Context): Int = ceil(this * context.resources.displayMetrics.density).toInt()

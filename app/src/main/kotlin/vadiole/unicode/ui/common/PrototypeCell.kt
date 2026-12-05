@@ -110,6 +110,5 @@ class PrototypeCell(context: Context, val prototype: Prototype, selected: Int, p
         const val CHIP_HEIGHT = 32
         const val CHIP_PADDING = 14
         const val TOUCH_HEIGHT = 44
-        const val DISABLED_ALPHA = 0.38f
     }
 }

@@ -12,6 +12,7 @@ object KeyboardStarters {
     private val BEFORE_QUOTES = intArrayOf(0x2014, 0x2013, 0x2026)
     private val BEFORE_CURRENCY = intArrayOf(0x00A0, 0x2192, 0x2190, 0x00D7, 0x00B1, 0x2260, 0x2248, 0x00B0)
     private val AFTER_CURRENCY = intArrayOf(0x2022, 0x2713, 0x2605, 0x00F7, 0x2264, 0x2265, 0x202F, 0x200B)
+    private val byLocale = HashMap<Locale, IntArray>()
 
     fun of(quotes: Array<String>, currency: String?): IntArray {
         val out = IntArray(BEFORE_QUOTES.size + quotes.size + BEFORE_CURRENCY.size + 1 + AFTER_CURRENCY.size)
@@ -29,7 +30,7 @@ object KeyboardStarters {
         return out.copyOf(count)
     }
 
-    fun forLocale(locale: Locale): IntArray = of(quotesOf(locale), currencyOf(locale))
+    fun forLocale(locale: Locale): IntArray = byLocale.getOrPut(locale) { of(quotesOf(locale), currencyOf(locale)) }
 
     private fun singleCodePoint(text: String?): Int =
         if (!text.isNullOrEmpty() && text.codePointCount(0, text.length) == 1) text.codePointAt(0) else -1

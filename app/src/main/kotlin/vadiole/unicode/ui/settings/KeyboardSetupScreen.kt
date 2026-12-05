@@ -20,6 +20,9 @@ import androidx.annotation.StringRes
 import androidx.core.os.ConfigurationCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnPreDraw
+import vadiole.unicode.ui.common.DISABLED_ALPHA
+import vadiole.unicode.ui.keyboard.BlockRoll
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -287,7 +290,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
 
     private fun updateLessons() {
         val talkBack = accessibility.isTouchExplorationEnabled
-        val rolls = userConfig.prototype(Prototype.BlockRoll) != BLOCK_ROLL_OFF
+        val rolls = KeyVariants.blockRoll != BlockRoll.OFF
         val shown = lessonCells.filter { cell ->
             when (cell.lesson) {
                 KeyboardLessons.STAR, KeyboardLessons.STYLES -> true
@@ -482,12 +485,12 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
 
     private companion object {
-        const val DISABLED_ALPHA = 0.4f
         const val FOLD_STIFFNESS = 500f
         const val FOLD_MIN_VISIBLE_CHANGE = 0.001f
         const val FOLD_MIDPOINT = 0.5f
         const val NO_ANCHOR = Int.MIN_VALUE
-        const val BLOCK_ROLL_OFF = 2
+        const val ICON_SLOT = "\u0000"
+        const val KEY_SCROLL = "scroll"
         const val PREVIEW_NONE = 2
         const val STEP_COUNT = 2
         const val PICKER_DELAY = 450L

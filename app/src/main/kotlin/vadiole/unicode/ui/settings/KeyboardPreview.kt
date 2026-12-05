@@ -8,11 +8,14 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Rect
+import android.os.Bundle
 import android.os.SystemClock
 import android.text.TextPaint
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewTreeObserver
 import android.view.accessibility.AccessibilityManager
 import android.view.animation.LinearInterpolator
 import android.widget.FrameLayout
@@ -160,6 +163,9 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
         if (isStillForced) finish()
     }
 
+    private val visibleRect = Rect()
+    private val scrollListener = ViewTreeObserver.OnScrollChangedListener { updatePlayback() }
+
     fun refreshVariants() {
         KeyboardSurfaces.load(context, userConfig)
         val surface = KeyboardSurfaces.surface
@@ -185,12 +191,14 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         accessibility.addTouchExplorationStateChangeListener(touchExplorationListener)
+        viewTreeObserver.addOnScrollChangedListener(scrollListener)
         if (!hasNames && namesJob == null) loadNames()
         if (isStillForced) finish() else updatePlayback()
     }
 
     override fun onDetachedFromWindow() {
         accessibility.removeTouchExplorationStateChangeListener(touchExplorationListener)
+        viewTreeObserver.removeOnScrollChangedListener(scrollListener)
         namesJob?.cancel()
         namesJob = null
         stop()
@@ -316,7 +324,7 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
 
     private fun updatePlayback() {
         val canPlay = isAttachedToWindow && windowVisibility == VISIBLE && hasWindowFocus() && isShown && !isImeVisible &&
-            hasNames && !isFinished && !isFolding() && !isStillForced
+            hasNames && !isFinished && !isFolding() && !isStillForced && getLocalVisibleRect(visibleRect)
         if (canPlay && !animator.isStarted) {
             startPass(t)
         } else if (!canPlay && animator.isStarted) {

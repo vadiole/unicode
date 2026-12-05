@@ -24,6 +24,8 @@ internal class ResizeController(private val view: View, private val touchSlop: I
     private var isSettling = false
     val isActive: Boolean
         get() = isResizing || isSettling
+    val isDragging: Boolean
+        get() = gesture == DRAGGING
     var committedRows = 0
         private set
     var liveRows = 0f

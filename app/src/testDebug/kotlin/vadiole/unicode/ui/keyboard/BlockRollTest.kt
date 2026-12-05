@@ -55,6 +55,33 @@ class BlockRollTest {
     }
 
     @Test
+    fun aCaughtSettleContinuesFromWhereTheTickerIs() {
+        val roll = BlockRoll().apply { start(count = 10, startIndex = 3, shown = 2.7f) }
+        assertEquals(3, roll.index)
+        assertEquals(2.7f, roll.drawPosition, 1e-5f)
+        assertEquals(0.3f, roll.distance, 1e-5f)
+        assertFalse(roll.committedThisGesture)
+    }
+
+    @Test
+    fun theFirstDragOfACaughtSettleCommitsFromTheShownPosition() {
+        val roll = BlockRoll().apply { start(count = 10, startIndex = 3, shown = 2.7f) }
+        assertFalse(roll.drag(0.25f))
+        assertEquals(2.95f, roll.drawPosition, 1e-5f)
+        assertFalse(roll.drag(-0.5f))
+        assertTrue(roll.drag(-0.06f))
+        assertEquals(2, roll.index)
+    }
+
+    @Test
+    fun aCaughtSettlePastTheEndKeepsItsRubberBand() {
+        val roll = BlockRoll().apply { start(count = 10, startIndex = 9, shown = 9.2f) }
+        assertEquals(9f, roll.position, 0f)
+        assertEquals(9.2f, roll.drawPosition, 1e-5f)
+        assertEquals(9.25f, BlockRoll().apply { start(count = 10, startIndex = 9, shown = 11f) }.drawPosition, 1e-5f)
+    }
+
+    @Test
     fun oneCommitPerStepInBothDirections() {
         val roll = roll(start = 5)
         assertEquals(3, roll.slide(3f))

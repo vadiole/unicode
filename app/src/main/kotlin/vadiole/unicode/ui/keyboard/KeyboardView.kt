@@ -24,6 +24,10 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.Accessibilit
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
+import vadiole.unicode.ui.common.DISABLED_ALPHA
+import vadiole.unicode.ui.common.LiveStatus
+import vadiole.unicode.ui.common.StatusHost
+import vadiole.unicode.ui.common.fadeOutLoader
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -80,12 +84,14 @@ class KeyboardView(
     private val tableController: TableController,
     private val stylesController: LetterStylesController,
     private val delegate: Delegate,
-) : FrameLayout(context), CoroutineScope {
+) : FrameLayout(context), CoroutineScope, StatusHost {
     override val coroutineContext = SupervisorJob() + Dispatchers.Main.immediate
 
     init {
         KeyboardSurfaces.load(context, userConfig)
     }
+
+    private var surfaceVersion = KeyboardSurfaces.version
 
     private val maxWidth = MAX_WIDTH.dp(context)
     private val spanCount = (minOf(resources.displayMetrics.widthPixels, maxWidth) / MIN_CELL.dp(context)).coerceIn(MIN_SPAN, MAX_SPAN)
@@ -338,8 +344,9 @@ class KeyboardView(
     private val restoredPlace = RestoredPlace()
     private val favoritesFull = context.getString(R.string.favorites_full)
     private val lingerTimeout = Runnable { if (peek == Peek.LINGERING && !isTouching) endPeek() }
+    private var lingerShort = LINGER_SHORT
     private val typedEcho = TypedEcho(this) { if (peek == Peek.ECHO && !isTouching) endPeek() }
-    private val typedStatus = TypedStatus(context)
+    private val typedStatus = LiveStatus(context)
     private var isPasswordField = false
     private var rollLeading = 1
     private var rollBlocks = emptyArray<Block>()
@@ -382,6 +389,11 @@ class KeyboardView(
             super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(headerHeight + rowsHeight, MeasureSpec.EXACTLY))
         }
 
+        override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+            super.onLayout(changed, left, top, right, bottom)
+            if (loader.parent === this) placeLoader()
+        }
+
         override fun dispatchDraw(canvas: Canvas) {
             val backdrop = backdrop?.takeIf { isUnderHeader && canvas.isHardwareAccelerated }
             val frost = if (backdrop == null) 0f else maxOf(listFrost(tableView), listFrost(blocksView))
@@ -412,6 +424,7 @@ class KeyboardView(
         floating = false,
         pressScale = false,
     ).apply {
+        setPadding(0, 0, HEADER_END.dp(context), 0)
         contentDescription = context.getString(R.string.search_title)
         setOnClickListener { setPanel(Panel.SEARCH) }
     }
@@ -435,7 +448,7 @@ class KeyboardView(
         orientation = LinearLayout.HORIZONTAL
         addView(headerFrame, linearParams(0, matchParent, weight = 1f))
         addView(stylesButton, linearParams(wrapContent, matchParent))
-        addView(searchButton, linearParams(wrapContent, matchParent, marginRight = 4.dp(context)))
+        addView(searchButton, linearParams(wrapContent, matchParent))
     }
     private val gridStack = object : FrameLayout(context) {
         override fun addChildrenForAccessibility(outChildren: ArrayList<View>) {
@@ -526,6 +539,7 @@ class KeyboardView(
     }
     private var isSearchEnsured = false
     private val loader = DotsLoader(context)
+    private var loaderShownAt = 0L
     private var isBlocksOpen = false
     private val favoritesTitle = context.getString(R.string.favorites_title)
     private val recentsTitle = context.getString(R.string.search_recents)
@@ -753,6 +767,7 @@ class KeyboardView(
         KeyFeedback.load(context, userConfig)
         applyMenuPlace()
         typedEcho.loadLinger(accessibility)
+        lingerShort = recommendedLinger(LINGER_SHORT)
         fillsSuggested = !KeyVariants.suggestedOnlyWhenEmpty
         if (typingLocale != startersLocale) {
             startersLocale = typingLocale
@@ -791,6 +806,8 @@ class KeyboardView(
         val target = if (resume?.stylesOpen == true && stylesButton.visibility == VISIBLE) Panel.STYLES else null
         setPanel(target, animate = animate && isLaidOut)
     }
+
+    override fun announce(text: CharSequence) = typedStatus.say(text)
 
     fun resumeState(packageName: String?, at: Long): KeyboardResume = KeyboardResume(
         anchor = placeAnchor(),
@@ -888,7 +905,9 @@ class KeyboardView(
     }
 
     private fun loadSurfaces() {
-        if (!KeyboardSurfaces.load(context, userConfig)) return
+        KeyboardSurfaces.load(context, userConfig)
+        if (surfaceVersion == KeyboardSurfaces.version) return
+        surfaceVersion = KeyboardSurfaces.version
         backgroundPaint.color = KeyboardSurfaces.surface
         edgePaint.color = KeyboardSurfaces.border
         gridFade.setColor(KeyboardSurfaces.surface)
@@ -1017,7 +1036,7 @@ class KeyboardView(
             ),
         )
         view.refreshSurface()
-        limitMenu(view)
+        placeMenu(view)
         view.visibility = VISIBLE
         view.isInteractive = true
         setMenuModal(true)
@@ -1028,13 +1047,13 @@ class KeyboardView(
         view.firstItem?.let { focusLater(it) }
     }
 
-    fun closeMenu(animate: Boolean) {
+    fun closeMenu(animate: Boolean, returnFocus: Boolean = animate) {
         val view = menu ?: return
         if (!isMenuOpen) {
             if (!animate && menuSpring.isRunning) snap(menuSpring, 0f, ::applyMenu, ::settleMenu)
             return
         }
-        val returnsFocus = animate && view.hasAccessibilityFocus
+        val returnsFocus = returnFocus && view.hasAccessibilityFocus
         view.isInteractive = false
         setMenuModal(false)
         if (animate) {
@@ -1083,7 +1102,7 @@ class KeyboardView(
     private fun enterResize(rows: KeyboardRows) {
         if (panel != null || resize.isResizing) return
         resize.enter(rows, visibleRows)
-        closeMenu(animate = false)
+        closeMenu(animate = true, returnFocus = false)
         setBlocksOpen(false, animate = false)
         endPeek(snap = true)
         bandRouter.cancel()
@@ -1138,7 +1157,7 @@ class KeyboardView(
         val fadeIn = ((progress - CROSSFADE_START) / (CROSSFADE_END - CROSSFADE_START)).coerceIn(0f, 1f)
         headerRow.alpha = 1f - fadeIn
         resizeBar?.alpha = fadeIn
-        keys.alpha = 1f - (1f - RESIZE_KEYS_ALPHA) * progress
+        keys.alpha = 1f - (1f - DISABLED_ALPHA) * progress
         val inert = progress > 0.5f
         if (inert != isResizeInert) {
             isResizeInert = inert
@@ -1198,33 +1217,30 @@ class KeyboardView(
         for (view in arrayOf(content, keys, header, stylesButton, searchButton)) view.importantForAccessibility = mode
     }
 
-    private fun limitMenu(view: KeyboardMenu): Int {
-        val margin = MENU_MARGIN.dp(context)
-        if (isMenuInCorner) {
-            hitRect.set(0, 0, cornerKey.width, cornerKey.height)
-            offsetDescendantRectToMyCoords(cornerKey, hitRect)
-            val bottom = hitRect.top + MENU_OVERLAP.dp(context)
-            view.setLimits(column.width - margin * 2, bottom - column.top - margin)
-            return bottom
-        }
-        hitRect.set(0, 0, headerRow.width, headerRow.height)
-        offsetDescendantRectToMyCoords(headerRow, hitRect)
-        val top = hitRect.bottom - MENU_OVERLAP.dp(context)
-        view.setLimits(column.width - margin * 2, column.bottom - margin - top)
-        return top
+    private fun menuEdge(): Int {
+        val anchor = if (isMenuInCorner) cornerKey else headerRow
+        hitRect.set(0, 0, anchor.width, anchor.height)
+        offsetDescendantRectToMyCoords(anchor, hitRect)
+        val overlap = MENU_OVERLAP.dp(context)
+        return if (isMenuInCorner) hitRect.top + overlap else hitRect.bottom - overlap
     }
 
     private fun placeMenu(view: KeyboardMenu) {
-        val edge = limitMenu(view)
-        val left = column.left + MENU_MARGIN.dp(context)
+        val margin = MENU_MARGIN.dp(context)
+        val minTop = column.top + margin
+        val maxBottom = column.bottom - margin
+        view.setLimits(column.width - margin * 2, maxBottom - minTop)
         view.measureWithinLimits()
-        val top = if (isMenuInCorner) edge - view.measuredHeight else edge
-        view.layout(left, top, left + view.measuredWidth, top + view.measuredHeight)
+        val height = view.measuredHeight
+        val edge = menuEdge()
+        val top = (if (isMenuInCorner) edge - height else minOf(edge, maxBottom - height)).coerceAtLeast(minTop)
+        val left = column.left + margin
+        view.layout(left, top, left + view.measuredWidth, top + height)
         val anchor = menuAnchor
         hitRect.set(0, 0, anchor.width, anchor.height)
         offsetDescendantRectToMyCoords(anchor, hitRect)
         view.pivotX = hitRect.left + anchor.paddingLeft + (anchor.width - anchor.paddingLeft) / 2f - left
-        view.pivotY = if (isMenuInCorner) view.measuredHeight.toFloat() else hitRect.exactCenterY() - top
+        view.pivotY = if (isMenuInCorner) (edge - top).toFloat() else hitRect.exactCenterY() - top
     }
 
     private fun hideMenuButton() {
@@ -1246,7 +1262,7 @@ class KeyboardView(
 
     private fun applyMenuButton(progress: Float) {
         menuButton.alpha = progress
-        menuButton.isEnabled = progress == 1f
+        menuButton.isEnabled = progress >= MENU_BUTTON_ENABLED_AT
     }
 
     private fun settleMenuButton() {
@@ -1316,7 +1332,7 @@ class KeyboardView(
         }
         peek = Peek.LINGERING
         syncMarks()
-        if (userConfig.peekLingerShort) postDelayed(lingerTimeout, LINGER_SHORT)
+        if (userConfig.peekLingerShort) postDelayed(lingerTimeout, lingerShort)
     }
 
     private fun syncMarks() {
@@ -1434,10 +1450,10 @@ class KeyboardView(
     private fun speak(codePoint: CodePoint, label: String) {
         if (!accessibility.isTouchExplorationEnabled) return
         if (unicodeStorage.loadedData != null) {
-            typedStatus.say(spokenName(unicodeStorage.loadedCharObj(codePoint)?.name, label))
+            typedStatus.say(typedAnnouncement(context, spokenName(unicodeStorage.loadedCharObj(codePoint)?.name, label)))
             return
         }
-        launch { typedStatus.say(spokenName(unicodeStorage.getCharObj(codePoint)?.name, label)) }
+        launch { typedStatus.say(typedAnnouncement(context, spokenName(unicodeStorage.getCharObj(codePoint)?.name, label))) }
     }
 
     private val isHoldPeek: Boolean
@@ -1522,17 +1538,16 @@ class KeyboardView(
     private fun ensureTable(): Boolean {
         if (tableController.isCurrent() || loadJob?.isActive == true) return false
         if (tableController.loadCache()) {
+            loader.animate().cancel()
             content.removeView(loader)
             return true
         }
         val showAll = userConfig.showUnsupportedChars
-        if (tableController.totalChars == 0 && loader.parent == null) {
-            content.addView(loader, frameParams(wrapContent, wrapContent, gravity = Gravity.CENTER, marginTop = headerHeight / 2))
-        }
+        if (tableController.totalChars == 0) showLoader()
         loadJob = launch {
             tableController.loadPreview(0)
             adapter.notifyDataSetChanged()
-            content.removeView(loader)
+            hideLoader()
             tableController.loadChars()
             if (showAll != userConfig.showUnsupportedChars) return@launch
             adapter.notifyDataSetChanged()
@@ -1542,6 +1557,27 @@ class KeyboardView(
             bindStylesTable(isLoading = false)
         }
         return false
+    }
+
+    private fun showLoader() {
+        loader.animate().cancel()
+        loader.alpha = 1f
+        if (loader.parent != null) return
+        loaderShownAt = SystemClock.uptimeMillis()
+        content.addView(loader, frameParams(wrapContent, wrapContent))
+    }
+
+    private fun hideLoader() {
+        if (loader.parent != null) loader.fadeOutLoader(loaderShownAt) { content.removeView(loader) }
+    }
+
+    private fun placeLoader() {
+        val row = rowHeight()
+        val freeRows = visibleRows - topRows
+        loader.visibility = if (freeRows > 0) VISIBLE else INVISIBLE
+        val top = headerHeight + topRows * row + (freeRows * row - loader.measuredHeight) / 2
+        val left = (content.width - loader.measuredWidth) / 2
+        loader.layout(left, top, left + loader.measuredWidth, top + loader.measuredHeight)
     }
 
     private fun bindStylesTable(isLoading: Boolean = loadJob?.isActive == true) {
@@ -2023,14 +2059,19 @@ class KeyboardView(
             }
         }
         if (resizeGesture != RESIZE_NONE) {
-            val handled = if (resizeGesture == RESIZE_BUTTON) {
-                super.dispatchTouchEvent(event)
-            } else {
-                resize.onTouchEvent(event)
-                true
+            resize.onTouchEvent(event)
+            if (resizeGesture == RESIZE_BUTTON) {
+                if (resize.isDragging) {
+                    resizeGesture = RESIZE_DRAG
+                    val cancel = MotionEvent.obtain(event).apply { action = MotionEvent.ACTION_CANCEL }
+                    super.dispatchTouchEvent(cancel)
+                    cancel.recycle()
+                } else {
+                    super.dispatchTouchEvent(event)
+                }
             }
             if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) resizeGesture = RESIZE_NONE
-            return handled
+            return true
         }
         if (event.actionMasked == MotionEvent.ACTION_DOWN) isConsumingDismiss = startsMenuDismiss(event) || endsEchoAtMenu(event)
         if (isConsumingDismiss) {
@@ -2041,8 +2082,8 @@ class KeyboardView(
             isTouching = true
             isHoldGesture = false
             trackDown(event)
-            header.finishSettle()
             headerDownIsFirst = isInside(header, event.x, event.y)
+            if (!headerDownIsFirst) header.finishSettle()
             isConsumingHeader = startsHeaderDismiss(event)
             isHeaderDismissDecided = false
         }
@@ -2196,6 +2237,12 @@ class KeyboardView(
         return dx * dx + dy * dy > touchSlop * touchSlop
     }
 
+    private fun recommendedLinger(millis: Long): Long = if (Build.VERSION.SDK_INT >= 29) {
+        accessibility.getRecommendedTimeoutMillis(millis.toInt(), AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS).toLong()
+    } else {
+        millis
+    }
+
     private fun isInside(view: View, x: Float, y: Float, visibleOnly: Boolean = true): Boolean {
         if (visibleOnly && view.visibility != VISIBLE) return false
         hitRect.set(0, 0, view.width, view.height)
@@ -2266,11 +2313,12 @@ class KeyboardView(
         private const val SLOT_MIN_SCALE = 0.8f
         private const val MENU_SLOT_WIDTH = 52
         private const val MENU_BUTTON_START = 8
+        const val HEADER_END = 8
         private const val MENU_INSET = 40
         private const val MENU_MARGIN = 8
         private const val MENU_OVERLAP = 2
         private const val MENU_MIN_SCALE = 0.92f
-        private const val RESIZE_KEYS_ALPHA = 0.38f
+        private const val MENU_BUTTON_ENABLED_AT = 0.5f
         private const val RESIZE_NONE = 0
         private const val RESIZE_BUTTON = 1
         private const val RESIZE_DRAG = 2

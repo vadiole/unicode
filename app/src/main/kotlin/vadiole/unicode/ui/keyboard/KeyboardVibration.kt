@@ -35,19 +35,34 @@ internal class ScaledClicks private constructor(
     private val vibrator: Vibrator,
     private val attributes: VibrationAttributes,
     private val press: VibrationEffect,
+    private val hold: VibrationEffect,
     private val release: VibrationEffect?,
+    private val tick: VibrationEffect?,
+    private val step: VibrationEffect?,
 ) {
     fun press() {
-        if (Build.VERSION.SDK_INT >= 33) vibrator.vibrate(press, attributes)
+        play(press)
     }
 
     fun release() {
-        val effect = release ?: return
-        if (Build.VERSION.SDK_INT >= 33) vibrator.vibrate(effect, attributes)
+        play(release)
+    }
+
+    fun hold(): Boolean = play(hold)
+
+    fun tick(): Boolean = play(tick)
+
+    fun step(): Boolean = play(step)
+
+    private fun play(effect: VibrationEffect?): Boolean {
+        if (effect == null || Build.VERSION.SDK_INT < 33) return false
+        vibrator.vibrate(effect, attributes)
+        return true
     }
 
     companion object {
         private const val RELEASE_SHARE = 0.5f
+        private const val ACCENT_SHARE = 1.5f
 
         fun isSupported(context: Context): Boolean =
             Build.VERSION.SDK_INT >= 33 && vibrator(context)?.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK) == true
@@ -56,14 +71,20 @@ internal class ScaledClicks private constructor(
             if (Build.VERSION.SDK_INT < 33) return null
             val vibrator = vibrator(context) ?: return null
             if (!vibrator.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK)) return null
-            val press = VibrationEffect.startComposition().addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, strength).compose()
-            val release = if (vibrator.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_TICK)) {
-                VibrationEffect.startComposition().addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, strength * RELEASE_SHARE).compose()
-            } else {
-                null
-            }
+            val accent = minOf(KeyboardVibration.MAX_STRENGTH, strength * ACCENT_SHARE)
+            val ticks = vibrator.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_TICK)
+            fun effect(primitive: Int, scale: Float) = VibrationEffect.startComposition().addPrimitive(primitive, scale).compose()
             val attributes = VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH)
-            return ScaledClicks(strength, vibrator, attributes, press, release)
+            return ScaledClicks(
+                strength = strength,
+                vibrator = vibrator,
+                attributes = attributes,
+                press = effect(VibrationEffect.Composition.PRIMITIVE_CLICK, strength),
+                hold = effect(VibrationEffect.Composition.PRIMITIVE_CLICK, accent),
+                release = if (ticks) effect(VibrationEffect.Composition.PRIMITIVE_TICK, strength * RELEASE_SHARE) else null,
+                tick = if (ticks) effect(VibrationEffect.Composition.PRIMITIVE_TICK, strength) else null,
+                step = if (ticks) effect(VibrationEffect.Composition.PRIMITIVE_TICK, accent) else null,
+            )
         }
 
         private fun vibrator(context: Context): Vibrator? {

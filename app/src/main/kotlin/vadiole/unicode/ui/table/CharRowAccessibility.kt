@@ -3,6 +3,10 @@ package vadiole.unicode.ui.table
 import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.LocaleSpan
 import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityEvent
@@ -10,6 +14,7 @@ import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
 import android.view.accessibility.AccessibilityNodeProvider
+import vadiole.unicode.ui.common.announceStatus
 import java.util.Locale
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp
@@ -117,8 +122,7 @@ class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider
                     FavoriteToggle.NONE -> return false
                 }
                 onContentChanged()
-                @Suppress("DEPRECATION")
-                row.announceForAccessibility(resources.getString(announcement))
+                row.announceStatus(resources.getString(announcement))
                 true
             }
 
@@ -190,20 +194,29 @@ class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider
         parent.requestSendAccessibilityEvent(row, event)
     }
 
-    private fun description(index: Int, favorite: FavoriteState): String {
+    private fun description(index: Int, favorite: FavoriteState): CharSequence {
         val name = row.sequenceAt(index)?.let(::spokenSequence) ?: spokenName(row.codePointAt(index).value)
         if (favorite != FavoriteState.ON || Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return name
-        return resources.getString(R.string.favorite_cell_description, name)
+        val template = resources.getString(R.string.favorite_cell_description, NAME_SLOT)
+        val start = template.indexOf(NAME_SLOT)
+        if (start < 0) return template
+        return SpannableStringBuilder(template).replace(start, start + NAME_SLOT.length, name)
     }
 
     private companion object {
         const val INVALID = Int.MIN_VALUE
+        const val NAME_SLOT = "\u0000"
     }
 }
 
-internal fun spokenSequence(text: String): String =
-    FavoriteText.namedCodePoints(text).joinToString(", ") { spokenName(it) }
+internal fun spokenSequence(text: String): CharSequence =
+    inEnglish(FavoriteText.namedCodePoints(text).joinToString(", ") { nameText(it) })
 
-internal fun spokenName(codePoint: Int): String =
+internal fun spokenName(codePoint: Int): CharSequence = inEnglish(nameText(codePoint))
+
+internal fun inEnglish(text: String): CharSequence =
+    SpannableString(text).apply { setSpan(LocaleSpan(Locale.ENGLISH), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+
+private fun nameText(codePoint: Int): String =
     UnicodeApp.unicodeStorage.loadedData?.name(codePoint)?.lowercase(Locale.ROOT)
         ?: "U+" + Integer.toHexString(codePoint).uppercase(Locale.ROOT).padStart(4, '0')
