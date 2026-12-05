@@ -630,7 +630,12 @@ class KeyboardView(
     private fun lookup(codePoint: Int) {
         if (codePoint == lookupCode) return
         lookupJob?.cancel()
+        lookupJob = null
         lookupCode = codePoint
+        if (unicodeStorage.loadedData != null) {
+            lookupChar = unicodeStorage.loadedCharObj(CodePoint(codePoint))
+            return
+        }
         lookupChar = null
         lookupJob = launch {
             val char = unicodeStorage.getCharObj(CodePoint(codePoint))
