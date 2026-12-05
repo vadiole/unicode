@@ -63,6 +63,27 @@ class SettingsList(context: Context) : ScrollView(context) {
 
     fun remove(view: View) = content.removeView(view)
 
+    fun scrollAnchor(): IntArray {
+        if (scrollY > 0) {
+            for (i in 0 until content.childCount) {
+                val child = content.getChildAt(i)
+                if (child.visibility != View.GONE && child.bottom > scrollY) return intArrayOf(i, scrollY - child.top)
+            }
+        }
+        return intArrayOf(-1, 0)
+    }
+
+    fun scrollToAnchor(index: Int, offset: Int) {
+        var i = index
+        var childOffset = offset
+        while (i < content.childCount && content.getChildAt(i).visibility == View.GONE) {
+            i++
+            childOffset = 0
+        }
+        val child = content.getChildAt(i) ?: return
+        scrollTo(0, (child.top + minOf(childOffset, child.height)).coerceIn(0, maxScrollY))
+    }
+
     val maxScrollY: Int
         get() = maxOf(0, content.height - height)
 

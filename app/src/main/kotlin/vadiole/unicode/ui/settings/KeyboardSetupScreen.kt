@@ -213,14 +213,16 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
 
     override fun saveScreenState(out: Bundle) {
-        out.putInt(KEY_SCROLL, list.scrollY)
+        val anchor = list.scrollAnchor()
+        out.putInt(KEY_SCROLL_CHILD, anchor[0])
+        out.putInt(KEY_SCROLL_OFFSET, anchor[1])
         preview?.saveState(out)
     }
 
     override fun restoreScreenState(state: Bundle) {
         preview?.restoreState(state)
-        val scroll = state.getInt(KEY_SCROLL)
-        if (scroll > 0) list.doOnPreDraw { list.scrollTo(0, scroll) }
+        val child = state.getInt(KEY_SCROLL_CHILD, -1)
+        if (child >= 0) list.doOnPreDraw { list.scrollToAnchor(child, state.getInt(KEY_SCROLL_OFFSET)) }
     }
 
     override fun onAttachedToWindow() {
@@ -512,7 +514,8 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         const val FOLD_MIDPOINT = 0.5f
         const val NO_ANCHOR = Int.MIN_VALUE
         const val ICON_SLOT = "\u0000"
-        const val KEY_SCROLL = "scroll"
+        const val KEY_SCROLL_CHILD = "scroll.child"
+        const val KEY_SCROLL_OFFSET = "scroll.offset"
         const val PREVIEW_NONE = 2
         const val STEP_COUNT = 2
         const val PICKER_DELAY = 450L
