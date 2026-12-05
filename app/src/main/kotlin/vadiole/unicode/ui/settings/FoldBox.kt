@@ -16,11 +16,6 @@ class FoldBox(context: Context, topPadding: Int) : FrameLayout(context) {
         setPadding(0, topPadding, 0, 0)
     }
 
-    fun setOpen(open: Boolean) {
-        fraction = if (open) 1f else 0f
-        visibility = if (open) VISIBLE else GONE
-    }
-
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         if (fraction >= 1f) {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)

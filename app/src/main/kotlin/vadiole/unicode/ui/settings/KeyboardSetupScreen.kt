@@ -11,6 +11,7 @@ import android.text.SpannableString
 import android.text.Spanned
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewTreeObserver
 import android.view.accessibility.AccessibilityManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
@@ -21,6 +22,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import java.text.NumberFormat
 import java.util.Locale
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -37,6 +39,7 @@ import vadiole.unicode.ui.common.SettingsGroup
 import vadiole.unicode.ui.common.SettingsList
 import vadiole.unicode.ui.common.SettingsTopBar
 import vadiole.unicode.ui.common.SliderCell
+import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.StepMark
 import vadiole.unicode.ui.common.ToggleCell
 import vadiole.unicode.ui.common.animatorsEnabled
@@ -157,6 +160,26 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         addView(readyContent, frameParams(matchParent, wrapContent))
     }
     private val lowerNote = list.makeFootnote(context.getString(R.string.keyboard_setup_note))
+    private var slidesBadges = false
+    private val foldSpring = SpringAnimator(
+        FOLD_STIFFNESS,
+        minVisibleChange = FOLD_MIN_VISIBLE_CHANGE,
+        onUpdate = { applyFold(it) },
+        onEnd = { canceled -> if (!canceled) endFold() },
+    )
+    private val isFolding: Boolean
+        get() = foldSpring.isRunning
+    private var anchorObserver: ViewTreeObserver? = null
+    private var anchorY = NO_ANCHOR
+    private val anchor = ViewTreeObserver.OnPreDrawListener {
+        if (tryField.parent != null) {
+            val y = tryField.top - list.scrollY
+            if (anchorY != NO_ANCHOR && y != anchorY) list.scrollTo(0, (tryField.top - anchorY).coerceIn(0, list.maxScrollY))
+            anchorY = tryField.top - list.scrollY
+        }
+        if (!isFolding) removeAnchor()
+        true
+    }
     private val selectionObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) = updateState()
     }
@@ -191,6 +214,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
 
     override fun onDetachedFromWindow() {
         cancelPicker()
+        if (isFolding) settleFold(ready = true)
         context.contentResolver.unregisterContentObserver(selectionObserver)
         lessons.removeListener(lessonListener)
         accessibility.removeTouchExplorationStateChangeListener(touchExplorationListener)
@@ -215,14 +239,17 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-        if (event.actionMasked == MotionEvent.ACTION_DOWN) cancelPicker()
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            cancelPicker()
+            if (isFolding) removeAnchor()
+        }
         return super.dispatchTouchEvent(event)
     }
 
     override fun onBackStarted() = cancelPicker()
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val showsPreview = previewBox.childCount > 0 && shown != SetupState.Ready &&
+        val showsPreview = previewBox.childCount > 0 && previewBox.fraction > 0f &&
             MeasureSpec.getSize(heightMeasureSpec) >= MIN_PREVIEW_HEIGHT.dp(context)
         val visibility = if (showsPreview) VISIBLE else GONE
         if (previewBox.visibility != visibility) previewBox.visibility = visibility
@@ -322,17 +349,21 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         enableCell.value = if (enabled) context.getString(R.string.keyboard_setup_on) else null
         switchCell.value = if (selected) context.getString(R.string.keyboard_setup_selected) else null
         switchCell.isEnabled = enabled
-        enableMark.setState(if (enabled) StepMark.State.Done else StepMark.State.Current, animate && steps)
-        switchMark.setState(if (enabled) StepMark.State.Current else StepMark.State.Locked, animate && steps)
-        updateSwitchAlpha()
-        enableCell.setLeadingMark(if (steps) enableMark else null)
-        switchCell.setLeadingMark(if (steps) switchMark else null)
         enableCell.contentDescription = if (steps) stepDescription(enableCell, 1) else null
         switchCell.contentDescription = if (steps) stepDescription(switchCell, 2) else null
         if (state != shown) {
-            applySections(state)
-            if (animate) preview?.replay()
+            applySections(state, fold = animate && shown != SetupState.Ready && !steps && animatorsEnabled)
+            if (animate && steps) preview?.replay()
         }
+        val marksShown = steps || isFolding
+        enableMark.setState(if (enabled) StepMark.State.Done else StepMark.State.Current, animate && marksShown)
+        val switchStep = when {
+            selected -> StepMark.State.Done
+            enabled -> StepMark.State.Current
+            else -> StepMark.State.Locked
+        }
+        switchMark.setState(switchStep, animate && marksShown)
+        updateSwitchAlpha()
         shown = state
         updateStrength()
     }
@@ -344,20 +375,78 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         switchCell.alpha = DISABLED_ALPHA + (1f - DISABLED_ALPHA) * switchMark.fill
     }
 
-    private fun applySections(state: SetupState) {
+    private fun applySections(state: SetupState, fold: Boolean) {
         val ready = state == SetupState.Ready
         if (state == SetupState.Off && tryField.hasFocus()) {
             tryField.hideKeyboard()
             tryField.clearFocus()
         }
-        upperNoteBox.setOpen(!ready)
-        attach(vibrationGroup, state != SetupState.Off, 24.dp(context))
-        attach(vibrationNote, state != SetupState.Off, 8.dp(context))
-        attach(tryField, state != SetupState.Off, 16.dp(context), before = vibrationGroup)
-        variantsGroup?.let { attach(it, state != SetupState.Off, 16.dp(context), before = tryField) }
+        val tries = state != SetupState.Off
+        attach(vibrationGroup, tries, 24.dp(context))
+        attach(vibrationNote, tries, 8.dp(context))
+        attach(tryField, tries, 16.dp(context), before = vibrationGroup)
+        variantsGroup?.let { attach(it, tries, 16.dp(context), before = tryField) }
         attach(readyBox, ready, 0, before = variantsGroup ?: tryField)
         attach(lowerNote, ready, 8.dp(context), before = vibrationGroup)
+        if (fold) startFold() else settleFold(ready)
     }
+
+    private fun startFold() {
+        slidesBadges = enableCell.wrapsSameWithoutLeading() && switchCell.wrapsSameWithoutLeading()
+        list.suppressReveal = true
+        list.stopScroll()
+        anchorY = if (tryField.isLaidOut) tryField.top - list.scrollY else NO_ANCHOR
+        if (anchorObserver == null) anchorObserver = viewTreeObserver.apply { addOnPreDrawListener(anchor) }
+        foldSpring.animateTo(1f)
+    }
+
+    private fun applyFold(progress: Float) {
+        val outAlpha = 1f - phase(progress, 0f, FOLD_MIDPOINT)
+        previewBox.fraction = 1f - progress
+        previewBox.alpha = outAlpha
+        upperNoteBox.fraction = 1f - progress
+        upperNoteBox.alpha = outAlpha
+        readyBox.fraction = progress
+        readyBox.alpha = phase(progress, FOLD_MIDPOINT, 1f)
+        val badgeAlpha = ((1f - progress) * 255).roundToInt()
+        enableMark.alpha = badgeAlpha
+        switchMark.alpha = badgeAlpha
+        if (slidesBadges) {
+            enableCell.leadingFraction = 1f - progress
+            switchCell.leadingFraction = 1f - progress
+        }
+    }
+
+    private fun endFold() {
+        applyFoldEnd(ready = true)
+        list.suppressReveal = false
+        list.revealFocused()
+    }
+
+    private fun settleFold(ready: Boolean) {
+        foldSpring.cancel()
+        removeAnchor()
+        list.suppressReveal = false
+        applyFoldEnd(ready)
+    }
+
+    private fun applyFoldEnd(ready: Boolean) {
+        val progress = if (ready) 1f else 0f
+        foldSpring.value = progress
+        applyFold(progress)
+        upperNoteBox.visibility = if (ready) GONE else VISIBLE
+        enableCell.leadingFraction = 1f
+        switchCell.leadingFraction = 1f
+        enableCell.setLeadingMark(if (ready) null else enableMark)
+        switchCell.setLeadingMark(if (ready) null else switchMark)
+    }
+
+    private fun removeAnchor() {
+        anchorObserver?.takeIf { it.isAlive }?.removeOnPreDrawListener(anchor)
+        anchorObserver = null
+    }
+
+    private fun phase(progress: Float, from: Float, to: Float): Float = ((progress - from) / (to - from)).coerceIn(0f, 1f)
 
     private fun attach(view: View, attached: Boolean, marginTop: Int, before: View? = null) {
         if (attached == (view.parent != null)) return
@@ -389,6 +478,10 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
 
     private companion object {
         const val DISABLED_ALPHA = 0.4f
+        const val FOLD_STIFFNESS = 500f
+        const val FOLD_MIN_VISIBLE_CHANGE = 0.001f
+        const val FOLD_MIDPOINT = 0.5f
+        const val NO_ANCHOR = Int.MIN_VALUE
         const val BLOCK_ROLL_OFF = 2
         const val PREVIEW_NONE = 2
         const val STEP_COUNT = 2
