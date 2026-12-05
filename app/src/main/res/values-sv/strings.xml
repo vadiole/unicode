@@ -6,7 +6,6 @@
     <string name="action_cancel">Avbryt</string>
     <string name="error_unknown">Ett okänt fel uppstod</string>
     <string name="toast_copied_to_clipboard">%s kopierat till urklipp</string>
-    <string name="toast_link_copied_to_clipboard">Länk kopierad till urklipp</string>
 
     <!-- Search -->
     <string name="search_hint">Sök</string>
@@ -50,7 +49,6 @@
     <string name="details_find_in_table">Hitta i tabell</string>
     <string name="details_add">Lägg till i samlingen</string>
     <string name="details_copy_to_clipboard">Kopiera till urklipp</string>
-    <string name="details_share_link">Dela länk</string>
     <string name="details_info_code">Kod</string>
     <string name="details_info_html">HTML</string>
     <string name="details_info_css">CSS</string>

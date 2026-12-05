@@ -6,7 +6,6 @@
     <string name="action_cancel">Ακύρωση</string>
     <string name="error_unknown">Παρουσιάστηκε άγνωστο σφάλμα</string>
     <string name="toast_copied_to_clipboard">%s αντιγράφηκε στο πρόχειρο</string>
-    <string name="toast_link_copied_to_clipboard">Ο σύνδεσμος αντιγράφηκε στο πρόχειρο</string>
 
     <!-- Search -->
     <string name="search_hint">Αναζήτηση</string>
@@ -50,7 +49,6 @@
     <string name="details_find_in_table">Εύρεση στον πίνακα</string>
     <string name="details_add">Προσθήκη στη συλλογή</string>
     <string name="details_copy_to_clipboard">Αντιγραφή στο πρόχειρο</string>
-    <string name="details_share_link">Κοινοποίηση συνδέσμου</string>
     <string name="details_info_code">Κωδικός</string>
     <string name="details_info_html">HTML</string>
     <string name="details_info_css">CSS</string>

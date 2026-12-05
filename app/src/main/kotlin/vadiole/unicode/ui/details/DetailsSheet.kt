@@ -21,9 +21,7 @@ import android.widget.Toast.LENGTH_SHORT
 import androidx.core.view.ViewCompat
 import androidx.core.view.updatePadding
 import kotlin.math.atan2
-import kotlin.math.roundToInt
 import kotlin.math.sqrt
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp.Companion.favoriteRepository
@@ -36,7 +34,6 @@ import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.ui.common.ActionCell
 import vadiole.unicode.ui.common.CharInfoView
 import vadiole.unicode.ui.common.CharTextView
-import vadiole.unicode.ui.common.IconButton
 import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SpacerDrawable
 import vadiole.unicode.ui.common.SquircleDrawable
@@ -52,7 +49,6 @@ import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.fontSemibold
 import vadiole.unicode.ui.common.navigationBars
 import vadiole.unicode.ui.common.maxContentWidth
-import vadiole.unicode.ui.common.share
 import vadiole.unicode.ui.common.systemBarsAndCutout
 import vadiole.unicode.ui.common.statusBars
 import vadiole.unicode.ui.common.toClipboard
@@ -74,7 +70,7 @@ class DetailsSheet(
     private var charObj: CharObj? = null
     private var boundCodePoint = -1
     private var toast: Toast? = null
-    private val favoritesListener = FavoriteRepository.Listener { syncStar(animate = true) }
+    private val favoritesListener = FavoriteRepository.Listener { syncFavorite(animate = true) }
     private val screenPadding = 20.dp(context)
     private val verticalPadding = 10.dp(context)
     private val titleHeight = 21.dp(context)
@@ -82,7 +78,6 @@ class DetailsSheet(
     private val charViewHeight = 200.dp(context)
     private val actionGroupGap = 16.dp(context)
     private val bottomBuffer = 36.dp(context)
-    private val starOverhang = 4.5f.dp(context).roundToInt()
     private val hairlinePx = hairline(context)
     private var sideInset = 0
     private var navigationInset = 0
@@ -129,37 +124,16 @@ class DetailsSheet(
         isSingleLine = true
     }
 
-    private val star = IconButton(
-        context,
-        icon = context.getDrawable(R.drawable.ic_star)!!,
-        altIcon = context.getDrawable(R.drawable.ic_star_filled)!!,
-        size = 48.dp(context),
-        floating = false,
-    ).apply {
-        layoutParams = linearParams(
-            wrapContent, wrapContent, gravity = Gravity.CENTER_VERTICAL, marginTop = -starOverhang, marginBottom = -starOverhang,
-        )
-        checkable = true
-        contentDescription = context.getString(R.string.favorite)
-        setOnClickListener { toggleFavorite() }
-    }
-
     private val topBlock = LinearLayout(context).apply {
-        orientation = LinearLayout.HORIZONTAL
+        orientation = LinearLayout.VERTICAL
         layoutParams = linearParams(matchParent, wrapContent)
-        setPadding(screenPadding, screenPadding, 8.dp(context), starOverhang)
-        clipToPadding = false
-        addView(LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = linearParams(0, wrapContent, gravity = Gravity.CENTER_VERTICAL, weight = 1f)
-            addView(title)
-            addView(subtitle)
-        })
-        addView(star)
+        setPadding(screenPadding, screenPadding, screenPadding, 0)
+        addView(title)
+        addView(subtitle)
     }
 
     private val divider1 = View(context).apply {
-        layoutParams = linearParams(matchParent, hairlinePx, marginTop = screenPadding - starOverhang)
+        layoutParams = linearParams(matchParent, hairlinePx, marginTop = screenPadding)
         setBackgroundColor(context.getColor(R.color.windowDivider))
     }
 
@@ -257,32 +231,9 @@ class DetailsSheet(
         }
     }
 
-    private val actionShare = ActionCell(
-        context, context.getString(R.string.details_share_link), bottomItem = !mergedActions, middleItem = mergedActions,
-    ).apply {
+    private val actionFavorite = FavoriteActionCell(context, bottomItem = !mergedActions, middleItem = mergedActions).apply {
         layoutParams = linearParams(matchParent, wrapContent)
-        setIcon(R.drawable.ic_link)
-        var canClick = true
-        onClick = {
-            if (canClick) {
-                launch {
-                    canClick = false
-                    charObj?.let { value ->
-                        context.share(value.getLink())
-                    }
-                    delay(500)
-                    canClick = true
-                }
-            }
-        }
-        onLongClick = {
-            charObj?.let { value ->
-                context.toClipboard("Unicode", value.getLink())
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                    Toast.makeText(context, context.getString(R.string.toast_link_copied_to_clipboard), LENGTH_SHORT).show()
-                }
-            }
-        }
+        onClick = { toggleFavorite() }
     }
 
     private val actionFindInTable = ActionCell(context, context.getString(R.string.details_find_in_table)).apply {
@@ -334,7 +285,7 @@ class DetailsSheet(
             addView(actionAdd)
             addView(divider3)
         }
-        addView(actionShare)
+        addView(actionFavorite)
         if (mergedActions) {
             addView(View(context).apply {
                 setBackgroundColor(context.getColor(R.color.layer0))
@@ -534,29 +485,31 @@ class DetailsSheet(
         context.getString(R.string.details_info_css),
         context.getString(R.string.details_info_version),
     )
-    private fun syncStar(animate: Boolean) {
-        val checked = boundCodePoint >= 0 && favoriteRepository.contains(boundCodePoint)
-        if (star.isChecked == checked && animate) return
-        star.isChecked = checked
-        val progress = if (checked) 1f else 0f
-        if (animate) star.animateIconProgress(progress) else star.snapIconProgress(progress)
+    private fun syncFavorite(animate: Boolean) {
+        val favorite = boundCodePoint >= 0 && favoriteRepository.contains(boundCodePoint)
+        if (actionFavorite.isFavorite == favorite && animate) return
+        actionFavorite.setFavorite(favorite, animate)
     }
 
     private fun toggleFavorite() {
         val codePoint = boundCodePoint
         if (codePoint < 0) return
         if (favoriteRepository.contains(codePoint)) {
-            favoriteRepository.remove(CodePoint(codePoint))
-            syncStar(animate = true)
+            if (favoriteRepository.remove(CodePoint(codePoint)) < 0) return
+            syncFavorite(animate = true)
+            actionFavorite.announce(context.getString(R.string.favorites_removed))
             return
         }
-        if (favoriteRepository.add(CodePoint(codePoint)) == FavoriteList.FULL) {
-            star.shake()
+        val added = favoriteRepository.add(CodePoint(codePoint))
+        if (added == FavoriteList.FULL) {
+            actionFavorite.shake()
             showToast(context.getString(R.string.favorites_full_hint))
             return
         }
-        syncStar(animate = true)
-        star.pop()
+        if (added < 0) return
+        syncFavorite(animate = true)
+        actionFavorite.pop()
+        actionFavorite.announce(context.getString(R.string.favorites_added))
         if (!favoriteRepository.taught) {
             val hint = if (KeyboardStatus.isEnabled(context)) R.string.favorites_first_added else R.string.favorites_first_added_search
             showToast(context.getString(hint))
@@ -571,8 +524,8 @@ class DetailsSheet(
 
     fun bind(codePoint: CodePoint, abbreviations: Map<CodePoint, String>) {
         boundCodePoint = codePoint.value
-        star.setAltIconColor(context.getColor(if (userConfig.favoritesGold) R.color.favoriteGold else R.color.windowTextPrimary))
-        syncStar(animate = false)
+        actionFavorite.setGold(userConfig.favoritesGold)
+        syncFavorite(animate = false)
         launch { bindInfo(codePoint, abbreviations) }
     }
 
@@ -592,7 +545,7 @@ class DetailsSheet(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         favoriteRepository.addListener(favoritesListener)
-        syncStar(animate = false)
+        syncFavorite(animate = false)
     }
 
     override fun onDetachedFromWindow() {

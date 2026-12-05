@@ -6,7 +6,6 @@
     <string name="action_cancel">Annuller</string>
     <string name="error_unknown">Der opstod en ukendt fejl</string>
     <string name="toast_copied_to_clipboard">%s kopieret til udklipsholder</string>
-    <string name="toast_link_copied_to_clipboard">Link kopieret til udklipsholder</string>
 
     <!-- Search -->
     <string name="search_hint">Søg</string>
@@ -50,7 +49,6 @@
     <string name="details_find_in_table">Find i tabel</string>
     <string name="details_add">Føj til samlingen</string>
     <string name="details_copy_to_clipboard">Kopiér til udklipsholder</string>
-    <string name="details_share_link">Del link</string>
     <string name="details_info_code">Kode</string>
     <string name="details_info_html">HTML</string>
     <string name="details_info_css">CSS</string>

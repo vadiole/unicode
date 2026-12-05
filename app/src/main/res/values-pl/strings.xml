@@ -6,7 +6,6 @@
     <string name="action_cancel">Anuluj</string>
     <string name="error_unknown">Wystąpił nieznany błąd</string>
     <string name="toast_copied_to_clipboard">Skopiowano %s do schowka</string>
-    <string name="toast_link_copied_to_clipboard">Skopiowano link do schowka</string>
 
     <!-- Search -->
     <string name="search_hint">Szukaj</string>
@@ -50,7 +49,6 @@
     <string name="details_find_in_table">Znajdź w tabeli</string>
     <string name="details_add">Dodaj do kolekcji</string>
     <string name="details_copy_to_clipboard">Kopiuj do schowka</string>
-    <string name="details_share_link">Udostępnij link</string>
     <string name="details_info_code">Kod</string>
     <string name="details_info_html">HTML</string>
     <string name="details_info_css">CSS</string>

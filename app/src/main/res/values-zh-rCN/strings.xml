@@ -6,7 +6,6 @@
     <string name="action_cancel">取消</string>
     <string name="error_unknown">发生未知错误</string>
     <string name="toast_copied_to_clipboard">%s 已复制到剪贴板</string>
-    <string name="toast_link_copied_to_clipboard">链接已复制到剪贴板</string>
 
     <!-- Search -->
     <string name="search_hint">搜索</string>
@@ -50,7 +49,6 @@
     <string name="details_find_in_table">在表中查找</string>
     <string name="details_add">添加到合集</string>
     <string name="details_copy_to_clipboard">复制到剪贴板</string>
-    <string name="details_share_link">分享链接</string>
     <string name="details_info_code">编码</string>
     <string name="details_info_html">HTML</string>
     <string name="details_info_css">CSS</string>

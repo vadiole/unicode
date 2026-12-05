@@ -6,7 +6,6 @@
     <string name="action_cancel">Cancelar</string>
     <string name="error_unknown">Ocurrió un error desconocido</string>
     <string name="toast_copied_to_clipboard">%s copiado al portapapeles</string>
-    <string name="toast_link_copied_to_clipboard">Enlace copiado al portapapeles</string>
 
     <!-- Search -->
     <string name="search_hint">Buscar</string>
@@ -50,7 +49,6 @@
     <string name="details_find_in_table">Buscar en la tabla</string>
     <string name="details_add">Añadir a la colección</string>
     <string name="details_copy_to_clipboard">Copiar al portapapeles</string>
-    <string name="details_share_link">Compartir enlace</string>
     <string name="details_info_code">Código</string>
     <string name="details_info_html">HTML</string>
     <string name="details_info_css">CSS</string>
