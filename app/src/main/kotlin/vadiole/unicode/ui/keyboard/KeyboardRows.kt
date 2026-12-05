@@ -14,6 +14,14 @@ class KeyboardRows(val auto: Int, val max: Int, val rowHeight: Int) {
 
     fun rows(stored: Int): Int = if (stored == AUTO) auto else stored.coerceIn(min, max)
 
+    fun stored(rows: Int): Int = if (rows == auto) AUTO else rows
+
+    fun soften(raw: Float): Float = when {
+        raw > max -> max + rubberBand(raw - max)
+        raw < min -> min + rubberBand(raw - min)
+        else -> raw
+    }
+
     fun snapTarget(liveRows: Float, current: Int): Int {
         val up = ceil(liveRows + 0.5f - SNAP_HYSTERESIS).toInt() - 1
         val down = floor(liveRows - 0.5f + SNAP_HYSTERESIS).toInt() + 1
@@ -26,6 +34,10 @@ class KeyboardRows(val auto: Int, val max: Int, val rowHeight: Int) {
     }
 
     fun inflate(rows: Float): Float = (max + 0.5f - rows) * rowHeight
+
+    fun stretchedHeight(): Int = inflate(0f).roundToInt()
+
+    fun clipBottom(liveRows: Float): Int = (liveRows * rowHeight).roundToInt()
 
     fun touchLift(liveRows: Float, committedRows: Int): Float =
         inflate(committedRows.toFloat()) - inflate(maxOf(liveRows, committedRows.toFloat()))

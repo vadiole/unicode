@@ -169,4 +169,32 @@ class KeyboardRowsTest {
         val stage = tableGroup + 200
         assertEquals(200 + 350, rows.insetOffset(stage, tableGroup, 4))
     }
+
+    @Test
+    fun landingOnAutomaticStoresAutomatic() {
+        assertEquals(KeyboardRows.AUTO, rows.stored(4))
+        assertEquals(5, rows.stored(5))
+        assertEquals(2, rows.stored(2))
+    }
+
+    @Test
+    fun dragPastTheBoundsResistsWithinHalfARow() {
+        assertEquals(5.3f, rows.soften(5.3f), 0f)
+        assertEquals(7f, rows.soften(7f), 0f)
+        assertEquals(2f, rows.soften(2f), 0f)
+        assertTrue(rows.soften(8f) in 7f..7.5f)
+        assertTrue(rows.soften(20f) < 7.5f)
+        assertTrue(rows.soften(20f) > rows.soften(8f))
+        assertTrue(rows.soften(1f) in 1.5f..2f)
+        assertTrue(rows.soften(-10f) > 1.5f)
+        assertTrue(rows.inflate(rows.soften(100f)) > 0f)
+    }
+
+    @Test
+    fun liveClipAndInflateFillTheStretchedGrid() {
+        assertEquals(750, rows.stretchedHeight())
+        for (live in listOf(2f, 3.4f, 4f, 6.75f, 7.3f)) {
+            assertEquals(rows.stretchedHeight().toFloat(), rows.inflate(live) + rows.clipBottom(live), 0.5f)
+        }
+    }
 }
