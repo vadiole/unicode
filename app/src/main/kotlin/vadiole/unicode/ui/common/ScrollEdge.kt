@@ -70,12 +70,19 @@ class ScrollEdgeDecoration(
         val clipStart = if (parent.clipToPadding) padStart else 0f
         val clipEnd = size - if (parent.clipToPadding) padEnd else 0f
 
-        val first = parent.layoutManager?.findViewByPosition(0)
+        val layoutManager = parent.layoutManager
+        val first = layoutManager?.findViewByPosition(0)
         val startAlpha = if (first == null) 1f else underlapAlpha(padStart, axisStart(first), startRamp)
-        var endAlpha = 0f
-        for (i in 0 until parent.childCount) {
-            val child = parent.getChildAt(i)
-            endAlpha = maxOf(endAlpha, straddleAlpha(axisStart(child), axisEnd(child), clipEnd, endRamp))
+        val endAlpha = if (horizontal) {
+            val last = parent.adapter?.let { layoutManager?.findViewByPosition(it.itemCount - 1) }
+            if (last == null) 1f else underlapAlpha(axisEnd(last), clipEnd, endRamp)
+        } else {
+            var alpha = 0f
+            for (i in 0 until parent.childCount) {
+                val child = parent.getChildAt(i)
+                alpha = maxOf(alpha, straddleAlpha(axisStart(child), axisEnd(child), clipEnd, endRamp))
+            }
+            alpha
         }
 
         draw(canvas, parent, startEdge, clipStart, clipStart + startRamp, startAlpha)
