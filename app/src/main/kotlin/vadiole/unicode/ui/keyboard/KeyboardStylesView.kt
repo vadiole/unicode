@@ -357,11 +357,11 @@ class KeyboardStylesView(
         roll.addSlideKey(periodKey)
         enterKey = KeyView(
             context,
-            icon = context.getDrawable(R.drawable.ic_enter),
             insets = Rect(half, top, edge, edge),
             roll = roll,
             onPress = { controller.enterKey() },
         ).apply {
+            setIcon(EnterIcon.ENTER.drawable, animate = false)
             contentDescription = context.getString(R.string.keyboard_enter)
             onDown = { controller.keyDown('\n') }
         }
@@ -385,8 +385,9 @@ class KeyboardStylesView(
         onAccessibilityClick = { controller.keyAccessibility(char) }
     }
 
-    fun setEnterDescription(description: CharSequence) {
+    fun setEnterAction(description: CharSequence, icon: EnterIcon, animate: Boolean) {
         enterKey.contentDescription = description
+        enterKey.setIcon(icon.drawable, animate)
     }
 
     private fun openPopup() {

@@ -1,12 +1,30 @@
 package vadiole.unicode.ui.keyboard
 
 import android.view.inputmethod.EditorInfo
+import androidx.annotation.DrawableRes
+import vadiole.unicode.R
 
 fun enterAction(imeOptions: Int, actionId: Int, hasActionLabel: Boolean): Int? {
     if (imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) return null
     if (hasActionLabel && actionId != EditorInfo.IME_ACTION_UNSPECIFIED) return actionId
     val action = imeOptions and EditorInfo.IME_MASK_ACTION
     return if (action == EditorInfo.IME_ACTION_NONE || action == EditorInfo.IME_ACTION_UNSPECIFIED) null else action
+}
+
+enum class EnterIcon(@DrawableRes val drawable: Int) {
+    ENTER(R.drawable.ic_enter),
+    SEND(R.drawable.ic_send),
+    FORWARD(R.drawable.ic_arrow_forward),
+    BACK(R.drawable.ic_arrow_back),
+    DONE(R.drawable.ic_check),
+}
+
+fun enterIcon(action: Int?): EnterIcon = when (action) {
+    EditorInfo.IME_ACTION_SEARCH, EditorInfo.IME_ACTION_GO, EditorInfo.IME_ACTION_NEXT -> EnterIcon.FORWARD
+    EditorInfo.IME_ACTION_SEND -> EnterIcon.SEND
+    EditorInfo.IME_ACTION_PREVIOUS -> EnterIcon.BACK
+    EditorInfo.IME_ACTION_DONE -> EnterIcon.DONE
+    else -> EnterIcon.ENTER
 }
 
 fun isLineBreak(codePoint: Int) = codePoint == 0x0A || codePoint == 0x0D

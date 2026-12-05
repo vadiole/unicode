@@ -207,7 +207,8 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         isPrivateField = isIncognito || isPassword(info.inputType)
         val view = keyboardView ?: return
         resumePackage = info.packageName
-        view.setEnterAction(enterDescription(info))
+        val action = enterAction(info)
+        view.setEnterAction(enterDescription(info, action), enterIcon(action), animate = isWindowVisible)
         view.setStylesAvailable(allowsStyles(info.inputType), animate = isWindowVisible)
         if (restarting && !needsShow) {
             view.onInputRestarted()
@@ -391,8 +392,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         }
     }
 
-    private fun enterDescription(info: EditorInfo): CharSequence {
-        val action = enterAction(info)
+    private fun enterDescription(info: EditorInfo, action: Int?): CharSequence {
         if (action != null && !info.actionLabel.isNullOrEmpty()) return info.actionLabel
         return ui.getString(
             when (action) {

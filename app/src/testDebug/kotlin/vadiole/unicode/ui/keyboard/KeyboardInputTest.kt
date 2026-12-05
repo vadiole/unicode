@@ -32,6 +32,29 @@ class KeyboardInputTest {
     }
 
     @Test
+    fun enterIconShowsFieldAction() {
+        assertEquals(EnterIcon.FORWARD, enterIcon(EditorInfo.IME_ACTION_SEARCH))
+        assertEquals(EnterIcon.FORWARD, enterIcon(EditorInfo.IME_ACTION_GO))
+        assertEquals(EnterIcon.FORWARD, enterIcon(EditorInfo.IME_ACTION_NEXT))
+        assertEquals(EnterIcon.SEND, enterIcon(EditorInfo.IME_ACTION_SEND))
+        assertEquals(EnterIcon.BACK, enterIcon(EditorInfo.IME_ACTION_PREVIOUS))
+        assertEquals(EnterIcon.DONE, enterIcon(EditorInfo.IME_ACTION_DONE))
+    }
+
+    @Test
+    fun enterIconIsNewLineWithoutKnownAction() {
+        assertEquals(EnterIcon.ENTER, enterIcon(null))
+        assertEquals(EnterIcon.ENTER, enterIcon(99))
+        assertEquals(EnterIcon.ENTER, enterIcon(enterAction(EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_ENTER_ACTION, 0, false)))
+    }
+
+    @Test
+    fun enterIconFollowsLabelledActionId() {
+        assertEquals(EnterIcon.DONE, enterIcon(enterAction(EditorInfo.IME_ACTION_SEND, EditorInfo.IME_ACTION_DONE, true)))
+        assertEquals(EnterIcon.ENTER, enterIcon(enterAction(EditorInfo.IME_ACTION_SEND, 100, true)))
+    }
+
+    @Test
     fun lineBreaksAreEnter() {
         assertTrue(isLineBreak(0x0A))
         assertTrue(isLineBreak(0x0D))

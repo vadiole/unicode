@@ -497,6 +497,7 @@ class KeyboardView(
     private var panel: Panel? = null
     private var shownPanel: Panel? = null
     private var enterDescription: CharSequence = context.getString(R.string.keyboard_enter)
+    private var enterIcon = EnterIcon.ENTER
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
     private val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener {
         if (showsHint) adapter.notifyItemChanged(0)
@@ -563,11 +564,13 @@ class KeyboardView(
         addView(
             KeyView(
                 context,
-                icon = context.getDrawable(R.drawable.ic_enter),
                 insets = Rect(half, top, edge, edge),
                 roll = roll,
                 onPress = { delegate.onEnter() },
-            ).apply { contentDescription = context.getString(R.string.keyboard_enter) }.also { enterKey = it },
+            ).apply {
+                setIcon(enterIcon.drawable, animate = false)
+                contentDescription = enterDescription
+            }.also { enterKey = it },
             linearParams(squareWidth + half + edge, keyHeight),
         )
     }
@@ -759,10 +762,12 @@ class KeyboardView(
 
     private fun anchorRow(codePoint: Int): Int = topRows + table.rowOf(codePoint, spanCount)
 
-    fun setEnterAction(description: CharSequence) {
+    fun setEnterAction(description: CharSequence, icon: EnterIcon, animate: Boolean) {
         enterDescription = description
+        enterIcon = icon
         enterKey.contentDescription = description
-        stylesView?.setEnterDescription(description)
+        enterKey.setIcon(icon.drawable, animate)
+        stylesView?.setEnterAction(description, icon, animate)
     }
 
     fun setStylesAvailable(available: Boolean, animate: Boolean) {
@@ -1639,7 +1644,7 @@ class KeyboardView(
             stylesDelegate,
         ).also {
             stylesView = it
-            it.setEnterDescription(enterDescription)
+            it.setEnterAction(enterDescription, enterIcon, animate = false)
             addPanelView(it)
         }
     }
