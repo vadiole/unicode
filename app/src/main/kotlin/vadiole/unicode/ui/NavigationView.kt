@@ -258,7 +258,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
         pushScreen(KeyboardSetupScreen(context) { hideSettings() }, animate)
     }
 
-    private fun showFavorites(animate: Boolean = true) {
+    fun showFavorites(animate: Boolean = true) {
         if (nav.current() is FavoritesScreen) return
         pushScreen(FavoritesScreen(context, favoriteRepository, userConfig, { tableController.abbreviations }) { hideSettings() }, animate)
     }

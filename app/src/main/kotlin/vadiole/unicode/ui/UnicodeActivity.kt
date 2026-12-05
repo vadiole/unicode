@@ -87,9 +87,11 @@ class UnicodeActivity : Activity() {
         val navigationView = navigationViewNullable ?: return
         val codePointValue = intent.data?.getQueryParameter("c")?.toIntOrNull()
         val isKeyboardSettings = intent.component?.className == KEYBOARD_SETTINGS
+        val isFavorites = intent.action == ACTION_FAVORITES
         intent.data = null
         navigationView.post {
             if (isKeyboardSettings) navigationView.showKeyboardSetup()
+            if (isFavorites) navigationView.showFavorites()
             if (codePointValue != null && codePointValue in 1..917999) {
                 val codePoint = CodePoint(codePointValue)
                 navigationView.showDetailsBottomSheet(codePoint, skipAnimation = true)
