@@ -1245,14 +1245,18 @@ class KeyboardView(
         return stage.height - (if (panel != null) view.height else tableGroup.height)
     }
 
+    private fun surfaceTop(): Float = (column.top + stage.top + stage.height - revealHeight()).toFloat()
+
     override fun onDraw(canvas: Canvas) {
-        val top = column.top + stage.top + stage.height - revealHeight()
-        canvas.drawRect(0f, top.toFloat(), width.toFloat(), height.toFloat(), backgroundPaint)
-        if (KeyboardSurfaces.hasEdge) canvas.drawRect(0f, top.toFloat(), width.toFloat(), top + edgeWidth, edgePaint)
+        canvas.drawRect(0f, surfaceTop(), width.toFloat(), height.toFloat(), backgroundPaint)
     }
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
+        if (KeyboardSurfaces.hasEdge) {
+            val top = surfaceTop()
+            canvas.drawRect(0f, top, width.toFloat(), top + edgeWidth, edgePaint)
+        }
         keyPopup.draw(canvas)
     }
 
