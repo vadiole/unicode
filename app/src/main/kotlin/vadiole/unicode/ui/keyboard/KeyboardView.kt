@@ -314,6 +314,7 @@ class KeyboardView(
     )
     private var peek = Peek.IDLE
     private var isConsumingHeader = false
+    private var isHeaderDismissDecided = false
     private var downPointer = MotionEvent.INVALID_POINTER_ID
     private var downX = 0f
     private var downY = 0f
@@ -1818,6 +1819,7 @@ class KeyboardView(
             header.finishSettle()
             headerDownIsFirst = isInside(header, event.x, event.y)
             isConsumingHeader = startsHeaderDismiss(event)
+            isHeaderDismissDecided = false
         }
         val handled = when {
             isConsumingHeader -> {
@@ -1859,7 +1861,10 @@ class KeyboardView(
 
     private fun dismissFromHeader(event: MotionEvent) {
         when (event.actionMasked) {
-            MotionEvent.ACTION_MOVE -> if (isPastSlop(event) && !handOffToRoll(event)) endPeek()
+            MotionEvent.ACTION_MOVE -> if (!isHeaderDismissDecided && isPastSlop(event)) {
+                isHeaderDismissDecided = true
+                if (!handOffToRoll(event)) endPeek()
+            }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 isConsumingHeader = false
                 isTouching = false
