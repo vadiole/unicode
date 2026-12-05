@@ -1254,31 +1254,31 @@ class KeyboardView(
 
     private enum class Panel { SEARCH, STYLES }
 
-    private companion object {
-        const val VIEW_TYPE_ROW = 0
-        const val VIEW_TYPE_HINT = 1
-        val HINT_ROW = CodePointArray(0)
+    internal companion object {
+        private const val VIEW_TYPE_ROW = 0
+        private const val VIEW_TYPE_HINT = 1
+        private val HINT_ROW = CodePointArray(0)
         const val STAR_WIDTH = 44
-        const val SLOT_IN_STIFFNESS = 900f
-        const val SLOT_OUT_STIFFNESS = 1500f
-        const val SLOT_MIN_SCALE = 0.8f
-        const val LINGER_SHORT = 1500L
-        const val TABLE_PADDING = 8
-        const val TOP_ROWS_DIVIDER_INSET = 8
-        const val CHROME_HEIGHT = 104
-        const val SCREEN_SHARE = 0.35f
-        const val MIN_ROWS = 2
-        const val MAX_ROWS = 5
-        const val PANEL_STIFFNESS = 700f
-        const val BLOCKS_STIFFNESS = 900f
-        const val BLOCKS_SHIFT = 12
-        const val CROSSFADE_START = 0.25f
-        const val CROSSFADE_END = 0.75f
-        const val MAX_WIDTH = 800
-        const val MIN_CELL = 45
-        const val MIN_SPAN = 8
-        const val MAX_SPAN = 16
-        val STARTER_CHARS = intArrayOf(
+        private const val SLOT_IN_STIFFNESS = 900f
+        private const val SLOT_OUT_STIFFNESS = 1500f
+        private const val SLOT_MIN_SCALE = 0.8f
+        private const val LINGER_SHORT = 1500L
+        private const val TABLE_PADDING = 8
+        private const val TOP_ROWS_DIVIDER_INSET = 8
+        private const val CHROME_HEIGHT = 104
+        private const val SCREEN_SHARE = 0.35f
+        private const val MIN_ROWS = 2
+        private const val MAX_ROWS = 5
+        private const val PANEL_STIFFNESS = 700f
+        private const val BLOCKS_STIFFNESS = 900f
+        private const val BLOCKS_SHIFT = 12
+        private const val CROSSFADE_START = 0.25f
+        private const val CROSSFADE_END = 0.75f
+        private const val MAX_WIDTH = 800
+        private const val MIN_CELL = 45
+        private const val MIN_SPAN = 8
+        private const val MAX_SPAN = 16
+        private val STARTER_CHARS = intArrayOf(
             0x2014, 0x2013, 0x2026, 0x00AB, 0x00BB, 0x201C, 0x201D, 0x00A0,
             0x2192, 0x2190, 0x00D7, 0x00B1, 0x2260, 0x2248, 0x00B0, 0x2022,
             0x2713, 0x2605, 0x00F7, 0x2264, 0x2265, 0x202F, 0x200B,

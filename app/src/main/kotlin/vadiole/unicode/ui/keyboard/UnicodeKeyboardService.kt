@@ -58,6 +58,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private val consumedKeys = SparseBooleanArray()
     private var backCallback: Any? = null
     private var isCursorRtl = false
+    private var isWindowVisible = false
     private val cursorGate = CursorGate(CURSOR_SETTLE)
     private val output = object : LetterStylesController.Output {
         override fun compose(text: String): Boolean = wrote(text, currentInputConnection?.setComposingText(text, 1) == true)
@@ -206,7 +207,13 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         UnicodeApp.recentRepository.flush()
     }
 
+    override fun onWindowShown() {
+        super.onWindowShown()
+        isWindowVisible = true
+    }
+
     override fun onWindowHidden() {
+        isWindowVisible = false
         stylesController.finishRun()
         keyboardView?.cancelPopup()
         keyboardView?.reset()
