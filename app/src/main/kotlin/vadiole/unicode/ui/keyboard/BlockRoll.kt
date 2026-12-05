@@ -114,6 +114,9 @@ class BlockRoll {
 
         fun leadingSections(topRows: Int, favoriteRows: Int): Int = if (topRows > favoriteRows) 2 else 1
 
+        fun shiftedSection(section: Int, oldLeading: Int, newLeading: Int): Int =
+            if (section < oldLeading) section else section + newLeading - oldLeading
+
         fun rowOf(section: Int, leading: Int, favoriteRows: Int, topRows: Int, blockStart: Int, spanCount: Int): Int = when {
             section <= 0 -> 0
             section < leading -> favoriteRows

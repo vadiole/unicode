@@ -1537,6 +1537,10 @@ class KeyboardView(
     private fun maybeRefreshRecents() {
         if (!recentsStale) return
         if (!KeyboardTopRows.shouldRefreshRecents(recentsStale, areTopRowsShown(), isTouching, tableView.scrollState == RecyclerView.SCROLL_STATE_IDLE)) return
+        refreshRecents()
+    }
+
+    private fun refreshRecents() {
         recentsStale = false
         recents = recentRepository.getRecents()
         applyTopRowsChange()
@@ -1633,6 +1637,14 @@ class KeyboardView(
         rollBlocks = tableController.blocks
     }
 
+    private fun refreshedSection(): Int {
+        val section = currentSection()
+        if (!recentsStale) return section
+        val oldLeading = leadingSections()
+        refreshRecents()
+        return BlockRoll.shiftedSection(section, oldLeading, leadingSections())
+    }
+
     private fun currentSection(): Int {
         val leading = leadingSections()
         val blocks = tableController.blocks
@@ -1700,13 +1712,13 @@ class KeyboardView(
             if (blockList.blocks.isEmpty()) return
             endPeek(snap = true)
             tableView.stopScroll()
-            maybeRefreshRecents()
+            val section = refreshedSection()
             snapshotSections()
             val shownLabels = labels
             val leading = ArrayList<LeadingBlock>(rollLeading)
             leading += LeadingBlock.of(LeadingBlock.FAVORITES_ID, favoritesTitle, topFavorites, shownLabels)
             if (rollLeading > 1) leading += LeadingBlock.of(LeadingBlock.RECENTS_ID, recentsLabel(), topRecents, shownLabels)
-            blocksView.show(blockList, leading, currentSection(), content.height - headerHeight)
+            blocksView.show(blockList, leading, section, content.height - headerHeight)
         }
         isBlocksOpen = open
         delegate.onBackTargetChanged()

@@ -322,6 +322,14 @@ class BlockRollTest {
     }
 
     @Test
+    fun aRecentsSectionAppearingShiftsOnlyTheBlocks() {
+        assertEquals(0, BlockRoll.shiftedSection(0, oldLeading = 1, newLeading = 2))
+        assertEquals(6, BlockRoll.shiftedSection(5, oldLeading = 1, newLeading = 2))
+        assertEquals(1, BlockRoll.shiftedSection(1, oldLeading = 2, newLeading = 2))
+        assertEquals(5, BlockRoll.shiftedSection(5, oldLeading = 2, newLeading = 2))
+    }
+
+    @Test
     fun landingIsMarkedOnlyForAShortBlockThatStartsMidRow() {
         assertEquals(4, BlockRoll.landingColumn(blockStart = 13, blockEnd = 16, spanCount = 9))
         assertEquals(-1, BlockRoll.landingColumn(blockStart = 18, blockEnd = 21, spanCount = 9))
