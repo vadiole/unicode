@@ -1360,7 +1360,7 @@ class KeyboardView(
     private fun showSequencePeek(text: String, cell: Int) {
         val data = unicodeStorage.loadedData
         val name = data?.let { FavoriteText.name(text) { codePoint -> it.name(codePoint) } } ?: text
-        header.peekSequence(text, name, FavoriteText.codes(text), cell)
+        header.peekSequence(text, name, FavoriteText.shortCode(text), FavoriteText.codes(text), cell)
         revealStar()
     }
 

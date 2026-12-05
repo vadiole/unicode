@@ -105,6 +105,7 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
         typeface = fontRegular
         includeFontPadding = false
         maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
         fontFeatureSettings = "tnum"
         setTextColor(context.getColor(R.color.windowTextSecondary))
     }
@@ -209,7 +210,7 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
             name.isEmpty() -> GONE
             else -> VISIBLE
         }
-        contentDescription = if (codePoint >= 0) spokenName(codePoint) else name?.lowercase(Locale.ROOT) ?: text
+        contentDescription = if (codePoint >= 0) spokenName(codePoint) else name?.takeIf { it.isNotEmpty() }?.lowercase(Locale.ROOT) ?: text
     }
 
     fun setDimmed(dimmed: Boolean) {

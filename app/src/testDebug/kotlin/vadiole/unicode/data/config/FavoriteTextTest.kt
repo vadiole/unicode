@@ -34,6 +34,15 @@ class FavoriteTextTest {
     }
 
     @Test
+    fun theShortCodeShowsTheFirstVisiblePartAndCountsTheRest() {
+        assertEquals("U+1F469 +1", FavoriteText.shortCode(text(0x1F469, 0x200D, 0x1F4BB)))
+        assertEquals("U+1F468 +3", FavoriteText.shortCode(text(0x1F468, 0x200D, 0x1F469, 0x200D, 0x1F467, 0x200D, 0x1F466)))
+        assertEquals("U+2764", FavoriteText.shortCode(text(0x2764, 0xFE0F)))
+        assertEquals("U+1F1FA +1", FavoriteText.shortCode(text(0x1F1FA, 0x1F1F8)))
+        assertEquals("U+200D", FavoriteText.shortCode(text(0x200D)))
+    }
+
+    @Test
     fun theNameJoinsTheVisiblePartsAndSkipsJoinersAndSelectors() {
         assertEquals("WAVING HAND SIGN + EMOJI MODIFIER FITZPATRICK TYPE-4", FavoriteText.name(text(0x1F44B, 0x1F3FD), names::get))
         assertEquals("WOMAN + PERSONAL COMPUTER", FavoriteText.name(text(0x1F469, 0x200D, 0x1F4BB), names::get))

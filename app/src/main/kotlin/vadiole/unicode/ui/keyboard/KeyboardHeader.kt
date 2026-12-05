@@ -84,6 +84,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     private var wrappedName: StaticLayout? = null
     private var glyph = ""
     private var code = ""
+    private var spokenCode = ""
     private var name = ""
     var isPeeking = false
         private set
@@ -164,7 +165,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
             field = value
             if (!isPeeking) return
             fit()
-            if (!isQuietPeek) contentDescription = "${value ?: name}, $code"
+            if (!isQuietPeek) contentDescription = "${value ?: name}, $spokenCode"
         }
     private val chevronSize = if (chevron) 24.dp(context) else 0
     private val chevronDrawable = context.getDrawable(R.drawable.ic_chevron_down)!!.mutate().apply {
@@ -281,9 +282,10 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         showPeek(glyph, abbreviation != null, char.name, char.infoValues[0], char.codePointRaw, announce)
     }
 
-    fun peekSequence(text: String, name: String, code: String, cell: Int) = showPeek(text, isAbbreviation = false, name, code, cell, announce = true)
+    fun peekSequence(text: String, name: String, code: String, spokenCode: String, cell: Int) =
+        showPeek(text, isAbbreviation = false, name, code, cell, announce = true, spokenCode)
 
-    private fun showPeek(glyph: String, isAbbreviation: Boolean, name: String, code: String, cell: Int, announce: Boolean) {
+    private fun showPeek(glyph: String, isAbbreviation: Boolean, name: String, code: String, cell: Int, announce: Boolean, spokenCode: String = code) {
         cancelRoll()
         isStepAnnouncing = false
         isQuietPeek = !announce
@@ -295,6 +297,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         if (width > glyphWidth) glyphPaint.textSize = size * glyphWidth / width
         this.name = name
         this.code = code
+        this.spokenCode = spokenCode
         peekedCodePoint = cell
         nameOverride = null
         val wasPeeking = isPeeking
@@ -308,7 +311,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         }
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
         ViewCompat.setStateDescription(this, null)
-        contentDescription = "$name, $code"
+        contentDescription = "$name, $spokenCode"
     }
 
     fun endPeek() {
