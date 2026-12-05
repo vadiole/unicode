@@ -35,6 +35,7 @@ object KeyboardStarters {
         if (!text.isNullOrEmpty() && text.codePointCount(0, text.length) == 1) text.codePointAt(0) else -1
 
     private fun quotesOf(locale: Locale): Array<String> {
+        // LocaleData is API 28, not 24 like the rest of android.icu: https://developer.android.com/reference/android/icu/util/LocaleData
         if (Build.VERSION.SDK_INT < 28) return FALLBACK_QUOTES
         return try {
             val data = LocaleData.getInstance(ULocale.forLocale(locale))
