@@ -212,6 +212,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         isShowing = true
+        if (!UnicodeApp.userConfig.keyboardUsed) UnicodeApp.userConfig.keyboardUsed = true
         val isFallbackStale = fallbackShownAt > 0 && SystemClock.elapsedRealtime() - fallbackShownAt > FRESH_CRASH_MS
         if (isFallbackStale || !restarting && isLanguageChanged()) setInputView(onCreateInputView())
         val isIncognito = Build.VERSION.SDK_INT >= 26 && info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0

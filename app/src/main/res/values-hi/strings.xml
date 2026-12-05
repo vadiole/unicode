@@ -81,10 +81,6 @@
     <string name="keyboard_setup_try">आज़माने के लिए यहाँ टाइप करें</string>
     <string name="keyboard_setup_on">चालू</string>
     <string name="keyboard_setup_note">Android यह चेतावनी हर कीबोर्ड के लिए दिखाता है। Unicode सिर्फ़ कर्सर के बाद वाला वर्ण पढ़ता है, और वह भी तभी जब आप स्पेस बार से कर्सर खिसकाते हैं। इसके पास इंटरनेट ऐक्सेस नहीं है।</string>
-    <string name="keyboard_setup_tips">किसी वर्ण का नाम और कोड देखने के लिए उसे दबाकर रखें। उसे पसंदीदा में जोड़ने के लिए दिखने वाले तारे पर टैप करें। दूसरा ब्लॉक चुनने के लिए ब्लॉक के नाम पर टैप करें।</string>
-    <string name="keyboard_setup_styles">अक्षर शैलियों में लिखने के लिए, जैसे बोल्ड या स्क्रिप्ट, खोज के बगल में Aa पर टैप करें। शैली वाले अक्षर अलग यूनिकोड वर्ण होते हैं, इसलिए स्क्रीन रीडर उन्हें अक्षर-अक्षर पढ़ सकते हैं या छोड़ सकते हैं, और दूसरे ऐप्स में खोज उन्हें शायद न ढूँढ पाए।</string>
-    <string name="keyboard_setup_come_back">Unicode पर वापस आने के लिए अपने दूसरे कीबोर्ड पर कीबोर्ड बदलने वाला बटन या ऊपर “कीबोर्ड बदलें” इस्तेमाल करें।</string>
-    <string name="keyboard_setup_return">अपने सामान्य कीबोर्ड पर लौटने के लिए सबसे नीचे की पंक्ति में कीबोर्ड बटन पर टैप करें।</string>
     <string name="keyboard_search_empty">नाम या कोड से खोजें</string>
     <string name="keyboard_action_search">खोजें</string>
     <string name="keyboard_action_send">भेजें</string>

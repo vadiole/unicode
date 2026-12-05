@@ -81,10 +81,6 @@
     <string name="keyboard_setup_try">Tapez ici pour l\'essayer</string>
     <string name="keyboard_setup_on">Activé</string>
     <string name="keyboard_setup_note">Android affiche cet avertissement pour tous les claviers. Unicode lit uniquement le caractère après le curseur, et seulement quand vous déplacez le curseur avec la barre d\'espace. Il n\'a pas accès à Internet.</string>
-    <string name="keyboard_setup_tips">Appuyez de manière prolongée sur un caractère pour voir son nom et son code. Touchez l\'étoile qui apparaît pour l\'ajouter aux favoris. Touchez le nom du bloc pour en choisir un autre.</string>
-    <string name="keyboard_setup_styles">Touchez Aa à côté de la recherche pour écrire avec des styles de lettres, comme le gras ou le manuscrit. Les lettres stylisées sont des caractères Unicode distincts, donc les lecteurs d\'écran peuvent les épeler ou les ignorer, et la recherche dans d\'autres applications peut ne pas les trouver.</string>
-    <string name="keyboard_setup_come_back">Pour revenir à Unicode, utilisez la touche de changement de clavier de votre autre clavier ou «\u00A0Changer de clavier\u00A0» ci-dessus.</string>
-    <string name="keyboard_setup_return">Pour revenir à votre clavier habituel, appuyez sur la touche clavier de la rangée du bas.</string>
     <string name="keyboard_search_empty">Rechercher par nom ou code</string>
     <string name="keyboard_action_search">Rechercher</string>
     <string name="keyboard_action_send">Envoyer</string>

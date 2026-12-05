@@ -81,10 +81,6 @@
     <string name="keyboard_setup_try">Schreib hier, um sie auszuprobieren</string>
     <string name="keyboard_setup_on">An</string>
     <string name="keyboard_setup_note">Android zeigt diese Warnung bei jeder Tastatur an. Unicode liest nur das Zeichen nach dem Cursor, und nur während du den Cursor mit der Leertaste bewegst. Es hat keinen Internetzugriff.</string>
-    <string name="keyboard_setup_tips">Halte ein Zeichen gedrückt, um Name und Code zu sehen. Tippe auf den Stern, der erscheint, um es zu den Favoriten hinzuzufügen. Tippe auf den Blocknamen, um einen anderen Block auszuwählen.</string>
-    <string name="keyboard_setup_styles">Tippe auf Aa neben der Suche, um in Schriftstilen wie Fett oder Schreibschrift zu schreiben. Gestaltete Buchstaben sind eigene Unicode-Zeichen, daher können Screenreader sie buchstabieren oder überspringen, und die Suche in anderen Apps findet sie womöglich nicht.</string>
-    <string name="keyboard_setup_come_back">Um zu Unicode zurückzukehren, nutze die Taste zum Tastaturwechsel auf deiner anderen Tastatur oder „Tastatur wechseln“ oben.</string>
-    <string name="keyboard_setup_return">Um zu deiner gewohnten Tastatur zurückzukehren, tippe auf die Tastaturtaste in der unteren Reihe.</string>
     <string name="keyboard_search_empty">Nach Name oder Code suchen</string>
     <string name="keyboard_action_search">Suchen</string>
     <string name="keyboard_action_send">Senden</string>

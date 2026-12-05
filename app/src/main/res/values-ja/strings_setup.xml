@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_setup_step">%3$s、ステップ %1$d（全 %2$d ステップ）</string>
+    <string name="keyboard_setup_switch_note">%1$s をタップすると、いつものキーボードに戻ります。Unicode に戻るには、そのキーボードの切り替えキーを使います。</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_setup_step">%3$s, ნაბიჯი %1$d %2$d-დან</string>
+    <string name="keyboard_setup_switch_note">ჩვეულ კლავიატურაზე დასაბრუნებლად შეეხეთ ღილაკს %1$s. Unicode-ზე დასაბრუნებლად გამოიყენეთ იმ კლავიატურის გადართვის ღილაკი.</string>
+</resources>

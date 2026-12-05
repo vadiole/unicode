@@ -81,10 +81,6 @@
     <string name="keyboard_setup_try">Denemek için buraya yazın</string>
     <string name="keyboard_setup_on">Açık</string>
     <string name="keyboard_setup_note">Android bu uyarıyı her klavye için gösterir. Unicode yalnızca imleçten sonraki karakteri ve yalnızca imleci boşluk tuşuyla hareket ettirirken okur. İnternete erişimi yoktur.</string>
-    <string name="keyboard_setup_tips">Bir karakterin adını ve kodunu görmek için karaktere dokunup basılı tutun. Favorilere eklemek için beliren yıldıza dokunun. Başka bir blok seçmek için blok adına dokunun.</string>
-    <string name="keyboard_setup_styles">Kalın veya el yazısı gibi harf stilleriyle yazmak için aramanın yanındaki Aa\'ya dokunun. Stilli harfler ayrı Unicode karakterleridir, bu yüzden ekran okuyucular onları heceleyerek okuyabilir veya atlayabilir ve diğer uygulamalardaki arama onları bulamayabilir.</string>
-    <string name="keyboard_setup_come_back">Unicode\'a dönmek için diğer klavyenizdeki klavye değiştirme tuşunu veya yukarıdaki “Klavyeyi değiştir” seçeneğini kullanın.</string>
-    <string name="keyboard_setup_return">Her zamanki klavyenize dönmek için alt sıradaki klavye tuşuna dokunun.</string>
     <string name="keyboard_search_empty">Ada veya koda göre ara</string>
     <string name="keyboard_action_search">Ara</string>
     <string name="keyboard_action_send">Gönder</string>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_setup_step">%3$s, Schritt %1$d von %2$d</string>
+    <string name="keyboard_setup_switch_note">Tippe auf %1$s, um zu deiner gewohnten Tastatur zurückzukehren. Zurück zu Unicode kommst du mit deren Taste zum Tastaturwechsel.</string>
+</resources>

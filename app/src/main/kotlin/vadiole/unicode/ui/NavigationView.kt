@@ -325,7 +325,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
         if (nav.current() is KeyboardSetupScreen) return
         hideDetailsBottomSheet()
         UnicodeKeyboardService.enable(context)
-        pushScreen(KeyboardSetupScreen(context) { hideSettings() }, animate)
+        pushScreen(KeyboardSetupScreen(context, { nav.isBackInProgress }) { hideSettings() }, animate)
     }
 
     fun showFavorites(animate: Boolean = true) {

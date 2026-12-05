@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="keyboard_setup_step">%3$s, %2$d में से चरण %1$d</string>
+    <string name="keyboard_setup_switch_note">अपने सामान्य कीबोर्ड पर लौटने के लिए %1$s पर टैप करें। Unicode पर वापस आने के लिए उस कीबोर्ड का कीबोर्ड बदलने वाला बटन इस्तेमाल करें।</string>
+</resources>
