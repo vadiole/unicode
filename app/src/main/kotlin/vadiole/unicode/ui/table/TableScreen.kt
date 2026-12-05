@@ -39,6 +39,7 @@ import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.SearchResult
 import vadiole.unicode.data.binarySearch
 import vadiole.unicode.data.config.FavoriteRepository
+import vadiole.unicode.data.config.Prototype
 import vadiole.unicode.data.lowerBound
 import vadiole.unicode.ui.common.CollectionItemDecoration
 import vadiole.unicode.ui.common.CollectionView
@@ -72,8 +73,6 @@ import vadiole.unicode.ui.table.search.SearchResultCell
 import vadiole.unicode.ui.table.search.SearchResultView
 import vadiole.unicode.ui.table.selector.BlockSelectorPopup
 import vadiole.unicode.ui.table.selector.BlockSelectorView
-import vadiole.unicode.ui.table.selector.LeadingBlock
-import vadiole.unicode.ui.table.selector.withLeading
 
 class TableScreen(
     context: Context,
@@ -101,10 +100,6 @@ class TableScreen(
     private val blockSelectorDelegate = object : BlockSelectorView.Delegate {
         override fun onBlockSelected(block: Block) {
             popup?.dismiss()
-            if (block.id == LeadingBlock.FAVORITES_ID) {
-                delegate.onShowFavorites()
-                return
-            }
             tableView.scrollToPositionTop((tableController.getPosition(block) / spanCount) + 1)
         }
     }
@@ -446,7 +441,6 @@ class TableScreen(
     private val matchHighlighter = SearchHighlighter(context.getColor(R.color.searchMatchHighlight))
 
     private var popup: BlockSelectorPopup? = null
-    private var popupFavoritesVersion = -1
 
     private val rootContainer = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -476,6 +470,7 @@ class TableScreen(
         centerTitle = userConfig.centerTitle,
         onTitleClick = { showBlockSelector() },
         onSettingsClick = { delegate.onSettingsClick() },
+        onFavoritesClick = { delegate.onShowFavorites() },
     )
     private val searchDelegate = object : SearchBar.Delegate {
         override fun onExpanded() = showSearch()
@@ -693,6 +688,7 @@ class TableScreen(
                 }
             }
         )
+        refreshFavoritesButton()
         addView(rootContainer, frameParams(matchParent, matchParent))
         rootContainer.addView(topBar, linearParams(matchParent, topBarHeight))
         rootContainer.addView(contentContainer, linearParams(matchParent, 0, weight = 1f))
@@ -785,6 +781,10 @@ class TableScreen(
         contentContainer.updateLayoutParams<LinearLayout.LayoutParams> {
             bottomMargin = if (searchAtTop) -topBarHeight else 0
         }
+    }
+
+    fun refreshFavoritesButton() {
+        topBar.setFavoritesStyle(beforeTitle = userConfig.prototype(Prototype.FavoritesButton) == 1)
     }
 
     fun setDockEnabled(enabled: Boolean) {
@@ -921,18 +921,8 @@ class TableScreen(
         val blockList = tableController.blockList
         if (blockList.blocks.isEmpty()) return
 
-        val cached = popup
-        val popup = if (cached != null && (cached.isShowing || popupFavoritesVersion == favoriteRepository.version)) {
-            cached
-        } else {
-            popupFavoritesVersion = favoriteRepository.version
-            val leading = LeadingBlock.of(
-                LeadingBlock.FAVORITES_ID,
-                context.getString(R.string.favorites_title),
-                favoriteRepository.codePoints(),
-                tableController.abbreviations,
-            ) { tableController.tableChars.storage.binarySearch(it) >= 0 }
-            val blockSelectorView = BlockSelectorView(context, blockList.withLeading(listOf(leading)), blockSelectorDelegate)
+        val popup = popup ?: run {
+            val blockSelectorView = BlockSelectorView(context, blockList, blockSelectorDelegate)
             BlockSelectorPopup(blockSelectorView, wrapContent, wrapContent).also {
                 it.setOnDismissListener { setMainScrollerHidden(false) }
                 this.popup = it
@@ -950,7 +940,7 @@ class TableScreen(
         val xOffset = if (topBar.centerTitle) {
             (topBar.width - popupWidth) / 2
         } else {
-            minOf(leftInset + 8.dp(context), topBar.width - rightInset - popupWidth)
+            minOf(topBar.titleStart - 8.dp(context), topBar.width - rightInset - popupWidth)
         }
         val yOffset = (-8).dp(context)
         popup.setAnchorX(if (topBar.centerTitle) Float.NaN else 0f)

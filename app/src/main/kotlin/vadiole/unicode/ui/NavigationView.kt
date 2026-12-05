@@ -260,6 +260,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
 
     fun showFavorites(animate: Boolean = true) {
         if (nav.current() is FavoritesScreen) return
+        hideDetailsBottomSheet()
         pushScreen(FavoritesScreen(context, favoriteRepository, userConfig, { tableController.abbreviations }) { hideSettings() }, animate)
     }
 
@@ -272,6 +273,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler {
     private fun hideSettings() {
         isNavBackInProgress = false
         tableScreen.setSearchAtTop(userConfig.searchAtTop)
+        tableScreen.refreshFavoritesButton()
         tableScreen.refreshRecents()
         nav.pop()
         updateBackEnabled()
