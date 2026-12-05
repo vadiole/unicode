@@ -41,6 +41,7 @@ import vadiole.unicode.data.config.FavoriteList
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.RecentRepository
 import vadiole.unicode.data.config.UserConfig
+import vadiole.unicode.data.lowerBound
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.DotsLoader
 import vadiole.unicode.ui.common.IconButton
@@ -115,6 +116,14 @@ class KeyboardView(
     private val labelCache = BlankLabelCache()
     private val labels: Map<CodePoint, String>
         get() = labelCache.of(tableController.abbreviations)
+    private var hidesControls = !KeyVariants.showControls
+    private var keyboardTable = KeyboardTable.of(tableController.tableChars.storage, hidesControls)
+    private val table: KeyboardTable
+        get() {
+            val storage = tableController.tableChars.storage
+            if (!keyboardTable.isFor(storage, hidesControls)) keyboardTable = KeyboardTable.of(storage, hidesControls)
+            return keyboardTable
+        }
 
     private val keyPreview = KeyPreview(this)
     private val prewarmPreview = Runnable { keyPreview.prewarm() }
@@ -174,13 +183,13 @@ class KeyboardView(
     }
 
     private val adapter = object : TableAdapter() {
-        override fun getItemCount(): Int = topRows + rowCount(tableController.totalChars)
+        override fun getItemCount(): Int = topRows + rowCount(table.size)
 
         override fun getItemViewType(position: Int): Int = if (position == 0 && showsHint) VIEW_TYPE_HINT else VIEW_TYPE_ROW
 
         override fun getBlock(position: Int): Block? {
             val tablePosition = position - topRows * spanCount
-            return if (tablePosition < 0) null else tableController.getBlock(tablePosition)
+            return if (tablePosition < 0) null else tableController.getBlock(table.tableIndex(tablePosition))
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
@@ -200,10 +209,7 @@ class KeyboardView(
             if (position < topRows) {
                 row.bind(topRowChars[position], labels)
             } else {
-                val tableRow = position - topRows
-                val chars = tableController.getChars(tableRow, spanCount)
-                val count = tableController.totalChars - tableRow * spanCount
-                row.bind(if (count < spanCount) CodePointArray(chars.storage.copyOf(count)) else chars, labels)
+                row.bind(CodePointArray(table.row(position - topRows, spanCount)), labels)
             }
             if (position == heldRow && heldColumn < row.cellCount && row.codePointAt(heldColumn).value == heldCode) {
                 row.setMark(heldColumn, ring = peek != Peek.HOLDING)
@@ -314,7 +320,7 @@ class KeyboardView(
                 0
             }
             LeadingBlock.RECENTS_ID -> favoriteRows
-            else -> topRows + tableController.getPosition(block) / spanCount
+            else -> topRows + table.keyboardIndex(tableController.getPosition(block)) / spanCount
         }
         tableView.scrollToPositionTop(row)
         setBlocksOpen(false)
@@ -676,7 +682,10 @@ class KeyboardView(
         characterScale = scale
         enlargeSmallChars = enlarge
         this.recents = recents
-        val isTableChanged = ensureTable()
+        val hides = !KeyVariants.showControls
+        val isControlsChanged = hides != hidesControls
+        hidesControls = hides
+        val isTableChanged = ensureTable() || isControlsChanged
         if (isStyleChanged || isTableChanged) {
             updateTopRows(notify = false)
             adapter.notifyDataSetChanged()
@@ -686,7 +695,7 @@ class KeyboardView(
         tableView.scrollToPositionTop(0)
         setBlocksOpen(false, animate = false)
         setPanel(null, animate = false)
-        header.title = titleOf(0) ?: tableController.getBlock(0)?.name.orEmpty()
+        header.title = titleOf(0) ?: tableController.getBlock(table.tableIndex(0))?.name.orEmpty()
     }
 
     fun setEnterAction(description: CharSequence) {
@@ -705,7 +714,21 @@ class KeyboardView(
         KeyVariants.load(userConfig)
         loadSurfaces()
         if (!resize.isActive && loadRows()) applyRecentRows(KeyboardRows.maxRecentRows(visibleRows))
+        applyControls()
         if (panel == Panel.STYLES) stylesController.recheckCaps()
+    }
+
+    private fun applyControls() {
+        val hides = !KeyVariants.showControls
+        if (hides == hidesControls) return
+        if (heldRow >= topRows) endPeek(snap = true)
+        val row = tableView.firstVisibleRow
+        val offset = tableView.firstVisibleRowOffset
+        val storage = table.storage
+        val anchor = if (row < topRows) -1 else storage.getOrElse(table.tableIndex((row - topRows) * spanCount)) { -1 }
+        hidesControls = hides
+        adapter.notifyDataSetChanged()
+        if (anchor >= 0) tableView.scrollToPositionTop(topRows + table.keyboardIndex(storage.lowerBound(anchor)) / spanCount, offset)
     }
 
     private var storedRows: Int
@@ -1267,7 +1290,7 @@ class KeyboardView(
         if (index < 0) return
         setPanel(null, focus = header)
         tableView.stopScroll()
-        tableView.scrollToPositionTop(topRows + index / spanCount)
+        tableView.scrollToPositionTop(topRows + table.keyboardIndex(index) / spanCount)
         tableController.getBlock(index)?.let { header.title = it.name }
     }
 
@@ -1384,8 +1407,9 @@ class KeyboardView(
     private fun currentBlock(): Block? {
         val row = tableView.firstVisibleRow
         if (row < topRows) return null
+        val table = table
         val first = (row - topRows) * spanCount
-        return tableController.getBlock(first + spanCount - 1) ?: tableController.getBlock(first)
+        return tableController.getBlock(table.tableIndex(first + spanCount - 1)) ?: tableController.getBlock(table.tableIndex(first))
     }
 
     private fun currentBlocksIndex(leading: Int, blocks: Array<Block>): Int {
