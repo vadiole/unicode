@@ -12,19 +12,22 @@ object KeyboardTopRows {
         recents: IntArray,
         starters: IntArray,
         filter: CodePointFilter,
+        recentsFilter: CodePointFilter,
         recentLimit: Int,
         recentsEnabled: Boolean,
         favoritesHint: Boolean,
     ): Result {
         val shownFavorites = filter(favorites, filter, null, favorites.size)
         val sortedFavorites = favorites.copyOf().apply { sort() }
-        val shownRecents = filter(recents, filter, sortedFavorites, recentLimit)
+        val shownRecents = filter(recents, recentsFilter, sortedFavorites, recentLimit)
         val showsHint = favoritesHint && shownFavorites.isEmpty()
         if (shownFavorites.isEmpty() && shownRecents.isEmpty() && recentsEnabled) {
             return Result(shownFavorites, filter(starters, filter, null, recentLimit), isSuggested = true, showsHint)
         }
         return Result(shownFavorites, shownRecents, isSuggested = false, showsHint)
     }
+
+    fun recentsFilter(shown: CodePointFilter) = CodePointFilter { codePoint -> !Character.isISOControl(codePoint) && shown.isShown(codePoint) }
 
     fun locate(codePoint: Int, favorites: IntArray, recents: IntArray, favoriteRows: Int, spanCount: Int): Int {
         val favorite = favorites.indexOf(codePoint)

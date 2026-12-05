@@ -104,6 +104,7 @@ class KeyboardView(
         val table = filterTable
         table == null || table.binarySearch(codePoint) >= 0 || filterLabels.containsKey(CodePoint(codePoint))
     }
+    private val recentsFilter = KeyboardTopRows.recentsFilter(shownFilter)
     private val favoritesListener = FavoriteRepository.Listener {
         if (peek != Peek.IDLE) syncStar(animate = true)
         if (isTouching) topRowsDirty = true else applyTopRowsChange()
@@ -1285,6 +1286,7 @@ class KeyboardView(
             recents = recents.storage,
             starters = STARTER_CHARS,
             filter = shownFilter,
+            recentsFilter = recentsFilter,
             recentLimit = spanCount * maxRecentRows,
             recentsEnabled = userConfig.recentsEnabled,
             favoritesHint = isHintRequested || KeyVariants.favoritesHintAlways || !favoriteRepository.taught,

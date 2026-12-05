@@ -16,10 +16,11 @@ class KeyboardTopRowsTest {
         favorites: IntArray = IntArray(0),
         recents: IntArray = IntArray(0),
         filter: CodePointFilter = all,
+        recentsFilter: CodePointFilter = filter,
         recentLimit: Int = 16,
         recentsEnabled: Boolean = true,
         favoritesHint: Boolean = false,
-    ) = KeyboardTopRows.compose(favorites, recents, starters, filter, recentLimit, recentsEnabled, favoritesHint)
+    ) = KeyboardTopRows.compose(favorites, recents, starters, filter, recentsFilter, recentLimit, recentsEnabled, favoritesHint)
 
     @Test
     fun withoutFavoritesRecentsShowAsToday() {
@@ -104,6 +105,35 @@ class KeyboardTopRowsTest {
         val result = compose(filter = CodePointFilter { it != 0x2013 }, recentLimit = 1)
         assertArrayEquals(intArrayOf(0x2014), result.recents)
         assertTrue(result.isSuggested)
+    }
+
+    private val keyboardRecents = KeyboardTopRows.recentsFilter(someHidden)
+
+    @Test
+    fun recentsFilterRejectsC0DelAndC1AndKeepsTheShownFilter() {
+        for (control in intArrayOf(0x00, 0x07, 0x0A, 0x1F, 0x7F, 0x85, 0x9F)) assertFalse(keyboardRecents.isShown(control))
+        for (shown in intArrayOf(0x20, 0x7E, 0xA0, 0xAD, 0x200B)) assertTrue(keyboardRecents.isShown(shown))
+        assertFalse(keyboardRecents.isShown(0x2605))
+    }
+
+    @Test
+    fun staleControlRecentsAreDroppedBeforeTheCap() {
+        val result = compose(recents = intArrayOf(0x0F, 0x41, 0x07, 0x85, 0x42, 0x43), recentsFilter = keyboardRecents, recentLimit = 2)
+        assertArrayEquals(intArrayOf(0x41, 0x42), result.recents)
+    }
+
+    @Test
+    fun onlyStaleControlRecentsLeaveSuggested() {
+        val result = compose(recents = intArrayOf(0x07), recentsFilter = keyboardRecents)
+        assertArrayEquals(starters, result.recents)
+        assertTrue(result.isSuggested)
+    }
+
+    @Test
+    fun starredControlsStayInFavorites() {
+        val result = compose(favorites = intArrayOf(0x09, 0x7F), recents = intArrayOf(0x0F, 0x41), recentsFilter = keyboardRecents)
+        assertArrayEquals(intArrayOf(0x09, 0x7F), result.favorites)
+        assertArrayEquals(intArrayOf(0x41), result.recents)
     }
 
     @Test
