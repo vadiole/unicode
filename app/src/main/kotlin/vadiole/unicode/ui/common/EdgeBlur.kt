@@ -11,8 +11,8 @@ import android.graphics.Shader
 import android.os.Build
 import androidx.annotation.ColorInt
 import androidx.annotation.RequiresApi
+import kotlin.math.abs
 import kotlin.math.ceil
-import kotlin.math.floor
 
 @RequiresApi(31)
 class EdgeBlur(horizontal: Boolean = false) {
@@ -34,8 +34,8 @@ class EdgeBlur(horizontal: Boolean = false) {
         drawContent(content.beginRecording(width, height))
         content.endRecording()
         canvas.drawRenderNode(content)
-        start.draw(canvas)
-        end.draw(canvas)
+        start.draw(canvas, width, height)
+        end.draw(canvas, width, height)
     }
 }
 
@@ -43,17 +43,17 @@ class EdgeBlur(horizontal: Boolean = false) {
 class EdgeBand internal constructor(private val horizontal: Boolean, private val content: RenderNode) {
     private val clip = RenderNode("edgeClip").apply { setClipToBounds(true) }
     private val blur = RenderNode("edgeBlur")
+    private val shift = RenderNode("edgeShift")
     private val surfacePaint = Paint()
-    private var outer = 0f
-    private var edge = 0f
-    private var inner = 0f
+    private var position = 0f
+    private var reach = 0f
     private var cross = 0
     private var radius = 0f
     private var isRecorded = false
     var strength = 0f
 
     val isShown: Boolean
-        get() = strength > 0f && radius >= MIN_RADIUS && outer != inner && cross > 0
+        get() = strength > 0f && radius >= MIN_RADIUS && reach != 0f && cross > 0
 
     fun setColor(@ColorInt color: Int) {
         if (surfacePaint.color == color) return
@@ -61,38 +61,43 @@ class EdgeBand internal constructor(private val horizontal: Boolean, private val
         isRecorded = false
     }
 
-    fun set(outer: Float, edge: Float, inner: Float, cross: Int, radius: Float) {
-        if (outer == this.outer && edge == this.edge && inner == this.inner && cross == this.cross && radius == this.radius) return
-        this.outer = outer
-        this.edge = edge
-        this.inner = inner
+    fun set(edge: Float, reach: Float, cross: Int, radius: Float) {
+        position = if (reach < 0f) edge + reach else edge
+        if (reach == this.reach && cross == this.cross && radius == this.radius) return
+        this.reach = reach
         this.cross = cross
         this.radius = radius
         isRecorded = false
     }
 
-    internal fun draw(canvas: Canvas) {
+    internal fun draw(canvas: Canvas, contentWidth: Int, contentHeight: Int) {
         if (!isShown) return
-        if (!isRecorded) record()
+        shift.setPosition(0, 0, contentWidth, contentHeight)
+        if (!isRecorded || !clip.hasDisplayList() || !blur.hasDisplayList() || !shift.hasDisplayList()) record()
+        if (horizontal) {
+            clip.translationX = position
+            shift.translationX = -position
+        } else {
+            clip.translationY = position
+            shift.translationY = -position
+        }
         blur.alpha = strength
         canvas.drawRenderNode(clip)
     }
 
     private fun record() {
         isRecorded = true
-        val from = floor(minOf(outer, inner)).toInt()
-        val to = ceil(maxOf(outer, inner)).toInt()
-        val left = if (horizontal) from else 0
-        val top = if (horizontal) 0 else from
-        val width = if (horizontal) to - from else cross
-        val height = if (horizontal) cross else to - from
-        clip.setPosition(left, top, left + width, top + height)
+        val length = ceil(abs(reach)).toInt()
+        val width = if (horizontal) length else cross
+        val height = if (horizontal) cross else length
+        clip.setPosition(0, 0, width, height)
         blur.setPosition(0, 0, width, height)
-        blur.setRenderEffect(effect(width, height, inner - from, edge - from))
+        blur.setRenderEffect(if (reach > 0f) effect(width, height, reach, 0f) else effect(width, height, 0f, -reach))
+        shift.beginRecording().drawRenderNode(content)
+        shift.endRecording()
         val canvas = blur.beginRecording(width, height)
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), surfacePaint)
-        canvas.translate(-left.toFloat(), -top.toFloat())
-        canvas.drawRenderNode(content)
+        canvas.drawRenderNode(shift)
         blur.endRecording()
         clip.beginRecording(width, height).drawRenderNode(blur)
         clip.endRecording()
@@ -129,7 +134,8 @@ class EdgeBand internal constructor(private val horizontal: Boolean, private val
         const val MAX_RADIUS = 60f
         const val PLATFORM_RADIUS_SCALE = 0.75f
         val MASK_STOPS = floatArrayOf(0f, 0.25f, 0.5f, 0.75f, 1f)
-        val MASK_COLORS = IntArray(MASK_STOPS.size) { (easeIn(MASK_STOPS[it]) * 255f).toInt() shl 24 }    }
+        val MASK_COLORS = IntArray(MASK_STOPS.size) { (easeIn(MASK_STOPS[it]) * 255f).toInt() shl 24 }
+    }
 }
 
 internal fun easeIn(t: Float): Float = t * t

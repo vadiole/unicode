@@ -75,9 +75,9 @@ class ScrollEdgeDecoration(
         val cross = if (horizontal) parent.height else parent.width
         val clipStart = clipStart(parent)
         val clipEnd = clipEnd(parent)
-        blur.start.set(clipStart, clipStart, clipStart + startRamp * BLUR_REACH, cross, blurRadius)
+        blur.start.set(clipStart, startRamp * BLUR_REACH, cross, blurRadius)
         blur.start.strength = startAlpha(parent)
-        blur.end.set(clipEnd, clipEnd, clipEnd - endRamp * BLUR_REACH, cross, blurRadius)
+        blur.end.set(clipEnd, -endRamp * BLUR_REACH, cross, blurRadius)
         blur.end.strength = endAlpha(parent, clipEnd)
         blur.draw(canvas, parent.width, parent.height, drawChildren)
     }

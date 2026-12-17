@@ -980,11 +980,13 @@ class KeyboardView(
 
     @RequiresApi(31)
     private fun placeEdgeBlur(blur: EdgeBlur, width: Int) {
-        blur.start.set(0f, gridFade.opaqueEnd, headerHeight + topBlurReach, width, topBlurRadius)
+        blur.start.set(gridFade.opaqueEnd, headerHeight + topBlurReach - gridFade.opaqueEnd, width, topBlurRadius)
         blur.start.strength = maxOf(listFrost(tableView), listFrost(blocksView))
-        val bottomEdge = tableView.top + tableView.translationY + listBottomEdge(tableView)
-        blur.end.set(bottomEdge, bottomEdge, bottomEdge - bottomBlurReach, width, bottomBlurRadius)
-        blur.end.strength = maxOf(gridFade.bottomCover(tableView, listBottomEdge(tableView)), gridFade.bottomCover(blocksView, listBottomEdge(blocksView)))
+        val tableCover = gridFade.bottomCover(tableView, listBottomEdge(tableView))
+        val blocksCover = gridFade.bottomCover(blocksView, listBottomEdge(blocksView))
+        val list = if (blocksCover > tableCover) blocksView else tableView
+        blur.end.set(list.top + list.translationY + listBottomEdge(list), -bottomBlurReach, width, bottomBlurRadius)
+        blur.end.strength = maxOf(tableCover, blocksCover)
     }
 
     private fun listFrost(list: RecyclerView): Float {
