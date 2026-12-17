@@ -220,6 +220,8 @@ class KeyboardSearchView(
         }
     }.apply {
         layoutManager = resultsLayout
+        recycledViewPool.setMaxRecycledViews(0, KeyboardSearchSizing.SEARCH_MAX_ROWS * (spanCount + 2))
+        setItemViewCacheSize(KeyboardSearchSizing.SEARCH_MAX_ROWS * 2)
         clipToPadding = false
         val padding = KeyboardView.TABLE_PADDING.dp(context)
         setPadding(padding, 0, padding, 0)
