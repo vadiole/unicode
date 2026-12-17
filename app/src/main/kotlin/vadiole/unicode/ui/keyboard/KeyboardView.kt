@@ -1198,7 +1198,11 @@ class KeyboardView(
         view.measureWithinLimits()
         val height = view.measuredHeight
         val edge = menuEdge()
-        val top = minOf(edge, maxBottom - height).coerceAtLeast(minTop)
+        hitRect.set(0, 0, keys.width, keys.height)
+        offsetDescendantRectToMyCoords(keys, hitRect)
+        val gridBottom = hitRect.top - margin
+        val bottom = if (keys.isShown && gridBottom - height >= minTop) gridBottom else maxBottom
+        val top = minOf(edge, bottom - height).coerceAtLeast(minTop)
         val left = column.left + margin
         view.layout(left, top, left + view.measuredWidth, top + height)
         val anchor = menuButton
