@@ -75,7 +75,7 @@ class CursorMathTest {
         assertTrue(gate.canSend(0L))
         gate.onSent(right = true, after = "a", start = 2, end = 2, now = 0L)
         assertFalse(gate.canSend(10L))
-        gate.onSelection(0, 0)
+        gate.onSelection(0, 0, now = 200L)
         assertTrue(gate.canSend(20L))
     }
 
@@ -83,7 +83,7 @@ class CursorMathTest {
     fun anUpdateWithTheSameSelectionDoesntConfirmAStep() {
         val gate = CursorGate(settle = 150L)
         gate.onSent(right = true, after = "a", start = 4, end = 4, now = 0L)
-        gate.onSelection(4, 4)
+        gate.onSelection(4, 4, now = 200L)
         assertFalse(gate.canSend(10L))
     }
 
@@ -147,7 +147,7 @@ class CursorMathTest {
     fun afterTypingLtrTheEndBlocksTheRightArrow() {
         val gate = CursorGate(settle = 150L)
         gate.onTyped(rtl = false)
-        gate.onSelection(5, 5)
+        gate.onSelection(5, 5, now = 200L)
         assertFalse(gate.allows(right = true, after = "", start = 5, end = 5, isRtl = false))
         assertTrue(gate.allows(right = false, after = "", start = 5, end = 5, isRtl = false))
     }
@@ -156,7 +156,7 @@ class CursorMathTest {
     fun afterTypingRtlTheEndBlocksTheLeftArrow() {
         val gate = CursorGate(settle = 150L)
         gate.onTyped(rtl = true)
-        gate.onSelection(5, 5)
+        gate.onSelection(5, 5, now = 200L)
         assertFalse(gate.allows(right = false, after = "", start = 5, end = 5, isRtl = true))
         assertTrue(gate.allows(right = true, after = "", start = 5, end = 5, isRtl = true))
     }
@@ -176,7 +176,7 @@ class CursorMathTest {
     fun whatTheFieldTaughtOutranksTheTypedGuess() {
         val gate = CursorGate(settle = 150L)
         gate.onSent(right = true, after = "a", start = 4, end = 4, now = 0L)
-        gate.onSelection(5, 5)
+        gate.onSelection(5, 5, now = 200L)
         gate.onTyped(rtl = true)
         assertFalse(gate.allows(right = true, after = "", start = 5, end = 5, isRtl = true))
         assertTrue(gate.allows(right = false, after = "", start = 5, end = 5, isRtl = true))
@@ -212,7 +212,17 @@ class CursorMathTest {
         val gate = CursorGate(settle = 150L)
         gate.onSent(right = false, after = "", start = 5, end = 5, now = 0L)
         assertTrue(gate.stalled(151L))
-        gate.onSelection(4, 4)
+        gate.onSelection(4, 4, now = 200L)
+        assertFalse(gate.allows(right = true, after = "", start = 5, end = 5, isRtl = false))
+        assertTrue(gate.allows(right = false, after = "", start = 5, end = 5, isRtl = false))
+    }
+
+    @Test
+    fun aMoveLongAfterAStallKeepsWhatTheStallTaught() {
+        val gate = CursorGate(settle = 150L)
+        gate.onSent(right = true, after = "", start = 5, end = 5, now = 0L)
+        assertTrue(gate.stalled(151L))
+        gate.onSelection(1, 1, now = 2000L)
         assertFalse(gate.allows(right = true, after = "", start = 5, end = 5, isRtl = false))
         assertTrue(gate.allows(right = false, after = "", start = 5, end = 5, isRtl = false))
     }
@@ -223,7 +233,7 @@ class CursorMathTest {
         gate.onSent(right = true, after = "", start = 5, end = 5, now = 0L)
         assertTrue(gate.stalled(151L))
         gate.onDeleted()
-        gate.onSelection(4, 4)
+        gate.onSelection(4, 4, now = 200L)
         assertFalse(gate.allows(right = true, after = "", start = 4, end = 4, isRtl = false))
         assertTrue(gate.allows(right = false, after = "", start = 4, end = 4, isRtl = false))
     }
@@ -232,7 +242,7 @@ class CursorMathTest {
     fun rtlEndWithAnLtrGuessLearnsFromARightArrowThatMoved() {
         val gate = CursorGate(settle = 150L)
         gate.onSent(right = true, after = "", start = 5, end = 5, now = 0L)
-        gate.onSelection(4, 4)
+        gate.onSelection(4, 4, now = 200L)
         assertFalse(gate.allows(right = false, after = "", start = 5, end = 5, isRtl = false))
         assertTrue(gate.allows(right = true, after = "", start = 5, end = 5, isRtl = false))
     }
@@ -250,7 +260,7 @@ class CursorMathTest {
     fun ltrEndWithAnRtlGuessLearnsFromTheArrowThatArrived() {
         val gate = CursorGate(settle = 150L)
         gate.onSent(right = true, after = "a", start = 4, end = 4, now = 0L)
-        gate.onSelection(5, 5)
+        gate.onSelection(5, 5, now = 200L)
         assertFalse(gate.allows(right = true, after = "", start = 5, end = 5, isRtl = true))
         assertTrue(gate.allows(right = false, after = "", start = 5, end = 5, isRtl = true))
     }
@@ -259,8 +269,8 @@ class CursorMathTest {
     fun aSelectionChangeTheGateDidntCauseForgetsTheArrival() {
         val gate = CursorGate(settle = 150L)
         gate.onSent(right = true, after = "a", start = 4, end = 4, now = 0L)
-        gate.onSelection(5, 5)
-        gate.onSelection(9, 9)
+        gate.onSelection(5, 5, now = 200L)
+        gate.onSelection(9, 9, now = 200L)
         assertTrue(gate.allows(right = true, after = "", start = 9, end = 9, isRtl = false))
     }
 

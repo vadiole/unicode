@@ -153,7 +153,7 @@ internal object CursorMath {
     }
 }
 
-internal class CursorGate(private val settle: Long) {
+internal class CursorGate(private val settle: Long, private val lateAnswer: Long = settle * 4) {
     private var fromStart = -1
     private var fromEnd = -1
     private var sentAt = 0L
@@ -181,9 +181,9 @@ internal class CursorGate(private val settle: Long) {
         isStalledFromEnd = false
     }
 
-    fun onSelection(start: Int, end: Int) {
+    fun onSelection(start: Int, end: Int, now: Long) {
         if (start == fromStart && end == fromEnd) return
-        if (isStalledFromEnd && start == end && start < fromStart) endForward = if (sentRight) -1 else 1
+        if (isStalledFromEnd && start == end && start < fromStart && now - sentAt <= lateAnswer) endForward = if (sentRight) -1 else 1
         isStalledFromEnd = false
         arrival = when {
             !isAwaiting -> 0

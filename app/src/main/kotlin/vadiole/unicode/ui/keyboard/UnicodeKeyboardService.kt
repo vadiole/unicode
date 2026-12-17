@@ -207,7 +207,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         stylesController.updateSelection(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
-        cursorGate.onSelection(newSelStart, newSelEnd)
+        cursorGate.onSelection(newSelStart, newSelEnd, SystemClock.uptimeMillis())
         typedStack.onSelection(newSelStart, newSelEnd)
         if (oldSelStart != newSelStart || oldSelEnd != newSelEnd) keyboardView?.closeMenu(animate = false)
     }
