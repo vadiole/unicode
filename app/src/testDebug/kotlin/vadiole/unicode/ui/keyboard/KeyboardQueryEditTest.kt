@@ -47,6 +47,16 @@ class KeyboardQueryEditTest {
     }
 
     @Test
+    fun aRebuiltKeyboardReopensTheCarriedQuerySelected() {
+        val edit = KeyboardQueryEdit(MAX).apply {
+            remember("arrow")
+            open()
+        }
+        assertEquals("arrow", edit.text)
+        assertTrue(edit.isReplacing)
+    }
+
+    @Test
     fun letterReplacesTheSelectedQuery() {
         val edit = reopened()
         assertTrue(edit.type("l"))

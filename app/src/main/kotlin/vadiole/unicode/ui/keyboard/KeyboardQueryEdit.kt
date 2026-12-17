@@ -22,6 +22,10 @@ class KeyboardQueryEdit(private val maxLength: Int) {
         remembered = ""
     }
 
+    fun remember(value: String) {
+        remembered = value
+    }
+
     fun reset() {
         text = ""
         isReplacing = false

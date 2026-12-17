@@ -793,7 +793,7 @@ class KeyboardView(
         ensureTable()
     }
 
-    fun show(recents: CodePointArray, typingLocale: Locale, lastResume: KeyboardResume?, packageName: String?, animate: Boolean) {
+    fun show(recents: CodePointArray, typingLocale: Locale, lastResume: KeyboardResume?, packageName: String?, searchQuery: String?, animate: Boolean) {
         stylesController.finishRun()
         reset()
         KeyVariants.load(userConfig)
@@ -829,7 +829,12 @@ class KeyboardView(
         restoredPlace.restore(anchored?.anchor ?: KeyboardResume.NO_ANCHOR, offset)
         header.title = titleOf(row) ?: blockAt(row)?.name.orEmpty()
         setBlocksOpen(false, animate = false)
-        val target = if (resume?.stylesOpen == true && stylesButton.visibility == VISIBLE) Panel.STYLES else null
+        val target = when {
+            searchQuery != null -> Panel.SEARCH
+            resume?.stylesOpen == true && stylesButton.visibility == VISIBLE -> Panel.STYLES
+            else -> null
+        }
+        if (searchQuery != null) (panelView(Panel.SEARCH) as KeyboardSearchView).remember(searchQuery)
         setPanel(target, animate = animate && isLaidOut)
     }
 
@@ -995,6 +1000,8 @@ class KeyboardView(
     }
 
     fun onSearchKey(event: KeyEvent): Boolean = panel == Panel.SEARCH && searchView?.onKey(event) == true
+
+    val openSearchQuery: String? get() = if (panel == Panel.SEARCH) searchView?.queryText else null
 
     fun forgetSearch() {
         if (panel == Panel.SEARCH) setPanel(null, animate = false)

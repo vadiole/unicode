@@ -56,6 +56,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     private val tableController = TableController(UnicodeApp.unicodeStorage, UnicodeApp.userConfig)
     private var isRecording = true
     private var needsShow = false
+    private var rebuiltSearchQuery: String? = null
     private var fallbackShownAt = 0L
     private var isBackConsumed = false
     private val consumedKeys = SparseBooleanArray()
@@ -120,6 +121,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         keyboardView?.cancelPopup()
         keyboardView?.finishResize(animate = false)
         if (isWindowVisible) saveResume()
+        rebuiltSearchQuery = if (isWindowVisible) keyboardView?.openSearchQuery else null
         keyboardView = null
         setShowing(true)
         fallbackShownAt = 0L
@@ -228,7 +230,8 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             view.onInputRestarted()
         } else {
             needsShow = false
-            view.show(UnicodeApp.recentRepository.getRecents(), typingLocale(info), lastResume, info.packageName, animate = isWindowVisible)
+            view.show(UnicodeApp.recentRepository.getRecents(), typingLocale(info), lastResume, info.packageName, rebuiltSearchQuery, animate = isWindowVisible)
+            rebuiltSearchQuery = null
         }
         paintNavigationBar(KeyboardSurfaces.surface)
         updateBackCallback()
@@ -256,6 +259,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         saveResume()
         keyboardView?.reset()
         keyboardView?.forgetSearch()
+        rebuiltSearchQuery = null
         super.onWindowHidden()
         setShowing(false)
         UnicodeApp.recentRepository.flush()

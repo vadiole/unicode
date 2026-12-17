@@ -342,6 +342,10 @@ class KeyboardSearchView(
 
     fun forget() = edit.forget()
 
+    fun remember(value: String) = edit.remember(value)
+
+    val queryText: String get() = edit.text
+
     private fun applyQuery(force: Boolean = false) {
         val value = edit.text
         if (value != query || force) search(value)
