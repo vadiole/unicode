@@ -8,6 +8,8 @@ import org.junit.Test
 class FavoriteTextTest {
     private fun text(vararg codePoints: Int) = String(codePoints, 0, codePoints.size)
 
+    private val england = text(0x1F3F4, 0xE0067, 0xE0062, 0xE0065, 0xE006E, 0xE0067, 0xE007F)
+
     private val names = mapOf(
         0x1F44B to "WAVING HAND SIGN",
         0x1F3FD to "EMOJI MODIFIER FITZPATRICK TYPE-4",
@@ -40,6 +42,7 @@ class FavoriteTextTest {
         assertEquals("U+2764", FavoriteText.shortCode(text(0x2764, 0xFE0F)))
         assertEquals("U+1F1FA +1", FavoriteText.shortCode(text(0x1F1FA, 0x1F1F8)))
         assertEquals("U+200D", FavoriteText.shortCode(text(0x200D)))
+        assertEquals("U+1F3F4", FavoriteText.shortCode(england))
     }
 
     @Test
@@ -52,6 +55,23 @@ class FavoriteTextTest {
 
     @Test
     fun theNameWaitsForEveryPartToHaveOne() {
-        assertNull(FavoriteText.name(text(0x1F1FA, 0x1F1F8), names::get))
+        assertNull(FavoriteText.name(text(0x1F44B, 0x1F3FE), names::get))
+    }
+
+    @Test
+    fun aFlagIsNamedAfterItsRegion() {
+        assertEquals("FLAG: UKRAINE", FavoriteText.name(text(0x1F1FA, 0x1F1E6), names::get))
+        assertEquals("FLAG: UNITED STATES", FavoriteText.name(text(0x1F1FA, 0x1F1F8)) { null })
+        assertEquals("FLAG: QQ", FavoriteText.flagName(text(0x1F1F6, 0x1F1F6)))
+        assertNull(FavoriteText.flagName(text(0x1F1FA)))
+        assertNull(FavoriteText.flagName(text(0x1F1FA, 0x1F1E6, 0x1F1F8)))
+    }
+
+    @Test
+    fun aSubdivisionFlagIsNamedAfterItsTagsNotTheTagCharacters() {
+        assertEquals("FLAG: ENGLAND", FavoriteText.name(england) { null })
+        assertEquals("FLAG: US-TX", FavoriteText.flagName(text(0x1F3F4, 0xE0075, 0xE0073, 0xE0074, 0xE0078, 0xE007F)))
+        assertNull(FavoriteText.flagName(text(0x1F3F4, 0xE0067, 0xE0062, 0xE0065)))
+        assertEquals(listOf(0x1F3F4), FavoriteText.namedCodePoints(england))
     }
 }

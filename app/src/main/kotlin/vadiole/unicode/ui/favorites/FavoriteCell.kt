@@ -195,6 +195,7 @@ class FavoriteCell(context: Context, private val delegate: Delegate) : LinearLay
         glyph.text = if (codePoint >= 0 && isMark(codePoint)) BlockList.MARK_BASE + text else text
         glyph.abbreviation = abbreviation
         updateName(name)
+        this.name.ellipsize = if (codePoint < 0 && this.name.maxLines == 1) TextUtils.TruncateAt.MIDDLE else TextUtils.TruncateAt.END
         code.text = if (codePoint >= 0) FavoriteText.code(codePoint) else FavoriteText.codes(text)
         reset()
         isDimmed = dimmed

@@ -210,7 +210,7 @@ class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider
 }
 
 internal fun spokenSequence(text: String): CharSequence =
-    inEnglish(FavoriteText.namedCodePoints(text).joinToString(", ") { nameText(it) })
+    inEnglish(FavoriteText.flagName(text)?.lowercase(Locale.ROOT) ?: FavoriteText.namedCodePoints(text).joinToString(", ") { nameText(it) })
 
 internal fun spokenName(codePoint: Int): CharSequence = inEnglish(nameText(codePoint))
 
