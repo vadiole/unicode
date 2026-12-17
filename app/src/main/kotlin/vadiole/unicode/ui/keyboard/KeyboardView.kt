@@ -463,15 +463,21 @@ class KeyboardView(
     }.apply { orientation = LinearLayout.VERTICAL }
     private val stage = object : FrameLayout(context) {
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            fitPanelsToGrid()
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            if (fitPanelsToGrid()) super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        }
+
+        private fun fitPanelsToGrid(): Boolean {
             val floor = headerHeight + rowHeight() * visibleRows + bottomRowHeight
-            var height = measuredHeight
+            var changed = false
             for (view in arrayOf<View?>(searchView, stylesView)) {
-                if (view == null || view.visibility == GONE || view.measuredHeight >= floor) continue
-                view.measure(MeasureSpec.makeMeasureSpec(view.measuredWidth, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(floor, MeasureSpec.EXACTLY))
-                height = maxOf(height, floor)
+                val params = view?.layoutParams ?: continue
+                if (params.height == floor) continue
+                params.height = floor
+                changed = true
             }
-            setMeasuredDimension(measuredWidth, resolveSize(height, heightMeasureSpec))
+            return changed
         }
 
         override fun dispatchDraw(canvas: Canvas) {
