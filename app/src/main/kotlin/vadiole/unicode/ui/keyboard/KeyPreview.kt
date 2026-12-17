@@ -28,15 +28,14 @@ class KeyPreview(private val anchor: View) {
     private val density = context.resources.displayMetrics.density
     private val gap = 6.dp(context)
     private val gutter = 4.dp(context)
-    private var specOption = -1
-    private var spec = PreviewGeometry.spec(PreviewGeometry.COMPACT)
-    private var extra = 0
-    private var padding = 0f
-    private var minWidth = 0f
-    private var maxWidth = 0f
-    private var minHeight = 0f
-    private var maxHeight = 0f
-    private val surface = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle { KeyboardSurfaces.bubbleRadius.dp(context) }).apply {
+    private val spec = PreviewGeometry.SPEC
+    private val extra = (minOf(spec.maxHeight, CEILING) * density).toInt() + gap
+    private val padding = spec.padding * density
+    private val minWidth = spec.minWidth * density
+    private val maxWidth = spec.maxWidth * density
+    private val minHeight = spec.minHeight * density
+    private val maxHeight = spec.maxHeight * density
+    private val surface = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle { KeyboardSurfaces.BUBBLE_RADIUS.dp(context) }).apply {
         setFill(KeyboardSurfaces.floating)
     }
     private val shadowExtent = SHADOW_EXTENT.dp(context)
@@ -116,13 +115,11 @@ class KeyPreview(private val anchor: View) {
     ) {
         if (!canShow()) return
         stopLeaving()
-        applySpec()
         applyShadow()
         anchor.getLocationInWindow(anchorLocation)
         source.getLocationInWindow(sourceLocation)
         val ceiling = anchorLocation[1] - extra
         val sourceTop = (sourceLocation[1] + top).toInt()
-        val spec = spec
         val growth = PreviewGeometry.growth(spec, glyphSize / density)
         textSize = (if (isAbbreviation) spec.abbreviation * growth else spec.glyph * growth * inkScale) * density
         textPaint.color = if (isAbbreviation) abbreviationColor else textColor
@@ -199,20 +196,6 @@ class KeyPreview(private val anchor: View) {
     private fun fitFactor(inkWidth: Float, inkHeight: Float, heightLimit: Float): Float =
         minOf(PreviewGeometry.fit(inkWidth, padding, maxWidth), PreviewGeometry.fit(inkHeight, padding, heightLimit))
 
-    private fun applySpec() {
-        val option = KeyVariants.previewSize
-        if (option == specOption) return
-        specOption = option
-        val spec = PreviewGeometry.spec(option)
-        this.spec = spec
-        extra = (minOf(spec.maxHeight, CEILING) * density).toInt() + gap
-        padding = spec.padding * density
-        minWidth = spec.minWidth * density
-        maxWidth = spec.maxWidth * density
-        minHeight = spec.minHeight * density
-        maxHeight = spec.maxHeight * density
-    }
-
     fun refreshSurface() {
         surface.setFill(KeyboardSurfaces.floating)
         surface.rebuildPath()
@@ -234,7 +217,6 @@ class KeyPreview(private val anchor: View) {
 
     fun prewarm() {
         if (popup.isShowing || !canShow()) return
-        applySpec()
         applyShadow()
         anchor.getLocationInWindow(anchorLocation)
         if (anchorLocation[1] - extra >= 0) return

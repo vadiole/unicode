@@ -9,7 +9,6 @@ import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import java.lang.reflect.Modifier
-import vadiole.unicode.data.config.Prototype
 import vadiole.unicode.data.config.UserConfig
 
 class DebugConfig : ContentProvider() {
@@ -110,7 +109,6 @@ class DebugConfig : ContentProvider() {
                 }
                 name to flag
             }
-            .plus(Prototype.entries.map { UserConfig.PROTOTYPE_PREFIX + it.key to "--ei" })
             .toSortedMap()
 
         val presets = listOf(

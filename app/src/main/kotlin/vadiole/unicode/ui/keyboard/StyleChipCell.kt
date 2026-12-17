@@ -25,7 +25,7 @@ class StyleChipCell(context: Context) : View(context) {
     private val primaryColor = context.getColor(R.color.windowTextPrimary)
     private val secondaryColor = context.getColor(R.color.windowTextSecondary)
     private val paint = TextPaint(Paint.ANTI_ALIAS_FLAG)
-    private val surface = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle { KeyboardSurfaces.chipRadius.dp(context) })
+    private val surface = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle { KeyboardSurfaces.CHIP_RADIUS.dp(context) })
     private var surfaceVersion = -1
     private var maskRadius = -1f
     private val source = StringBuilder(MAX_SOURCE)
@@ -66,7 +66,7 @@ class StyleChipCell(context: Context) : View(context) {
     private fun applySurface() {
         surfaceVersion = KeyboardSurfaces.version
         surface.paintAsKey(context)
-        val radius = KeyboardSurfaces.chipRadius
+        val radius = KeyboardSurfaces.CHIP_RADIUS
         if (radius == maskRadius) return
         maskRadius = radius
         foreground = context.rippleDrawable(mask = InsetDrawable(SquircleDrawable(radius.dp(context).toInt()), inset))

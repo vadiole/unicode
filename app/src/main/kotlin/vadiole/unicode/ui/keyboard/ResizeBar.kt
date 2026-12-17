@@ -212,7 +212,7 @@ internal class ResizeBar(context: Context, private val delegate: Delegate) : Vie
         }
 
         fun refreshMask() {
-            val mask = SquircleDrawable(KeyboardSurfaces.chipRadius.dp(context).toInt())
+            val mask = SquircleDrawable(KeyboardSurfaces.CHIP_RADIUS.dp(context).toInt())
             background = context.rippleDrawable(mask = InsetDrawable(mask, maskInsetX, maskInsetY, maskInsetX, maskInsetY))
         }
 

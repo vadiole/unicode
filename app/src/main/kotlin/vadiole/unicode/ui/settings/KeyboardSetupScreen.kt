@@ -28,7 +28,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import vadiole.unicode.BuildConfig
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp
 import vadiole.unicode.ui.UnicodeActivity
@@ -53,13 +52,12 @@ import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.onClick
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.keyboard.KeyFeedback
-import vadiole.unicode.ui.keyboard.KeyVariants
 import vadiole.unicode.ui.keyboard.KeyboardLessons
 import vadiole.unicode.ui.keyboard.KeyboardVibration
 import vadiole.unicode.ui.keyboard.UnicodeKeyboardService
 
 class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> Boolean, onBack: () -> Unit) : Screen(context) {
-    private val userConfig = UnicodeApp.userConfig.also(KeyVariants::load)
+    private val userConfig = UnicodeApp.userConfig
     private val inputMethodManager = context.getSystemService(InputMethodManager::class.java)
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
     private var enableWatch: Job? = null
@@ -88,15 +86,6 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top > oldBottom - oldTop || top != oldTop) list.revealFocused()
         }
-    }
-    private val variantsGroup = if (BuildConfig.PROTOTYPES) {
-        KeyboardVariantsGroup(context, userConfig) {
-            KeyVariants.load(userConfig)
-            preview.refreshVariants()
-            if (tryField.hasFocus()) inputMethodManager.restartInput(tryField)
-        }
-    } else {
-        null
     }
     private var isAdjustingStrength = false
     private var strengthStep = 0
@@ -412,8 +401,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         val tries = state != SetupState.Off
         attach(vibrationGroup, tries, 24.dp(context))
         attach(tryField, tries, 16.dp(context), before = vibrationGroup)
-        variantsGroup?.let { attach(it, tries, 16.dp(context), before = tryField) }
-        attach(readyBox, ready, 0, before = variantsGroup ?: tryField)
+        attach(readyBox, ready, 0, before = tryField)
         attach(lowerNote, ready, 8.dp(context), before = vibrationGroup)
         if (fold) startFold() else settleFold(ready)
     }

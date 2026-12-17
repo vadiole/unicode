@@ -145,8 +145,9 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
         get() = !animatorsEnabled || accessibility.isTouchExplorationEnabled
 
     init {
+        KeyboardSurfaces.load(context)
+        card.colors = ColorStateList.valueOf(KeyboardSurfaces.surface)
         background = card
-        refreshVariants()
         setPadding(0, PADDING.dp(context), 0, PADDING.dp(context))
         addView(inner)
         contentDescription = context.getString(R.string.keyboard_setup_intro)
@@ -164,13 +165,6 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
 
     private val visibleRect = Rect()
     private val scrollListener = ViewTreeObserver.OnScrollChangedListener { updatePlayback() }
-
-    fun refreshVariants() {
-        KeyboardSurfaces.load(context, userConfig)
-        val surface = KeyboardSurfaces.surface
-        card.colors = ColorStateList.valueOf(if (surface == context.getColor(R.color.layer0)) context.getColor(R.color.layer1) else surface)
-        invalidate()
-    }
 
     fun saveState(out: Bundle) {
         out.putBoolean(KEY_FINISHED, isFinished)

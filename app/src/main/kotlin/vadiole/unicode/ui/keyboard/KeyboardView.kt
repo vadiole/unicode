@@ -6,7 +6,6 @@ import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
-import android.os.Build
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.KeyEvent
@@ -65,7 +64,6 @@ import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.showsLayoutBounds
 import vadiole.unicode.ui.common.systemBarsAndCutout
-import vadiole.unicode.ui.common.underlapAlpha
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.table.CellText
 import vadiole.unicode.ui.table.CharRow
@@ -89,7 +87,7 @@ class KeyboardView(
     override val coroutineContext = SupervisorJob() + Dispatchers.Main.immediate
 
     init {
-        KeyboardSurfaces.load(context, userConfig)
+        KeyboardSurfaces.load(context)
     }
 
     private var surfaceVersion = KeyboardSurfaces.version
@@ -368,11 +366,7 @@ class KeyboardView(
     private val bottomRowHeight = BottomRow.height(context, BottomRow.GRID_TOP)
     private val gridFade = GridFade(context, headerHeight)
     private var isUnderHeader = false
-    private var backdrop: HeaderBackdrop? = null
-    private val frostRamp = FROST_RAMP.dp(context).toFloat()
     private val content: FrameLayout = object : FrameLayout(context) {
-        private val drawChildren: (Canvas) -> Unit = { super.dispatchDraw(it) }
-
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val rowHeight = KeyboardRows.rowHeight(MeasureSpec.getSize(widthMeasureSpec), tableView.paddingLeft + tableView.paddingRight, spanCount)
             measuredRowHeight = rowHeight
@@ -386,19 +380,11 @@ class KeyboardView(
         }
 
         override fun dispatchDraw(canvas: Canvas) {
-            val backdrop = backdrop?.takeIf { isUnderHeader && canvas.isHardwareAccelerated }
-            val frost = if (backdrop == null) 0f else maxOf(listFrost(tableView), listFrost(blocksView))
-            if (backdrop != null && frost > 0f) {
-                backdrop.setPlates(gridFade.opaqueEnd, leadingPlateEnd(), trailingPlateStart())
-                backdrop.draw(canvas, width, height, frost, drawChildren)
-            } else {
-                super.dispatchDraw(canvas)
-            }
+            super.dispatchDraw(canvas)
             if (!isUnderHeader) return
             val width = width.toFloat()
-            val drawsTop = frost <= 0f
-            gridFade.draw(canvas, width, tableView, listBottomEdge(tableView), drawsTop)
-            gridFade.draw(canvas, width, blocksView, listBottomEdge(blocksView), drawsTop)
+            gridFade.draw(canvas, width, tableView, listBottomEdge(tableView))
+            gridFade.draw(canvas, width, blocksView, listBottomEdge(blocksView))
             if (showsLayoutBounds) gridFade.drawDebug(canvas, width)
         }
     }
@@ -797,7 +783,7 @@ class KeyboardView(
         gridFade.setColor(KeyboardSurfaces.surface)
         header.onContentChanged = {
             val moved = gridFade.setContentBottom(header.contentBottom)
-            if (isUnderHeader && (moved || backdrop != null)) content.invalidate()
+            if (isUnderHeader && moved) content.invalidate()
         }
         applyHeaderEdge()
         stage.addView(tableGroup, frameParams(matchParent, wrapContent, gravity = Gravity.BOTTOM))
@@ -816,7 +802,6 @@ class KeyboardView(
     fun show(recents: CodePointArray, typingLocale: Locale, lastResume: KeyboardResume?, packageName: String?, searchQuery: String?, animate: Boolean) {
         stylesController.finishRun()
         reset()
-        KeyVariants.load(userConfig)
         KeyFeedback.load(context, userConfig)
         typedEcho.loadLinger(accessibility)
         if (typingLocale != startersLocale) {
@@ -892,7 +877,6 @@ class KeyboardView(
 
     fun setStylesAvailable(available: Boolean, animate: Boolean) {
         stylesButton.visibility = if (available) VISIBLE else GONE
-        if (backdrop != null) content.invalidate()
         if (!available && panel == Panel.STYLES) setPanel(null, animate = animate && isLaidOut)
     }
 
@@ -904,7 +888,6 @@ class KeyboardView(
     }
 
     fun onInputRestarted() {
-        KeyVariants.load(userConfig)
         KeyFeedback.load(context, userConfig)
         loadSurfaces()
         if (!resize.isActive && loadRows()) applyRecentRows(KeyboardRows.maxRecentRows(visibleRows))
@@ -938,14 +921,13 @@ class KeyboardView(
     }
 
     private fun loadSurfaces() {
-        KeyboardSurfaces.load(context, userConfig)
+        KeyboardSurfaces.load(context)
         if (surfaceVersion == KeyboardSurfaces.version) return
         surfaceVersion = KeyboardSurfaces.version
         backgroundPaint.color = KeyboardSurfaces.surface
         edgePaint.color = KeyboardSurfaces.border
         gridFade.setColor(KeyboardSurfaces.surface)
         loader.setBackgroundColor(KeyboardSurfaces.surface)
-        backdrop?.setColor(KeyboardSurfaces.surface)
         applyHeaderEdge()
         stage.refreshKeySurfaces()
         searchView?.refreshSurfaces()
@@ -958,10 +940,8 @@ class KeyboardView(
     }
 
     private fun applyHeaderEdge() {
-        val edge = KeyboardSurfaces.drawnHeaderEdge(KeyboardSurfaces.headerEdge, accessibility.isTouchExplorationEnabled)
-        val underHeader = edge != KeyboardSurfaces.CLIP
+        val underHeader = !accessibility.isTouchExplorationEnabled
         isUnderHeader = underHeader
-        applyBackdrop(edge == KeyboardSurfaces.FROSTED)
         val padding = if (underHeader) headerHeight else 0
         val margin = if (underHeader) 0 else headerHeight
         for (list in arrayOf<CollectionView>(tableView, blocksView)) {
@@ -971,32 +951,6 @@ class KeyboardView(
             list.requestLayout()
         }
         content.invalidate()
-    }
-
-    private fun applyBackdrop(frosted: Boolean) {
-        if (frosted && Build.VERSION.SDK_INT >= KeyboardSurfaces.FROSTED_MIN_SDK) {
-            if (backdrop == null) backdrop = FrostedHeader(context, headerHeight).apply { setColor(KeyboardSurfaces.surface) }
-        } else {
-            backdrop?.release()
-            backdrop = null
-        }
-    }
-
-    private fun listFrost(list: RecyclerView): Float {
-        if (list.visibility != VISIBLE || list.alpha <= 0f || list.childCount == 0) return 0f
-        val first = list.layoutManager?.findViewByPosition(0) ?: return list.alpha
-        return list.alpha * underlapAlpha(list.paddingTop.toFloat(), first.top + first.translationY, frostRamp)
-    }
-
-    private fun leadingPlateEnd(): Float = headerFrame.left + header.left + header.contentEnd
-
-    private fun trailingPlateStart(): Float {
-        var start = headerRow.width
-        for (index in headerRow.indexOfChild(headerFrame) + 1 until headerRow.childCount) {
-            val child = headerRow.getChildAt(index)
-            if (child.visibility == VISIBLE) start = minOf(start, child.left)
-        }
-        return start.toFloat()
     }
 
     private fun listBottomEdge(list: RecyclerView): Float {
@@ -1999,10 +1953,8 @@ class KeyboardView(
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
-        if (KeyboardSurfaces.hasEdge) {
-            val top = surfaceTop()
-            canvas.drawRect(0f, top, width.toFloat(), top + edgeWidth, edgePaint)
-        }
+        val top = surfaceTop()
+        canvas.drawRect(0f, top, width.toFloat(), top + edgeWidth, edgePaint)
         keyPopup.draw(canvas)
     }
 
@@ -2341,7 +2293,6 @@ class KeyboardView(
         private val HINT_ROW = CodePointArray(0)
         const val STAR_WIDTH = 44
         private const val HEADER_HEIGHT = 44
-        private const val FROST_RAMP = 8
         const val SLOT_IN_STIFFNESS = 900f
         const val SLOT_OUT_STIFFNESS = 1500f
         private const val SLOT_MIN_SCALE = 0.8f

@@ -33,11 +33,11 @@ internal class GridFade(context: Context, private val bandHeight: Int) {
         return true
     }
 
-    fun draw(canvas: Canvas, width: Float, list: RecyclerView, bottomEdge: Float, drawsTop: Boolean) {
+    fun draw(canvas: Canvas, width: Float, list: RecyclerView, bottomEdge: Float) {
         val alpha = list.alpha
         if (list.visibility != View.VISIBLE || alpha <= 0f || list.childCount == 0) return
         val first = list.getChildAt(0)
-        if (drawsTop && first.top + first.translationY < list.paddingTop) {
+        if (first.top + first.translationY < list.paddingTop) {
             top.drawSolid(canvas, 0f, 0f, width, opaqueEnd, alpha)
             top.drawRamp(canvas, 0f, opaqueEnd, width, bandHeight.toFloat(), alpha)
         }

@@ -19,7 +19,7 @@ class KeyPopup(private val host: ViewGroup, private val onChoose: (Char) -> Unit
     private val gap = GAP.dp(context)
     private val highlightInset = HIGHLIGHT_INSET.dp(context)
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
-    private val surface = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle { KeyboardSurfaces.bubbleRadius.dp(context) })
+    private val surface = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle { KeyboardSurfaces.BUBBLE_RADIUS.dp(context) })
     private var surfaceVersion = -1
     private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val highlightPath = Path()
@@ -143,7 +143,7 @@ class KeyPopup(private val host: ViewGroup, private val onChoose: (Char) -> Unit
         if (index == NONE) return
         val left = bounds.left + cellWidth * index
         highlightRect.set(left + highlightInset, bounds.top + highlightInset, left + cellWidth - highlightInset, bounds.bottom - highlightInset)
-        highlightPath.addSquircle(highlightRect, (KeyboardSurfaces.bubbleRadius - HIGHLIGHT_INSET).dp(context))
+        highlightPath.addSquircle(highlightRect, (KeyboardSurfaces.BUBBLE_RADIUS - HIGHLIGHT_INSET).dp(context))
     }
 
     private fun dismiss() {

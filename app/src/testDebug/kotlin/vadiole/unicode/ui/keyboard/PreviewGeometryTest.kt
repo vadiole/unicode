@@ -5,34 +5,26 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PreviewGeometryTest {
-    private val compact = PreviewGeometry.spec(PreviewGeometry.COMPACT)
+    private val spec = PreviewGeometry.SPEC
 
     @Test
-    fun compactIsTheSmallestAndBeforeKeepsTheOldBubble() {
-        val small = PreviewGeometry.spec(PreviewGeometry.SMALL)
-        val large = PreviewGeometry.spec(PreviewGeometry.LARGE)
-        assertTrue(compact.minWidth < small.minWidth && small.minWidth < large.minWidth)
-        assertTrue(compact.maxHeight < small.maxHeight && small.maxHeight < large.maxHeight)
-        assertEquals(60f, large.minWidth, 0f)
-        assertEquals(68f, large.minHeight, 0f)
-    }
-
-    @Test
-    fun anUnknownOptionFallsBackToARealSpec() {
-        assertEquals(compact, PreviewGeometry.spec(-1))
-        assertEquals(PreviewGeometry.spec(PreviewGeometry.LARGE), PreviewGeometry.spec(9))
+    fun theBubbleIsTheSmallSizeThatFitsUnderTheCeiling() {
+        assertEquals(48f, spec.minWidth, 0f)
+        assertEquals(54f, spec.minHeight, 0f)
+        assertTrue(spec.minWidth < spec.maxWidth && spec.minHeight < spec.maxHeight)
+        assertTrue(spec.maxHeight <= 80f)
     }
 
     @Test
     fun aSmallGlyphGetsTheFloor() {
-        assertEquals(compact.minWidth, PreviewGeometry.side(2f, compact.padding, compact.minWidth, compact.maxWidth), 0f)
-        assertEquals(compact.minHeight, PreviewGeometry.side(0f, compact.padding, compact.minHeight, compact.maxHeight), 0f)
+        assertEquals(spec.minWidth, PreviewGeometry.side(2f, spec.padding, spec.minWidth, spec.maxWidth), 0f)
+        assertEquals(spec.minHeight, PreviewGeometry.side(0f, spec.padding, spec.minHeight, spec.maxHeight), 0f)
     }
 
     @Test
     fun aWideGlyphGrowsTheBubbleUpToTheCap() {
-        assertEquals(50f + compact.padding * 2f, PreviewGeometry.side(50f, compact.padding, compact.minWidth, compact.maxWidth), 0f)
-        assertEquals(compact.maxWidth, PreviewGeometry.side(500f, compact.padding, compact.minWidth, compact.maxWidth), 0f)
+        assertEquals(50f + spec.padding * 2f, PreviewGeometry.side(50f, spec.padding, spec.minWidth, spec.maxWidth), 0f)
+        assertEquals(spec.maxWidth, PreviewGeometry.side(500f, spec.padding, spec.minWidth, spec.maxWidth), 0f)
     }
 
     @Test
@@ -45,9 +37,9 @@ class PreviewGeometryTest {
 
     @Test
     fun aGlyphGrowsOnlyWhenItsCellDrawsItLarger() {
-        assertEquals(1f, PreviewGeometry.growth(compact, 0f), 0f)
-        assertEquals(1f, PreviewGeometry.growth(compact, 18f), 0f)
-        assertEquals(36f * compact.zoom / compact.glyph, PreviewGeometry.growth(compact, 36f), 0.0001f)
+        assertEquals(1f, PreviewGeometry.growth(spec, 0f), 0f)
+        assertEquals(1f, PreviewGeometry.growth(spec, 18f), 0f)
+        assertEquals(36f * spec.zoom / spec.glyph, PreviewGeometry.growth(spec, 36f), 0.0001f)
     }
 
     @Test

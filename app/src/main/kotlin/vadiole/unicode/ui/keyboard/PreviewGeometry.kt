@@ -12,17 +12,7 @@ internal class PreviewSpec(
 )
 
 internal object PreviewGeometry {
-    const val COMPACT = 0
-    const val SMALL = 1
-    const val LARGE = 2
-
-    private val specs = arrayOf(
-        PreviewSpec(glyph = 26f, zoom = 1.3f, abbreviation = 13f, padding = 8f, minWidth = 40f, minHeight = 46f, maxWidth = 76f, maxHeight = 64f),
-        PreviewSpec(glyph = 30f, zoom = 1.45f, abbreviation = 15f, padding = 10f, minWidth = 48f, minHeight = 54f, maxWidth = 92f, maxHeight = 80f),
-        PreviewSpec(glyph = 36f, zoom = 1.6f, abbreviation = 16f, padding = 12f, minWidth = 60f, minHeight = 68f, maxWidth = 120f, maxHeight = 136f),
-    )
-
-    fun spec(option: Int): PreviewSpec = specs[option.coerceIn(specs.indices)]
+    val SPEC = PreviewSpec(glyph = 30f, zoom = 1.45f, abbreviation = 15f, padding = 10f, minWidth = 48f, minHeight = 54f, maxWidth = 92f, maxHeight = 80f)
 
     fun growth(spec: PreviewSpec, sourceGlyph: Float): Float = maxOf(1f, sourceGlyph * spec.zoom / spec.glyph)
 

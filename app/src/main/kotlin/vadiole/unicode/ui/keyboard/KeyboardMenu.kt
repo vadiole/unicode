@@ -41,7 +41,7 @@ import kotlin.math.ceil
 internal class KeyboardMenu(context: Context) : FrameLayout(context) {
     class Item(@DrawableRes val icon: Int, val label: String, val isEnabled: Boolean, val onClick: () -> Unit)
 
-    private val surface = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle { KeyboardSurfaces.bubbleRadius.dp(context) })
+    private val surface = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle { KeyboardSurfaces.BUBBLE_RADIUS.dp(context) })
     private var surfaceVersion = -1
     private val minWidth = MIN_WIDTH.dp(context)
     private val maxWidth = MAX_WIDTH.dp(context)
@@ -263,7 +263,7 @@ internal class KeyboardMenu(context: Context) : FrameLayout(context) {
             highlightPaint.color = KeyboardSurfaces.keyPress
             highlightRect.set(highlightInsetX, highlightInsetY, width - highlightInsetX, height - highlightInsetY)
             highlightPath.rewind()
-            highlightPath.addSquircle(highlightRect, (KeyboardSurfaces.bubbleRadius - HIGHLIGHT_INSET_X).dp(context))
+            highlightPath.addSquircle(highlightRect, (KeyboardSurfaces.BUBBLE_RADIUS - HIGHLIGHT_INSET_X).dp(context))
         }
 
         override fun drawableStateChanged() {

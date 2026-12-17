@@ -23,7 +23,6 @@ import vadiole.unicode.ui.common.DISABLED_ALPHA
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.addSquircle
-import vadiole.unicode.ui.common.borderWidth
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.sp
 import kotlin.math.roundToInt
@@ -33,7 +32,6 @@ class KeyView(
     icon: Drawable? = null,
     label: String? = null,
     private val repeats: Boolean = false,
-    private val letter: Boolean = false,
     private val labelSize: Float = TEXT_SECONDARY,
     @ColorRes labelColor: Int = R.color.windowTextSecondary,
     private val flat: Boolean = false,
@@ -89,19 +87,13 @@ class KeyView(
         get() = morph < 1f && previousFrom > 0f
     private val shapeRect = RectF()
     private val shapePath = Path()
-    private val borderPath = Path()
     private var pressColor = 0
     private val pressPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val shadePaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val borderWidth = borderWidth(context)
-    private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = borderWidth
-    }
     private val shadeOffset = keyShadeOffset(context)
     private var radius = 0f
-    private var edge = KeyboardSurfaces.FILL
+    private var shaded = false
     private var surfaceVersion = -1
     private val keyBounds = Rect()
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
@@ -234,27 +226,21 @@ class KeyView(
             radius = STANDALONE_RADIUS.dp(context)
             keyPaint.color = context.getColor(R.color.keyboardKey)
             pressColor = context.getColor(R.color.keyboardKeyPress)
-            edge = KeyboardSurfaces.FILL
+            shaded = false
             return
         }
         surfaceVersion = KeyboardSurfaces.version
-        radius = (if (letter) KeyboardSurfaces.letterRadius else KeyboardSurfaces.keyRadius).dp(context)
+        radius = KeyboardSurfaces.KEY_RADIUS.dp(context)
         keyPaint.color = KeyboardSurfaces.key
         shadePaint.color = KeyboardSurfaces.keyShade
         pressColor = KeyboardSurfaces.keyPress
-        borderPaint.color = KeyboardSurfaces.border
-        edge = KeyboardSurfaces.keyEdge
+        shaded = true
     }
 
     private fun buildShape() {
         shapeRect.set(keyBounds)
         shapePath.rewind()
         shapePath.addSquircle(shapeRect, radius)
-        borderPath.rewind()
-        if (flat || edge != KeyboardSurfaces.BORDER) return
-        val inset = borderWidth / 2f
-        shapeRect.inset(inset, inset)
-        borderPath.addSquircle(shapeRect, radius - inset)
     }
 
     fun setLabel(text: String?, @ColorInt color: Int, inkReference: String? = null, tag: Int = current.tag) {
@@ -670,13 +656,12 @@ class KeyView(
     }
 
     private fun drawSurface(canvas: Canvas) {
-        if (edge == KeyboardSurfaces.SHADE) {
+        if (shaded) {
             canvas.translate(0f, shadeOffset)
             canvas.drawPath(shapePath, shadePaint)
             canvas.translate(0f, -shadeOffset)
         }
         canvas.drawPath(shapePath, keyPaint)
-        if (edge == KeyboardSurfaces.BORDER) canvas.drawPath(borderPath, borderPaint)
     }
 
     private fun drawPress(canvas: Canvas) {

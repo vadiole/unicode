@@ -1,7 +1,6 @@
 package vadiole.unicode.data.config
 
 import android.content.Context
-import vadiole.unicode.BuildConfig
 
 class UserConfig(context: Context) {
     companion object {
@@ -25,13 +24,11 @@ class UserConfig(context: Context) {
         private const val key_dockScroll = "dockScroll"
         private const val key_tableCharacterScale = "tableCharacterScale"
         private const val key_enlargeSmallChars = "enlargeSmallChars"
-        const val PROTOTYPE_PREFIX = "prototype."
         private const val key_keyboardStyle = "keyboardStyle"
         private const val key_keyboardUsed = "keyboardUsed"
         private const val key_keyboardLessons = "keyboardLessons"
         private const val key_keyboardRowsPortrait = "keyboardRowsPortrait"
         private const val key_keyboardRowsLandscape = "keyboardRowsLandscape"
-        private const val key_keyboardVariantsExpanded = "keyboardVariantsExpanded"
         private const val key_keyboardVibration = "keyboardVibration"
         private const val key_keyboardVibrationStrength = "keyboardVibrationStrength"
     }
@@ -143,13 +140,6 @@ class UserConfig(context: Context) {
             editor.putBoolean(key_enlargeSmallChars, value).apply()
         }
 
-    fun prototype(prototype: Prototype): Int =
-        if (BuildConfig.PROTOTYPES) sharedPreferences.getInt(PROTOTYPE_PREFIX + prototype.key, 0) else 0
-
-    fun setPrototype(prototype: Prototype, option: Int) {
-        if (BuildConfig.PROTOTYPES) editor.putInt(PROTOTYPE_PREFIX + prototype.key, option).apply()
-    }
-
     var keyboardStyle: String
         get() = sharedPreferences.getString(key_keyboardStyle, "bold") ?: "bold"
         set(value) {
@@ -178,12 +168,6 @@ class UserConfig(context: Context) {
         get() = sharedPreferences.getInt(key_keyboardRowsLandscape, 0)
         set(value) {
             editor.putInt(key_keyboardRowsLandscape, value).apply()
-        }
-
-    var keyboardVariantsExpanded: Boolean
-        get() = BuildConfig.PROTOTYPES && sharedPreferences.getBoolean(key_keyboardVariantsExpanded, false)
-        set(value) {
-            if (BuildConfig.PROTOTYPES) editor.putBoolean(key_keyboardVariantsExpanded, value).apply()
         }
 
     var keyboardVibration: Boolean

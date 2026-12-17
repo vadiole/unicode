@@ -380,7 +380,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
                 val maskLeft = if (leadingInset > 0f) titleStart - maskInsetX / 2f else sidePadding - maskInsetX
                 maskRect.set(maskLeft, maskInsetY, titleStart + titleWidth + chevronSize + maskInsetX / 2f, height - maskInsetY)
                 maskPath.rewind()
-                maskPath.addSquircle(maskRect, KeyboardSurfaces.chipRadius.dp(context))
+                maskPath.addSquircle(maskRect, KeyboardSurfaces.CHIP_RADIUS.dp(context))
                 mask.invalidateSelf()
             }
         }
