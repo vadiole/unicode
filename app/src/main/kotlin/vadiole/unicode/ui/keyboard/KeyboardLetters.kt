@@ -113,7 +113,7 @@ class KeyboardLetters(
             get() = 2L * KeyTiming.hold()
         private const val HEIGHT_SHARE = 0.5f
         private const val LETTERS_PADDING = 4
-        private const val KEY_HEIGHT = 42
+        private const val KEY_HEIGHT = 46
         private const val MIN_KEY_HEIGHT = 34
         private const val MAX_LABEL_SHARE = 0.45f
         private const val RESULT_HEIGHT = 48
