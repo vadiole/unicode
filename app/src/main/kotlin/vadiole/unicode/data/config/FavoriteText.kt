@@ -28,9 +28,9 @@ object FavoriteText {
     fun code(codePoint: Int): String = "U+" + Integer.toHexString(codePoint).uppercase(Locale.ROOT).padStart(4, '0')
 
     fun shortCode(text: String): String {
-        val named = namedCodePoints(text)
-        val first = code(named.firstOrNull() ?: text.codePointAt(0))
-        return if (named.size > 1) "$first +${named.size - 1}" else first
+        val first = code(text.codePointAt(0))
+        val count = text.codePointCount(0, text.length)
+        return if (count > 1) "$first +${count - 1}" else first
     }
 
     fun namedCodePoints(text: String): List<Int> = codePoints(text).filter(::isNamed)

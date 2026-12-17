@@ -36,13 +36,16 @@ class FavoriteTextTest {
     }
 
     @Test
-    fun theShortCodeShowsTheFirstVisiblePartAndCountsTheRest() {
-        assertEquals("U+1F469 +1", FavoriteText.shortCode(text(0x1F469, 0x200D, 0x1F4BB)))
-        assertEquals("U+1F468 +3", FavoriteText.shortCode(text(0x1F468, 0x200D, 0x1F469, 0x200D, 0x1F467, 0x200D, 0x1F466)))
-        assertEquals("U+2764", FavoriteText.shortCode(text(0x2764, 0xFE0F)))
+    fun theShortCodeShowsTheFirstCodePointAndCountsTheRestLikeTheCodeList() {
+        assertEquals("U+1F469 +2", FavoriteText.shortCode(text(0x1F469, 0x200D, 0x1F4BB)))
+        assertEquals("U+1F468 +6", FavoriteText.shortCode(text(0x1F468, 0x200D, 0x1F469, 0x200D, 0x1F467, 0x200D, 0x1F466)))
+        assertEquals("U+2764 +1", FavoriteText.shortCode(text(0x2764, 0xFE0F)))
         assertEquals("U+1F1FA +1", FavoriteText.shortCode(text(0x1F1FA, 0x1F1F8)))
         assertEquals("U+200D", FavoriteText.shortCode(text(0x200D)))
-        assertEquals("U+1F3F4", FavoriteText.shortCode(england))
+        assertEquals("U+1F3F4 +6", FavoriteText.shortCode(england))
+        for (sequence in listOf(england, text(0x1F1FA, 0x1F1E6), text(0x2764, 0xFE0F))) {
+            assertEquals(FavoriteText.codes(sequence).split(' ').size - 1, FavoriteText.shortCode(sequence).substringAfter(" +", "0").toInt())
+        }
     }
 
     @Test
