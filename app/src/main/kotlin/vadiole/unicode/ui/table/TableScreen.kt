@@ -1035,6 +1035,7 @@ class TableScreen(
         pendingRecentsScroll = false
         topBar.setSearchShown(!searchAtTop)
         favoritesExpanded = false
+        boundRecents = false
         searchController.reset()
         updateSearchResults()
         searchResultView.scrollToPosition(0)
