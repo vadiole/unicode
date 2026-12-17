@@ -87,6 +87,15 @@ abstract class Spring(
         onEnd?.onSpringEnd(true)
     }
 
+    fun snapTo(target: Float) {
+        cancel()
+        this.target = target
+        position = target.toDouble()
+        speed = 0.0
+        onUpdate?.onSpringUpdate(target)
+        onEnd?.onSpringEnd(false)
+    }
+
     internal fun frame(frameTimeNanos: Long, durationScale: Float) {
         framePending = false
         if (!isRunning) return

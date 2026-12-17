@@ -1066,7 +1066,7 @@ class KeyboardView(
     fun closeMenu(animate: Boolean, returnFocus: Boolean = animate) {
         val view = menu ?: return
         if (!isMenuOpen) {
-            if (!animate && menuSpring.isRunning) snap(menuSpring, 0f, ::applyMenu, ::settleMenu)
+            if (!animate && menuSpring.isRunning) menuSpring.snapTo(0f)
             return
         }
         val returnsFocus = returnFocus && view.hasAccessibilityFocus
@@ -1077,7 +1077,7 @@ class KeyboardView(
             menuSpring.stiffness = SLOT_OUT_STIFFNESS
             menuSpring.animateTo(0f)
         } else {
-            snap(menuSpring, 0f, ::applyMenu, ::settleMenu)
+            menuSpring.snapTo(0f)
         }
         delegate.onBackTargetChanged()
         if (returnsFocus) focusLater(menuButton)
@@ -1132,7 +1132,7 @@ class KeyboardView(
             resizeModeSpring.animateTo(0f)
             focusLater(menuButton)
         } else if (resizeModeSpring.isRunning || resizeModeSpring.value != 0f) {
-            snap(resizeModeSpring, 0f, ::applyResizeMode, ::settleResizeMode)
+            resizeModeSpring.snapTo(0f)
         }
     }
 
@@ -1242,7 +1242,7 @@ class KeyboardView(
     private fun hideMenuButton() {
         if (menuButtonSpring.target == 0f && !menuButtonSpring.isRunning) return
         if (menuButton.isPressed) menuButton.cancelTouches()
-        snap(menuButtonSpring, 0f, ::applyMenuButton, ::settleMenuButton)
+        menuButtonSpring.snapTo(0f)
     }
 
     private fun showMenuButton(animate: Boolean) {
@@ -1251,7 +1251,7 @@ class KeyboardView(
         if (animate) {
             menuButtonSpring.animateTo(1f)
         } else {
-            snap(menuButtonSpring, 1f, ::applyMenuButton, ::settleMenuButton)
+            menuButtonSpring.snapTo(1f)
         }
     }
 
@@ -1469,7 +1469,7 @@ class KeyboardView(
             if (starButton.isPressed) starButton.cancelTouches()
         }
         if (snap) {
-            snap(slotSpring, 0f, ::applySlot, ::settleSlot)
+            slotSpring.snapTo(0f)
         } else if (slotSpring.target != 0f) {
             slotSpring.stiffness = SLOT_OUT_STIFFNESS
             slotSpring.animateTo(0f)
@@ -1823,7 +1823,7 @@ class KeyboardView(
 
     private fun setBlocksOpen(open: Boolean, animate: Boolean = true) {
         if (open == isBlocksOpen) {
-            if (!animate) snap(blocksSpring, if (open) 1f else 0f, ::applyBlocks, ::settleBlocks)
+            if (!animate) blocksSpring.snapTo(if (open) 1f else 0f)
             return
         }
         if (open) {
@@ -1850,7 +1850,7 @@ class KeyboardView(
             setFadeLayer(LAYER_TYPE_HARDWARE, blocksView, tableView)
             blocksSpring.animateTo(target)
         } else {
-            snap(blocksSpring, target, ::applyBlocks, ::settleBlocks)
+            blocksSpring.snapTo(target)
         }
     }
 
@@ -1915,7 +1915,7 @@ class KeyboardView(
     private fun setPanel(target: Panel?, animate: Boolean = true, focus: View = stylesButton) {
         if (target != Panel.STYLES) keyPopup.close()
         if (target == panel) {
-            if (!animate) snap(panelSpring, if (target != null) 1f else 0f, ::applyPanel, ::settlePanel)
+            if (!animate) panelSpring.snapTo(if (target != null) 1f else 0f)
             return
         }
         val previous = panel
@@ -1961,7 +1961,7 @@ class KeyboardView(
             setFadeLayer(LAYER_TYPE_HARDWARE, view, tableGroup)
             panelSpring.animateTo(progress)
         } else {
-            snap(panelSpring, progress, ::applyPanel, ::settlePanel)
+            panelSpring.snapTo(progress)
         }
     }
 
@@ -2021,14 +2021,6 @@ class KeyboardView(
 
     private fun setFadeLayer(type: Int, vararg views: View?) {
         for (view in views) if (view != null && view.layerType != type) view.setLayerType(type, null)
-    }
-
-    private fun snap(spring: SpringAnimator, target: Float, apply: (Float) -> Unit, settle: () -> Unit) {
-        spring.cancel()
-        spring.value = target
-        spring.target = target
-        apply(target)
-        settle()
     }
 
     private fun revealHeight(): Int {
