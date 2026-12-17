@@ -416,9 +416,12 @@ class KeyView(
                     KeyFeedback.press(this)
                     val tracking = takeTracker()
                     if (tracking != null) tracking.onCommit() else commitPending()
+                    removeCallbacks(holdRunnable)
+                    endHold()
                     isPending = true
                     follow(event, event.actionIndex)
                     dragTracker?.onDown(touchX, touchY)
+                    postHold()
                 }
             }
 
@@ -481,9 +484,13 @@ class KeyView(
         if (repeats) {
             repeatTick = 0
             postDelayed(holdRunnable, KeyTiming.REPEAT_START)
-        } else if (onHold != null || dragTracker != null) {
-            postDelayed(holdRunnable, dragTracker?.holdDelay ?: holdDelay)
+        } else {
+            postHold()
         }
+    }
+
+    private fun postHold() {
+        if (onHold != null || dragTracker != null) postDelayed(holdRunnable, dragTracker?.holdDelay ?: holdDelay)
     }
 
     private fun lift() {
