@@ -208,6 +208,27 @@ class CursorMathTest {
     }
 
     @Test
+    fun aLateAnswerToAStalledArrowRelearnsTheEnd() {
+        val gate = CursorGate(settle = 150L)
+        gate.onSent(right = false, after = "", start = 5, end = 5, now = 0L)
+        assertTrue(gate.stalled(151L))
+        gate.onSelection(4, 4)
+        assertFalse(gate.allows(right = true, after = "", start = 5, end = 5, isRtl = false))
+        assertTrue(gate.allows(right = false, after = "", start = 5, end = 5, isRtl = false))
+    }
+
+    @Test
+    fun aDeleteAfterAStallKeepsWhatTheStallTaught() {
+        val gate = CursorGate(settle = 150L)
+        gate.onSent(right = true, after = "", start = 5, end = 5, now = 0L)
+        assertTrue(gate.stalled(151L))
+        gate.onDeleted()
+        gate.onSelection(4, 4)
+        assertFalse(gate.allows(right = true, after = "", start = 4, end = 4, isRtl = false))
+        assertTrue(gate.allows(right = false, after = "", start = 4, end = 4, isRtl = false))
+    }
+
+    @Test
     fun rtlEndWithAnLtrGuessLearnsFromARightArrowThatMoved() {
         val gate = CursorGate(settle = 150L)
         gate.onSent(right = true, after = "", start = 5, end = 5, now = 0L)

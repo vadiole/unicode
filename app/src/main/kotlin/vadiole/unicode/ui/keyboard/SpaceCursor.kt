@@ -160,12 +160,14 @@ internal class CursorGate(private val settle: Long) {
     private var isAwaiting = false
     private var sentRight = false
     private var sentFromEnd = false
+    private var isStalledFromEnd = false
     private var arrival = 0
     private var endForward = 0
     private var typedForward = 0
 
     fun reset() {
         isAwaiting = false
+        isStalledFromEnd = false
         arrival = 0
         endForward = 0
         typedForward = 0
@@ -175,8 +177,14 @@ internal class CursorGate(private val settle: Long) {
         typedForward = if (rtl) -1 else 1
     }
 
+    fun onDeleted() {
+        isStalledFromEnd = false
+    }
+
     fun onSelection(start: Int, end: Int) {
         if (start == fromStart && end == fromEnd) return
+        if (isStalledFromEnd && start == end && start < fromStart) endForward = if (sentRight) -1 else 1
+        isStalledFromEnd = false
         arrival = when {
             !isAwaiting -> 0
             sentFromEnd -> {
@@ -194,6 +202,7 @@ internal class CursorGate(private val settle: Long) {
         arrival = 0
         if (!sentFromEnd) return false
         endForward = if (sentRight) 1 else -1
+        isStalledFromEnd = true
         return true
     }
 
@@ -213,6 +222,7 @@ internal class CursorGate(private val settle: Long) {
         fromEnd = end
         sentRight = right
         sentFromEnd = CursorMath.isAtEnd(after, start, end)
+        isStalledFromEnd = false
         isAwaiting = start >= 0
     }
 }
