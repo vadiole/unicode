@@ -1359,12 +1359,8 @@ class KeyboardView(
     private fun revealStar() {
         hideMenuButton()
         starSlot.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_AUTO
-        if (starSlot.visibility == VISIBLE) {
-            syncStar(animate = true)
-        } else {
-            syncStar(animate = false)
-            starSlot.visibility = VISIBLE
-        }
+        syncStar(animate = false)
+        starSlot.visibility = VISIBLE
         slotSpring.stiffness = SLOT_IN_STIFFNESS
         slotSpring.animateTo(1f)
     }
@@ -1462,7 +1458,7 @@ class KeyboardView(
 
     private fun syncStar(animate: Boolean) {
         val checked = isHoldPeek && isFavorite(header.peekedCodePoint)
-        if (animate && starButton.isChecked == checked) return
+        if (starButton.isChecked == checked && starSlot.visibility == VISIBLE) return
         starButton.isChecked = checked
         val progress = if (checked) 1f else 0f
         if (animate) starButton.animateIconProgress(progress) else starButton.snapIconProgress(progress)
