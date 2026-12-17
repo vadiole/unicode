@@ -134,16 +134,12 @@ internal class KeyboardMenu(context: Context) : FrameLayout(context) {
         if (spring.isRunning) spring.snapTo(0f)
     }
 
-    fun place(area: Rect, headerBottom: Int, keysTop: Int, anchorX: Float, anchorY: Float) {
-        val minTop = area.top + margin
-        val maxBottom = area.bottom - margin
+    fun place(area: Rect, headerBottom: Int, anchorX: Float, anchorY: Float) {
+        val top = maxOf(headerBottom - overlap, area.top + margin)
         widthLimit = area.width() - margin * 2
-        heightLimit = maxBottom - minTop
+        heightLimit = area.bottom - margin - top
         measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
         val height = measuredHeight
-        val gridBottom = keysTop - margin
-        val bottom = if (gridBottom - height >= minTop) gridBottom else maxBottom
-        val top = minOf(headerBottom - overlap, bottom - height).coerceAtLeast(minTop)
         val left = area.left + margin
         layout(left, top, left + measuredWidth, top + height)
         pivotX = anchorX - left

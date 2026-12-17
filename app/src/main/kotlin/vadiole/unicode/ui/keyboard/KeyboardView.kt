@@ -1198,13 +1198,10 @@ class KeyboardView(
         hitRect.set(0, 0, headerRow.width, headerRow.height)
         offsetDescendantRectToMyCoords(headerRow, hitRect)
         val headerBottom = hitRect.bottom
-        hitRect.set(0, 0, keys.width, keys.height)
-        offsetDescendantRectToMyCoords(keys, hitRect)
-        val keysTop = if (keys.isShown) hitRect.top else menuArea.bottom
         val anchor = menuButton
         hitRect.set(0, 0, anchor.width, anchor.height)
         offsetDescendantRectToMyCoords(anchor, hitRect)
-        view.place(menuArea, headerBottom, keysTop, hitRect.left + anchor.paddingLeft + (anchor.width - anchor.paddingLeft) / 2f, hitRect.exactCenterY())
+        view.place(menuArea, headerBottom, hitRect.left + anchor.paddingLeft + (anchor.width - anchor.paddingLeft) / 2f, hitRect.exactCenterY())
     }
 
     private fun startHold(row: CharRow, index: Int) {
