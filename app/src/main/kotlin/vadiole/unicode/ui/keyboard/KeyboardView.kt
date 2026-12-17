@@ -508,6 +508,8 @@ class KeyboardView(
     private val searchDelegate = object : KeyboardSearchView.Delegate {
         override fun onChar(codePoint: CodePoint) = typeChar(codePoint, echoes = false)
         override fun onCloseSearch() = setPanel(null)
+        override val characterScale: Float get() = this@KeyboardView.characterScale
+        override val enlargeSmallChars: Boolean get() = this@KeyboardView.enlargeSmallChars
     }
     private val stylesDelegate = object : KeyboardStylesView.Delegate {
         override fun onCloseStyles() = setPanel(null)
@@ -923,12 +925,28 @@ class KeyboardView(
             if (isLandscape) userConfig.keyboardRowsLandscape = value else userConfig.keyboardRowsPortrait = value
         }
 
-    private fun heightRows(): KeyboardRows = KeyboardRows.of(
-        screenHeight = resources.configuration.screenHeightDp.dp(context),
-        chrome = HEADER_HEIGHT.dp(context) + BottomRow.height(context, BottomRow.GRID_TOP),
-        rowHeight = rowHeight(),
-        panelHeight = KeyboardLetters.minHeight(context, panelRowHeight),
-    )
+    private fun heightRows(): KeyboardRows {
+        val rowHeight = rowHeight()
+        return KeyboardRows.of(
+            screenHeight = screenHeight(),
+            chrome = gridChrome(),
+            rowHeight = rowHeight,
+            panelHeight = maxOf(
+                KeyboardLetters.minHeight(context, panelRowHeight, rows = 1),
+                KeyboardLetters.minHeight(context, KeyboardSearchSizing.cellSize(rowHeight, spanCount), searchRows().first),
+            ),
+        )
+    }
+
+    private fun searchRows(): IntRange {
+        val rowHeight = rowHeight()
+        val max = KeyboardRows.of(screenHeight(), gridChrome(), rowHeight).max
+        return KeyboardLetters.searchRows(context, gridChrome() + max * rowHeight, KeyboardSearchSizing.cellSize(rowHeight, spanCount))
+    }
+
+    private fun screenHeight(): Int = resources.configuration.screenHeightDp.dp(context)
+
+    private fun gridChrome(): Int = HEADER_HEIGHT.dp(context) + BottomRow.height(context, BottomRow.GRID_TOP)
 
     private fun loadRows(): Boolean {
         val rows = heightRows().rows(storedRows)
@@ -1818,10 +1836,14 @@ class KeyboardView(
         Panel.SEARCH -> searchView ?: KeyboardSearchView(
             context,
             SearchController(unicodeStorage, recentRepository, favoriteRepository),
+            unicodeStorage,
+            favoriteRepository,
             { labels },
             this,
             keyPreview,
-            panelRowHeight,
+            spanCount,
+            ::searchRows,
+            lessons,
             searchDelegate,
         ).also {
             searchView = it
@@ -2337,7 +2359,7 @@ class KeyboardView(
         private const val BOTTOM_BLUR_REACH = 16
         const val SLOT_IN_STIFFNESS = 900f
         const val SLOT_OUT_STIFFNESS = 1500f
-        private const val SLOT_MIN_SCALE = 0.8f
+        const val SLOT_MIN_SCALE = 0.8f
         private const val MENU_SLOT_WIDTH = 52
         private const val MENU_BUTTON_START = 8
         const val HEADER_END = 8

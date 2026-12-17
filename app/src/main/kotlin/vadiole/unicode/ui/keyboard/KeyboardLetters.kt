@@ -139,16 +139,21 @@ class KeyboardLetters(
         fun rowHeight(context: Context): Int =
             maxOf(RESULT_HEIGHT.dp(context), RESULT_PADDING.dp(context) + ((TEXT_SECONDARY + TEXT_CAPTION).sp(context) * LINE_HEIGHT).toInt())
 
-        fun sizing(context: Context, heightMeasureSpec: Int, rowHeight: Int): KeyboardSearchSizing = KeyboardSearchSizing.fit(
+        fun sizing(context: Context, heightMeasureSpec: Int, rowHeight: Int, rows: IntRange): KeyboardSearchSizing = KeyboardSearchSizing.fit(
             height = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) MeasureSpec.getSize(heightMeasureSpec) else 0,
             fixed = fixed(context),
             rowHeight = rowHeight,
+            rows = rows,
             keyHeight = KEY_HEIGHT.dp(context),
             minKeyHeight = MIN_KEY_HEIGHT.dp(context),
             maxKeyHeight = MAX_KEY_HEIGHT.dp(context),
         )
 
-        fun minHeight(context: Context, rowHeight: Int): Int = KeyboardSearchSizing.minHeight(fixed(context), rowHeight, MIN_KEY_HEIGHT.dp(context))
+        fun minHeight(context: Context, rowHeight: Int, rows: Int): Int =
+            KeyboardSearchSizing.minHeight(fixed(context), rowHeight, rows, MIN_KEY_HEIGHT.dp(context))
+
+        fun searchRows(context: Context, maxHeight: Int, cellSize: Int): IntRange =
+            KeyboardSearchSizing.searchRows(maxHeight, fixed(context), cellSize, MIN_KEY_HEIGHT.dp(context))
 
         private fun fixed(context: Context): Int = FIELD_HEIGHT.dp(context) + BottomRow.height(context, BottomRow.PANEL_TOP)
     }

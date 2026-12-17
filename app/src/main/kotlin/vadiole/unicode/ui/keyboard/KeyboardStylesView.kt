@@ -14,7 +14,6 @@ import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.LinearLayout
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.CollectionInfoCompat
@@ -157,10 +156,6 @@ class KeyboardStylesView(
             info.setCollectionItemInfo(CollectionItemInfoCompat.obtain(0, 1, position, 1, false, selected))
         }
     }
-    private val gestureLeft = Rect()
-    private val gestureRight = Rect()
-    private val gestureRects = ArrayList<Rect>(2)
-    private val stripLocation = IntArray(2)
     private var isRevealing = false
     private val stripEdge = ScrollEdgeDecoration(
         horizontal = true,
@@ -187,7 +182,7 @@ class KeyboardStylesView(
 
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
             super.onLayout(changed, l, t, r, b)
-            updateGestureExclusion()
+            stripGestures.update()
         }
 
         override fun addChildrenForAccessibility(outChildren: ArrayList<View>) {
@@ -214,11 +209,8 @@ class KeyboardStylesView(
                 if (newState != RecyclerView.SCROLL_STATE_SETTLING) isRevealing = false
             }
         })
-        ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
-            updateGestureExclusion()
-            insets
-        }
     }
+    private val stripGestures: EdgeGestureExclusion = EdgeGestureExclusion(strip)
 
     private val shiftOff = context.getDrawable(R.drawable.ic_shift)!!
     private val shiftOn = context.getDrawable(R.drawable.ic_shift_on)!!
@@ -260,7 +252,7 @@ class KeyboardStylesView(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val sizing = KeyboardLetters.sizing(context, heightMeasureSpec, rowHeight)
+        val sizing = KeyboardLetters.sizing(context, heightMeasureSpec, rowHeight, 1..Int.MAX_VALUE)
         strip.layoutParams.height = rowHeight * sizing.resultRows
         if (stripLayout.spanCount != sizing.resultRows) stripLayout.spanCount = sizing.resultRows
         letters.applySizing(sizing)
@@ -806,27 +798,6 @@ class KeyboardStylesView(
             params.width = next
             child.layoutParams = params
         }
-    }
-
-    private fun updateGestureExclusion() {
-        if (Build.VERSION.SDK_INT < 29 || strip.width == 0) return
-        val insets = ViewCompat.getRootWindowInsets(strip)?.getInsets(WindowInsetsCompat.Type.systemGestures())
-        gestureRects.clear()
-        if (insets != null) {
-            strip.getLocationInWindow(stripLocation)
-            val height = strip.height
-            val leftEdge = insets.left - stripLocation[0]
-            if (insets.left > 0 && leftEdge > 0) {
-                gestureLeft.set(0, 0, minOf(leftEdge, strip.width), height)
-                gestureRects.add(gestureLeft)
-            }
-            val rightEdge = strip.rootView.width - insets.right - stripLocation[0]
-            if (insets.right > 0 && rightEdge < strip.width) {
-                gestureRight.set(maxOf(0, rightEdge), 0, strip.width, height)
-                gestureRects.add(gestureRight)
-            }
-        }
-        strip.systemGestureExclusionRects = gestureRects
     }
 
     override fun onDetachedFromWindow() {
