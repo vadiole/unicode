@@ -151,7 +151,6 @@ class KeyboardSearchView(
         setTextColor(context.getColor(R.color.windowTextSecondary))
         gravity = Gravity.CENTER
         setPadding(16.dp(context), 0, 16.dp(context), 0)
-        accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
         visibility = GONE
     }
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
@@ -249,12 +248,10 @@ class KeyboardSearchView(
 
     @SuppressLint("AccessibilityFocus")
     override fun open() {
+        snapResults()
         animatesResults = false
         shownCount = -1
         shownFirst = null
-        resultsSpring.cancel()
-        resultsSpring.value = 1f
-        applyResults(1f)
         queryView.isActive = true
         edit.open()
         applyQuery(force = true)
@@ -407,13 +404,16 @@ class KeyboardSearchView(
 
     private fun revealResults() {
         val changed = revealChanges
+        val handsOff = loader.visibility == VISIBLE
         revealChanges = false
         hideLoader()
+        val isEmpty = shownCount == 0
+        messageView.accessibilityLiveRegion = if (isEmpty && !isShowingRecents) ACCESSIBILITY_LIVE_REGION_POLITE else ACCESSIBILITY_LIVE_REGION_NONE
         messageView.text = if (isShowingRecents) emptyHint else noResults
-        messageView.visibility = if (shownCount == 0) VISIBLE else GONE
+        messageView.visibility = if (isEmpty) VISIBLE else GONE
         queryView.status = if (showsFallback) noResults else ""
         if (changed && showsFallback) announceStatus(noResults)
-        if (changed) settleResults()
+        if (changed && handsOff) settleResults() else if (changed) snapResults()
     }
 
     private fun emptyResult(position: Int): SearchResult {
@@ -428,6 +428,15 @@ class KeyboardSearchView(
             resultsSpring.animateTo(1f)
         }
         animatesResults = true
+    }
+
+    private fun snapResults() {
+        animatesResults = true
+        if (!resultsSpring.isRunning && resultsSpring.value == 1f) return
+        resultsSpring.cancel()
+        resultsSpring.value = 1f
+        resultsSpring.target = 1f
+        applyResults(1f)
     }
 
     private fun applyResults(progress: Float) {
