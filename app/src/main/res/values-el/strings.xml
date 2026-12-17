@@ -84,7 +84,6 @@
     <string name="keyboard_setup_selected">Επιλεγμένο</string>
     <string name="keyboard_setup_try">Πληκτρολογήστε εδώ για να το δοκιμάσετε</string>
     <string name="keyboard_setup_on">Ενεργό</string>
-    <string name="keyboard_setup_note">Το Android προειδοποιεί ότι κάθε πληκτρολόγιο μπορεί να συλλέγει ό,τι πληκτρολογείτε. Το Unicode διαβάζει μόνο τον χαρακτήρα μετά τον δρομέα και μόνο όταν μετακινείτε τον δρομέα με το πλήκτρο διαστήματος. Δεν έχει πρόσβαση στο διαδίκτυο.</string>
     <string name="keyboard_action_search">Αναζήτηση</string>
     <string name="keyboard_action_send">Αποστολή</string>
     <string name="keyboard_action_go">Μετάβαση</string>
@@ -100,7 +99,6 @@
     <string name="keyboard_not_styled">Χωρίς στυλ</string>
     <string name="keyboard_setup_step">%3$s, βήμα %1$s από %2$s</string>
     <string name="keyboard_setup_intro">Ένα πληκτρολόγιο για πληκτρολόγηση χαρακτήρων Unicode σε οποιαδήποτε εφαρμογή.</string>
-    <string name="keyboard_setup_switch_note">Πατήστε %1$s για να επιστρέψετε στο συνηθισμένο σας πληκτρολόγιο. Για να ξαναέρθετε στο Unicode, χρησιμοποιήστε το πλήκτρο αλλαγής πληκτρολογίου του.</string>
     <string name="keyboard_lessons_title">Δοκιμάστε</string>
     <string name="keyboard_lesson_hold">Πατήστε παρατεταμένα έναν χαρακτήρα για να δείτε το όνομά του</string>
     <string name="keyboard_lesson_slide">Συνεχίστε να πατάτε και σύρετε για να δείτε άλλους</string>

@@ -84,7 +84,6 @@
     <string name="keyboard_setup_selected">Valt</string>
     <string name="keyboard_setup_try">Skriv här för att prova det</string>
     <string name="keyboard_setup_on">På</string>
-    <string name="keyboard_setup_note">Android varnar för att alla tangentbord kan samla in det du skriver. Unicode läser bara tecknet efter markören, och bara medan du flyttar markören med mellanslagstangenten. Det har ingen internetåtkomst.</string>
     <string name="keyboard_action_search">Sök</string>
     <string name="keyboard_action_send">Skicka</string>
     <string name="keyboard_action_go">Gå</string>
@@ -100,7 +99,6 @@
     <string name="keyboard_not_styled">Utan stil</string>
     <string name="keyboard_setup_step">%3$s, steg %1$s av %2$s</string>
     <string name="keyboard_setup_intro">Ett tangentbord för att skriva Unicode-tecken i alla appar.</string>
-    <string name="keyboard_setup_switch_note">Tryck på %1$s för att gå tillbaka till ditt vanliga tangentbord. Kom tillbaka till Unicode med dess tangent för att byta tangentbord.</string>
     <string name="keyboard_lessons_title">Saker att prova</string>
     <string name="keyboard_lesson_hold">Tryck länge på ett tecken för att se dess namn</string>
     <string name="keyboard_lesson_slide">Håll kvar och dra för att se andra</string>

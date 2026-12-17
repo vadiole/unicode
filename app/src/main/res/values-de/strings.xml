@@ -84,7 +84,6 @@
     <string name="keyboard_setup_selected">Ausgewählt</string>
     <string name="keyboard_setup_try">Schreib hier, um sie auszuprobieren</string>
     <string name="keyboard_setup_on">An</string>
-    <string name="keyboard_setup_note">Android warnt, dass jede Tastatur erfassen kann, was du tippst. Unicode liest nur das Zeichen nach dem Cursor, und nur während du den Cursor mit der Leertaste bewegst. Es hat keinen Internetzugriff.</string>
     <string name="keyboard_action_search">Suchen</string>
     <string name="keyboard_action_send">Senden</string>
     <string name="keyboard_action_go">Los</string>
@@ -100,7 +99,6 @@
     <string name="keyboard_not_styled">Ohne Stil</string>
     <string name="keyboard_setup_step">%3$s, Schritt %1$s von %2$s</string>
     <string name="keyboard_setup_intro">Eine Tastatur zum Eingeben von Unicode-Zeichen in jeder App.</string>
-    <string name="keyboard_setup_switch_note">Tippe auf %1$s, um zu deiner gewohnten Tastatur zurückzukehren. Zurück zu Unicode kommst du mit deren Taste zum Tastaturwechsel.</string>
     <string name="keyboard_lessons_title">Zum Ausprobieren</string>
     <string name="keyboard_lesson_hold">Halte ein Zeichen gedrückt, um seinen Namen zu sehen</string>
     <string name="keyboard_lesson_slide">Halte gedrückt und zieh weiter, um andere zu sehen</string>

@@ -84,7 +84,6 @@
     <string name="keyboard_setup_selected">Вибрано</string>
     <string name="keyboard_setup_try">Введіть тут текст, щоб спробувати</string>
     <string name="keyboard_setup_on">Увімкнено</string>
-    <string name="keyboard_setup_note">Android попереджає, що будь-яка клавіатура може збирати те, що ви вводите. Unicode читає лише символ після курсора і лише тоді, коли ви рухаєте курсор пробілом. Він не має доступу до інтернету.</string>
     <string name="keyboard_action_search">Знайти</string>
     <string name="keyboard_action_send">Надіслати</string>
     <string name="keyboard_action_go">Перейти</string>
@@ -100,7 +99,6 @@
     <string name="keyboard_not_styled">Без стилю</string>
     <string name="keyboard_setup_step">%3$s, крок %1$s з %2$s</string>
     <string name="keyboard_setup_intro">Клавіатура для введення символів Unicode в будь-якому застосунку.</string>
-    <string name="keyboard_setup_switch_note">Торкніться клавіші %1$s, щоб повернутися до звичної клавіатури. Щоб знову відкрити Unicode, скористайтеся її клавішею зміни клавіатури.</string>
     <string name="keyboard_lessons_title">Що спробувати</string>
     <string name="keyboard_lesson_hold">Торкніться й утримуйте символ, щоб побачити його назву</string>
     <string name="keyboard_lesson_slide">Не відпускаючи, проведіть пальцем, щоб побачити інші</string>

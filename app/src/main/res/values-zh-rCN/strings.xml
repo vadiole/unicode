@@ -84,7 +84,6 @@
     <string name="keyboard_setup_selected">已选择</string>
     <string name="keyboard_setup_try">在这里输入试试</string>
     <string name="keyboard_setup_on">已开启</string>
-    <string name="keyboard_setup_note">Android 会提醒，任何键盘都可能收集你输入的内容。Unicode 只会在你用空格键移动光标时读取光标后的一个字符，并且无法联网。</string>
     <string name="keyboard_action_search">搜索</string>
     <string name="keyboard_action_send">发送</string>
     <string name="keyboard_action_go">前往</string>
@@ -100,7 +99,6 @@
     <string name="keyboard_not_styled">无样式</string>
     <string name="keyboard_setup_step">%3$s，第 %1$s 步，共 %2$s 步</string>
     <string name="keyboard_setup_intro">可在任何应用中输入 Unicode 字符的键盘。</string>
-    <string name="keyboard_setup_switch_note">点按%1$s可回到常用键盘。要回到 Unicode，请使用该键盘上的切换键。</string>
     <string name="keyboard_lessons_title">试试这些</string>
     <string name="keyboard_lesson_hold">长按字符即可查看名称</string>
     <string name="keyboard_lesson_slide">按住不放并滑动，即可查看其他字符</string>

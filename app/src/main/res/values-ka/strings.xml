@@ -84,7 +84,6 @@
     <string name="keyboard_setup_selected">არჩეულია</string>
     <string name="keyboard_setup_try">გამოსაცდელად აკრიფეთ აქ</string>
     <string name="keyboard_setup_on">ჩართულია</string>
-    <string name="keyboard_setup_note">Android გაფრთხილებთ, რომ ნებისმიერ კლავიატურას შეუძლია შეაგროვოს ის, რასაც აკრეფთ. Unicode კითხულობს მხოლოდ კურსორის შემდეგ სიმბოლოს და მხოლოდ მაშინ, როცა კურსორს ჰარის კლავიშით გადაადგილებთ. მას ინტერნეტზე წვდომა არ აქვს.</string>
     <string name="keyboard_action_search">ძიება</string>
     <string name="keyboard_action_send">გაგზავნა</string>
     <string name="keyboard_action_go">გადასვლა</string>
@@ -100,7 +99,6 @@
     <string name="keyboard_not_styled">სტილის გარეშე</string>
     <string name="keyboard_setup_step">%3$s, ნაბიჯი %1$s %2$s-დან</string>
     <string name="keyboard_setup_intro">კლავიატურა Unicode სიმბოლოების ასაკრეფად ნებისმიერ აპში.</string>
-    <string name="keyboard_setup_switch_note">ჩვეულ კლავიატურაზე დასაბრუნებლად შეეხეთ ღილაკს %1$s. Unicode-ზე დასაბრუნებლად გამოიყენეთ იმ კლავიატურის გადართვის ღილაკი.</string>
     <string name="keyboard_lessons_title">სცადეთ</string>
     <string name="keyboard_lesson_hold">ხანგრძლივად შეეხეთ სიმბოლოს, რომ მისი სახელი ნახოთ</string>
     <string name="keyboard_lesson_slide">არ აუშვათ და გაასრიალეთ, რომ სხვებიც ნახოთ</string>

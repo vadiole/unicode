@@ -93,8 +93,6 @@
     <string name="keyboard_setup_try">Type here to try it</string>
     <!-- Value next to a row when the Unicode keyboard is turned on in Android settings -->
     <string name="keyboard_setup_on">On</string>
-    <!-- Answers the warning Android shows when any keyboard is turned on, which says the keyboard may collect all text typed. Shown before and after that warning, so don't refer to it as "this". While the user drags or holds the space bar to move the cursor, the keyboard reads the one character after the cursor so it stops at the end of the text; it reads nothing else. -->
-    <string name="keyboard_setup_note">Android warns that every keyboard may collect what you type. Unicode reads only the character after the cursor, and only while you move the cursor with the space bar. It has no internet access.</string>
     <string name="keyboard_action_search">Search</string>
     <string name="keyboard_action_send">Send</string>
     <string name="keyboard_action_go">Go</string>
@@ -119,8 +117,6 @@
     <string name="keyboard_setup_step">%3$s, step %1$s of %2$s</string>
     <!-- Spoken only, by TalkBack, as the description of the animated keyboard preview at the top of the keyboard setup screen; never shown. The preview shows a text field, a row title and two rows of characters being typed, held to see a name, and starred. -->
     <string name="keyboard_setup_intro">A keyboard for typing Unicode characters in any app.</string>
-    <!-- Footnote on the keyboard screen once the keyboard is ready. %1$s is drawn as a keyboard icon, the key in the bottom-left corner of the Unicode keyboard, and TalkBack reads it as keyboard_previous (the key's own name), so keep %1$s and let the sentence work whether it is read or seen as an icon. "Its switch key" is the key on the person's usual keyboard that changes keyboards, often a globe. -->
-    <string name="keyboard_setup_switch_note">Tap %1$s to return to your usual keyboard. To come back, use its switch key.</string>
     <!-- Header on the keyboard screen above a list of gestures to try on the Unicode keyboard. Each row gets a check once the person has done that gesture. -->
     <string name="keyboard_lessons_title">Things to try</string>
     <!-- Row in Things to try, no period. While a character on the keyboard is held, its name and code appear at the top of the keyboard. "Touch & hold" is the gesture name, as in keyboard_favorites_empty. -->

@@ -84,7 +84,6 @@
     <string name="keyboard_setup_selected">Geselecteerd</string>
     <string name="keyboard_setup_try">Typ hier om het te proberen</string>
     <string name="keyboard_setup_on">Aan</string>
-    <string name="keyboard_setup_note">Android waarschuwt dat elk toetsenbord kan verzamelen wat je typt. Unicode leest alleen het teken na de cursor, en alleen terwijl je de cursor met de spatiebalk verplaatst. Het heeft geen internettoegang.</string>
     <string name="keyboard_action_search">Zoeken</string>
     <string name="keyboard_action_send">Verzenden</string>
     <string name="keyboard_action_go">Ga</string>
@@ -100,7 +99,6 @@
     <string name="keyboard_not_styled">Zonder stijl</string>
     <string name="keyboard_setup_step">%3$s, stap %1$s van %2$s</string>
     <string name="keyboard_setup_intro">Een toetsenbord om Unicode-tekens te typen in elke app.</string>
-    <string name="keyboard_setup_switch_note">Tik op %1$s om terug te gaan naar je gewone toetsenbord. Kom terug naar Unicode met de toets om van toetsenbord te wisselen op dat toetsenbord.</string>
     <string name="keyboard_lessons_title">Probeer dit</string>
     <string name="keyboard_lesson_hold">Houd een teken ingedrukt om de naam te zien</string>
     <string name="keyboard_lesson_slide">Blijf ingedrukt houden en schuif om andere te zien</string>

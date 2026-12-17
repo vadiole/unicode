@@ -84,7 +84,6 @@
     <string name="keyboard_setup_selected">Seleccionado</string>
     <string name="keyboard_setup_try">Escribe aquí para probarlo</string>
     <string name="keyboard_setup_on">Activado</string>
-    <string name="keyboard_setup_note">Android avisa de que cualquier teclado puede recopilar lo que escribes. Unicode solo lee el carácter que hay después del cursor, y solo mientras lo mueves con la barra espaciadora. No tiene acceso a internet.</string>
     <string name="keyboard_action_search">Buscar</string>
     <string name="keyboard_action_send">Enviar</string>
     <string name="keyboard_action_go">Ir</string>
@@ -100,7 +99,6 @@
     <string name="keyboard_not_styled">Sin estilo</string>
     <string name="keyboard_setup_step">%3$s, paso %1$s de %2$s</string>
     <string name="keyboard_setup_intro">Un teclado para escribir caracteres Unicode en cualquier app.</string>
-    <string name="keyboard_setup_switch_note">Toca %1$s para ir a tu teclado habitual. Para volver a Unicode, usa su tecla para cambiar de teclado.</string>
     <string name="keyboard_lessons_title">Cosas que probar</string>
     <string name="keyboard_lesson_hold">Mantén pulsado un carácter para ver su nombre</string>
     <string name="keyboard_lesson_slide">Sin soltar, desliza para ver otros</string>

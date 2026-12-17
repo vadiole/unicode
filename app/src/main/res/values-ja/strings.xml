@@ -84,7 +84,6 @@
     <string name="keyboard_setup_selected">選択中</string>
     <string name="keyboard_setup_try">ここに入力して試す</string>
     <string name="keyboard_setup_on">オン</string>
-    <string name="keyboard_setup_note">Android は、どのキーボードも入力内容を収集する可能性があると警告します。Unicode が読み取るのは、スペースキーでカーソルを動かしている間のカーソル直後の 1 文字だけです。インターネットにはアクセスできません。</string>
     <string name="keyboard_action_search">検索</string>
     <string name="keyboard_action_send">送信</string>
     <string name="keyboard_action_go">移動</string>
@@ -100,7 +99,6 @@
     <string name="keyboard_not_styled">スタイルなし</string>
     <string name="keyboard_setup_step">%3$s、ステップ %1$s（全 %2$s ステップ）</string>
     <string name="keyboard_setup_intro">どのアプリでも Unicode 文字を入力できるキーボード。</string>
-    <string name="keyboard_setup_switch_note">%1$s をタップすると、いつものキーボードに戻ります。Unicode に戻るには、そのキーボードの切り替えキーを使います。</string>
     <string name="keyboard_lessons_title">試せること</string>
     <string name="keyboard_lesson_hold">文字を長押しすると名前が表示されます</string>
     <string name="keyboard_lesson_slide">押したままスライドすると、ほかの文字も表示されます</string>

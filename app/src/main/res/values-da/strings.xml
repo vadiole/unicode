@@ -84,7 +84,6 @@
     <string name="keyboard_setup_selected">Valgt</string>
     <string name="keyboard_setup_try">Skriv her for at prøve det</string>
     <string name="keyboard_setup_on">Til</string>
-    <string name="keyboard_setup_note">Android advarer om, at alle tastaturer kan indsamle det, du skriver. Unicode læser kun tegnet efter markøren, og kun mens du flytter markøren med mellemrumstasten. Det har ingen internetadgang.</string>
     <string name="keyboard_action_search">Søg</string>
     <string name="keyboard_action_send">Send</string>
     <string name="keyboard_action_go">Gå</string>
@@ -100,7 +99,6 @@
     <string name="keyboard_not_styled">Uden stil</string>
     <string name="keyboard_setup_step">%3$s, trin %1$s af %2$s</string>
     <string name="keyboard_setup_intro">Et tastatur til at skrive Unicode-tegn i alle apps.</string>
-    <string name="keyboard_setup_switch_note">Tryk på %1$s for at gå tilbage til dit sædvanlige tastatur. Brug dets tast til at skifte tastatur for at komme tilbage til Unicode.</string>
     <string name="keyboard_lessons_title">Ting, du kan prøve</string>
     <string name="keyboard_lesson_hold">Hold fingeren på et tegn for at se dets navn</string>
     <string name="keyboard_lesson_slide">Bliv ved med at holde, og glid for at se andre</string>

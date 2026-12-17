@@ -8,8 +8,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import android.text.SpannableStringBuilder
-import android.text.Spanned
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewTreeObserver
@@ -32,7 +30,6 @@ import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp
 import vadiole.unicode.ui.UnicodeActivity
 import vadiole.unicode.ui.common.ActionCell
-import vadiole.unicode.ui.common.InlineIconSpan
 import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SettingsGroup
 import vadiole.unicode.ui.common.SettingsList
@@ -63,6 +60,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     private var enableWatch: Job? = null
     private var shown: SetupState? = null
     private var isPickerArmed = false
+    private var isTryPending = false
     private val pickerRunnable = Runnable {
         if (hasWindowFocus() && isAttachedToWindow && !KeyboardStatus.isSelected(context) && !isBackInProgress()) openPicker()
     }
@@ -83,6 +81,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
     private val list = SettingsList(context)
     private val tryField = KeyboardTryField(context).apply {
+        setOnClickListener { if (!KeyboardStatus.isSelected(context)) openPicker() }
         addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top > oldBottom - oldTop || top != oldTop) list.revealFocused()
         }
@@ -120,9 +119,6 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     private val previewBox = FoldBox(context, 16.dp(context)).apply {
         addView(preview, frameParams(matchParent, wrapContent))
     }
-    private val upperNoteBox = FoldBox(context, 8.dp(context)).apply {
-        addView(list.makeFootnote(context.getString(R.string.keyboard_setup_note)), frameParams(matchParent, wrapContent))
-    }
     private val lessons = UnicodeApp.keyboardLessons
     private val lessonCells = listOf(
         lessonCell(KeyboardLessons.HOLD, LessonCell.Leading.glyph(context, "\u2260", R.drawable.ic_keyboard), R.string.keyboard_lesson_hold),
@@ -141,10 +137,8 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         lessonCells.firstOrNull { it.lesson == lesson }?.setDone(true, animate = hasWindowFocus() && isShown)
     }
     private val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener { updateLessons() }
-    private val switchNote = list.makeFootnote(switchNoteText())
     private val readyContent = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        addView(switchNote, linearParams(matchParent, wrapContent))
         addView(
             list.makeHeader(context.getString(R.string.keyboard_lessons_title)),
             linearParams(matchParent, wrapContent, marginTop = 24.dp(context), marginBottom = 8.dp(context)),
@@ -154,7 +148,6 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     private val readyBox = FoldBox(context, 8.dp(context)).apply {
         addView(readyContent, frameParams(matchParent, wrapContent))
     }
-    private val lowerNote = list.makeFootnote(context.getString(R.string.keyboard_setup_note))
     private var slidesBadges = false
     private val foldSpring = SpringAnimator(
         FOLD_STIFFNESS,
@@ -193,7 +186,6 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         }, frameParams(matchParent, matchParent))
         list.add(previewBox, marginTop = 0)
         list.add(SettingsGroup(context, listOf(enableCell, switchCell)))
-        list.add(upperNoteBox, marginTop = 0)
         updateState()
     }
 
@@ -251,6 +243,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             cancelPicker()
+            isTryPending = false
             if (isFolding) removeAnchor()
         }
         return super.dispatchTouchEvent(event)
@@ -271,9 +264,14 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
 
     private fun openPicker() {
+        isTryPending = true
+        inputMethodManager.showInputMethodPicker()
+    }
+
+    private fun focusTryField() {
         tryField.requestFocus()
         showKeyboard()
-        inputMethodManager.showInputMethodPicker()
+        list.revealFocused()
     }
 
     private fun lessonCell(lesson: Int, leading: LessonCell.Leading, @StringRes label: Int, @StringRes note: Int? = null) =
@@ -281,9 +279,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
             setLabel(context.getString(label), note?.let(context::getString))
             onClick = {
                 if (KeyboardStatus.isSelected(context)) {
-                    tryField.requestFocus()
-                    showKeyboard()
-                    list.revealFocused()
+                    focusTryField()
                 } else {
                     openPicker()
                 }
@@ -337,22 +333,11 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         }
     }
 
-    private fun switchNoteText(): CharSequence {
-        val key = context.getString(R.string.keyboard_previous)
-        val template = context.getString(R.string.keyboard_setup_switch_note, ICON_SLOT)
-        val start = template.indexOf(ICON_SLOT)
-        if (start < 0) return template
-        val note = SpannableStringBuilder(template).replace(start, start + ICON_SLOT.length, key)
-        val icon = context.getDrawable(R.drawable.ic_keyboard)?.mutate() ?: return note
-        icon.setTint(context.getColor(R.color.windowTextSecondary))
-        note.setSpan(InlineIconSpan(icon), start, start + key.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        return note
-    }
-
     private fun updateState() {
         val enabled = KeyboardStatus.isEnabled(context)
         val selected = enabled && KeyboardStatus.isSelected(context)
         if (selected && !userConfig.keyboardUsed) userConfig.keyboardUsed = true
+        updateTryField(selected)
         val state = SetupState.of(enabled, selected, userConfig.keyboardUsed)
         val hasFocus = hasWindowFocus()
         if (shown != null && !hasFocus && state != SetupState.Off) return
@@ -388,6 +373,19 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     private fun stepDescription(cell: ActionCell, step: Int): String =
         context.getString(R.string.keyboard_setup_step, resources.formatNumber(step), resources.formatNumber(STEP_COUNT), cell.text)
 
+    private fun updateTryField(selected: Boolean) {
+        tryField.isFocusable = selected
+        tryField.isFocusableInTouchMode = selected
+        if (!selected && tryField.hasFocus()) {
+            tryField.hideKeyboard()
+            tryField.clearFocus()
+        }
+        if (selected && isTryPending && hasWindowFocus()) {
+            isTryPending = false
+            if (tryField.parent != null) focusTryField()
+        }
+    }
+
     private fun updateSwitchAlpha() {
         switchCell.alpha = DISABLED_ALPHA + (1f - DISABLED_ALPHA) * switchMark.fill
     }
@@ -402,7 +400,6 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         attach(vibrationGroup, tries, 24.dp(context))
         attach(tryField, tries, 16.dp(context), before = vibrationGroup)
         attach(readyBox, ready, 0, before = tryField)
-        attach(lowerNote, ready, 8.dp(context), before = vibrationGroup)
         if (fold) startFold() else settleFold(ready)
     }
 
@@ -419,8 +416,6 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         val outAlpha = 1f - phase(progress, 0f, FOLD_MIDPOINT)
         previewBox.fraction = 1f - progress
         previewBox.alpha = outAlpha
-        upperNoteBox.fraction = 1f - progress
-        upperNoteBox.alpha = outAlpha
         readyBox.fraction = progress
         readyBox.alpha = phase(progress, FOLD_MIDPOINT, 1f)
         val badgeAlpha = ((1f - progress) * 255).roundToInt()
@@ -449,7 +444,6 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         val progress = if (ready) 1f else 0f
         foldSpring.value = progress
         applyFold(progress)
-        upperNoteBox.visibility = if (ready) GONE else VISIBLE
         enableCell.leadingFraction = 1f
         switchCell.leadingFraction = 1f
         enableCell.setLeadingMark(if (ready) null else enableMark)
@@ -506,7 +500,6 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         const val FOLD_MIN_VISIBLE_CHANGE = 0.001f
         const val FOLD_MIDPOINT = 0.5f
         const val NO_ANCHOR = Int.MIN_VALUE
-        const val ICON_SLOT = "\u0000"
         const val KEY_SCROLL_CHILD = "scroll.child"
         const val KEY_SCROLL_OFFSET = "scroll.offset"
         const val STEP_COUNT = 2

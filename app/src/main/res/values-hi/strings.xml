@@ -84,7 +84,6 @@
     <string name="keyboard_setup_selected">चुना गया</string>
     <string name="keyboard_setup_try">आज़माने के लिए यहाँ टाइप करें</string>
     <string name="keyboard_setup_on">चालू</string>
-    <string name="keyboard_setup_note">Android चेतावनी देता है कि कोई भी कीबोर्ड आपका टाइप किया हुआ टेक्स्ट इकट्ठा कर सकता है। Unicode सिर्फ़ कर्सर के बाद वाला वर्ण पढ़ता है, और वह भी तभी जब आप स्पेस बार से कर्सर खिसकाते हैं। इसके पास इंटरनेट ऐक्सेस नहीं है।</string>
     <string name="keyboard_action_search">खोजें</string>
     <string name="keyboard_action_send">भेजें</string>
     <string name="keyboard_action_go">जाएं</string>
@@ -100,7 +99,6 @@
     <string name="keyboard_not_styled">बिना शैली</string>
     <string name="keyboard_setup_step">%3$s, %2$s में से चरण %1$s</string>
     <string name="keyboard_setup_intro">किसी भी ऐप में Unicode वर्ण टाइप करने के लिए कीबोर्ड।</string>
-    <string name="keyboard_setup_switch_note">अपने सामान्य कीबोर्ड पर लौटने के लिए %1$s पर टैप करें। Unicode पर वापस आने के लिए उस कीबोर्ड का कीबोर्ड बदलने वाला बटन इस्तेमाल करें।</string>
     <string name="keyboard_lessons_title">इन्हें आज़माएँ</string>
     <string name="keyboard_lesson_hold">किसी वर्ण का नाम देखने के लिए उसे दबाकर रखें</string>
     <string name="keyboard_lesson_slide">दबाए रखते हुए दूसरे वर्ण देखने के लिए उंगली खिसकाएँ</string>
