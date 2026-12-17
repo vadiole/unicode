@@ -5,8 +5,6 @@ import android.os.Build
 import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.View
-import vadiole.unicode.BuildConfig
-import vadiole.unicode.data.config.Prototype
 import vadiole.unicode.data.config.UserConfig
 
 internal object KeyFeedback {
@@ -63,15 +61,5 @@ internal object KeyFeedback {
 
     private fun perform(view: View, constant: Int) {
         view.performHapticFeedback(constant, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
-    }
-}
-
-internal object KeyVariants {
-    var previewSize = 0
-        private set
-
-    fun load(userConfig: UserConfig) {
-        if (!BuildConfig.PROTOTYPES) return
-        previewSize = userConfig.prototype(Prototype.PreviewSize)
     }
 }
