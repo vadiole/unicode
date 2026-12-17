@@ -290,7 +290,13 @@ class KeyboardSearchView(
     }
     private val starSpring = SpringAnimator(KeyboardView.SLOT_IN_STIFFNESS, minVisibleChange = 0.002f, onUpdate = { applyStar(it) })
     private val topRow = FrameLayout(context)
-    private val favoritesListener = FavoriteRepository.Listener { if (peek != Peek.IDLE) syncStar(animate = true) }
+    private var isTouching = false
+    private var isEmptyStale = false
+    private val favoritesListener = FavoriteRepository.Listener {
+        if (peek != Peek.IDLE) syncStar(animate = true)
+        isEmptyStale = true
+        refreshEmpty()
+    }
 
     init {
         orientation = VERTICAL
@@ -394,6 +400,7 @@ class KeyboardSearchView(
         if (!isInteractive && action != MotionEvent.ACTION_CANCEL) return false
         when (action) {
             MotionEvent.ACTION_DOWN -> {
+                isTouching = true
                 isConsumingDown = false
                 if (peek == Peek.LINGERING && !isInside(starButton, event.x, event.y)) {
                     isConsumingDown = isInside(topRow, event.x, event.y)
@@ -409,6 +416,8 @@ class KeyboardSearchView(
         if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
             isHoldGesture = false
             isConsumingDown = false
+            isTouching = false
+            refreshEmpty()
         }
         return handled
     }
@@ -684,7 +693,18 @@ class KeyboardSearchView(
         queryView.isQueryReplacing = edit.isReplacing
     }
 
+    private fun refreshEmpty() {
+        if (!isEmptyStale || isTouching || peek != Peek.IDLE || !queryView.isActive || !isShowingRecents && !showsFallback) return
+        isEmptyStale = false
+        searchJob?.cancel()
+        searchJob = scope.launch {
+            searchController.loadRecents()
+            if (isShowingRecents || showsFallback) showResults(scroll = false)
+        }
+    }
+
     private fun search(value: String) {
+        endPeek()
         query = value
         queryView.query = value
         clearButton.visibility = if (value.isEmpty()) INVISIBLE else VISIBLE
@@ -692,6 +712,7 @@ class KeyboardSearchView(
         if (value.isEmpty()) {
             hideLoader()
             searchController.cancel()
+            isEmptyStale = false
             searchJob = scope.launch {
                 searchController.loadRecents()
                 isShowingRecents = true
@@ -711,9 +732,11 @@ class KeyboardSearchView(
         }
     }
 
-    private fun showResults() {
-        resultsView.stopScroll()
-        resultsView.scrollToPosition(0)
+    private fun showResults(scroll: Boolean = true) {
+        if (scroll) {
+            resultsView.stopScroll()
+            resultsView.scrollToPosition(0)
+        }
         adapter.notifyDataSetChanged()
         val count = adapter.itemCount
         val first = when {
