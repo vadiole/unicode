@@ -168,6 +168,7 @@
     <string name="favorites_show_all">Visa alla</string>
     <string name="favorites_show_all_description">Visa alla favoriter</string>
     <string name="favorites_hint">Tryck för att kopiera, dra för att flytta.</string>
+    <string name="favorites_hint_single">Tryck för att kopiera.</string>
     <string name="favorites_empty_title">Inga favoriter än</string>
     <string name="favorites_empty_body">Öppna ett tecken och tryck på ”Lägg till i favoriter”. På Unicode-tangentbordet trycker du länge på ett tecken och sedan på stjärnan.</string>
     <string name="favorites_empty_body_app">Öppna ett tecken och tryck på ”Lägg till i favoriter”.</string>

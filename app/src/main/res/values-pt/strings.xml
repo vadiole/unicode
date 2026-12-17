@@ -169,6 +169,7 @@
     <string name="favorites_show_all">Ver tudo</string>
     <string name="favorites_show_all_description">Ver todos os favoritos</string>
     <string name="favorites_hint">Toque para copiar. Arraste para reordenar.</string>
+    <string name="favorites_hint_single">Toque para copiar.</string>
     <string name="favorites_empty_title">Ainda sem favoritos</string>
     <string name="favorites_empty_body">Abra um caráter e toque em «Adicionar aos favoritos». No teclado Unicode, toque sem soltar num caráter e, em seguida, toque na estrela.</string>
     <string name="favorites_empty_body_app">Abra um caráter e toque em «Adicionar aos favoritos».</string>

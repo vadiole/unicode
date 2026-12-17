@@ -167,6 +167,7 @@
     <string name="favorites_show_all">すべて表示</string>
     <string name="favorites_show_all_description">お気に入りをすべて表示</string>
     <string name="favorites_hint">タップでコピー、ドラッグで並べ替え</string>
+    <string name="favorites_hint_single">タップでコピー</string>
     <string name="favorites_empty_title">お気に入りはまだありません</string>
     <string name="favorites_empty_body">文字を開き、「お気に入りに追加」をタップします。Unicode キーボードでは、文字を長押ししてから星をタップします。</string>
     <string name="favorites_empty_body_app">文字を開き、「お気に入りに追加」をタップします。</string>

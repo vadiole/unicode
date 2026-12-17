@@ -168,6 +168,7 @@
     <string name="favorites_show_all">Vis alle</string>
     <string name="favorites_show_all_description">Vis alle favoritter</string>
     <string name="favorites_hint">Tryk for at kopiere. Træk for at flytte.</string>
+    <string name="favorites_hint_single">Tryk for at kopiere.</string>
     <string name="favorites_empty_title">Ingen favoritter endnu</string>
     <string name="favorites_empty_body">Åbn et tegn, og tryk på »Føj til favoritter«. Hold fingeren på et tegn på Unicode-tastaturet, og tryk derefter på stjernen.</string>
     <string name="favorites_empty_body_app">Åbn et tegn, og tryk på »Føj til favoritter«.</string>

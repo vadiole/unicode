@@ -168,6 +168,7 @@
     <string name="favorites_show_all">Alle anzeigen</string>
     <string name="favorites_show_all_description">Alle Favoriten anzeigen</string>
     <string name="favorites_hint">Tippen zum Kopieren. Ziehen zum Sortieren.</string>
+    <string name="favorites_hint_single">Tippen zum Kopieren.</string>
     <string name="favorites_empty_title">Noch keine Favoriten</string>
     <string name="favorites_empty_body">Öffne ein Zeichen und tippe auf „Zu Favoriten hinzufügen“. Halte auf der Unicode-Tastatur ein Zeichen gedrückt und tippe dann auf den Stern.</string>
     <string name="favorites_empty_body_app">Öffne ein Zeichen und tippe auf „Zu Favoriten hinzufügen“.</string>

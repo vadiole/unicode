@@ -170,6 +170,7 @@
     <string name="favorites_show_all">Pokaži vse</string>
     <string name="favorites_show_all_description">Pokaži vse priljubljene</string>
     <string name="favorites_hint">Tapnite za kopiranje. Povlecite za razvrščanje.</string>
+    <string name="favorites_hint_single">Tapnite za kopiranje.</string>
     <string name="favorites_empty_title">Še ni priljubljenih</string>
     <string name="favorites_empty_body">Odprite znak in tapnite »Dodaj med priljubljene«. Na tipkovnici Unicode pridržite znak, nato tapnite zvezdico.</string>
     <string name="favorites_empty_body_app">Odprite znak in tapnite »Dodaj med priljubljene«.</string>

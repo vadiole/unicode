@@ -253,6 +253,7 @@
     <string name="favorites_show_all_description">Show all favorites</string>
     <!-- One line of small text above the list on the Favorites screen. Tapping a row copies its character, and dragging a row moves it. Keep it as short as the language allows so it fits one line on a phone. It may wrap at large text sizes. -->
     <string name="favorites_hint">Tap to copy. Drag to reorder.</string>
+    <string name="favorites_hint_single">Tap to copy.</string>
     <!-- Title of the Favorites screen when it is empty. -->
     <string name="favorites_empty_title">No favorites yet</string>
     <!-- Body of the empty Favorites screen when Tap to collect (settings_dock) is off, so tapping a character opens its details, and the Unicode keyboard is turned on. "Add to favorites" is the exact text of the button (favorites_add). Put it in your language's quotation marks, for example «Добавить в избранное» or „Zu Favoriten hinzufügen“, and don't change its words to fit the sentence. "The star" is the star-shaped icon in the keyboard. Translate it as the shape, not as "favorite". "Unicode keyboard" must match settings_keyboard. The sentence after "In the Unicode keyboard," must use the same words as the whole clause "Touch &amp; hold a character, then tap the star" in keyboard_favorites_empty. -->

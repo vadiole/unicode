@@ -168,6 +168,7 @@
     <string name="favorites_show_all">ყველას ჩვენება</string>
     <string name="favorites_show_all_description">ყველა რჩეულის ჩვენება</string>
     <string name="favorites_hint">შეხებით დააკოპირეთ, გადათრევით გადაალაგეთ.</string>
+    <string name="favorites_hint_single">შეხებით დააკოპირეთ.</string>
     <string name="favorites_empty_title">რჩეულები ჯერ არ არის</string>
     <string name="favorites_empty_body">გახსენით სიმბოლო და შეეხეთ ღილაკს „რჩეულებში დამატება“. Unicode კლავიატურაზე ხანგრძლივად შეეხეთ სიმბოლოს, შემდეგ კი ვარსკვლავს.</string>
     <string name="favorites_empty_body_app">გახსენით სიმბოლო და შეეხეთ ღილაკს „რჩეულებში დამატება“.</string>

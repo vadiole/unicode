@@ -168,6 +168,7 @@
     <string name="favorites_show_all">Alles tonen</string>
     <string name="favorites_show_all_description">Alle favorieten tonen</string>
     <string name="favorites_hint">Tik om te kopiëren. Sleep om te ordenen.</string>
+    <string name="favorites_hint_single">Tik om te kopiëren.</string>
     <string name="favorites_empty_title">Nog geen favorieten</string>
     <string name="favorites_empty_body">Open een teken en tik op ‘Toevoegen aan favorieten’. Houd op het Unicode-toetsenbord een teken ingedrukt en tik dan op de ster.</string>
     <string name="favorites_empty_body_app">Open een teken en tik op ‘Toevoegen aan favorieten’.</string>

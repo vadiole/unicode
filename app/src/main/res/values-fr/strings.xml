@@ -169,6 +169,7 @@
     <string name="favorites_show_all">Tout afficher</string>
     <string name="favorites_show_all_description">Afficher tous les favoris</string>
     <string name="favorites_hint">Touchez pour copier, glissez pour déplacer.</string>
+    <string name="favorites_hint_single">Touchez pour copier.</string>
     <string name="favorites_empty_title">Aucun favori pour l\'instant</string>
     <string name="favorites_empty_body">Ouvrez un caractère et touchez «\u00A0Ajouter aux favoris\u00A0». Sur le clavier Unicode, appuyez de manière prolongée sur un caractère, puis touchez l\'étoile.</string>
     <string name="favorites_empty_body_app">Ouvrez un caractère et touchez «\u00A0Ajouter aux favoris\u00A0».</string>

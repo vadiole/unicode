@@ -170,6 +170,7 @@
     <string name="favorites_show_all">Zobrazit vše</string>
     <string name="favorites_show_all_description">Zobrazit všechny oblíbené</string>
     <string name="favorites_hint">Klepnutím zkopíruješ, tažením změníš pořadí.</string>
+    <string name="favorites_hint_single">Klepnutím zkopíruješ.</string>
     <string name="favorites_empty_title">Zatím žádné oblíbené</string>
     <string name="favorites_empty_body">Otevři znak a klepni na „Přidat do oblíbených“. Na klávesnici Unicode podrž znak a pak klepni na hvězdičku.</string>
     <string name="favorites_empty_body_app">Otevři znak a klepni na „Přidat do oblíbených“.</string>

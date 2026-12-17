@@ -170,6 +170,7 @@
     <string name="favorites_show_all">Pokaż wszystkie</string>
     <string name="favorites_show_all_description">Pokaż wszystkie ulubione</string>
     <string name="favorites_hint">Dotknięcie kopiuje, przeciągnięcie przenosi.</string>
+    <string name="favorites_hint_single">Dotknięcie kopiuje.</string>
     <string name="favorites_empty_title">Nie masz jeszcze ulubionych</string>
     <string name="favorites_empty_body">Otwórz znak i dotknij przycisku „Dodaj do ulubionych”. Na klawiaturze Unicode przytrzymaj znak, a potem dotknij gwiazdki.</string>
     <string name="favorites_empty_body_app">Otwórz znak i dotknij przycisku „Dodaj do ulubionych”.</string>

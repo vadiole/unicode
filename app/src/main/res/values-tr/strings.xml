@@ -168,6 +168,7 @@
     <string name="favorites_show_all">Tümünü göster</string>
     <string name="favorites_show_all_description">Tüm favorileri göster</string>
     <string name="favorites_hint">Dokunarak kopyalayın, sürükleyerek sıralayın.</string>
+    <string name="favorites_hint_single">Dokunarak kopyalayın.</string>
     <string name="favorites_empty_title">Henüz favori yok</string>
     <string name="favorites_empty_body">Bir karakter açın ve “Favorilere ekle” düğmesine dokunun. Unicode klavyesinde bir karaktere dokunup basılı tutun, ardından yıldıza dokunun.</string>
     <string name="favorites_empty_body_app">Bir karakter açın ve “Favorilere ekle” düğmesine dokunun.</string>

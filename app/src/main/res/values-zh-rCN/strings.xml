@@ -167,6 +167,7 @@
     <string name="favorites_show_all">显示全部</string>
     <string name="favorites_show_all_description">显示全部收藏</string>
     <string name="favorites_hint">点按可复制，拖动可排序。</string>
+    <string name="favorites_hint_single">点按可复制。</string>
     <string name="favorites_empty_title">暂无收藏</string>
     <string name="favorites_empty_body">打开一个字符，点按“添加到收藏”。在 Unicode 键盘中，长按字符，然后点按星标。</string>
     <string name="favorites_empty_body_app">打开一个字符，点按“添加到收藏”。</string>

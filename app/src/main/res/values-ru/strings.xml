@@ -170,6 +170,7 @@
     <string name="favorites_show_all">Показать все</string>
     <string name="favorites_show_all_description">Показать всё избранное</string>
     <string name="favorites_hint">Нажатие копирует, перетаскивание двигает.</string>
+    <string name="favorites_hint_single">Нажатие копирует.</string>
     <string name="favorites_empty_title">Пока нет избранного</string>
     <string name="favorites_empty_body">Откройте символ и нажмите «Добавить в избранное». На клавиатуре Unicode нажмите и удерживайте символ, затем нажмите на звёздочку.</string>
     <string name="favorites_empty_body_app">Откройте символ и нажмите «Добавить в избранное».</string>

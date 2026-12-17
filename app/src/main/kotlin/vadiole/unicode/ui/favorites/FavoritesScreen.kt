@@ -152,13 +152,12 @@ class FavoritesScreen(
                 typeface = fontRegular
                 includeFontPadding = false
                 setTextColor(context.getColor(R.color.windowTextSecondary))
-                setText(R.string.favorites_hint)
                 importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
             })
         }
 
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
-            val cell = holder.itemView as? FavoriteCell ?: return
+            val cell = holder.itemView as? FavoriteCell ?: return bindCaption(holder.itemView as TextView)
             val row = rows[position - 1]
             val abbreviation = if (row.codePoint >= 0) abbreviations()[CodePoint(row.codePoint)] else null
             cell.bind(row.text, row.codePoint, nameOf(row), abbreviation, row.dimmed)
@@ -489,6 +488,11 @@ class FavoritesScreen(
         }
         cell.notifyAccessibilityChanged()
         updateHandleExclusion()
+        (list.findViewHolderForAdapterPosition(0)?.itemView as? TextView)?.let(::bindCaption)
+    }
+
+    private fun bindCaption(caption: TextView) {
+        caption.setText(if (rows.count { !it.dimmed } > 1) R.string.favorites_hint else R.string.favorites_hint_single)
     }
 
     private fun moveByAccessibility(cell: FavoriteCell, up: Boolean) {

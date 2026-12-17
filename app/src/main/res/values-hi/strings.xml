@@ -168,6 +168,7 @@
     <string name="favorites_show_all">सभी देखें</string>
     <string name="favorites_show_all_description">सभी पसंदीदा देखें</string>
     <string name="favorites_hint">कॉपी करने के लिए टैप करें। क्रम बदलने के लिए खींचें।</string>
+    <string name="favorites_hint_single">कॉपी करने के लिए टैप करें।</string>
     <string name="favorites_empty_title">अभी कोई पसंदीदा नहीं</string>
     <string name="favorites_empty_body">कोई वर्ण खोलें और “पसंदीदा में जोड़ें” पर टैप करें। Unicode कीबोर्ड में किसी वर्ण को दबाकर रखें, फिर तारे पर टैप करें।</string>
     <string name="favorites_empty_body_app">कोई वर्ण खोलें और “पसंदीदा में जोड़ें” पर टैप करें।</string>
