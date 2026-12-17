@@ -100,6 +100,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         null
     }
     private var isAdjustingStrength = false
+    private var strengthStep = 0
     private val percent = NumberFormat.getPercentInstance(
         Locale.Builder().setLocale(ConfigurationCompat.getLocales(context.resources.configuration)[0] ?: Locale.getDefault()).setUnicodeLocaleKeyword("nu", "latn").build(),
     )
@@ -110,12 +111,14 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         KeyFeedback.strength(userConfig),
         formatValue = { percent.format(it) },
     ).apply {
+        slider.playsHaptics = false
         slider.onValueChanged = { value ->
             setValue(value)
-            if (!isAdjustingStrength) saveStrength(value)
+            if (!isAdjustingStrength) saveStrength(value) else previewStrength(value)
         }
         slider.onInteractionChanged = { active ->
             isAdjustingStrength = active
+            strengthStep = stepOf(slider.value)
             if (!active) saveStrength(slider.value)
         }
     }
@@ -484,6 +487,15 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         strengthCell.alpha = if (isOn) 1f else DISABLED_ALPHA
     }
 
+    private fun previewStrength(value: Float) {
+        val step = stepOf(value)
+        if (step == strengthStep) return
+        strengthStep = step
+        KeyFeedback.preview(value)
+    }
+
+    private fun stepOf(value: Float): Int = (value * STRENGTH_STEPS).roundToInt()
+
     private fun saveStrength(value: Float) {
         if (value == KeyFeedback.strength(userConfig)) return
         userConfig.keyboardVibrationStrength = value
@@ -492,6 +504,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
 
     private companion object {
+        const val STRENGTH_STEPS = 20
         const val FOLD_STIFFNESS = 500f
         const val FOLD_MIN_VISIBLE_CHANGE = 0.001f
         const val FOLD_MIDPOINT = 0.5f

@@ -39,6 +39,10 @@ internal object KeyFeedback {
         if (clicks != null) clicks.press() else perform(view, HapticFeedbackConstants.KEYBOARD_TAP)
     }
 
+    fun preview(strength: Float) {
+        if (isOn) scaled?.pressAt(strength)
+    }
+
     fun hold(view: View) {
         if (!isOn) return
         if (scaled?.hold() != true) perform(view, HapticFeedbackConstants.LONG_PRESS)

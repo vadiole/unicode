@@ -38,6 +38,7 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
     var onPressedChanged: ((Boolean) -> Unit)? = null
     var formatValue: ((Float) -> String)? = null
     var detent = Float.NaN
+    var playsHaptics = true
 
     var value: Float
         get() = current
@@ -433,7 +434,7 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
         if (newValue == old) return
         current = newValue
         invalidateShapes()
-        if (haptics) feedback(old, newValue)
+        if (haptics && playsHaptics) feedback(old, newValue)
         onValueChanged?.invoke(newValue)
         announceValue()
     }

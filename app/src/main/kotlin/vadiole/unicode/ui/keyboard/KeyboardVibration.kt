@@ -7,6 +7,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.Settings
+import androidx.annotation.RequiresApi
 
 internal object KeyboardVibration {
     const val MIN_STRENGTH = 0.05f
@@ -46,6 +47,10 @@ internal class ScaledClicks private constructor(
 
     fun step(): Boolean = play(step)
 
+    fun pressAt(scale: Float) {
+        if (Build.VERSION.SDK_INT >= 33) play(effect(VibrationEffect.Composition.PRIMITIVE_CLICK, scale))
+    }
+
     private fun play(effect: VibrationEffect?): Boolean {
         if (effect == null || Build.VERSION.SDK_INT < 33) return false
         vibrator.vibrate(effect, attributes)
@@ -54,6 +59,9 @@ internal class ScaledClicks private constructor(
 
     companion object {
         private const val ACCENT_SHARE = 1.5f
+
+        @RequiresApi(33)
+        private fun effect(primitive: Int, scale: Float): VibrationEffect = VibrationEffect.startComposition().addPrimitive(primitive, scale).compose()
 
         fun isSupported(context: Context): Boolean =
             Build.VERSION.SDK_INT >= 33 && vibrator(context)?.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK) == true
@@ -64,7 +72,6 @@ internal class ScaledClicks private constructor(
             if (!vibrator.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_CLICK)) return null
             val accent = minOf(KeyboardVibration.MAX_STRENGTH, strength * ACCENT_SHARE)
             val ticks = vibrator.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_TICK)
-            fun effect(primitive: Int, scale: Float) = VibrationEffect.startComposition().addPrimitive(primitive, scale).compose()
             val attributes = VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH)
             return ScaledClicks(
                 strength = strength,
