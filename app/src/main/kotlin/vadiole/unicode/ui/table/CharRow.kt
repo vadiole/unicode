@@ -709,7 +709,6 @@ class CharRow(
 
     enum class FavoriteState { NONE, OFF, ON, ON_QUIET }
 
-
     private companion object {
         val PRESSED_STATE = intArrayOf(android.R.attr.state_enabled, android.R.attr.state_pressed)
         val EMPTY_STATE = intArrayOf()

@@ -437,10 +437,7 @@ class KeyboardSearchView(
     private fun snapResults() {
         animatesResults = true
         if (!resultsSpring.isRunning && resultsSpring.value == 1f) return
-        resultsSpring.cancel()
-        resultsSpring.value = 1f
-        resultsSpring.target = 1f
-        applyResults(1f)
+        resultsSpring.snapTo(1f)
     }
 
     private fun applyResults(progress: Float) {
