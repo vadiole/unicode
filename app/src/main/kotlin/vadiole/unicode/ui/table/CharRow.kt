@@ -83,11 +83,6 @@ class CharRow(
     private var flashIndex = -1
     private var flashStart = 0L
     private var flashFades = true
-    private val pressRunnable = object : Runnable {
-        override fun run() = showPress()
-    }
-    private val tapTimeout: Long = ViewConfiguration.getTapTimeout().toLong()
-    private var isPressShown = false
     private val clearHighlightRunnable = object : Runnable {
         override fun run() = clearHighlight()
     }
@@ -434,13 +429,11 @@ class CharRow(
         flashIndex = -1
         if (typing) roll?.press(this)
         startRipple(index, x, y)
-        isPressShown = false
         if (typing) {
             delegate.onPress(this)
-            showPress()
+            previewCell(index, owner = this)
             restartTimers()
         } else {
-            postDelayed(pressRunnable, tapTimeout)
             postDelayed(longClickRunnable, longClickDuration)
         }
     }
@@ -476,7 +469,6 @@ class CharRow(
 
     private fun commit() {
         val index = actionDownIndex
-        if (!isPressShown) showPress()
         delegate.onPressEnd(this, committed = true)
         clickCell(index)
         releaseClick(index)
@@ -532,15 +524,9 @@ class CharRow(
         if (actionDownIndex != index) return
         actionDownIndex = -1
         removeCallbacks(longClickRunnable)
-        removeCallbacks(pressRunnable)
         removeCallbacks(prefetchRunnable)
         roll?.release(this)
         if (typing) invalidate() else ripple.state = EMPTY_STATE
-    }
-
-    private fun showPress() {
-        isPressShown = true
-        previewCell(actionDownIndex, owner = this)
     }
 
     private fun startRipple(index: Int, x: Float, y: Float) {
@@ -573,7 +559,6 @@ class CharRow(
         }
         actionDownIndex = -1
         removeCallbacks(longClickRunnable)
-        removeCallbacks(pressRunnable)
         removeCallbacks(prefetchRunnable)
         roll?.release(this)
         invalidate()
