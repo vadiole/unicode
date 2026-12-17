@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.text.Layout
@@ -23,6 +24,7 @@ import androidx.core.view.ViewCompat
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.DISABLED_ALPHA
 import vadiole.unicode.ui.common.FloatingSurfaceDrawable
+import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.cancelTouches
@@ -48,6 +50,17 @@ internal class KeyboardMenu(context: Context) : FrameLayout(context) {
     private val stack = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val rows = ArrayList<MenuItemView>(3)
     private var focusedRow: MenuItemView? = null
+    private val margin = MARGIN.dp(context)
+    private val overlap = OVERLAP.dp(context)
+    private val spring = SpringAnimator(
+        KeyboardView.SLOT_IN_STIFFNESS,
+        minVisibleChange = 0.002f,
+        onUpdate = { applyProgress(it) },
+        onEnd = { canceled -> if (!canceled) settle() },
+    )
+
+    val isOpen: Boolean
+        get() = spring.target == 1f
 
     var isInteractive = false
         set(value) {
@@ -98,12 +111,61 @@ internal class KeyboardMenu(context: Context) : FrameLayout(context) {
         for (row in rows) row.refreshHighlight()
     }
 
-    fun setLimits(width: Int, height: Int) {
-        widthLimit = width
-        heightLimit = height
+    fun open() {
+        visibility = VISIBLE
+        isInteractive = true
+        setHardwareLayer(true)
+        spring.stiffness = KeyboardView.SLOT_IN_STIFFNESS
+        spring.animateTo(1f)
     }
 
-    fun measureWithinLimits() = measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+    fun close(animate: Boolean) {
+        isInteractive = false
+        if (animate) {
+            setHardwareLayer(true)
+            spring.stiffness = KeyboardView.SLOT_OUT_STIFFNESS
+            spring.animateTo(0f)
+        } else {
+            spring.snapTo(0f)
+        }
+    }
+
+    fun finishClosing() {
+        if (spring.isRunning) spring.snapTo(0f)
+    }
+
+    fun place(area: Rect, headerBottom: Int, keysTop: Int, anchorX: Float, anchorY: Float) {
+        val minTop = area.top + margin
+        val maxBottom = area.bottom - margin
+        widthLimit = area.width() - margin * 2
+        heightLimit = maxBottom - minTop
+        measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+        val height = measuredHeight
+        val gridBottom = keysTop - margin
+        val bottom = if (gridBottom - height >= minTop) gridBottom else maxBottom
+        val top = minOf(headerBottom - overlap, bottom - height).coerceAtLeast(minTop)
+        val left = area.left + margin
+        layout(left, top, left + measuredWidth, top + height)
+        pivotX = anchorX - left
+        pivotY = anchorY - top
+    }
+
+    private fun applyProgress(progress: Float) {
+        val scale = MIN_SCALE + (1f - MIN_SCALE) * progress
+        alpha = progress
+        scaleX = scale
+        scaleY = scale
+    }
+
+    private fun settle() {
+        if (!isOpen) visibility = GONE
+        setHardwareLayer(false)
+    }
+
+    private fun setHardwareLayer(enabled: Boolean) {
+        val type = if (enabled) LAYER_TYPE_HARDWARE else LAYER_TYPE_NONE
+        if (layerType != type) setLayerType(type, null)
+    }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         var natural = 0
@@ -233,6 +295,9 @@ internal class KeyboardMenu(context: Context) : FrameLayout(context) {
     }
 
     private companion object {
+        const val MARGIN = 8
+        const val OVERLAP = 2
+        const val MIN_SCALE = 0.92f
         const val MIN_WIDTH = 200
         const val MAX_WIDTH = 280
         const val VERTICAL_PADDING = 4

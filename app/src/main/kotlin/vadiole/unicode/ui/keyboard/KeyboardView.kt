@@ -298,20 +298,8 @@ class KeyboardView(
         accessibilityTraversalBefore = header.id
         setOnClickListener { if (isMenuOpen) closeMenu(animate = true) else openMenu() }
     }
-    private val menuButtonSpring = SpringAnimator(
-        SLOT_IN_STIFFNESS,
-        minVisibleChange = 0.002f,
-        value = 1f,
-        onUpdate = { applyMenuButton(it) },
-        onEnd = { canceled -> if (!canceled) settleMenuButton() },
-    )
+    private val menuButtonFade = MenuButtonFade(menuButton)
     private var menu: KeyboardMenu? = null
-    private val menuSpring = SpringAnimator(
-        SLOT_IN_STIFFNESS,
-        minVisibleChange = 0.002f,
-        onUpdate = { applyMenu(it) },
-        onEnd = { canceled -> if (!canceled) settleMenu() },
-    )
     private var isConsumingDismiss = false
     private val editFavoritesLabel = context.getString(R.string.favorites_edit_description)
     private val keyboardSettingsLabel = context.getString(R.string.keyboard_settings)
@@ -342,6 +330,7 @@ class KeyboardView(
     private var downY = 0f
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val hitRect = Rect()
+    private val menuArea = Rect()
     private var landingCodePoint = -1
     private val restoredPlace = RestoredPlace()
     private val favoritesFull = context.getString(R.string.favorites_full)
@@ -1032,7 +1021,7 @@ class KeyboardView(
     }
 
     private val isMenuOpen: Boolean
-        get() = menuSpring.target == 1f
+        get() = menu?.isOpen == true
 
     private fun openMenu() {
         if (peek != Peek.IDLE || panel != null) return
@@ -1053,32 +1042,21 @@ class KeyboardView(
         )
         view.refreshSurface()
         placeMenu(view)
-        view.visibility = VISIBLE
-        view.isInteractive = true
+        view.open()
         setMenuModal(true)
-        setFadeLayer(LAYER_TYPE_HARDWARE, view)
-        menuSpring.stiffness = SLOT_IN_STIFFNESS
-        menuSpring.animateTo(1f)
         delegate.onBackTargetChanged()
         view.firstItem?.let { focusLater(it) }
     }
 
     fun closeMenu(animate: Boolean, returnFocus: Boolean = animate) {
         val view = menu ?: return
-        if (!isMenuOpen) {
-            if (!animate && menuSpring.isRunning) menuSpring.snapTo(0f)
+        if (!view.isOpen) {
+            if (!animate) view.finishClosing()
             return
         }
         val returnsFocus = returnFocus && view.hasAccessibilityFocus
-        view.isInteractive = false
         setMenuModal(false)
-        if (animate) {
-            setFadeLayer(LAYER_TYPE_HARDWARE, view)
-            menuSpring.stiffness = SLOT_OUT_STIFFNESS
-            menuSpring.animateTo(0f)
-        } else {
-            menuSpring.snapTo(0f)
-        }
+        view.close(animate)
         delegate.onBackTargetChanged()
         if (returnsFocus) focusLater(menuButton)
     }
@@ -1192,78 +1170,23 @@ class KeyboardView(
         return bar.isOnButton(x - hitRect.left, y - hitRect.top - gridStack.translationY)
     }
 
-    private fun applyMenu(progress: Float) {
-        val view = menu ?: return
-        val scale = MENU_MIN_SCALE + (1f - MENU_MIN_SCALE) * progress
-        view.alpha = progress
-        view.scaleX = scale
-        view.scaleY = scale
-    }
-
-    private fun settleMenu() {
-        val view = menu ?: return
-        if (!isMenuOpen) view.visibility = GONE
-        setFadeLayer(LAYER_TYPE_NONE, view)
-    }
-
     private fun setMenuModal(modal: Boolean) {
         val mode = if (modal) IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else IMPORTANT_FOR_ACCESSIBILITY_AUTO
         for (view in arrayOf(content, keys, header, stylesButton, searchButton)) view.importantForAccessibility = mode
     }
 
-    private fun menuEdge(): Int {
+    private fun placeMenu(view: KeyboardMenu) {
+        menuArea.set(column.left, column.top, column.right, column.bottom)
         hitRect.set(0, 0, headerRow.width, headerRow.height)
         offsetDescendantRectToMyCoords(headerRow, hitRect)
-        return hitRect.bottom - MENU_OVERLAP.dp(context)
-    }
-
-    private fun placeMenu(view: KeyboardMenu) {
-        val margin = MENU_MARGIN.dp(context)
-        val minTop = column.top + margin
-        val maxBottom = column.bottom - margin
-        view.setLimits(column.width - margin * 2, maxBottom - minTop)
-        view.measureWithinLimits()
-        val height = view.measuredHeight
-        val edge = menuEdge()
+        val headerBottom = hitRect.bottom
         hitRect.set(0, 0, keys.width, keys.height)
         offsetDescendantRectToMyCoords(keys, hitRect)
-        val gridBottom = hitRect.top - margin
-        val bottom = if (keys.isShown && gridBottom - height >= minTop) gridBottom else maxBottom
-        val top = minOf(edge, bottom - height).coerceAtLeast(minTop)
-        val left = column.left + margin
-        view.layout(left, top, left + view.measuredWidth, top + height)
+        val keysTop = if (keys.isShown) hitRect.top else menuArea.bottom
         val anchor = menuButton
         hitRect.set(0, 0, anchor.width, anchor.height)
         offsetDescendantRectToMyCoords(anchor, hitRect)
-        view.pivotX = hitRect.left + anchor.paddingLeft + (anchor.width - anchor.paddingLeft) / 2f - left
-        view.pivotY = hitRect.exactCenterY() - top
-    }
-
-    private fun hideMenuButton() {
-        if (menuButtonSpring.target == 0f && !menuButtonSpring.isRunning) return
-        if (menuButton.isPressed) menuButton.cancelTouches()
-        menuButtonSpring.snapTo(0f)
-    }
-
-    private fun showMenuButton(animate: Boolean) {
-        if (menuButtonSpring.target == 1f && (animate || !menuButtonSpring.isRunning)) return
-        menuButton.visibility = VISIBLE
-        if (animate) {
-            menuButtonSpring.animateTo(1f)
-        } else {
-            menuButtonSpring.snapTo(1f)
-        }
-    }
-
-    private fun applyMenuButton(progress: Float) {
-        menuButton.alpha = progress
-        menuButton.isEnabled = progress >= MENU_BUTTON_ENABLED_AT
-    }
-
-    private fun settleMenuButton() {
-        val alpha = menuButton.alpha
-        menuButton.visibility = if (alpha == 0f) INVISIBLE else VISIBLE
-        menuButton.importantForAccessibility = if (alpha == 1f) IMPORTANT_FOR_ACCESSIBILITY_AUTO else IMPORTANT_FOR_ACCESSIBILITY_NO
+        view.place(menuArea, headerBottom, keysTop, hitRect.left + anchor.paddingLeft + (anchor.width - anchor.paddingLeft) / 2f, hitRect.exactCenterY())
     }
 
     private fun startHold(row: CharRow, index: Int) {
@@ -1272,7 +1195,7 @@ class KeyboardView(
         if (peek == Peek.ECHO) header.endPeek()
         typedEcho.clear()
         closeMenu(animate = false)
-        hideMenuButton()
+        menuButtonFade.hide()
         holdOrigin = row
         isHoldGesture = true
         peek = Peek.HOLDING
@@ -1389,7 +1312,7 @@ class KeyboardView(
     }
 
     private fun revealStar() {
-        hideMenuButton()
+        menuButtonFade.hide()
         starSlot.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_AUTO
         syncStar(animate = false)
         starSlot.visibility = VISIBLE
@@ -1429,7 +1352,7 @@ class KeyboardView(
     private fun showEcho(char: CharObj) {
         if (peek != Peek.ECHO) {
             closeMenu(animate = false)
-            hideMenuButton()
+            menuButtonFade.hide()
             peek = Peek.ECHO
         }
         header.peek(char, labels[CodePoint(char.codePointRaw)], announce = false)
@@ -1474,7 +1397,7 @@ class KeyboardView(
             slotSpring.stiffness = SLOT_OUT_STIFFNESS
             slotSpring.animateTo(0f)
         }
-        showMenuButton(animate = animateMenu)
+        menuButtonFade.show(animate = animateMenu)
     }
 
     private fun applySlot(progress: Float) {
@@ -2373,17 +2296,13 @@ class KeyboardView(
         const val STAR_WIDTH = 44
         private const val HEADER_HEIGHT = 44
         private const val FROST_RAMP = 8
-        private const val SLOT_IN_STIFFNESS = 900f
-        private const val SLOT_OUT_STIFFNESS = 1500f
+        const val SLOT_IN_STIFFNESS = 900f
+        const val SLOT_OUT_STIFFNESS = 1500f
         private const val SLOT_MIN_SCALE = 0.8f
         private const val MENU_SLOT_WIDTH = 52
         private const val MENU_BUTTON_START = 8
         const val HEADER_END = 8
         private const val MENU_INSET = 40
-        private const val MENU_MARGIN = 8
-        private const val MENU_OVERLAP = 2
-        private const val MENU_MIN_SCALE = 0.92f
-        private const val MENU_BUTTON_ENABLED_AT = 0.5f
         private const val RESIZE_NONE = 0
         private const val RESIZE_BUTTON = 1
         private const val RESIZE_DRAG = 2
