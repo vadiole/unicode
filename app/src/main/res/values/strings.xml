@@ -253,6 +253,7 @@
     <string name="favorites_show_all_description">Show all favorites</string>
     <!-- One line of small text above the list on the Favorites screen. Tapping a row copies its character, and dragging a row moves it. Keep it as short as the language allows so it fits one line on a phone. It may wrap at large text sizes. -->
     <string name="favorites_hint">Tap to copy. Drag to reorder.</string>
+    <!-- Replaces favorites_hint while only one favorite is starred, so there is nothing to reorder. Use exactly the first part of favorites_hint, without the part about dragging. -->
     <string name="favorites_hint_single">Tap to copy.</string>
     <!-- Title of the Favorites screen when it is empty. -->
     <string name="favorites_empty_title">No favorites yet</string>
