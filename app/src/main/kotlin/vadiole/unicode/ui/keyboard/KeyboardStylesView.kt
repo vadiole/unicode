@@ -829,7 +829,7 @@ class KeyboardStylesView(
         private const val MIN_CHIP_WIDTH = 64
         private const val HALF_CHIP = 0.5f
         private const val STRIP_EDGE = 16
-        private const val STRIP_BLUR = 5
+        private const val STRIP_BLUR = 3
         private const val NARROW_KEY = 40
         private const val TABLE_KEY = 44
         private const val STYLE_STIFFNESS = 900f

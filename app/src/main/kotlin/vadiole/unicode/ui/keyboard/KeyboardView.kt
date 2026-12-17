@@ -374,9 +374,9 @@ class KeyboardView(
     private val edgeBlur = if (Build.VERSION.SDK_INT >= 31) EdgeBlur() else null
     private val frostRamp = FROST_RAMP.dp(context).toFloat()
     private val topBlurReach = TOP_BLUR_REACH.dp(context).toFloat()
-    private val topBlurRadius = TOP_BLUR.dp(context).toFloat()
+    private val topBlurRadius = TOP_BLUR.dp(context)
     private val bottomBlurReach = BOTTOM_BLUR_REACH.dp(context).toFloat()
-    private val bottomBlurRadius = BOTTOM_BLUR.dp(context).toFloat()
+    private val bottomBlurRadius = BOTTOM_BLUR.dp(context)
     private val content: FrameLayout = object : FrameLayout(context) {
         private val drawChildren: (Canvas) -> Unit = { super.dispatchDraw(it) }
 
@@ -2353,10 +2353,10 @@ class KeyboardView(
         const val STAR_WIDTH = 44
         private const val HEADER_HEIGHT = 44
         private const val FROST_RAMP = 8
-        private const val TOP_BLUR = 7
-        private const val TOP_BLUR_REACH = 8
-        private const val BOTTOM_BLUR = 4
-        private const val BOTTOM_BLUR_REACH = 16
+        private const val TOP_BLUR = 3f
+        private const val TOP_BLUR_REACH = 14
+        private const val BOTTOM_BLUR = 2.5f
+        private const val BOTTOM_BLUR_REACH = 20
         const val SLOT_IN_STIFFNESS = 900f
         const val SLOT_OUT_STIFFNESS = 1500f
         const val SLOT_MIN_SCALE = 0.8f

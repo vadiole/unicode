@@ -133,7 +133,7 @@ class ScrollEdgeDecoration(
     private companion object {
         const val BLUR_REACH = 2f
         val EDGE_STOPS = floatArrayOf(0f, 0.4f, 0.75f, 1f)
-        val EDGE_ALPHAS = floatArrayOf(1f, 0.8f, 0.5f, 0f)
+        val EDGE_ALPHAS = floatArrayOf(1f, 0.45f, 0.15f, 0f)
     }
 }
 

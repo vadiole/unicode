@@ -12,11 +12,12 @@ import vadiole.unicode.ui.common.straddleAlpha
 import kotlin.math.ceil
 
 internal class GridFade(context: Context, private val bandHeight: Int) {
-    private val top = ScrollEdge(RAMP_STOPS, RAMP_ALPHAS)
-    private val bottom = ScrollEdge(RAMP_STOPS, floatArrayOf(0f, 0.5f, 0.8f, 1f))
+    private val top = ScrollEdge(TOP_STOPS, TOP_ALPHAS)
+    private val bottom = ScrollEdge(BOTTOM_STOPS, BOTTOM_ALPHAS)
     private val minOpaque = MIN_OPAQUE.dp(context).toFloat()
     private val maxOpaque = (bandHeight - HEADER_GAP.dp(context)).toFloat()
     private val bottomRamp = BOTTOM_RAMP.dp(context).toFloat()
+    private val topRamp = TOP_RAMP.dp(context).toFloat()
     private val debugPaint = Paint().apply { color = DEBUG_COLOR }
 
     var opaqueEnd = maxOpaque
@@ -40,7 +41,7 @@ internal class GridFade(context: Context, private val bandHeight: Int) {
         val first = list.getChildAt(0)
         if (first.top + first.translationY < list.paddingTop) {
             top.drawSolid(canvas, 0f, 0f, width, opaqueEnd, alpha)
-            top.drawRamp(canvas, 0f, opaqueEnd, width, bandHeight.toFloat(), alpha)
+            top.drawRamp(canvas, 0f, opaqueEnd, width, opaqueEnd + topRamp, alpha)
         }
         val shift = list.top + list.translationY
         bottom.drawRamp(canvas, 0f, shift + bottomEdge - bottomRamp, width, shift + bottomEdge, bottomCover(list, bottomEdge))
@@ -65,10 +66,13 @@ internal class GridFade(context: Context, private val bandHeight: Int) {
     companion object {
         const val MIN_OPAQUE = 28
         const val HEADER_GAP = 4
-        const val BOTTOM_RAMP = 10
+        const val BOTTOM_RAMP = 6
+        const val TOP_RAMP = 10
         private const val DEBUG_COLOR = 0x80FF0080.toInt()
-        val RAMP_STOPS = floatArrayOf(0f, 0.4f, 0.75f, 1f)
-        val RAMP_ALPHAS = floatArrayOf(1f, 0.8f, 0.5f, 0f)
+        val TOP_STOPS = floatArrayOf(0f, 0.5f, 1f)
+        val TOP_ALPHAS = floatArrayOf(1f, 0.35f, 0f)
+        val BOTTOM_STOPS = floatArrayOf(0f, 0.4f, 0.75f, 1f)
+        val BOTTOM_ALPHAS = floatArrayOf(0f, 0.15f, 0.5f, 1f)
 
         fun opaqueEnd(contentBottom: Float, min: Float, max: Float): Float = ceil(contentBottom).coerceIn(min, maxOf(min, max))
     }
