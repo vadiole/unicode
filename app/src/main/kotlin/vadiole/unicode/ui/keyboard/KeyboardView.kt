@@ -562,15 +562,44 @@ class KeyboardView(
     private var isTouching = false
 
     private val tableView: TableView = object : TableView(context, adapter, spanCount, tableDelegate) {
-        private var edgeShift = 0f
+        private var properties = emptyArray<MotionEvent.PointerProperties>()
+        private var coords = emptyArray<MotionEvent.PointerCoords>()
 
         override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-            if (event.actionMasked == MotionEvent.ACTION_DOWN) edgeShift = cellX(event.x) - event.x
-            if (edgeShift == 0f) return super.dispatchTouchEvent(event)
-            event.offsetLocation(edgeShift, 0f)
-            val handled = super.dispatchTouchEvent(event)
-            event.offsetLocation(-edgeShift, 0f)
+            if (!isInSidePadding(event)) return super.dispatchTouchEvent(event)
+            val count = event.pointerCount
+            if (coords.size < count) {
+                properties = Array(count) { MotionEvent.PointerProperties() }
+                coords = Array(count) { MotionEvent.PointerCoords() }
+            }
+            for (i in 0 until count) event.getPointerProperties(i, properties[i])
+            clampCoords(event, 0)
+            val copy = MotionEvent.obtain(
+                event.downTime, sampleTime(event, 0), event.action, count, properties, coords, event.metaState, event.buttonState,
+                event.xPrecision, event.yPrecision, event.deviceId, event.edgeFlags, event.source, event.flags,
+            )
+            for (sample in 1..event.historySize) {
+                clampCoords(event, sample)
+                copy.addBatch(sampleTime(event, sample), coords, event.metaState)
+            }
+            val handled = super.dispatchTouchEvent(copy)
+            copy.recycle()
             return handled
+        }
+
+        private fun isInSidePadding(event: MotionEvent): Boolean {
+            for (i in 0 until event.pointerCount) if (cellX(event.getX(i)) != event.getX(i)) return true
+            return false
+        }
+
+        private fun sampleTime(event: MotionEvent, sample: Int): Long =
+            if (sample == event.historySize) event.eventTime else event.getHistoricalEventTime(sample)
+
+        private fun clampCoords(event: MotionEvent, sample: Int) {
+            for (i in 0 until event.pointerCount) {
+                if (sample == event.historySize) event.getPointerCoords(i, coords[i]) else event.getHistoricalPointerCoords(i, sample, coords[i])
+                coords[i].x = cellX(coords[i].x)
+            }
         }
     }
 
