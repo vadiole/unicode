@@ -49,6 +49,19 @@ class KeyTimingTest {
     }
 
     @Test
+    fun cellHoldWaitsForTheSystemTouchAndHold() {
+        assertEquals(400L, KeyTiming.cellHoldFor(400))
+        assertEquals(500L, KeyTiming.cellHoldFor(500))
+        assertEquals(1500L, KeyTiming.cellHoldFor(1500))
+    }
+
+    @Test
+    fun cellHoldIsNeverShorterThanTheKeyHold() {
+        assertEquals(300L, KeyTiming.cellHoldFor(200))
+        assertTrue(KeyTiming.PEEK_PREFETCH < KeyTiming.cellHoldFor(200))
+    }
+
+    @Test
     fun previewStaysAtLeastFiftyMillisAndExitsInFiftyThree() {
         assertEquals(50L, KeyTiming.PREVIEW_MIN_VISIBLE)
         assertEquals(53L, KeyTiming.PREVIEW_EXIT)

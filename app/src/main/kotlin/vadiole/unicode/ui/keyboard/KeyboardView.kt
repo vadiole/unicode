@@ -213,7 +213,7 @@ class KeyboardView(
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
             if (viewType == VIEW_TYPE_HINT) return CollectionView.Cell(KeyboardHintRow(context, spanCount))
-            return CollectionView.Cell(CharRow(context, spanCount, rowDelegate, typing = true, longClickDuration = KeyTiming.hold(), roll = roll))
+            return CollectionView.Cell(CharRow(context, spanCount, rowDelegate, typing = true, longClickDuration = KeyTiming.cellHold(), roll = roll))
         }
 
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {

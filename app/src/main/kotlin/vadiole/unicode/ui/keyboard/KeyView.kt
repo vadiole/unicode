@@ -881,6 +881,10 @@ internal object KeyTiming {
 
     fun holdFor(systemTimeout: Int): Long = if (systemTimeout >= SLOW_HOLD) systemTimeout.toLong() else HOLD
 
+    fun cellHold(): Long = cellHoldFor(ViewConfiguration.getLongPressTimeout())
+
+    fun cellHoldFor(systemTimeout: Int): Long = maxOf(HOLD, systemTimeout.toLong())
+
     fun spaceHold(systemTimeout: Int): Long = maxOf(SPACE_HOLD, holdFor(systemTimeout))
 
     fun repeatCount(tick: Int): Int = if (tick < FAST_AFTER) 1 else 2
