@@ -491,6 +491,15 @@ class KeyboardView(
         onUpdate = { applyPanel(it) },
         onEnd = { canceled -> if (!canceled) settlePanel() },
     )
+    private val panelSwapSpring = SpringAnimator(
+        PANEL_SWAP_STIFFNESS,
+        minVisibleChange = 0.002f,
+        value = 1f,
+        onUpdate = { applyPanel(panelSpring.value) },
+        onEnd = { canceled -> if (!canceled) finishPanelSwap() },
+    )
+    private var replacedPanel: Panel? = null
+    private var replacedAlpha = 0f
     private val searchDelegate = object : KeyboardSearchView.Delegate {
         override fun onChar(codePoint: CodePoint) = typeChar(codePoint, echoes = false)
         override fun onCloseSearch() = setPanel(null)
@@ -1881,13 +1890,15 @@ class KeyboardView(
         val previous = panel
         val fading = shownPanel
         if (target != null && fading != null && fading != target) {
+            finishPanelSwap()
             val content = contentOf(fading)
             content.isInteractive = false
             if (previous != null) content.close() else content.reset()
-            val view = panelView(fading)
-            view.visibility = GONE
-            view.alpha = 0f
-            setFadeLayer(LAYER_TYPE_NONE, view)
+            replacedPanel = fading
+            replacedAlpha = panelView(fading).alpha
+            panelSpring.velocity = 0f
+            panelSwapSpring.value = 0f
+            panelSwapSpring.animateTo(1f)
         }
         if (target != null) shownPanel = target
         val active = shownPanel ?: return
@@ -1938,12 +1949,28 @@ class KeyboardView(
 
     private fun applyPanel(progress: Float) {
         tableGroup.alpha = ((CROSSFADE_END - progress) / (CROSSFADE_END - CROSSFADE_START)).coerceIn(0f, 1f)
-        existingView(shownPanel)?.alpha = ((progress - CROSSFADE_START) / (CROSSFADE_END - CROSSFADE_START)).coerceIn(0f, 1f)
+        val swap = panelSwapSpring.value
+        existingView(shownPanel)?.alpha = ((progress - CROSSFADE_START) / (CROSSFADE_END - CROSSFADE_START)).coerceIn(0f, 1f) * swap
+        existingView(replacedPanel)?.alpha = replacedAlpha * (1f - swap)
         stage.invalidate()
         invalidate()
     }
 
+    private fun finishPanelSwap() {
+        val replaced = replacedPanel ?: return
+        replacedPanel = null
+        panelSwapSpring.cancel()
+        panelSwapSpring.value = 1f
+        panelSwapSpring.target = 1f
+        val view = existingView(replaced) ?: return
+        view.visibility = GONE
+        view.alpha = 0f
+        setFadeLayer(LAYER_TYPE_NONE, view)
+        applyPanel(panelSpring.value)
+    }
+
     private fun settlePanel() {
+        finishPanelSwap()
         val open = panel
         for (target in Panel.entries) {
             val view = existingView(target) ?: continue
@@ -2271,6 +2298,7 @@ class KeyboardView(
         const val TABLE_PADDING = 8
         private const val TOP_ROWS_DIVIDER_INSET = 8
         private const val PANEL_STIFFNESS = 700f
+        private const val PANEL_SWAP_STIFFNESS = 900f
         private const val BLOCKS_STIFFNESS = 900f
         private const val BLOCKS_SHIFT = 12
         private const val CROSSFADE_START = 0.25f
