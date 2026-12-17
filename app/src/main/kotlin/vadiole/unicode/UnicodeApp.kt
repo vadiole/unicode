@@ -12,6 +12,7 @@ import vadiole.unicode.data.UnicodeStorage
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.RecentRepository
 import vadiole.unicode.data.config.UserConfig
+import vadiole.unicode.ui.common.watchAnimatorScale
 import vadiole.unicode.ui.keyboard.KeyboardLessons
 import vadiole.unicode.ui.table.TableController
 
@@ -26,6 +27,7 @@ class UnicodeApp : Application() {
             UncaughtExceptionHandler(this, defaultHandler) { userConfigInternal?.crashReportDisabled == false },
         )
         registerActivityLifecycleCallbacks(activityCallbacks)
+        watchAnimatorScale(this)
         userConfigInternal = UserConfig(this)
         if (!processName().contains(':')) {
             unicodeStorageInternal = UnicodeStorage(this)
