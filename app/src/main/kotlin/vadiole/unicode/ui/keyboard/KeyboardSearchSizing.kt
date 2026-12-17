@@ -1,6 +1,8 @@
 package vadiole.unicode.ui.keyboard
 
 class KeyboardSearchSizing(val resultRows: Int, val keyHeight: Int) {
+    fun rowsIn(height: Int, rowHeight: Int): Int = if (rowHeight <= 0) resultRows else maxOf(resultRows, height / rowHeight)
+
     companion object {
         const val MAX_RESULT_ROWS = 2
 

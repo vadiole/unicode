@@ -41,4 +41,19 @@ class KeyboardSearchSizingTest {
         assertEquals(1, sizing.resultRows)
         assertEquals(42, sizing.keyHeight)
     }
+
+    @Test
+    fun aTallerPanelGainsWholeRows() {
+        val sizing = fit(400)
+        assertEquals(2, sizing.rowsIn(2 * 48, 48))
+        assertEquals(2, sizing.rowsIn(3 * 48 - 1, 48))
+        assertEquals(3, sizing.rowsIn(3 * 48, 48))
+    }
+
+    @Test
+    fun aShorterAreaKeepsTheFittedRows() {
+        val sizing = fit(112 + 48 + 4 * 42)
+        assertEquals(1, sizing.rowsIn(10, 48))
+        assertEquals(1, sizing.rowsIn(200, 0))
+    }
 }

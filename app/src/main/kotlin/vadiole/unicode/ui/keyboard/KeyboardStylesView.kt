@@ -43,8 +43,8 @@ class KeyboardStylesView(
     private val controller: LetterStylesController,
     private val userConfig: UserConfig,
     private val preview: KeyPreview,
-    sizing: KeyboardSearchSizing,
-    rowHeight: Int,
+    private val sizing: KeyboardSearchSizing,
+    private val rowHeight: Int,
     private val delegate: Delegate,
 ) : LinearLayout(context), KeyboardPanel {
     override var isInteractive = false
@@ -136,8 +136,7 @@ class KeyboardStylesView(
     private val stripPadding = STRIP_PADDING.dp(context)
     private val minChipWidth = MIN_CHIP_WIDTH.dp(context)
     private var chipWidth = minChipWidth
-    private val stripRows = sizing.resultRows
-    private val stripLayout = object : GridLayoutManager(context, stripRows, HORIZONTAL, false) {
+    private val stripLayout = object : GridLayoutManager(context, sizing.resultRows, HORIZONTAL, false) {
         override fun onInitializeAccessibilityNodeInfo(
             recycler: RecyclerView.Recycler,
             state: RecyclerView.State,
@@ -177,6 +176,10 @@ class KeyboardStylesView(
         }
 
         override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+            if (MeasureSpec.getMode(heightSpec) == MeasureSpec.EXACTLY) {
+                val rows = sizing.rowsIn(MeasureSpec.getSize(heightSpec), rowHeight)
+                if (stripLayout.spanCount != rows) stripLayout.spanCount = rows
+            }
             super.onMeasure(widthSpec, heightSpec)
             updateChipWidth(measuredWidth)
         }
@@ -249,7 +252,7 @@ class KeyboardStylesView(
         orientation = VERTICAL
         ViewCompat.setAccessibilityPaneTitle(this, context.getString(R.string.keyboard_styles))
         addView(headerRow, linearParams(matchParent, KeyboardLetters.FIELD_HEIGHT.dp(context)))
-        addView(strip, linearParams(matchParent, rowHeight * stripRows, weight = 1f))
+        addView(strip, linearParams(matchParent, rowHeight * sizing.resultRows, weight = 1f))
         addView(letters, linearParams(matchParent, wrapContent))
         addBottomRow()
         addAccessibilityPeeks()

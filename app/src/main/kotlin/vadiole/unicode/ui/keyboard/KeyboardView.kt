@@ -370,6 +370,7 @@ class KeyboardView(
         onEnd = { canceled -> if (!canceled) settleBlocks() },
     )
     private val headerHeight = HEADER_HEIGHT.dp(context)
+    private val bottomRowHeight = BottomRow.height(context, BottomRow.GRID_TOP)
     private val gridFade = GridFade(context, headerHeight)
     private var isUnderHeader = false
     private var backdrop: HeaderBackdrop? = null
@@ -462,6 +463,18 @@ class KeyboardView(
             (panel == null || event.actionMasked == MotionEvent.ACTION_CANCEL) && super.dispatchTouchEvent(event)
     }.apply { orientation = LinearLayout.VERTICAL }
     private val stage = object : FrameLayout(context) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            val floor = headerHeight + rowHeight() * visibleRows + bottomRowHeight
+            var height = measuredHeight
+            for (view in arrayOf<View?>(searchView, stylesView)) {
+                if (view == null || view.visibility == GONE || view.measuredHeight >= floor) continue
+                view.measure(MeasureSpec.makeMeasureSpec(view.measuredWidth, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(floor, MeasureSpec.EXACTLY))
+                height = maxOf(height, floor)
+            }
+            setMeasuredDimension(measuredWidth, resolveSize(height, heightMeasureSpec))
+        }
+
         override fun dispatchDraw(canvas: Canvas) {
             val save = canvas.save()
             canvas.clipRect(0, height - revealHeight(), width, height)
@@ -554,7 +567,7 @@ class KeyboardView(
         val half = BottomRow.HALF.dp(context)
         val edge = BottomRow.EDGE.dp(context)
         val top = BottomRow.GRID_TOP.dp(context)
-        val keyHeight = BottomRow.height(context, BottomRow.GRID_TOP)
+        val keyHeight = bottomRowHeight
         val squareWidth = BottomRow.SQUARE.dp(context)
         addView(
             KeyView(
