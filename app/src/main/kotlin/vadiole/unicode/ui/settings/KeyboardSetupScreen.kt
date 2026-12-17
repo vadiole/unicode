@@ -119,6 +119,9 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     private val previewBox = FoldBox(context, 16.dp(context)).apply {
         addView(preview, frameParams(matchParent, wrapContent))
     }
+    private val stepsBox = FoldBox(context, 16.dp(context)).apply {
+        addView(SettingsGroup(context, listOf(enableCell, switchCell)), frameParams(matchParent, wrapContent))
+    }
     private val lessons = UnicodeApp.keyboardLessons
     private val lessonCells = listOf(
         lessonCell(KeyboardLessons.HOLD, LessonCell.Leading.glyph(context, "\u2260", R.drawable.ic_keyboard), R.string.keyboard_lesson_hold),
@@ -148,7 +151,6 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     private val readyBox = FoldBox(context, 8.dp(context)).apply {
         addView(readyContent, frameParams(matchParent, wrapContent))
     }
-    private var slidesBadges = false
     private val foldSpring = SpringAnimator(
         FOLD_STIFFNESS,
         minVisibleChange = FOLD_MIN_VISIBLE_CHANGE,
@@ -185,7 +187,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
             addView(list, linearParams(matchParent, 0, weight = 1f))
         }, frameParams(matchParent, matchParent))
         list.add(previewBox, marginTop = 0)
-        list.add(SettingsGroup(context, listOf(enableCell, switchCell)))
+        list.add(stepsBox, marginTop = 0)
         updateState()
     }
 
@@ -404,7 +406,6 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
 
     private fun startFold() {
-        slidesBadges = enableCell.wrapsSameWithoutLeading() && switchCell.wrapsSameWithoutLeading()
         list.suppressReveal = true
         list.stopScroll()
         anchorY = if (tryField.isLaidOut) tryField.top - list.scrollY else NO_ANCHOR
@@ -418,13 +419,8 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         previewBox.alpha = outAlpha
         readyBox.fraction = progress
         readyBox.alpha = phase(progress, FOLD_MIDPOINT, 1f)
-        val badgeAlpha = ((1f - progress) * 255).roundToInt()
-        enableMark.alpha = badgeAlpha
-        switchMark.alpha = badgeAlpha
-        if (slidesBadges) {
-            enableCell.leadingFraction = 1f - progress
-            switchCell.leadingFraction = 1f - progress
-        }
+        stepsBox.fraction = 1f - progress
+        stepsBox.alpha = outAlpha
     }
 
     private fun endFold() {
@@ -444,8 +440,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         val progress = if (ready) 1f else 0f
         foldSpring.value = progress
         applyFold(progress)
-        enableCell.leadingFraction = 1f
-        switchCell.leadingFraction = 1f
+        stepsBox.visibility = if (ready) GONE else VISIBLE
         enableCell.setLeadingMark(if (ready) null else enableMark)
         switchCell.setLeadingMark(if (ready) null else switchMark)
     }

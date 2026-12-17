@@ -9,7 +9,6 @@ import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
-import android.text.StaticLayout
 import android.text.TextPaint
 import android.view.Gravity
 import android.widget.TextView
@@ -41,13 +40,6 @@ open class ActionCell(
     private val leadingSlot = 36.dp(context)
     private val lineBounds = Rect()
     private var leadingMark: Drawable? = null
-
-    var leadingFraction = 1f
-        set(value) {
-            if (field == value) return
-            field = value
-            if (leadingMark != null) requestLayout()
-        }
 
     var value: String? = null
         set(value) {
@@ -142,30 +134,9 @@ open class ActionCell(
     }
 
     override fun getCompoundPaddingLeft(): Int =
-        super.getCompoundPaddingLeft() + if (leadingMark != null) Math.round(leadingSlot * leadingFraction) else 0
+        super.getCompoundPaddingLeft() + if (leadingMark != null) leadingSlot else 0
 
     override fun getCompoundPaddingRight(): Int = super.getCompoundPaddingRight() + if (isValueBelow) 0 else valueReserve()
-
-    fun wrapsSameWithoutLeading(): Boolean {
-        if (leadingMark == null || width == 0) return true
-        val left = super.getCompoundPaddingLeft()
-        val right = super.getCompoundPaddingRight()
-        fun valueBelow(start: Int) = valueWidth > 0 && longestWord() > width - start - right - valueReserve()
-        fun lines(start: Int, below: Boolean): Int {
-            val room = width - start - right - if (below) 0 else valueReserve()
-            if (room <= 0) return -1
-            return StaticLayout.Builder.obtain(text, 0, text.length, paint, room)
-                .setBreakStrategy(breakStrategy)
-                .setHyphenationFrequency(hyphenationFrequency)
-                .setIncludePad(includeFontPadding)
-                .build()
-                .lineCount
-        }
-        val withMark = left + leadingSlot
-        val belowWith = valueBelow(withMark)
-        val belowWithout = valueBelow(left)
-        return belowWith == belowWithout && lines(withMark, belowWith) == lines(left, belowWithout)
-    }
 
     override fun getCompoundPaddingBottom(): Int =
         super.getCompoundPaddingBottom() + if (isValueBelow) ceil(valueLineHeight()).toInt() else 0
