@@ -333,6 +333,10 @@ class KeyboardView(
     private var isConsumingHeader = false
     private var isHeaderDismissDecided = false
     private var downPointer = MotionEvent.INVALID_POINTER_ID
+    private var sidePointer = MotionEvent.INVALID_POINTER_ID
+    private var sideDownTime = 0L
+    private val sideProperties = arrayOf(MotionEvent.PointerProperties())
+    private val sideCoords = arrayOf(MotionEvent.PointerCoords())
     private var downX = 0f
     private var downY = 0f
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
@@ -2078,22 +2082,91 @@ class KeyboardView(
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             isTouching = true
             isHoldGesture = false
+            sidePointer = MotionEvent.INVALID_POINTER_ID
             trackDown(event)
             headerDownIsFirst = isInside(header, event.x, event.y)
             if (!headerDownIsFirst) header.finishSettle()
             isConsumingHeader = startsHeaderDismiss(event)
             isHeaderDismissDecided = false
         }
-        val handled = if (isConsumingHeader) {
-            dismissFromHeader(event)
-            true
-        } else {
-            beforeDispatch(event)
-            bandRouter.dispatch(event)
+        val handled = when {
+            sidePointer != MotionEvent.INVALID_POINTER_ID || event.actionMasked == MotionEvent.ACTION_POINTER_DOWN -> routeSidePointer(event)
+            else -> dispatchHeld(event)
         }
         if (topRowsDirty && !isTouching) applyTopRowsChange()
         if (!isTouching) maybeRefreshRecents()
         return handled
+    }
+
+    private fun dispatchHeld(event: MotionEvent): Boolean = if (isConsumingHeader) {
+        dismissFromHeader(event)
+        true
+    } else {
+        beforeDispatch(event)
+        bandRouter.dispatch(event)
+    }
+
+    private val holdsGesture: Boolean
+        get() = isConsumingHeader || bandRouter.holdsGesture
+
+    private fun routeSidePointer(event: MotionEvent): Boolean {
+        val index = event.actionIndex
+        if (sidePointer == MotionEvent.INVALID_POINTER_ID) {
+            if (!holdsGesture || !isInside(keys, event.getX(index), event.getY(index))) return dispatchHeld(event)
+            sidePointer = event.getPointerId(index)
+            sideDownTime = event.eventTime
+            dispatchSide(event, index, MotionEvent.ACTION_DOWN)
+            return true
+        }
+        val side = event.findPointerIndex(sidePointer)
+        val main = event.findPointerIndex(downPointer)
+        if (!holdsGesture || side < 0 || main < 0) {
+            sidePointer = MotionEvent.INVALID_POINTER_ID
+            return dispatchHeld(event)
+        }
+        when (event.actionMasked) {
+            MotionEvent.ACTION_MOVE -> {
+                dispatchSide(event, side, MotionEvent.ACTION_MOVE)
+                dispatchMain(event, main, MotionEvent.ACTION_MOVE)
+            }
+            MotionEvent.ACTION_POINTER_UP -> when (index) {
+                side -> {
+                    dispatchSide(event, side, MotionEvent.ACTION_UP)
+                    sidePointer = MotionEvent.INVALID_POINTER_ID
+                }
+                main -> {
+                    sidePointer = MotionEvent.INVALID_POINTER_ID
+                    dispatchMain(event, main, MotionEvent.ACTION_UP)
+                }
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                dispatchSide(event, side, MotionEvent.ACTION_CANCEL)
+                sidePointer = MotionEvent.INVALID_POINTER_ID
+                dispatchHeld(event)
+            }
+        }
+        return true
+    }
+
+    private fun dispatchSide(event: MotionEvent, index: Int, action: Int) {
+        val single = obtainSinglePointer(event, index, action, sideDownTime)
+        super.dispatchTouchEvent(single)
+        single.recycle()
+    }
+
+    private fun dispatchMain(event: MotionEvent, index: Int, action: Int) {
+        val single = obtainSinglePointer(event, index, action, event.downTime)
+        if (isConsumingHeader) dismissFromHeader(single) else bandRouter.dispatch(single)
+        single.recycle()
+    }
+
+    private fun obtainSinglePointer(event: MotionEvent, index: Int, action: Int, downTime: Long): MotionEvent {
+        event.getPointerProperties(index, sideProperties[0])
+        event.getPointerCoords(index, sideCoords[0])
+        return MotionEvent.obtain(
+            downTime, event.eventTime, action, 1, sideProperties, sideCoords,
+            event.metaState, event.buttonState, 1f, 1f, event.deviceId, 0, event.source, event.flags,
+        )
     }
 
     private fun dispatchToChildren(event: MotionEvent): Boolean = super.dispatchTouchEvent(event) || keepsUnclaimedDown(event)

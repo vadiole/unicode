@@ -42,6 +42,9 @@ internal class HeaderBandRouter(private val root: View, private val touchSlop: I
     val isCatchingMotion: Boolean
         get() = route == HEADER
 
+    val holdsGesture: Boolean
+        get() = route == HELD || route == LIST
+
     fun cancel() {
         val target = list
         if (route == LIST && target != null) {
