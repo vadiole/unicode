@@ -118,7 +118,6 @@ class KeyboardLetters(
         private const val KEY_HEIGHT = 42
         private const val MIN_KEY_HEIGHT = 34
         private const val MAX_LABEL_SHARE = 0.45f
-        private const val BOTTOM_ROW_HEIGHT = 60
         private const val RESULT_HEIGHT = 48
         private const val RESULT_PADDING = 14
         private const val LINE_HEIGHT = 1.25f
@@ -134,7 +133,7 @@ class KeyboardLetters(
 
         fun sizing(context: Context, rowHeight: Int): KeyboardSearchSizing = KeyboardSearchSizing.fit(
             budget = (context.resources.configuration.screenHeightDp * HEIGHT_SHARE).toInt().dp(context),
-            fixed = FIELD_HEIGHT.dp(context) + LETTERS_PADDING.dp(context) + BOTTOM_ROW_HEIGHT.dp(context),
+            fixed = FIELD_HEIGHT.dp(context) + LETTERS_PADDING.dp(context) + BottomRow.height(context, BottomRow.PANEL_TOP),
             rowHeight = rowHeight,
             keyRows = ROWS.size,
             keyHeight = KEY_HEIGHT.dp(context),

@@ -215,10 +215,10 @@ class KeyboardSearchView(
     }
 
     private fun addBottomRow() {
-        val half = 3.dp(context)
-        val edge = 8.dp(context)
-        val top = 6.dp(context)
-        val keyHeight = 46.dp(context) + top + edge
+        val half = BottomRow.HALF.dp(context)
+        val edge = BottomRow.EDGE.dp(context)
+        val top = BottomRow.PANEL_TOP.dp(context)
+        val keyHeight = BottomRow.height(context, BottomRow.PANEL_TOP)
         val row = LinearLayout(context).apply {
             orientation = HORIZONTAL
             addView(
@@ -228,7 +228,7 @@ class KeyboardSearchView(
                     insets = Rect(edge, top, half, edge),
                     onPress = { delegate.onCloseSearch() },
                 ).apply { contentDescription = context.getString(R.string.search_close) },
-                linearParams(52.dp(context) + edge + half, keyHeight),
+                linearParams(BottomRow.SQUARE.dp(context) + edge + half, keyHeight),
             )
             addView(
                 KeyView(

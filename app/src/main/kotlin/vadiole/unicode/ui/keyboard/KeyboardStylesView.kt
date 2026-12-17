@@ -304,10 +304,10 @@ class KeyboardStylesView(
     }
 
     private fun addBottomRow() {
-        val half = 3.dp(context)
-        val edge = 8.dp(context)
-        val top = 6.dp(context)
-        val keyHeight = 46.dp(context) + top + edge
+        val half = BottomRow.HALF.dp(context)
+        val edge = BottomRow.EDGE.dp(context)
+        val top = BottomRow.PANEL_TOP.dp(context)
+        val keyHeight = BottomRow.height(context, BottomRow.PANEL_TOP)
         val narrow = NARROW_KEY.dp(context) + half * 2
         val row = LinearLayout(context).apply { orientation = HORIZONTAL }
         row.addView(
@@ -367,7 +367,7 @@ class KeyboardStylesView(
             contentDescription = context.getString(R.string.keyboard_enter)
             onDown = { controller.keyDown('\n') }
         }
-        row.addView(enterKey, linearParams(ENTER_KEY.dp(context) + half + edge, keyHeight))
+        row.addView(enterKey, linearParams(BottomRow.SQUARE.dp(context) + half + edge, keyHeight))
         addView(row, linearParams(matchParent, wrapContent))
     }
 
@@ -850,7 +850,6 @@ class KeyboardStylesView(
         private const val STRIP_EDGE = 16
         private const val NARROW_KEY = 40
         private const val TABLE_KEY = 44
-        private const val ENTER_KEY = 52
         private const val STYLE_STIFFNESS = 900f
         private const val STYLE_MIN_CHANGE = 0.002f
         private const val LABEL_CURRENT = 0

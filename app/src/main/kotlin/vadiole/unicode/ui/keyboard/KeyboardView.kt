@@ -551,11 +551,11 @@ class KeyboardView(
 
     private val keys = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
-        val half = 3.dp(context)
-        val edge = 8.dp(context)
-        val top = 6.dp(context)
-        val keyHeight = 46.dp(context) + top + edge
-        val squareWidth = 52.dp(context)
+        val half = BottomRow.HALF.dp(context)
+        val edge = BottomRow.EDGE.dp(context)
+        val top = BottomRow.GRID_TOP.dp(context)
+        val keyHeight = BottomRow.height(context, BottomRow.GRID_TOP)
+        val squareWidth = BottomRow.SQUARE.dp(context)
         addView(
             KeyView(
                 context,
@@ -852,7 +852,7 @@ class KeyboardView(
 
     private fun heightRows(): KeyboardRows = KeyboardRows.of(
         screenHeight = resources.configuration.screenHeightDp.dp(context),
-        chrome = CHROME_HEIGHT.dp(context),
+        chrome = HEADER_HEIGHT.dp(context) + BottomRow.height(context, BottomRow.GRID_TOP),
         rowHeight = rowHeight(),
     )
 
@@ -2257,7 +2257,6 @@ class KeyboardView(
         private const val RESIZE_DRAG = 2
         const val TABLE_PADDING = 8
         private const val TOP_ROWS_DIVIDER_INSET = 8
-        private const val CHROME_HEIGHT = 104
         private const val PANEL_STIFFNESS = 700f
         private const val BLOCKS_STIFFNESS = 900f
         private const val BLOCKS_SHIFT = 12
