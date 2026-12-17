@@ -98,7 +98,7 @@
     <string name="keyboard_caps_lock">Verrouillage des majuscules</string>
     <string name="keyboard_caps_lock_action">Activer le verrouillage des majuscules</string>
     <string name="keyboard_not_styled">Sans style</string>
-    <string name="keyboard_setup_step">%3$s, étape %1$d sur %2$d</string>
+    <string name="keyboard_setup_step">%3$s, étape %1$s sur %2$s</string>
     <string name="keyboard_setup_intro">Un clavier pour saisir des caractères Unicode dans n’importe quelle appli.</string>
     <string name="keyboard_setup_switch_note">Touchez %1$s pour revenir à votre clavier habituel. Pour retrouver Unicode, utilisez sa touche de changement de clavier.</string>
     <string name="keyboard_lessons_title">À essayer</string>
@@ -117,9 +117,9 @@
     <string name="keyboard_settings">Paramètres du clavier</string>
     <string name="keyboard_resize">Redimensionner</string>
     <plurals name="keyboard_rows">
-        <item quantity="one">%1$d ligne</item>
-        <item quantity="many">%1$d lignes</item>
-        <item quantity="other">%1$d lignes</item>
+        <item quantity="one">%1$s ligne</item>
+        <item quantity="many">%1$s lignes</item>
+        <item quantity="other">%1$s lignes</item>
     </plurals>
     <string name="keyboard_height">Hauteur du clavier</string>
     <string name="keyboard_resize_reset">Par défaut</string>
@@ -177,7 +177,7 @@
     <string name="favorites_removed_state">Retiré des favoris</string>
     <string name="favorites_move_up">Déplacer vers le haut</string>
     <string name="favorites_move_down">Déplacer vers le bas</string>
-    <string name="favorites_position">%1$d sur %2$d</string>
+    <string name="favorites_position">%1$s sur %2$s</string>
     <string name="favorites_empty_body_hold">Appuyez de manière prolongée sur un caractère, puis touchez «\u00A0Ajouter aux favoris\u00A0». Sur le clavier Unicode, touchez l\'étoile.</string>
     <string name="favorites_empty_body_hold_app">Appuyez de manière prolongée sur un caractère, puis touchez «\u00A0Ajouter aux favoris\u00A0».</string>
     <string name="keyboard_setup_off">Désactivé</string>

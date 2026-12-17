@@ -98,7 +98,7 @@
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Zapnout Caps Lock</string>
     <string name="keyboard_not_styled">Bez stylu</string>
-    <string name="keyboard_setup_step">%3$s, krok %1$d z %2$d</string>
+    <string name="keyboard_setup_step">%3$s, krok %1$s z %2$s</string>
     <string name="keyboard_setup_intro">Klávesnice pro psaní znaků Unicode v jakékoli aplikaci.</string>
     <string name="keyboard_setup_switch_note">Klepnutím na %1$s se vrátíš k obvyklé klávesnici. Zpět na Unicode se dostaneš její klávesou pro přepnutí klávesnice.</string>
     <string name="keyboard_lessons_title">Co vyzkoušet</string>
@@ -117,10 +117,10 @@
     <string name="keyboard_settings">Nastavení klávesnice</string>
     <string name="keyboard_resize">Změnit velikost</string>
     <plurals name="keyboard_rows">
-        <item quantity="one">%1$d řádek</item>
-        <item quantity="few">%1$d řádky</item>
-        <item quantity="many">%1$d řádku</item>
-        <item quantity="other">%1$d řádků</item>
+        <item quantity="one">%1$s řádek</item>
+        <item quantity="few">%1$s řádky</item>
+        <item quantity="many">%1$s řádku</item>
+        <item quantity="other">%1$s řádků</item>
     </plurals>
     <string name="keyboard_height">Výška klávesnice</string>
     <string name="keyboard_resize_reset">Obnovit</string>
@@ -178,7 +178,7 @@
     <string name="favorites_removed_state">Odebráno z oblíbených</string>
     <string name="favorites_move_up">Posunout nahoru</string>
     <string name="favorites_move_down">Posunout dolů</string>
-    <string name="favorites_position">%1$d z %2$d</string>
+    <string name="favorites_position">%1$s z %2$s</string>
     <string name="favorites_empty_body_hold">Podrž znak a pak klepni na „Přidat do oblíbených“. Na klávesnici Unicode klepni na hvězdičku.</string>
     <string name="favorites_empty_body_hold_app">Podrž znak a pak klepni na „Přidat do oblíbených“.</string>
     <string name="keyboard_setup_off">Vypnuto</string>

@@ -98,7 +98,7 @@
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Увімкнути Caps Lock</string>
     <string name="keyboard_not_styled">Без стилю</string>
-    <string name="keyboard_setup_step">%3$s, крок %1$d з %2$d</string>
+    <string name="keyboard_setup_step">%3$s, крок %1$s з %2$s</string>
     <string name="keyboard_setup_intro">Клавіатура для введення символів Unicode в будь-якому застосунку.</string>
     <string name="keyboard_setup_switch_note">Торкніться клавіші %1$s, щоб повернутися до звичної клавіатури. Щоб знову відкрити Unicode, скористайтеся її клавішею зміни клавіатури.</string>
     <string name="keyboard_lessons_title">Що спробувати</string>
@@ -117,10 +117,10 @@
     <string name="keyboard_settings">Налаштування клавіатури</string>
     <string name="keyboard_resize">Змінити розмір</string>
     <plurals name="keyboard_rows">
-        <item quantity="one">%1$d ряд</item>
-        <item quantity="few">%1$d ряди</item>
-        <item quantity="many">%1$d рядів</item>
-        <item quantity="other">%1$d ряду</item>
+        <item quantity="one">%1$s ряд</item>
+        <item quantity="few">%1$s ряди</item>
+        <item quantity="many">%1$s рядів</item>
+        <item quantity="other">%1$s ряду</item>
     </plurals>
     <string name="keyboard_height">Висота клавіатури</string>
     <string name="keyboard_resize_reset">Скинути</string>
@@ -178,7 +178,7 @@
     <string name="favorites_removed_state">Видалено з вибраного</string>
     <string name="favorites_move_up">Перемістити вгору</string>
     <string name="favorites_move_down">Перемістити вниз</string>
-    <string name="favorites_position">%1$d з %2$d</string>
+    <string name="favorites_position">%1$s з %2$s</string>
     <string name="favorites_empty_body_hold">Торкніться й утримуйте символ, потім торкніться «Додати до вибраного». На клавіатурі Unicode торкніться зірочки.</string>
     <string name="favorites_empty_body_hold_app">Торкніться й утримуйте символ, потім торкніться «Додати до вибраного».</string>
     <string name="keyboard_setup_off">Вимкнено</string>

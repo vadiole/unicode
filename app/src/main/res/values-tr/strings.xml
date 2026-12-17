@@ -98,7 +98,7 @@
     <string name="keyboard_caps_lock">Büyük harf kilidi</string>
     <string name="keyboard_caps_lock_action">Büyük harf kilidini aç</string>
     <string name="keyboard_not_styled">Stilsiz</string>
-    <string name="keyboard_setup_step">%3$s, %1$d. adım (toplam %2$d)</string>
+    <string name="keyboard_setup_step">%3$s, %1$s. adım (toplam %2$s)</string>
     <string name="keyboard_setup_intro">Herhangi bir uygulamada Unicode karakterleri yazmak için bir klavye.</string>
     <string name="keyboard_setup_switch_note">Her zamanki klavyenize dönmek için %1$s tuşuna dokunun. Unicode\'a geri gelmek için o klavyenin klavye değiştirme tuşunu kullanın.</string>
     <string name="keyboard_lessons_title">Deneyebilecekleriniz</string>
@@ -117,8 +117,8 @@
     <string name="keyboard_settings">Klavye ayarları</string>
     <string name="keyboard_resize">Yeniden boyutlandır</string>
     <plurals name="keyboard_rows">
-        <item quantity="one">%1$d satır</item>
-        <item quantity="other">%1$d satır</item>
+        <item quantity="one">%1$s satır</item>
+        <item quantity="other">%1$s satır</item>
     </plurals>
     <string name="keyboard_height">Klavye yüksekliği</string>
     <string name="keyboard_resize_reset">Sıfırla</string>
@@ -176,7 +176,7 @@
     <string name="favorites_removed_state">Favorilerden kaldırıldı</string>
     <string name="favorites_move_up">Yukarı taşı</string>
     <string name="favorites_move_down">Aşağı taşı</string>
-    <string name="favorites_position">%2$d içinden %1$d</string>
+    <string name="favorites_position">%2$s içinden %1$s</string>
     <string name="favorites_empty_body_hold">Bir karaktere dokunup basılı tutun, ardından “Favorilere ekle” düğmesine dokunun. Unicode klavyesinde yıldıza dokunun.</string>
     <string name="favorites_empty_body_hold_app">Bir karaktere dokunup basılı tutun, ardından “Favorilere ekle” düğmesine dokunun.</string>
     <string name="keyboard_setup_off">Kapalı</string>

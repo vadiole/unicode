@@ -98,7 +98,7 @@
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Ativar Caps Lock</string>
     <string name="keyboard_not_styled">Sem estilo</string>
-    <string name="keyboard_setup_step">%3$s, etapa %1$d de %2$d</string>
+    <string name="keyboard_setup_step">%3$s, etapa %1$s de %2$s</string>
     <string name="keyboard_setup_intro">Um teclado para digitar caracteres Unicode em qualquer app.</string>
     <string name="keyboard_setup_switch_note">Toque em %1$s para voltar ao seu teclado habitual. Para voltar ao Unicode, use a tecla de trocar de teclado dele.</string>
     <string name="keyboard_lessons_title">Experimente</string>
@@ -117,9 +117,9 @@
     <string name="keyboard_settings">Configurações do teclado</string>
     <string name="keyboard_resize">Redimensionar</string>
     <plurals name="keyboard_rows">
-        <item quantity="one">%1$d linha</item>
-        <item quantity="many">%1$d linhas</item>
-        <item quantity="other">%1$d linhas</item>
+        <item quantity="one">%1$s linha</item>
+        <item quantity="many">%1$s linhas</item>
+        <item quantity="other">%1$s linhas</item>
     </plurals>
     <string name="keyboard_height">Altura do teclado</string>
     <string name="keyboard_resize_reset">Redefinir</string>
@@ -177,7 +177,7 @@
     <string name="favorites_removed_state">Removido dos favoritos</string>
     <string name="favorites_move_up">Mover para cima</string>
     <string name="favorites_move_down">Mover para baixo</string>
-    <string name="favorites_position">%1$d de %2$d</string>
+    <string name="favorites_position">%1$s de %2$s</string>
     <string name="favorites_empty_body_hold">Toque e mantenha pressionado um caractere e depois toque em “Adicionar aos favoritos”. No teclado Unicode, toque na estrela.</string>
     <string name="favorites_empty_body_hold_app">Toque e mantenha pressionado um caractere e depois toque em “Adicionar aos favoritos”.</string>
     <string name="keyboard_setup_off">Desativado</string>

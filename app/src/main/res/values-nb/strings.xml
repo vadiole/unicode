@@ -98,7 +98,7 @@
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Slå på Caps Lock</string>
     <string name="keyboard_not_styled">Uten stil</string>
-    <string name="keyboard_setup_step">%3$s, trinn %1$d av %2$d</string>
+    <string name="keyboard_setup_step">%3$s, trinn %1$s av %2$s</string>
     <string name="keyboard_setup_intro">Et tastatur for å skrive Unicode-tegn i alle apper.</string>
     <string name="keyboard_setup_switch_note">Trykk på %1$s for å gå tilbake til det vanlige tastaturet ditt. For å komme tilbake til Unicode bruker du tasten for å bytte tastatur på det.</string>
     <string name="keyboard_lessons_title">Ting du kan prøve</string>
@@ -117,8 +117,8 @@
     <string name="keyboard_settings">Tastaturinnstillinger</string>
     <string name="keyboard_resize">Endre størrelse</string>
     <plurals name="keyboard_rows">
-        <item quantity="one">%1$d rad</item>
-        <item quantity="other">%1$d rader</item>
+        <item quantity="one">%1$s rad</item>
+        <item quantity="other">%1$s rader</item>
     </plurals>
     <string name="keyboard_height">Tastaturhøyde</string>
     <string name="keyboard_resize_reset">Tilbakestill</string>
@@ -176,7 +176,7 @@
     <string name="favorites_removed_state">Fjernet fra favoritter</string>
     <string name="favorites_move_up">Flytt opp</string>
     <string name="favorites_move_down">Flytt ned</string>
-    <string name="favorites_position">%1$d av %2$d</string>
+    <string name="favorites_position">%1$s av %2$s</string>
     <string name="favorites_empty_body_hold">Trykk og hold på et tegn, og trykk deretter på «Legg til i favoritter». På Unicode-tastaturet trykker du på stjernen.</string>
     <string name="favorites_empty_body_hold_app">Trykk og hold på et tegn, og trykk deretter på «Legg til i favoritter».</string>
     <string name="keyboard_setup_off">Av</string>

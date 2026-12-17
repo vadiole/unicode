@@ -98,7 +98,7 @@
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Caps Lock-ის ჩართვა</string>
     <string name="keyboard_not_styled">სტილის გარეშე</string>
-    <string name="keyboard_setup_step">%3$s, ნაბიჯი %1$d %2$d-დან</string>
+    <string name="keyboard_setup_step">%3$s, ნაბიჯი %1$s %2$s-დან</string>
     <string name="keyboard_setup_intro">კლავიატურა Unicode სიმბოლოების ასაკრეფად ნებისმიერ აპში.</string>
     <string name="keyboard_setup_switch_note">ჩვეულ კლავიატურაზე დასაბრუნებლად შეეხეთ ღილაკს %1$s. Unicode-ზე დასაბრუნებლად გამოიყენეთ იმ კლავიატურის გადართვის ღილაკი.</string>
     <string name="keyboard_lessons_title">სცადეთ</string>
@@ -117,8 +117,8 @@
     <string name="keyboard_settings">კლავიატურის პარამეტრები</string>
     <string name="keyboard_resize">ზომის შეცვლა</string>
     <plurals name="keyboard_rows">
-        <item quantity="one">%1$d მწკრივი</item>
-        <item quantity="other">%1$d მწკრივი</item>
+        <item quantity="one">%1$s მწკრივი</item>
+        <item quantity="other">%1$s მწკრივი</item>
     </plurals>
     <string name="keyboard_height">კლავიატურის სიმაღლე</string>
     <string name="keyboard_resize_reset">გადაყენება</string>
@@ -176,7 +176,7 @@
     <string name="favorites_removed_state">ამოიშალა რჩეულებიდან</string>
     <string name="favorites_move_up">ზემოთ გადატანა</string>
     <string name="favorites_move_down">ქვემოთ გადატანა</string>
-    <string name="favorites_position">%1$d %2$d-დან</string>
+    <string name="favorites_position">%1$s %2$s-დან</string>
     <string name="favorites_empty_body_hold">ხანგრძლივად შეეხეთ სიმბოლოს, შემდეგ კი ღილაკს „რჩეულებში დამატება“. Unicode კლავიატურაზე შეეხეთ ვარსკვლავს.</string>
     <string name="favorites_empty_body_hold_app">ხანგრძლივად შეეხეთ სიმბოლოს, შემდეგ კი ღილაკს „რჩეულებში დამატება“.</string>
     <string name="keyboard_setup_off">გამორთულია</string>

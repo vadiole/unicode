@@ -98,7 +98,7 @@
     <string name="keyboard_caps_lock">Bloqueo de mayúsculas</string>
     <string name="keyboard_caps_lock_action">Activar bloqueo de mayúsculas</string>
     <string name="keyboard_not_styled">Sin estilo</string>
-    <string name="keyboard_setup_step">%3$s, paso %1$d de %2$d</string>
+    <string name="keyboard_setup_step">%3$s, paso %1$s de %2$s</string>
     <string name="keyboard_setup_intro">Un teclado para escribir caracteres Unicode en cualquier app.</string>
     <string name="keyboard_setup_switch_note">Toca %1$s para ir a tu teclado habitual. Para volver a Unicode, usa su tecla para cambiar de teclado.</string>
     <string name="keyboard_lessons_title">Cosas que probar</string>
@@ -117,9 +117,9 @@
     <string name="keyboard_settings">Ajustes del teclado</string>
     <string name="keyboard_resize">Cambiar tamaño</string>
     <plurals name="keyboard_rows">
-        <item quantity="one">%1$d fila</item>
-        <item quantity="many">%1$d filas</item>
-        <item quantity="other">%1$d filas</item>
+        <item quantity="one">%1$s fila</item>
+        <item quantity="many">%1$s filas</item>
+        <item quantity="other">%1$s filas</item>
     </plurals>
     <string name="keyboard_height">Altura del teclado</string>
     <string name="keyboard_resize_reset">Restablecer</string>
@@ -177,7 +177,7 @@
     <string name="favorites_removed_state">Quitado de favoritos</string>
     <string name="favorites_move_up">Subir</string>
     <string name="favorites_move_down">Bajar</string>
-    <string name="favorites_position">%1$d de %2$d</string>
+    <string name="favorites_position">%1$s de %2$s</string>
     <string name="favorites_empty_body_hold">Mantén pulsado un carácter y luego toca «Añadir a favoritos». En el teclado Unicode, toca la estrella.</string>
     <string name="favorites_empty_body_hold_app">Mantén pulsado un carácter y luego toca «Añadir a favoritos».</string>
     <string name="keyboard_setup_off">Desactivado</string>

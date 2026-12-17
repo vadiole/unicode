@@ -52,6 +52,7 @@ import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.fontSemibold
+import vadiole.unicode.ui.common.formatNumber
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
@@ -510,7 +511,7 @@ class FavoritesScreen(
         list.scrollToPosition(target)
         val to = storeIndex(target)
         write { repository.move(from, to) }
-        announce(cell, context.getString(R.string.favorites_position, to + 1, rows.count { !it.dimmed }))
+        announce(cell, context.getString(R.string.favorites_position, resources.formatNumber(to + 1), resources.formatNumber(rows.count { !it.dimmed })))
         cell.notifyAccessibilityChanged()
     }
 

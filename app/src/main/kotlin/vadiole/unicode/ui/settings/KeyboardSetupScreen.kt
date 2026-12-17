@@ -18,13 +18,11 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.annotation.StringRes
-import androidx.core.os.ConfigurationCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnPreDraw
 import vadiole.unicode.ui.common.DISABLED_ALPHA
 import java.text.NumberFormat
-import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -46,8 +44,10 @@ import vadiole.unicode.ui.common.StepMark
 import vadiole.unicode.ui.common.ToggleCell
 import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.formatNumber
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.hideKeyboard
+import vadiole.unicode.ui.common.latinDigitsLocale
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.onClick
@@ -62,15 +62,14 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     private val userConfig = UnicodeApp.userConfig.also(KeyVariants::load)
     private val inputMethodManager = context.getSystemService(InputMethodManager::class.java)
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
-    private val numberFormat = NumberFormat.getInstance(ConfigurationCompat.getLocales(context.resources.configuration)[0] ?: Locale.getDefault())
     private var enableWatch: Job? = null
     private var shown: SetupState? = null
     private var isPickerArmed = false
     private val pickerRunnable = Runnable {
         if (hasWindowFocus() && isAttachedToWindow && !KeyboardStatus.isSelected(context) && !isBackInProgress()) openPicker()
     }
-    private val enableMark = StepMark(context, numberFormat.format(1))
-    private val switchMark = StepMark(context, numberFormat.format(2)).apply { onFillUpdate = { updateSwitchAlpha() } }
+    private val enableMark = StepMark(context, resources.formatNumber(1))
+    private val switchMark = StepMark(context, resources.formatNumber(2)).apply { onFillUpdate = { updateSwitchAlpha() } }
     private val enableCell = ActionCell(context, context.getString(R.string.keyboard_setup_enable)).apply {
         setChevron()
         onClick = {
@@ -101,9 +100,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
     private var isAdjustingStrength = false
     private var strengthStep = 0
-    private val percent = NumberFormat.getPercentInstance(
-        Locale.Builder().setLocale(ConfigurationCompat.getLocales(context.resources.configuration)[0] ?: Locale.getDefault()).setUnicodeLocaleKeyword("nu", "latn").build(),
-    )
+    private val percent = NumberFormat.getPercentInstance(resources.configuration.latinDigitsLocale)
     private val strengthCell = SliderCell(
         context,
         context.getString(R.string.keyboard_vibration_strength),
@@ -400,7 +397,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
 
     private fun stepDescription(cell: ActionCell, step: Int): String =
-        context.getString(R.string.keyboard_setup_step, step, STEP_COUNT, cell.text)
+        context.getString(R.string.keyboard_setup_step, resources.formatNumber(step), resources.formatNumber(STEP_COUNT), cell.text)
 
     private fun updateSwitchAlpha() {
         switchCell.alpha = DISABLED_ALPHA + (1f - DISABLED_ALPHA) * switchMark.fill

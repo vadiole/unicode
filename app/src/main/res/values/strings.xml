@@ -115,8 +115,8 @@
     <string name="keyboard_caps_lock_action">Turn on caps lock</string>
     <!-- TalkBack state of a key whose letter or digit has no form in the chosen style, so it types the ordinary one. Spoken together with the letter, for example "x, not styled", in either order. Use a form that doesn't agree with the letter. -->
     <string name="keyboard_not_styled">Not styled</string>
-    <!-- Spoken only, by TalkBack, for a setup step row on the keyboard screen. It starts with the row's visible label so voice control can match it. %3$s is the row's label, %1$d the step number, %2$d the number of steps, for example: Turn on in Android settings, step 1 of 2. -->
-    <string name="keyboard_setup_step">%3$s, step %1$d of %2$d</string>
+    <!-- Spoken only, by TalkBack, for a setup step row on the keyboard screen. It starts with the row's visible label so voice control can match it. %3$s is the row's label, %1$s the step number, %2$s the number of steps, for example: Turn on in Android settings, step 1 of 2. -->
+    <string name="keyboard_setup_step">%3$s, step %1$s of %2$s</string>
     <!-- Spoken only, by TalkBack, as the description of the animated keyboard preview at the top of the keyboard setup screen; never shown. The preview shows a text field, a row title and two rows of characters being typed, held to see a name, and starred. -->
     <string name="keyboard_setup_intro">A keyboard for typing Unicode characters in any app.</string>
     <!-- Footnote on the keyboard screen once the keyboard is ready. %1$s is drawn as a keyboard icon, the key in the bottom-left corner of the Unicode keyboard, and TalkBack reads it as keyboard_previous (the key's own name), so keep %1$s and let the sentence work whether it is read or seen as an icon. "Its switch key" is the key on the person's usual keyboard that changes keyboards, often a globe. -->
@@ -151,10 +151,10 @@
     <string name="keyboard_settings">Keyboard settings</string>
     <!-- Keyboard menu item. A short verb: starts a mode where dragging makes the keyboard taller or shorter. It may wrap. -->
     <string name="keyboard_resize">Resize</string>
-    <!-- While resizing: the keyboard's height in rows of characters, for example "6 rows". %1$d is the number of rows, 2 to 8. Shown small, centred in the title row between Reset and Done, and spoken by TalkBack as the value of keyboard_height. -->
+    <!-- While resizing: the keyboard's height in rows of characters, for example "6 rows". %1$s is the number of rows, 2 to 8. Shown small, centred in the title row between Reset and Done, and spoken by TalkBack as the value of keyboard_height. -->
     <plurals name="keyboard_rows">
-        <item quantity="one">%1$d row</item>
-        <item quantity="other">%1$d rows</item>
+        <item quantity="one">%1$s row</item>
+        <item quantity="other">%1$s rows</item>
     </plurals>
     <!-- TalkBack only: name of the adjustable height control while resizing, spoken with keyboard_rows, for example "Keyboard height, 6 rows". -->
     <string name="keyboard_height">Keyboard height</string>
@@ -268,8 +268,8 @@
     <string name="favorites_move_up">Move up</string>
     <!-- TalkBack action that moves a favorite one place later in the list. -->
     <string name="favorites_move_down">Move down</string>
-    <!-- Spoken only by TalkBack after Move up or Move down. %1$d is the row's new position and %2$d the number of favorites, for example "3 of 12". -->
-    <string name="favorites_position">%1$d of %2$d</string>
+    <!-- Spoken only by TalkBack after Move up or Move down. %1$s is the row's new position and %2$s the number of favorites, for example "3 of 12". -->
+    <string name="favorites_position">%1$s of %2$s</string>
     <!-- Body of the empty Favorites screen when Tap to collect (settings_dock) is on, so touching and holding a character opens its details, and the Unicode keyboard is turned on. "Add to favorites" is the exact text of the button (favorites_add). Put it in your language's quotation marks, for example «Добавить в избранное» or „Zu Favoriten hinzufügen“, and don't change its words to fit the sentence. "The star" is the star-shaped icon in the keyboard. Translate it as the shape, not as "favorite". "Unicode keyboard" must match settings_keyboard. "Touch &amp; hold a character, then tap" uses the same words as keyboard_favorites_empty. The second sentence follows the same touch &amp; hold in the keyboard, and "tap the star" uses the same words as keyboard_favorites_empty. -->
     <string name="favorites_empty_body_hold">Touch &amp; hold a character, then tap Add to favorites. In the Unicode keyboard, tap the star.</string>
     <!-- Body of the empty Favorites screen when Tap to collect (settings_dock) is on and the Unicode keyboard is not turned on. "Add to favorites" is the exact text of the button (favorites_add). Put it in your language's quotation marks, for example «Добавить в избранное» or „Zu Favoriten hinzufügen“, and don't change its words to fit the sentence. Use the same wording as the first part of favorites_empty_body_hold. -->

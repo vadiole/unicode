@@ -98,7 +98,7 @@
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Vklopi Caps Lock</string>
     <string name="keyboard_not_styled">Brez sloga</string>
-    <string name="keyboard_setup_step">%3$s, korak %1$d od %2$d</string>
+    <string name="keyboard_setup_step">%3$s, korak %1$s od %2$s</string>
     <string name="keyboard_setup_intro">Tipkovnica za vnos znakov Unicode v kateri koli aplikaciji.</string>
     <string name="keyboard_setup_switch_note">Za vrnitev na običajno tipkovnico tapnite %1$s. Za vrnitev na Unicode uporabite njeno tipko za menjavo tipkovnice.</string>
     <string name="keyboard_lessons_title">Preizkusite</string>
@@ -117,10 +117,10 @@
     <string name="keyboard_settings">Nastavitve tipkovnice</string>
     <string name="keyboard_resize">Spremeni velikost</string>
     <plurals name="keyboard_rows">
-        <item quantity="one">%1$d vrstica</item>
-        <item quantity="two">%1$d vrstici</item>
-        <item quantity="few">%1$d vrstice</item>
-        <item quantity="other">%1$d vrstic</item>
+        <item quantity="one">%1$s vrstica</item>
+        <item quantity="two">%1$s vrstici</item>
+        <item quantity="few">%1$s vrstice</item>
+        <item quantity="other">%1$s vrstic</item>
     </plurals>
     <string name="keyboard_height">Višina tipkovnice</string>
     <string name="keyboard_resize_reset">Ponastavi</string>
@@ -178,7 +178,7 @@
     <string name="favorites_removed_state">Odstranjeno iz priljubljenih</string>
     <string name="favorites_move_up">Premakni gor</string>
     <string name="favorites_move_down">Premakni dol</string>
-    <string name="favorites_position">%1$d od %2$d</string>
+    <string name="favorites_position">%1$s od %2$s</string>
     <string name="favorites_empty_body_hold">Pridržite znak, nato tapnite »Dodaj med priljubljene«. Na tipkovnici Unicode tapnite zvezdico.</string>
     <string name="favorites_empty_body_hold_app">Pridržite znak, nato tapnite »Dodaj med priljubljene«.</string>
     <string name="keyboard_setup_off">Izklopljeno</string>

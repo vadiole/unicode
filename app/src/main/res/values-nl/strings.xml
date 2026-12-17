@@ -98,7 +98,7 @@
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Caps Lock aanzetten</string>
     <string name="keyboard_not_styled">Zonder stijl</string>
-    <string name="keyboard_setup_step">%3$s, stap %1$d van %2$d</string>
+    <string name="keyboard_setup_step">%3$s, stap %1$s van %2$s</string>
     <string name="keyboard_setup_intro">Een toetsenbord om Unicode-tekens te typen in elke app.</string>
     <string name="keyboard_setup_switch_note">Tik op %1$s om terug te gaan naar je gewone toetsenbord. Kom terug naar Unicode met de toets om van toetsenbord te wisselen op dat toetsenbord.</string>
     <string name="keyboard_lessons_title">Probeer dit</string>
@@ -117,8 +117,8 @@
     <string name="keyboard_settings">Toetsenbordinstellingen</string>
     <string name="keyboard_resize">Formaat wijzigen</string>
     <plurals name="keyboard_rows">
-        <item quantity="one">%1$d rij</item>
-        <item quantity="other">%1$d rijen</item>
+        <item quantity="one">%1$s rij</item>
+        <item quantity="other">%1$s rijen</item>
     </plurals>
     <string name="keyboard_height">Toetsenbordhoogte</string>
     <string name="keyboard_resize_reset">Standaard</string>
@@ -176,7 +176,7 @@
     <string name="favorites_removed_state">Verwijderd uit favorieten</string>
     <string name="favorites_move_up">Omhoog verplaatsen</string>
     <string name="favorites_move_down">Omlaag verplaatsen</string>
-    <string name="favorites_position">%1$d van %2$d</string>
+    <string name="favorites_position">%1$s van %2$s</string>
     <string name="favorites_empty_body_hold">Houd een teken ingedrukt en tik dan op ‘Toevoegen aan favorieten’. Tik op het Unicode-toetsenbord op de ster.</string>
     <string name="favorites_empty_body_hold_app">Houd een teken ingedrukt en tik dan op ‘Toevoegen aan favorieten’.</string>
     <string name="keyboard_setup_off">Uit</string>

@@ -32,6 +32,7 @@ import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.fontSemibold
+import vadiole.unicode.ui.common.formatNumber
 import vadiole.unicode.ui.common.rippleDrawable
 import vadiole.unicode.ui.common.showsLayoutBounds
 import vadiole.unicode.ui.common.sp
@@ -261,7 +262,7 @@ internal class ResizeBar(context: Context, private val delegate: Delegate) : Vie
             this.max = max
             if (rows == this.rows && value.isNotEmpty()) return
             this.rows = rows
-            value = resources.getQuantityString(R.plurals.keyboard_rows, rows, rows)
+            value = resources.getQuantityString(R.plurals.keyboard_rows, rows, resources.formatNumber(rows))
             label.text = value
             requestLayout()
             invalidate()

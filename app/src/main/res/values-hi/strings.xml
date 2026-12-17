@@ -98,7 +98,7 @@
     <string name="keyboard_caps_lock">कैप्स लॉक</string>
     <string name="keyboard_caps_lock_action">कैप्स लॉक चालू करें</string>
     <string name="keyboard_not_styled">बिना शैली</string>
-    <string name="keyboard_setup_step">%3$s, %2$d में से चरण %1$d</string>
+    <string name="keyboard_setup_step">%3$s, %2$s में से चरण %1$s</string>
     <string name="keyboard_setup_intro">किसी भी ऐप में Unicode वर्ण टाइप करने के लिए कीबोर्ड।</string>
     <string name="keyboard_setup_switch_note">अपने सामान्य कीबोर्ड पर लौटने के लिए %1$s पर टैप करें। Unicode पर वापस आने के लिए उस कीबोर्ड का कीबोर्ड बदलने वाला बटन इस्तेमाल करें।</string>
     <string name="keyboard_lessons_title">इन्हें आज़माएँ</string>
@@ -117,8 +117,8 @@
     <string name="keyboard_settings">कीबोर्ड सेटिंग</string>
     <string name="keyboard_resize">आकार बदलें</string>
     <plurals name="keyboard_rows">
-        <item quantity="one">%1$d पंक्ति</item>
-        <item quantity="other">%1$d पंक्तियाँ</item>
+        <item quantity="one">%1$s पंक्ति</item>
+        <item quantity="other">%1$s पंक्तियाँ</item>
     </plurals>
     <string name="keyboard_height">कीबोर्ड की ऊंचाई</string>
     <string name="keyboard_resize_reset">रीसेट करें</string>
@@ -176,7 +176,7 @@
     <string name="favorites_removed_state">पसंदीदा से हटाया गया</string>
     <string name="favorites_move_up">ऊपर ले जाएँ</string>
     <string name="favorites_move_down">नीचे ले जाएँ</string>
-    <string name="favorites_position">%2$d में से %1$d</string>
+    <string name="favorites_position">%2$s में से %1$s</string>
     <string name="favorites_empty_body_hold">किसी वर्ण को दबाकर रखें, फिर “पसंदीदा में जोड़ें” पर टैप करें। Unicode कीबोर्ड में तारे पर टैप करें।</string>
     <string name="favorites_empty_body_hold_app">किसी वर्ण को दबाकर रखें, फिर “पसंदीदा में जोड़ें” पर टैप करें।</string>
     <string name="keyboard_setup_off">बंद</string>

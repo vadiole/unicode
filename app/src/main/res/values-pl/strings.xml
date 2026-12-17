@@ -98,7 +98,7 @@
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Włącz Caps Lock</string>
     <string name="keyboard_not_styled">Bez stylu</string>
-    <string name="keyboard_setup_step">%3$s, krok %1$d z %2$d</string>
+    <string name="keyboard_setup_step">%3$s, krok %1$s z %2$s</string>
     <string name="keyboard_setup_intro">Klawiatura do wpisywania znaków Unicode w dowolnej aplikacji.</string>
     <string name="keyboard_setup_switch_note">Dotknij klawisza %1$s, aby wrócić do zwykłej klawiatury. Aby wrócić do Unicode, użyj na niej klawisza zmiany klawiatury.</string>
     <string name="keyboard_lessons_title">Wypróbuj</string>
@@ -117,10 +117,10 @@
     <string name="keyboard_settings">Ustawienia klawiatury</string>
     <string name="keyboard_resize">Zmień rozmiar</string>
     <plurals name="keyboard_rows">
-        <item quantity="one">%1$d wiersz</item>
-        <item quantity="few">%1$d wiersze</item>
-        <item quantity="many">%1$d wierszy</item>
-        <item quantity="other">%1$d wiersza</item>
+        <item quantity="one">%1$s wiersz</item>
+        <item quantity="few">%1$s wiersze</item>
+        <item quantity="many">%1$s wierszy</item>
+        <item quantity="other">%1$s wiersza</item>
     </plurals>
     <string name="keyboard_height">Wysokość klawiatury</string>
     <string name="keyboard_resize_reset">Resetuj</string>
@@ -178,7 +178,7 @@
     <string name="favorites_removed_state">Usunięto z ulubionych</string>
     <string name="favorites_move_up">Przenieś w górę</string>
     <string name="favorites_move_down">Przenieś w dół</string>
-    <string name="favorites_position">%1$d z %2$d</string>
+    <string name="favorites_position">%1$s z %2$s</string>
     <string name="favorites_empty_body_hold">Przytrzymaj znak, a potem dotknij przycisku „Dodaj do ulubionych”. Na klawiaturze Unicode dotknij gwiazdki.</string>
     <string name="favorites_empty_body_hold_app">Przytrzymaj znak, a potem dotknij przycisku „Dodaj do ulubionych”.</string>
     <string name="keyboard_setup_off">Wyłączona</string>

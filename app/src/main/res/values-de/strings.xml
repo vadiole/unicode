@@ -98,7 +98,7 @@
     <string name="keyboard_caps_lock">Feststelltaste</string>
     <string name="keyboard_caps_lock_action">Feststelltaste aktivieren</string>
     <string name="keyboard_not_styled">Ohne Stil</string>
-    <string name="keyboard_setup_step">%3$s, Schritt %1$d von %2$d</string>
+    <string name="keyboard_setup_step">%3$s, Schritt %1$s von %2$s</string>
     <string name="keyboard_setup_intro">Eine Tastatur zum Eingeben von Unicode-Zeichen in jeder App.</string>
     <string name="keyboard_setup_switch_note">Tippe auf %1$s, um zu deiner gewohnten Tastatur zurückzukehren. Zurück zu Unicode kommst du mit deren Taste zum Tastaturwechsel.</string>
     <string name="keyboard_lessons_title">Zum Ausprobieren</string>
@@ -117,8 +117,8 @@
     <string name="keyboard_settings">Tastatureinstellungen</string>
     <string name="keyboard_resize">Größe ändern</string>
     <plurals name="keyboard_rows">
-        <item quantity="one">%1$d Zeile</item>
-        <item quantity="other">%1$d Zeilen</item>
+        <item quantity="one">%1$s Zeile</item>
+        <item quantity="other">%1$s Zeilen</item>
     </plurals>
     <string name="keyboard_height">Tastaturhöhe</string>
     <string name="keyboard_resize_reset">Standard</string>
@@ -176,7 +176,7 @@
     <string name="favorites_removed_state">Aus Favoriten entfernt</string>
     <string name="favorites_move_up">Nach oben verschieben</string>
     <string name="favorites_move_down">Nach unten verschieben</string>
-    <string name="favorites_position">%1$d von %2$d</string>
+    <string name="favorites_position">%1$s von %2$s</string>
     <string name="favorites_empty_body_hold">Halte ein Zeichen gedrückt und tippe dann auf „Zu Favoriten hinzufügen“. Tippe auf der Unicode-Tastatur auf den Stern.</string>
     <string name="favorites_empty_body_hold_app">Halte ein Zeichen gedrückt und tippe dann auf „Zu Favoriten hinzufügen“.</string>
     <string name="keyboard_setup_off">Aus</string>

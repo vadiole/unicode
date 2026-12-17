@@ -98,7 +98,7 @@
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Включить Caps Lock</string>
     <string name="keyboard_not_styled">Без стиля</string>
-    <string name="keyboard_setup_step">%3$s, шаг %1$d из %2$d</string>
+    <string name="keyboard_setup_step">%3$s, шаг %1$s из %2$s</string>
     <string name="keyboard_setup_intro">Клавиатура для ввода символов Unicode в любом приложении.</string>
     <string name="keyboard_setup_switch_note">Нажмите клавишу %1$s, чтобы вернуться к обычной клавиатуре. Чтобы снова открыть Unicode, используйте на ней клавишу смены клавиатуры.</string>
     <string name="keyboard_lessons_title">Что попробовать</string>
@@ -117,10 +117,10 @@
     <string name="keyboard_settings">Настройки клавиатуры</string>
     <string name="keyboard_resize">Изменить размер</string>
     <plurals name="keyboard_rows">
-        <item quantity="one">%1$d ряд</item>
-        <item quantity="few">%1$d ряда</item>
-        <item quantity="many">%1$d рядов</item>
-        <item quantity="other">%1$d ряда</item>
+        <item quantity="one">%1$s ряд</item>
+        <item quantity="few">%1$s ряда</item>
+        <item quantity="many">%1$s рядов</item>
+        <item quantity="other">%1$s ряда</item>
     </plurals>
     <string name="keyboard_height">Высота клавиатуры</string>
     <string name="keyboard_resize_reset">Сбросить</string>
@@ -178,7 +178,7 @@
     <string name="favorites_removed_state">Удалено из избранного</string>
     <string name="favorites_move_up">Переместить вверх</string>
     <string name="favorites_move_down">Переместить вниз</string>
-    <string name="favorites_position">%1$d из %2$d</string>
+    <string name="favorites_position">%1$s из %2$s</string>
     <string name="favorites_empty_body_hold">Нажмите и удерживайте символ, затем нажмите «Добавить в избранное». На клавиатуре Unicode нажмите на звёздочку.</string>
     <string name="favorites_empty_body_hold_app">Нажмите и удерживайте символ, затем нажмите «Добавить в избранное».</string>
     <string name="keyboard_setup_off">Выключена</string>

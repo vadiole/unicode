@@ -98,7 +98,7 @@
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Aktivera Caps Lock</string>
     <string name="keyboard_not_styled">Utan stil</string>
-    <string name="keyboard_setup_step">%3$s, steg %1$d av %2$d</string>
+    <string name="keyboard_setup_step">%3$s, steg %1$s av %2$s</string>
     <string name="keyboard_setup_intro">Ett tangentbord för att skriva Unicode-tecken i alla appar.</string>
     <string name="keyboard_setup_switch_note">Tryck på %1$s för att gå tillbaka till ditt vanliga tangentbord. Kom tillbaka till Unicode med dess tangent för att byta tangentbord.</string>
     <string name="keyboard_lessons_title">Saker att prova</string>
@@ -117,8 +117,8 @@
     <string name="keyboard_settings">Tangentbordsinställningar</string>
     <string name="keyboard_resize">Ändra storlek</string>
     <plurals name="keyboard_rows">
-        <item quantity="one">%1$d rad</item>
-        <item quantity="other">%1$d rader</item>
+        <item quantity="one">%1$s rad</item>
+        <item quantity="other">%1$s rader</item>
     </plurals>
     <string name="keyboard_height">Tangentbordshöjd</string>
     <string name="keyboard_resize_reset">Återställ</string>
@@ -176,7 +176,7 @@
     <string name="favorites_removed_state">Borttaget från favoriter</string>
     <string name="favorites_move_up">Flytta upp</string>
     <string name="favorites_move_down">Flytta ned</string>
-    <string name="favorites_position">%1$d av %2$d</string>
+    <string name="favorites_position">%1$s av %2$s</string>
     <string name="favorites_empty_body_hold">Tryck länge på ett tecken och sedan på ”Lägg till i favoriter”. På Unicode-tangentbordet trycker du på stjärnan.</string>
     <string name="favorites_empty_body_hold_app">Tryck länge på ett tecken och sedan på ”Lägg till i favoriter”.</string>
     <string name="keyboard_setup_off">Av</string>
