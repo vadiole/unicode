@@ -71,6 +71,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         typeface = fontSemibold
         color = namePaint.color
     }
+    private var codeFitSize = codeSize
     private val codePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.RIGHT
         textSize = codeSize
@@ -349,7 +350,8 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         val maxText = h * MAX_TEXT_SHARE
         titlePaint.textSize = minOf(titleSize, maxText)
         namePaint.textSize = minOf(nameSize, maxText)
-        codePaint.textSize = minOf(codeSize, maxText)
+        codeFitSize = minOf(codeSize, maxText)
+        codePaint.textSize = codeFitSize
         wrapPaint.textSize = minOf(codeSize, h * MAX_WRAP_SHARE)
         measureContentBottom(h)
         clearUnits()
@@ -397,9 +399,15 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     }
 
     private fun fitName(content: Float) {
-        val nameWidth = maxOf(0f, content - trailingInset - glyphWidth - gap * 2 - codePaint.measureText(code))
+        val room = content - trailingInset - glyphWidth - gap * 2
+        codePaint.textSize = codeFitSize
+        var nameWidth = maxOf(0f, room - codePaint.measureText(code))
         val shownName = nameOverride ?: name
         val fits = namePaint.measureText(shownName) <= nameWidth
+        if (!fits && wrapPaint.textSize < codeFitSize) {
+            codePaint.textSize = wrapPaint.textSize
+            nameWidth = maxOf(0f, room - codePaint.measureText(code))
+        }
         fittedName = if (fits) shownName else ""
         wrappedName = if (fits || nameWidth < 1f) {
             null
