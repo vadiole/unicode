@@ -333,6 +333,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
             val enabled = withTimeoutOrNull(ENABLE_WATCH_TIMEOUT) {
                 while (!KeyboardStatus.isEnabled(context)) delay(ENABLE_POLL_INTERVAL)
             }
+            if (enabled == null) isPickerArmed = false
             if (enabled == null || hasWindowFocus()) return@launch
             updateState()
             val intent = Intent(context, UnicodeActivity::class.java)
@@ -527,6 +528,6 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         const val PICKER_DELAY = 450L
         const val MIN_PREVIEW_HEIGHT = 480
         const val ENABLE_POLL_INTERVAL = 200L
-        const val ENABLE_WATCH_TIMEOUT = 180_000L
+        const val ENABLE_WATCH_TIMEOUT = 60_000L
     }
 }
