@@ -40,6 +40,7 @@ import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.SearchResult
 import vadiole.unicode.data.binarySearch
 import vadiole.unicode.data.config.FavoriteRepository
+import vadiole.unicode.data.config.FavoriteToggle
 import vadiole.unicode.data.lowerBound
 import vadiole.unicode.ui.common.CollectionItemDecoration
 import vadiole.unicode.ui.common.CollectionView
@@ -116,7 +117,7 @@ class TableScreen(
         override fun favoriteState(codePoint: CodePoint, source: View) =
             if (favoriteRepository.contains(codePoint)) CharRow.FavoriteState.ON else CharRow.FavoriteState.OFF
 
-        override fun onToggleFavorite(codePoint: CodePoint, source: View) = favoriteRepository.toggle(codePoint)
+        override fun onToggleFavorite(codePoint: CodePoint, source: View) = favoriteRepository.toggle(codePoint.char)
     }
     private val tableAdapter = object : TableAdapter() {
         override fun getItemCount(): Int = (tableController.totalChars + spanCount - 1) / spanCount
@@ -166,12 +167,12 @@ class TableScreen(
 
         override fun favoriteState(codePoint: CodePoint, source: View) = CharRow.FavoriteState.ON_QUIET
 
-        override fun onToggleFavorite(codePoint: CodePoint, source: View): CharRow.FavoriteToggle {
+        override fun onToggleFavorite(codePoint: CodePoint, source: View): FavoriteToggle {
             val row = source as CharRow
             pendingFocusSource = row
             pendingFocusPosition = searchResultView.getChildLayoutPosition(row)
             pendingFocusColumn = maxOf(0, row.indexOf(codePoint))
-            return favoriteRepository.toggle(codePoint).also { if (it == CharRow.FavoriteToggle.NONE) clearPendingFocus() }
+            return favoriteRepository.toggle(codePoint.char).also { if (it == FavoriteToggle.NONE) clearPendingFocus() }
         }
     }
     private val favoritesListener = FavoriteRepository.Listener { reloadRecentsInPlace() }

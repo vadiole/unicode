@@ -45,9 +45,9 @@ import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.CharObj
 import vadiole.unicode.data.UnicodeStorage
 import vadiole.unicode.data.lowerBound
-import vadiole.unicode.data.config.FavoriteList
 import vadiole.unicode.data.config.FavoriteText
 import vadiole.unicode.data.config.FavoriteRepository
+import vadiole.unicode.data.config.FavoriteToggle
 import vadiole.unicode.data.config.RecentRepository
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.CollectionView
@@ -70,7 +70,6 @@ import vadiole.unicode.ui.table.CharRow
 import vadiole.unicode.ui.table.TableAdapter
 import vadiole.unicode.ui.table.TableController
 import vadiole.unicode.ui.table.TableView
-import vadiole.unicode.ui.table.toggle
 import vadiole.unicode.ui.table.search.SearchController
 import vadiole.unicode.ui.table.selector.LeadingBlock
 
@@ -187,13 +186,13 @@ class KeyboardView(
             else -> CharRow.FavoriteState.OFF
         }
 
-        override fun onToggleFavorite(codePoint: CodePoint, source: View): CharRow.FavoriteToggle {
+        override fun onToggleFavorite(codePoint: CodePoint, source: View): FavoriteToggle {
             val isTopRow = tableView.getChildAdapterPosition(source) in 0 until topRows
             val sequence = sequences.textOf(codePoint.value)
             if (sequence == null && !favoriteRepository.contains(codePoint)) favoriteRepository.taught = true
-            val result = if (sequence != null) favoriteRepository.toggle(sequence) else favoriteRepository.toggle(codePoint)
-            if (result == CharRow.FavoriteToggle.ADDED && accessibility.isTouchExplorationEnabled) lessons.done(KeyboardLessons.STAR)
-            val moved = result == CharRow.FavoriteToggle.ADDED || result == CharRow.FavoriteToggle.REMOVED
+            val result = favoriteRepository.toggle(sequence ?: codePoint.char)
+            if (result == FavoriteToggle.ADDED && accessibility.isTouchExplorationEnabled) lessons.done(KeyboardLessons.STAR)
+            val moved = result == FavoriteToggle.ADDED || result == FavoriteToggle.REMOVED
             if (isTopRow && moved && !topRowsDirty) followFocus(codePoint, source as CharRow)
             return result
         }
@@ -1495,21 +1494,21 @@ class KeyboardView(
         if (peek == Peek.IDLE || !header.isPeeking || header.peekedCodePoint != heldCode) return
         val cell = header.peekedCodePoint
         val text = sequences.textOf(cell) ?: CodePoint(cell).char
-        if (isFavorite(cell)) {
-            landingCodePoint = -1
-            favoriteRepository.remove(text)
-            return
+        val adding = !isFavorite(cell)
+        landingCodePoint = if (adding) cell else -1
+        if (adding) favoriteRepository.taught = true
+        when (favoriteRepository.toggle(text)) {
+            FavoriteToggle.ADDED -> {
+                lessons.done(KeyboardLessons.STAR)
+                starButton.pop()
+            }
+            FavoriteToggle.FULL -> {
+                landingCodePoint = -1
+                starButton.shake()
+                header.nameOverride = favoritesFull
+            }
+            else -> Unit
         }
-        landingCodePoint = cell
-        favoriteRepository.taught = true
-        if (favoriteRepository.add(text) == FavoriteList.FULL) {
-            landingCodePoint = -1
-            starButton.shake()
-            header.nameOverride = favoritesFull
-            return
-        }
-        lessons.done(KeyboardLessons.STAR)
-        starButton.pop()
     }
 
     private fun isFavorite(cell: Int): Boolean {

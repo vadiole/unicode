@@ -5,6 +5,8 @@ import android.util.Log
 import vadiole.unicode.BuildConfig
 import vadiole.unicode.data.CodePoint
 
+enum class FavoriteToggle { NONE, ADDED, REMOVED, FULL }
+
 class FavoriteRepository(context: Context) {
 
     fun interface Listener {
@@ -14,9 +16,6 @@ class FavoriteRepository(context: Context) {
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private var decoded: FavoriteList? = null
     private val listeners = ArrayList<Listener>()
-
-    var version = 0
-        private set
 
     var taught: Boolean
         get() = prefs.getBoolean(KEY_TAUGHT, false)
@@ -53,6 +52,12 @@ class FavoriteRepository(context: Context) {
 
     fun insert(text: String, index: Int): Int = list().insert(text, index).also { if (it >= 0) changed() }
 
+    fun toggle(text: String): FavoriteToggle = when {
+        indexOf(text) >= 0 -> if (remove(text) >= 0) FavoriteToggle.REMOVED else FavoriteToggle.NONE
+        add(text) == FavoriteList.FULL -> FavoriteToggle.FULL
+        else -> FavoriteToggle.ADDED
+    }
+
     fun move(from: Int, to: Int) {
         if (list().move(from, to)) changed()
     }
@@ -79,7 +84,6 @@ class FavoriteRepository(context: Context) {
     }
 
     private fun changed() {
-        version++
         prefs.edit().putString(KEY_FAVORITES, list().encode()).putInt(KEY_VERSION, FORMAT_VERSION).apply()
         for (listener in listeners.toTypedArray()) listener.onFavoritesChanged()
     }

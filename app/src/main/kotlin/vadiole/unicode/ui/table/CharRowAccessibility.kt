@@ -19,8 +19,8 @@ import java.util.Locale
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp
 import vadiole.unicode.data.config.FavoriteText
+import vadiole.unicode.data.config.FavoriteToggle
 import vadiole.unicode.ui.table.CharRow.FavoriteState
-import vadiole.unicode.ui.table.CharRow.FavoriteToggle
 
 class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider() {
     private val manager = row.context.getSystemService(AccessibilityManager::class.java)
