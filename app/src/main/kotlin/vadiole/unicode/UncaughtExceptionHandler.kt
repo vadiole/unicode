@@ -2,6 +2,7 @@ package vadiole.unicode
 
 import android.content.Context
 import android.content.Intent
+import android.os.Looper
 import androidx.core.os.ConfigurationCompat
 import vadiole.unicode.ui.SendCrashActivity
 import vadiole.unicode.ui.keyboard.UnicodeKeyboardService
@@ -15,9 +16,10 @@ class UncaughtExceptionHandler(
 ) : UncaughtExceptionHandler {
 
     override fun uncaughtException(t: Thread, e: Throwable) {
-        val kind = classifyCrash(UnicodeKeyboardService.isAlive, UnicodeApp.isAppVisible)
+        val isKeyboardCrash = isKeyboardCrash(t === Looper.getMainLooper().thread, UnicodeKeyboardService.isShowing, e)
+        val kind = classifyCrash(UnicodeKeyboardService.isAlive, UnicodeApp.isAppVisible, isKeyboardCrash)
         val report = reportsEnabled()
-        if (kind == CrashKind.Keyboard || UnicodeKeyboardService.isShowing) {
+        if (isKeyboardCrash) {
             runCatching {
                 stackTraceDir(context).mkdirs()
                 File(stackTraceDir(context), KEYBOARD_MARKER).writeText(System.currentTimeMillis().toString())

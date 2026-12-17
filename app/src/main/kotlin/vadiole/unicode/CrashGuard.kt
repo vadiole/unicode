@@ -4,10 +4,25 @@ enum class CrashKind { App, Keyboard, Background }
 
 const val FRESH_CRASH_MS = 60_000L
 
-fun classifyCrash(isKeyboardAlive: Boolean, isAppVisible: Boolean): CrashKind = when {
+private const val KEYBOARD_PACKAGE = "vadiole.unicode.ui.keyboard."
+
+fun classifyCrash(isKeyboardAlive: Boolean, isAppVisible: Boolean, isKeyboardCrash: Boolean): CrashKind = when {
     isAppVisible -> CrashKind.App
-    isKeyboardAlive -> CrashKind.Keyboard
+    isKeyboardAlive && isKeyboardCrash -> CrashKind.Keyboard
     else -> CrashKind.Background
+}
+
+fun isKeyboardCrash(isMainThread: Boolean, isKeyboardShowing: Boolean, error: Throwable): Boolean =
+    isMainThread && isKeyboardShowing || hasKeyboardFrames(error)
+
+fun hasKeyboardFrames(error: Throwable): Boolean {
+    val seen = HashSet<Throwable>()
+    var cause: Throwable? = error
+    while (cause != null && seen.add(cause)) {
+        if (cause.stackTrace.any { it.className.startsWith(KEYBOARD_PACKAGE) }) return true
+        cause = cause.cause
+    }
+    return false
 }
 
 fun isFreshCrash(crashedAt: Long, now: Long): Boolean = crashedAt > 0 && now - crashedAt in 0 until FRESH_CRASH_MS
