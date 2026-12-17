@@ -29,6 +29,7 @@ import vadiole.unicode.ui.common.LiveStatus
 import vadiole.unicode.ui.common.StatusHost
 import vadiole.unicode.ui.common.fadeOutLoader
 import java.util.Locale
+import java.util.TimeZone
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -806,6 +807,10 @@ class KeyboardView(
         loadRows()
         maxRecentRows = KeyboardRows.maxRecentRows(visibleRows)
         isHintRequested = false
+        if (KeyboardTopRows.teachesFavorites(favoriteRepository.taught, favoriteRepository.hintDays)) {
+            val now = System.currentTimeMillis()
+            favoriteRepository.countHintDay(KeyboardTopRows.dayOf(now, TimeZone.getDefault().getOffset(now)))
+        }
         val scale = userConfig.tableCharacterScale
         val enlarge = userConfig.enlargeSmallChars
         val isStyleChanged = scale != characterScale || enlarge != enlargeSmallChars
@@ -1608,7 +1613,7 @@ class KeyboardView(
             recentsFilter = recentsFilter,
             recentLimit = spanCount * maxRecentRows,
             recentsEnabled = userConfig.recentsEnabled,
-            favoritesHint = isHintRequested || !favoriteRepository.taught,
+            favoritesHint = isHintRequested || KeyboardTopRows.teachesFavorites(favoriteRepository.taught, favoriteRepository.hintDays),
         )
         topFavorites = result.favorites
         topRecents = result.recents

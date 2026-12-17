@@ -23,6 +23,14 @@ class FavoriteRepository(context: Context) {
             prefs.edit().putBoolean(KEY_TAUGHT, value).apply()
         }
 
+    val hintDays: Int
+        get() = prefs.getInt(KEY_HINT_DAYS, 0)
+
+    fun countHintDay(day: Long) {
+        if (prefs.getLong(KEY_HINT_DAY, -1L) == day) return
+        prefs.edit().putLong(KEY_HINT_DAY, day).putInt(KEY_HINT_DAYS, hintDays + 1).apply()
+    }
+
     val size: Int
         get() = list().size
 
@@ -94,6 +102,8 @@ class FavoriteRepository(context: Context) {
         const val KEY_FAVORITES = "favorites"
         const val KEY_VERSION = "version"
         const val KEY_TAUGHT = "taught"
+        const val KEY_HINT_DAY = "hintDay"
+        const val KEY_HINT_DAYS = "hintDays"
         const val FORMAT_VERSION = 1
     }
 }

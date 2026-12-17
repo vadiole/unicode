@@ -226,6 +226,25 @@ class KeyboardTopRowsTest {
     }
 
     @Test
+    fun hintTeachesUntilTheFirstFavoriteForFiveDaysOfOpens() {
+        assertTrue(KeyboardTopRows.teachesFavorites(taught = false, hintDays = 0))
+        assertTrue(KeyboardTopRows.teachesFavorites(taught = false, hintDays = KeyboardTopRows.HINT_DAYS))
+        assertFalse(KeyboardTopRows.teachesFavorites(taught = false, hintDays = KeyboardTopRows.HINT_DAYS + 1))
+        assertFalse(KeyboardTopRows.teachesFavorites(taught = true, hintDays = 1))
+    }
+
+    @Test
+    fun hintDaysTurnAtLocalMidnight() {
+        val hour = 3_600_000L
+        val utcMidnight = 20_000 * 24 * hour
+        assertEquals(20_000L, KeyboardTopRows.dayOf(utcMidnight, 0))
+        assertEquals(19_999L, KeyboardTopRows.dayOf(utcMidnight - 1, 0))
+        assertEquals(19_999L, KeyboardTopRows.dayOf(utcMidnight + hour, -2 * hour.toInt()))
+        assertEquals(20_000L, KeyboardTopRows.dayOf(utcMidnight - hour, 2 * hour.toInt()))
+        assertEquals(-1L, KeyboardTopRows.dayOf(-1, 0))
+    }
+
+    @Test
     fun staleRecentsRefreshOnlyOffScreenIdleAndUntouched() {
         assertTrue(KeyboardTopRows.shouldRefreshRecents(isStale = true, topRowsShown = false, isTouching = false, isScrollIdle = true))
         assertFalse(KeyboardTopRows.shouldRefreshRecents(isStale = false, topRowsShown = false, isTouching = false, isScrollIdle = true))

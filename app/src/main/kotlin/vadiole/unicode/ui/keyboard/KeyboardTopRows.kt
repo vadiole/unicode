@@ -5,6 +5,9 @@ fun interface CodePointFilter {
 }
 
 object KeyboardTopRows {
+    const val HINT_DAYS = 5
+    private const val DAY_MILLIS = 86_400_000L
+
     class Result(val favorites: IntArray, val recents: IntArray, val isSuggested: Boolean, val showsHint: Boolean)
 
     fun compose(
@@ -29,6 +32,10 @@ object KeyboardTopRows {
 
     fun favoritesDividerRow(favorites: Int, favoriteRows: Int, topRows: Int, spanCount: Int, showsHint: Boolean): Int =
         if (showsHint || favorites == 0 || favoriteRows >= topRows || favorites % spanCount != 0) -1 else favoriteRows - 1
+
+    fun teachesFavorites(taught: Boolean, hintDays: Int): Boolean = !taught && hintDays <= HINT_DAYS
+
+    fun dayOf(time: Long, zoneOffset: Int): Long = (time + zoneOffset).floorDiv(DAY_MILLIS)
 
     fun shouldRefreshRecents(isStale: Boolean, topRowsShown: Boolean, isTouching: Boolean, isScrollIdle: Boolean): Boolean =
         isStale && !topRowsShown && !isTouching && isScrollIdle
