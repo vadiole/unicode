@@ -101,7 +101,6 @@
     <string name="keyboard_setup_step">%3$s、ステップ %1$d（全 %2$d ステップ）</string>
     <string name="keyboard_setup_intro">どのアプリでも Unicode 文字を入力できるキーボード。</string>
     <string name="keyboard_setup_switch_note">%1$s をタップすると、いつものキーボードに戻ります。Unicode に戻るには、そのキーボードの切り替えキーを使います。</string>
-    <string name="keyboard_setup_switch_note_menu">いつものキーボードに戻るには、%1$s をタップしてから「キーボードを切り替える」をタップします。Unicode に戻るには、そのキーボードの切り替えキーを使います。</string>
     <string name="keyboard_lessons_title">試せること</string>
     <string name="keyboard_lesson_hold">文字を長押しすると名前が表示されます</string>
     <string name="keyboard_lesson_slide">押したままスライドすると、ほかの文字も表示されます</string>

@@ -392,17 +392,9 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         val start = stylesController.selectionStart
         val end = stylesController.selectionEnd
         val isEditable = Build.VERSION.SDK_INT >= 24 && currentInputEditorInfo?.inputType != InputType.TYPE_NULL && start >= 0 && end > 0
-        if (isEditable && start == end && typedStack.deleted()) {
-            connection.deleteSurroundingTextInCodePoints(1, 0)
-            return
-        }
+        if (isEditable && start == end && typedStack.deleted() && connection.deleteSurroundingTextInCodePoints(1, 0)) return
         typedStack.clear()
-        when {
-            !isEditable -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
-            start != end -> connection.commitText("", 1)
-            KeyVariants.backspaceGrapheme -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
-            else -> connection.deleteSurroundingTextInCodePoints(1, 0)
-        }
+        if (isEditable && start != end) connection.commitText("", 1) else sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
     }
 
     override fun onEnter() = stylesController.enter()

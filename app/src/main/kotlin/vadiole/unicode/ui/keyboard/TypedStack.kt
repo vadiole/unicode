@@ -5,8 +5,10 @@ internal class TypedStack {
     private var size = 0
     private var end = UNKNOWN
     private val pending = IntArray(CAPACITY)
+    private val pendingTyped = BooleanArray(CAPACITY)
     private var pendingHead = 0
     private var pendingSize = 0
+    private var unconfirmed = 0
 
     val isEmpty: Boolean
         get() = size == 0
@@ -16,6 +18,7 @@ internal class TypedStack {
         end = UNKNOWN
         pendingHead = 0
         pendingSize = 0
+        unconfirmed = 0
     }
 
     fun typed(length: Int, cursor: Int) {
@@ -29,12 +32,16 @@ internal class TypedStack {
             size--
         }
         lengths[size++] = length
-        expect(start + length)
+        expect(start + length, typed = true)
     }
 
     fun deleted(): Boolean {
         if (size == 0) return false
-        expect(end - lengths[--size])
+        if (unconfirmed > 0) {
+            clear()
+            return false
+        }
+        expect(end - lengths[--size], typed = false)
         return true
     }
 
@@ -42,6 +49,7 @@ internal class TypedStack {
         if (start == end) {
             for (i in 0 until pendingSize) {
                 if (pending[(pendingHead + i) % CAPACITY] != start) continue
+                for (j in 0..i) if (pendingTyped[(pendingHead + j) % CAPACITY]) unconfirmed--
                 pendingHead = (pendingHead + i + 1) % CAPACITY
                 pendingSize -= i + 1
                 return
@@ -51,14 +59,17 @@ internal class TypedStack {
         clear()
     }
 
-    private fun expect(position: Int) {
+    private fun expect(position: Int, typed: Boolean) {
         if (pendingSize == CAPACITY) {
             clear()
             return
         }
         end = position
-        pending[(pendingHead + pendingSize) % CAPACITY] = position
+        val slot = (pendingHead + pendingSize) % CAPACITY
+        pending[slot] = position
+        pendingTyped[slot] = typed
         pendingSize++
+        if (typed) unconfirmed++
     }
 
     private companion object {

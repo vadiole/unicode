@@ -9,16 +9,13 @@ import android.os.VibratorManager
 import android.provider.Settings
 
 internal object KeyboardVibration {
-    const val SYSTEM = 3
     const val MIN_STRENGTH = 0.05f
     const val MAX_STRENGTH = 1f
-    private val defaults = floatArrayOf(0.25f, 0.15f, 0.4f)
+    const val DEFAULT_STRENGTH = 0.25f
 
     // Android 15 added a keyboard vibration switch that only gates the platform's KEYBOARD_* constants, so a scaled click has to read it
     // https://cs.android.com/android/platform/superproject/main/+/main:frameworks/base/core/java/android/provider/Settings.java?q=KEYBOARD_VIBRATION_ENABLED
     private const val KEYBOARD_VIBRATION_ENABLED = "keyboard_vibration_enabled"
-
-    fun defaultStrength(option: Int): Float = defaults[option.coerceIn(defaults.indices)]
 
     fun isSystemOn(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < 35) return true
@@ -36,16 +33,11 @@ internal class ScaledClicks private constructor(
     private val attributes: VibrationAttributes,
     private val press: VibrationEffect,
     private val hold: VibrationEffect,
-    private val release: VibrationEffect?,
     private val tick: VibrationEffect?,
     private val step: VibrationEffect?,
 ) {
     fun press() {
         play(press)
-    }
-
-    fun release() {
-        play(release)
     }
 
     fun hold(): Boolean = play(hold)
@@ -61,7 +53,6 @@ internal class ScaledClicks private constructor(
     }
 
     companion object {
-        private const val RELEASE_SHARE = 0.5f
         private const val ACCENT_SHARE = 1.5f
 
         fun isSupported(context: Context): Boolean =
@@ -81,7 +72,6 @@ internal class ScaledClicks private constructor(
                 attributes = attributes,
                 press = effect(VibrationEffect.Composition.PRIMITIVE_CLICK, strength),
                 hold = effect(VibrationEffect.Composition.PRIMITIVE_CLICK, accent),
-                release = if (ticks) effect(VibrationEffect.Composition.PRIMITIVE_TICK, strength * RELEASE_SHARE) else null,
                 tick = if (ticks) effect(VibrationEffect.Composition.PRIMITIVE_TICK, strength) else null,
                 step = if (ticks) effect(VibrationEffect.Composition.PRIMITIVE_TICK, accent) else null,
             )

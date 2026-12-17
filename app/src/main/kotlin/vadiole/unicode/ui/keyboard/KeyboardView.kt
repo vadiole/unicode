@@ -106,7 +106,6 @@ class KeyboardView(
     private var isSuggested = false
     private var startersLocale: Locale? = null
     private var starters = KeyboardStarters.of(KeyboardStarters.FALLBACK_QUOTES, null)
-    private var fillsSuggested = !KeyVariants.suggestedOnlyWhenEmpty
     private var showsHint = false
     private var isHintRequested = false
     private var topRowChars = emptyArray<CodePointArray>()
@@ -135,12 +134,11 @@ class KeyboardView(
     private val labelCache = BlankLabelCache()
     private val labels: Map<CodePoint, String>
         get() = labelCache.of(tableController.abbreviations)
-    private var hidesControls = !KeyVariants.showControls
-    private var keyboardTable = KeyboardTable.of(tableController.tableChars.storage, hidesControls)
+    private var keyboardTable = KeyboardTable.of(tableController.tableChars.storage)
     private val table: KeyboardTable
         get() {
             val storage = tableController.tableChars.storage
-            if (!keyboardTable.isFor(storage, hidesControls)) keyboardTable = KeyboardTable.of(storage, hidesControls)
+            if (!keyboardTable.isFor(storage)) keyboardTable = KeyboardTable.of(storage)
             return keyboardTable
         }
 
@@ -158,7 +156,6 @@ class KeyboardView(
 
     private val rowDelegate = object : CharRow.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
-            if (KeyVariants.cellHapticOnDown) KeyFeedback.release(source) else KeyFeedback.press(source)
             roll.committed()
             if (peek != Peek.ECHO) endPeek()
             val sequence = sequences.textOf(codePoint.value)
@@ -166,7 +163,7 @@ class KeyboardView(
         }
 
         override fun onPress(source: View) {
-            if (KeyVariants.cellHapticOnDown) KeyFeedback.press(source)
+            KeyFeedback.press(source)
         }
 
         override fun onPreview(source: View, owner: View, label: String, isAbbreviation: Boolean, centerX: Float, charSize: Float, inkScale: Float) =
@@ -343,8 +340,6 @@ class KeyboardView(
     private var landingCodePoint = -1
     private val restoredPlace = RestoredPlace()
     private val favoritesFull = context.getString(R.string.favorites_full)
-    private val lingerTimeout = Runnable { if (peek == Peek.LINGERING && !isTouching) endPeek() }
-    private var lingerShort = LINGER_SHORT
     private val typedEcho = TypedEcho(this) { if (peek == Peek.ECHO && !isTouching) endPeek() }
     private val typedStatus = LiveStatus(context)
     private var isPasswordField = false
@@ -553,10 +548,6 @@ class KeyboardView(
     private val tableView: TableView = TableView(context, adapter, spanCount, tableDelegate)
 
     private lateinit var enterKey: KeyView
-    private lateinit var cornerKey: KeyView
-    private var isMenuInCorner = false
-    private val menuAnchor: View
-        get() = if (isMenuInCorner) cornerKey else menuButton
 
     private val keys = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
@@ -572,12 +563,12 @@ class KeyboardView(
                 insets = Rect(edge, top, half, edge),
                 roll = roll,
                 flushable = false,
-                onPress = { if (!isMenuInCorner) delegate.onPreviousKeyboard() else if (isMenuOpen) closeMenu(animate = true) else openMenu() },
+                onPress = { delegate.onPreviousKeyboard() },
                 onHold = { delegate.onKeyboardPicker() },
             ).apply {
                 contentDescription = switchKeyboardLabel
                 replaceAccessibilityAction(this, ACTION_LONG_CLICK, context.getString(R.string.keyboard_choose), null)
-            }.also { cornerKey = it },
+            },
             linearParams(squareWidth + edge + half, keyHeight),
         )
         addView(
@@ -769,10 +760,7 @@ class KeyboardView(
         reset()
         KeyVariants.load(userConfig)
         KeyFeedback.load(context, userConfig)
-        applyMenuPlace()
         typedEcho.loadLinger(accessibility)
-        lingerShort = recommendedLinger(LINGER_SHORT)
-        fillsSuggested = !KeyVariants.suggestedOnlyWhenEmpty
         if (typingLocale != startersLocale) {
             startersLocale = typingLocale
             starters = KeyboardStarters.forLocale(typingLocale)
@@ -781,7 +769,6 @@ class KeyboardView(
         loadRows()
         maxRecentRows = KeyboardRows.maxRecentRows(visibleRows)
         isHintRequested = false
-        starButton.setAltIconColor(context.getColor(if (userConfig.favoritesGold) R.color.favoriteGold else R.color.windowTextPrimary))
         val scale = userConfig.tableCharacterScale
         val enlarge = userConfig.enlargeSmallChars
         val isStyleChanged = scale != characterScale || enlarge != enlargeSmallChars
@@ -789,17 +776,14 @@ class KeyboardView(
         enlargeSmallChars = enlarge
         this.recents = recents
         recentsStale = false
-        val hides = !KeyVariants.showControls
-        val isControlsChanged = hides != hidesControls
-        hidesControls = hides
-        val isTableChanged = ensureTable() || isControlsChanged
+        val isTableChanged = ensureTable()
         if (isStyleChanged || isTableChanged) {
             updateTopRows(notify = false)
             adapter.notifyDataSetChanged()
         } else {
             updateTopRows(notify = true)
         }
-        val resume = lastResume?.takeIf { it.matches(packageName, SystemClock.elapsedRealtime(), KeyVariants.reopenPlace) }
+        val resume = lastResume?.takeIf { it.matches(packageName, SystemClock.elapsedRealtime()) }
         val anchored = resume?.takeIf { it.hasAnchor && tableController.isCurrent() }
         val row = if (anchored == null) 0 else anchorRow(anchored.anchor)
         val offset = anchored?.offsetFor(spanCount, rowHeight()) ?: 0
@@ -855,30 +839,9 @@ class KeyboardView(
     fun onInputRestarted() {
         KeyVariants.load(userConfig)
         KeyFeedback.load(context, userConfig)
-        applyMenuPlace()
         loadSurfaces()
         if (!resize.isActive && loadRows()) applyRecentRows(KeyboardRows.maxRecentRows(visibleRows))
-        applySuggestedFill()
-        applyControls()
         if (panel == Panel.STYLES) stylesController.recheckCaps()
-    }
-
-    private fun applySuggestedFill() {
-        val fills = !KeyVariants.suggestedOnlyWhenEmpty
-        if (fills == fillsSuggested) return
-        fillsSuggested = fills
-        if (isTouching) topRowsDirty = true else applyTopRowsChange()
-    }
-
-    private fun applyControls() {
-        val hides = !KeyVariants.showControls
-        if (hides == hidesControls) return
-        if (heldRow >= topRows) endPeek(snap = true)
-        val offset = placeOffset()
-        val anchor = placeAnchor()
-        hidesControls = hides
-        adapter.notifyDataSetChanged()
-        if (anchor != KeyboardResume.NO_ANCHOR) tableView.scrollToPositionTop(anchorRow(anchor), offset)
     }
 
     private var storedRows: Int
@@ -891,7 +854,6 @@ class KeyboardView(
         screenHeight = resources.configuration.screenHeightDp.dp(context),
         chrome = CHROME_HEIGHT.dp(context),
         rowHeight = rowHeight(),
-        default = if (KeyVariants.defaultHeight == 1) DefaultHeight.COMPACT else DefaultHeight.TALL,
     )
 
     private fun loadRows(): Boolean {
@@ -1034,7 +996,6 @@ class KeyboardView(
         val rows = heightRows()
         view.setItems(
             listOfNotNull(
-                if (isMenuInCorner) KeyboardMenu.Item(R.drawable.ic_keyboard, switchKeyboardLabel, isEnabled = true) { switchKeyboard() } else null,
                 if (rows.canResize) KeyboardMenu.Item(R.drawable.ic_resize, resizeLabel, isEnabled = true) { enterResize(rows) } else null,
                 KeyboardMenu.Item(R.drawable.ic_star, editFavoritesLabel, isUnlocked) { openApp(AppDestination.FAVORITES) },
                 KeyboardMenu.Item(R.drawable.ic_settings, keyboardSettingsLabel, isUnlocked) { openApp(AppDestination.KEYBOARD_SETTINGS) },
@@ -1069,29 +1030,7 @@ class KeyboardView(
             snap(menuSpring, 0f, ::applyMenu, ::settleMenu)
         }
         delegate.onBackTargetChanged()
-        if (returnsFocus) focusLater(menuAnchor)
-    }
-
-    private fun switchKeyboard() {
-        closeMenu(animate = false)
-        delegate.onPreviousKeyboard()
-    }
-
-    private fun applyMenuPlace() {
-        val inCorner = KeyVariants.bottomLeftMenu
-        if (inCorner == isMenuInCorner) return
-        closeMenu(animate = false)
-        isMenuInCorner = inCorner
-        cornerKey.setIcon(if (inCorner) R.drawable.ic_more_horiz else R.drawable.ic_keyboard, animate = false)
-        cornerKey.contentDescription = if (inCorner) context.getString(R.string.keyboard_more_options) else switchKeyboardLabel
-        header.leadingInset = if (inCorner) 0f else MENU_INSET.dp(context).toFloat()
-        if (inCorner) {
-            hideMenuButton()
-            menuButton.visibility = GONE
-        } else {
-            menuButton.visibility = VISIBLE
-            showMenuButton(animate = false)
-        }
+        if (returnsFocus) focusLater(menuButton)
     }
 
     private fun openApp(destination: AppDestination) {
@@ -1141,7 +1080,7 @@ class KeyboardView(
         if (animate) {
             setFadeLayer(LAYER_TYPE_HARDWARE, resizeBar, headerRow, keys)
             resizeModeSpring.animateTo(0f)
-            focusLater(menuAnchor)
+            focusLater(menuButton)
         } else if (resizeModeSpring.isRunning || resizeModeSpring.value != 0f) {
             snap(resizeModeSpring, 0f, ::applyResizeMode, ::settleResizeMode)
         }
@@ -1223,11 +1162,9 @@ class KeyboardView(
     }
 
     private fun menuEdge(): Int {
-        val anchor = if (isMenuInCorner) cornerKey else headerRow
-        hitRect.set(0, 0, anchor.width, anchor.height)
-        offsetDescendantRectToMyCoords(anchor, hitRect)
-        val overlap = MENU_OVERLAP.dp(context)
-        return if (isMenuInCorner) hitRect.top + overlap else hitRect.bottom - overlap
+        hitRect.set(0, 0, headerRow.width, headerRow.height)
+        offsetDescendantRectToMyCoords(headerRow, hitRect)
+        return hitRect.bottom - MENU_OVERLAP.dp(context)
     }
 
     private fun placeMenu(view: KeyboardMenu) {
@@ -1238,14 +1175,14 @@ class KeyboardView(
         view.measureWithinLimits()
         val height = view.measuredHeight
         val edge = menuEdge()
-        val top = (if (isMenuInCorner) edge - height else minOf(edge, maxBottom - height)).coerceAtLeast(minTop)
+        val top = minOf(edge, maxBottom - height).coerceAtLeast(minTop)
         val left = column.left + margin
         view.layout(left, top, left + view.measuredWidth, top + height)
-        val anchor = menuAnchor
+        val anchor = menuButton
         hitRect.set(0, 0, anchor.width, anchor.height)
         offsetDescendantRectToMyCoords(anchor, hitRect)
         view.pivotX = hitRect.left + anchor.paddingLeft + (anchor.width - anchor.paddingLeft) / 2f - left
-        view.pivotY = if (isMenuInCorner) (edge - top).toFloat() else hitRect.exactCenterY() - top
+        view.pivotY = hitRect.exactCenterY() - top
     }
 
     private fun hideMenuButton() {
@@ -1255,7 +1192,6 @@ class KeyboardView(
     }
 
     private fun showMenuButton(animate: Boolean) {
-        if (isMenuInCorner) return
         if (menuButtonSpring.target == 1f && (animate || !menuButtonSpring.isRunning)) return
         menuButton.visibility = VISIBLE
         if (animate) {
@@ -1271,7 +1207,6 @@ class KeyboardView(
     }
 
     private fun settleMenuButton() {
-        if (isMenuInCorner) return
         val alpha = menuButton.alpha
         menuButton.visibility = if (alpha == 0f) INVISIBLE else VISIBLE
         menuButton.importantForAccessibility = if (alpha == 1f) IMPORTANT_FOR_ACCESSIBILITY_AUTO else IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -1280,7 +1215,6 @@ class KeyboardView(
     private fun startHold(row: CharRow, index: Int) {
         val position = tableView.getChildAdapterPosition(row)
         if (position == RecyclerView.NO_POSITION) return
-        removeCallbacks(lingerTimeout)
         if (peek == Peek.ECHO) header.endPeek()
         typedEcho.clear()
         closeMenu(animate = false)
@@ -1290,7 +1224,7 @@ class KeyboardView(
         peek = Peek.HOLDING
         lessons.done(KeyboardLessons.HOLD)
         KeyFeedback.hold(row)
-        if (KeyVariants.holdHidesPreview) keyPreview.hide(row, animate = true) else row.previewCell(index, owner = row)
+        row.previewCell(index, owner = row)
         holdCell(row, position, index)
     }
 
@@ -1305,7 +1239,7 @@ class KeyboardView(
         if (column !in 0 until target.cellCount) return
         val position = tableView.getChildAdapterPosition(target)
         if (position == RecyclerView.NO_POSITION || (position == heldRow && column == heldColumn)) return
-        if (!KeyVariants.holdHidesPreview) target.previewCell(column, owner = origin)
+        target.previewCell(column, owner = origin)
         KeyFeedback.tick(origin)
         lessons.done(KeyboardLessons.SLIDE)
         holdCell(target, position, column)
@@ -1337,7 +1271,6 @@ class KeyboardView(
         }
         peek = Peek.LINGERING
         syncMarks()
-        if (userConfig.peekLingerShort) postDelayed(lingerTimeout, lingerShort)
     }
 
     private fun syncMarks() {
@@ -1422,7 +1355,7 @@ class KeyboardView(
             return
         }
         speak(codePoint, label)
-        if (echoes && !KeyVariants.typedEchoOff) echo(codePoint.value) else endEcho()
+        if (echoes) echo(codePoint.value) else endEcho()
     }
 
     private fun echo(codePoint: Int) {
@@ -1465,7 +1398,6 @@ class KeyboardView(
         get() = peek != Peek.IDLE && peek != Peek.ECHO
 
     private fun endPeek(snap: Boolean = false, animateMenu: Boolean = !snap) {
-        removeCallbacks(lingerTimeout)
         typedEcho.clear()
         holdOrigin?.let { keyPreview.hide(it) }
         holdOrigin = null
@@ -1627,8 +1559,7 @@ class KeyboardView(
             recentsFilter = recentsFilter,
             recentLimit = spanCount * maxRecentRows,
             recentsEnabled = userConfig.recentsEnabled,
-            fillsUntilFull = fillsSuggested,
-            favoritesHint = isHintRequested || KeyVariants.favoritesHintAlways || !favoriteRepository.taught,
+            favoritesHint = isHintRequested || !favoriteRepository.taught,
         )
         topFavorites = result.favorites
         topRecents = result.recents
@@ -1800,7 +1731,7 @@ class KeyboardView(
     private fun blockStart(block: Block): Int = table.keyboardIndex(tableController.getPosition(block))
 
     private fun canRollBlocks(ignoringPeek: Boolean = false): Boolean =
-        KeyVariants.blockRoll != BlockRoll.OFF && (ignoringPeek || !isHoldPeek) && panel == null && !isBlocksOpen && !isMenuOpen &&
+        (ignoringPeek || !isHoldPeek) && panel == null && !isBlocksOpen && !isMenuOpen &&
             !resize.isActive && loadJob?.isActive != true && tableController.blocks.isNotEmpty()
 
     private fun jumpTo(section: Int) {
@@ -2119,13 +2050,13 @@ class KeyboardView(
 
     private fun startsMenuDismiss(event: MotionEvent): Boolean {
         val view = menu ?: return false
-        if (!isMenuOpen || isInside(view, event.x, event.y) || isInside(menuAnchor, event.x, event.y)) return false
+        if (!isMenuOpen || isInside(view, event.x, event.y) || isInside(menuButton, event.x, event.y)) return false
         closeMenu(animate = true)
         return true
     }
 
     private fun endsEchoAtMenu(event: MotionEvent): Boolean {
-        if (isMenuInCorner || peek != Peek.ECHO || !isInside(menuButton, event.x, event.y, visibleOnly = false)) return false
+        if (peek != Peek.ECHO || !isInside(menuButton, event.x, event.y, visibleOnly = false)) return false
         endPeek()
         return true
     }
@@ -2171,7 +2102,7 @@ class KeyboardView(
     private fun isInRollZone(x: Float, y: Float): Boolean {
         if (!isInside(header, x, y)) return false
         val local = x - hitRect.left
-        val start = if (isMenuInCorner) header.leadingInset else maxOf(header.leadingInset, (menuButton.right - header.left).toFloat())
+        val start = maxOf(header.leadingInset, (menuButton.right - header.left).toFloat())
         return local >= start && local <= header.width - header.trailingInset
     }
 
@@ -2184,7 +2115,6 @@ class KeyboardView(
                     if (!keepsEcho) endPeek()
                     return
                 }
-                removeCallbacks(lingerTimeout)
                 when {
                     isInside(starSlot, event.x, event.y) -> peek = Peek.LINGERING
                     isInside(keys, event.x, event.y) -> endPeek()
@@ -2244,12 +2174,6 @@ class KeyboardView(
         val dx = event.getX(index) - downX
         val dy = event.getY(index) - downY
         return dx * dx + dy * dy > touchSlop * touchSlop
-    }
-
-    private fun recommendedLinger(millis: Long): Long = if (Build.VERSION.SDK_INT >= 29) {
-        accessibility.getRecommendedTimeoutMillis(millis.toInt(), AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS).toLong()
-    } else {
-        millis
     }
 
     private fun isInside(view: View, x: Float, y: Float, visibleOnly: Boolean = true): Boolean {
@@ -2331,7 +2255,6 @@ class KeyboardView(
         private const val RESIZE_NONE = 0
         private const val RESIZE_BUTTON = 1
         private const val RESIZE_DRAG = 2
-        private const val LINGER_SHORT = 1500L
         const val TABLE_PADDING = 8
         private const val TOP_ROWS_DIVIDER_INSET = 8
         private const val CHROME_HEIGHT = 104

@@ -19,14 +19,13 @@ class KeyboardTopRowsTest {
         recentsFilter: CodePointFilter = filter,
         recentLimit: Int = 16,
         recentsEnabled: Boolean = true,
-        fillsUntilFull: Boolean = true,
         favoritesHint: Boolean = false,
         starters: IntArray = this.starters,
-    ) = KeyboardTopRows.compose(favorites, recents, starters, filter, recentsFilter, recentLimit, recentsEnabled, fillsUntilFull, favoritesHint)
+    ) = KeyboardTopRows.compose(favorites, recents, starters, filter, recentsFilter, recentLimit, recentsEnabled, favoritesHint)
 
     @Test
-    fun onlyWhenEmptyRecentsShowAsToday() {
-        val result = compose(recents = intArrayOf(3, 1, 2), fillsUntilFull = false)
+    fun aFullSectionOfRecentsKeepsTheirOrder() {
+        val result = compose(recents = intArrayOf(3, 1, 2), recentLimit = 3)
         assertArrayEquals(IntArray(0), result.favorites)
         assertArrayEquals(intArrayOf(3, 1, 2), result.recents)
         assertFalse(result.isSuggested)
@@ -71,20 +70,6 @@ class KeyboardTopRowsTest {
         val result = compose()
         assertArrayEquals(starters, result.recents)
         assertTrue(result.isSuggested)
-    }
-
-    @Test
-    fun onlyWhenEmptyStartersStayAwayWhenFavoritesShow() {
-        val result = compose(favorites = intArrayOf(1), fillsUntilFull = false)
-        assertArrayEquals(IntArray(0), result.recents)
-        assertFalse(result.isSuggested)
-    }
-
-    @Test
-    fun onlyWhenEmptyStartersStayAwayWhenRecentsShow() {
-        val result = compose(recents = intArrayOf(1), fillsUntilFull = false)
-        assertArrayEquals(intArrayOf(1), result.recents)
-        assertFalse(result.isSuggested)
     }
 
     @Test

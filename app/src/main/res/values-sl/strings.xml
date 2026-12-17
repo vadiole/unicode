@@ -101,7 +101,6 @@
     <string name="keyboard_setup_step">%3$s, korak %1$d od %2$d</string>
     <string name="keyboard_setup_intro">Tipkovnica za vnos znakov Unicode v kateri koli aplikaciji.</string>
     <string name="keyboard_setup_switch_note">Za vrnitev na običajno tipkovnico tapnite %1$s. Za vrnitev na Unicode uporabite njeno tipko za menjavo tipkovnice.</string>
-    <string name="keyboard_setup_switch_note_menu">Za vrnitev na običajno tipkovnico tapnite %1$s, nato »Zamenjaj tipkovnico«. Za vrnitev na Unicode uporabite njeno tipko za menjavo tipkovnice.</string>
     <string name="keyboard_lessons_title">Preizkusite</string>
     <string name="keyboard_lesson_hold">Pridržite znak, da vidite njegovo ime</string>
     <string name="keyboard_lesson_slide">Ne spustite in podrsajte, da vidite druge</string>

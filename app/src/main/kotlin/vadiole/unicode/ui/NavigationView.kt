@@ -27,7 +27,6 @@ import vadiole.unicode.UnicodeApp.Companion.unicodeStorage
 import vadiole.unicode.UnicodeApp.Companion.userConfig
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.config.FavoriteRepository
-import vadiole.unicode.data.config.Prototype
 import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.animatorsEnabled
@@ -82,8 +81,6 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
         private const val SPRING_STIFFNESS = 600f
         private const val MAX_DIM = 0.6f
         private const val FAVORITE_FADE_FROM = 0.85f
-        private const val FAVORITE_LANDED_DIMMED = 1
-        private const val FAVORITE_ADDED_TOAST = 2
         private const val BACK_GESTURE_SCALE_FACTOR = 0.1f
         private const val BACK_GESTURE_TRANSLATION_FACTOR = 0.1f
         private const val SCREEN_SETTINGS = 1
@@ -169,7 +166,6 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
             isAbbreviation: Boolean,
             key: String,
         ): Boolean {
-            if (userConfig.prototype(Prototype.FavoriteAdded) == FAVORITE_ADDED_TOAST) return false
             val sheet = detailsSheet ?: return false
             if (nav.current() !== tableScreen || !tableScreen.favoritesRect(favoriteRect)) return false
             sheet.getLocationInWindow(favoriteLocation)
@@ -369,7 +365,6 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
     private fun onFavoriteLanded(key: String) {
         if (favoriteRepository.indexOf(key) < 0 || nav.current() !== tableScreen) return
         if (!tableScreen.onFavoriteLanded(favoriteLocation)) return
-        if (userConfig.prototype(Prototype.FavoriteAdded) == FAVORITE_LANDED_DIMMED) return
         if (favoriteLandingView.icon == null) favoriteLandingView.icon = tableScreen.favoritesIcon() ?: return
         favoriteLandingView.pop(favoriteLocation[0], favoriteLocation[1])
     }
@@ -399,7 +394,6 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
     private fun hideSettings() {
         isNavBackInProgress = false
         tableScreen.setSearchAtTop(userConfig.searchAtTop)
-        tableScreen.refreshFavoritesButton()
         tableScreen.refreshRecents()
         nav.pop()
         updateBackEnabled()

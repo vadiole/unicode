@@ -4,9 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import vadiole.unicode.ui.keyboard.KeyboardResume.Companion.PLACE_ALWAYS
-import vadiole.unicode.ui.keyboard.KeyboardResume.Companion.PLACE_RECENT
-import vadiole.unicode.ui.keyboard.KeyboardResume.Companion.PLACE_TOP
 import vadiole.unicode.ui.keyboard.KeyboardResume.Companion.WINDOW
 
 class KeyboardResumeTest {
@@ -17,33 +14,25 @@ class KeyboardResumeTest {
 
     @Test
     fun samePackageInsideTheWindowMatches() {
-        assertTrue(resume().matches("chat", savedAt, PLACE_RECENT))
-        assertTrue(resume().matches("chat", savedAt + WINDOW - 1, PLACE_RECENT))
+        assertTrue(resume().matches("chat", savedAt))
+        assertTrue(resume().matches("chat", savedAt + WINDOW - 1))
     }
 
     @Test
     fun anotherPackageNeverMatches() {
-        assertFalse(resume().matches("mail", savedAt + 1, PLACE_RECENT))
-        assertFalse(resume().matches("mail", savedAt + 1, PLACE_ALWAYS))
-        assertFalse(resume().matches(null, savedAt + 1, PLACE_ALWAYS))
-        assertFalse(resume(packageName = null).matches(null, savedAt + 1, PLACE_ALWAYS))
+        assertFalse(resume().matches("mail", savedAt + 1))
+        assertFalse(resume().matches(null, savedAt + 1))
+        assertFalse(resume(packageName = null).matches(null, savedAt + 1))
     }
 
     @Test
-    fun pastTheWindowOnlyAlwaysMatches() {
-        assertFalse(resume().matches("chat", savedAt + WINDOW, PLACE_RECENT))
-        assertTrue(resume().matches("chat", savedAt + 30 * WINDOW, PLACE_ALWAYS))
-    }
-
-    @Test
-    fun topNeverMatches() {
-        assertFalse(resume().matches("chat", savedAt, PLACE_TOP))
+    fun pastTheWindowDoesNotMatch() {
+        assertFalse(resume().matches("chat", savedAt + WINDOW))
     }
 
     @Test
     fun clockGoingBackwardsDoesNotMatch() {
-        assertFalse(resume().matches("chat", savedAt - 1, PLACE_RECENT))
-        assertFalse(resume().matches("chat", savedAt - 1, PLACE_ALWAYS))
+        assertFalse(resume().matches("chat", savedAt - 1))
     }
 
     @Test

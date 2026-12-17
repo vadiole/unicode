@@ -10,22 +10,19 @@ import kotlin.math.sqrt
 class KeyboardRowsTest {
     private fun px(dp: Int, density: Float) = ceil(dp * density).toInt()
 
-    private fun phone(widthPx: Int, heightDp: Int, density: Float, tall: Boolean = true): KeyboardRows {
+    private fun phone(widthPx: Int, heightDp: Int, density: Float): KeyboardRows {
         val width = minOf(widthPx, px(800, density))
         val spanCount = (width / px(45, density)).coerceIn(8, 16)
         val rowHeight = KeyboardRows.rowHeight(width, 2 * px(8, density), spanCount)
-        return KeyboardRows.of(px(heightDp, density), px(104, density), rowHeight, if (tall) DefaultHeight.TALL else DefaultHeight.COMPACT)
+        return KeyboardRows.of(px(heightDp, density), px(104, density), rowHeight)
     }
 
     private val rows = KeyboardRows(auto = 4, max = 7, rowHeight = 100)
 
     @Test
-    fun tallDefaultAddsARowOnCommonPhones() {
-        assertEquals(4, phone(1080, 914, 2.625f, tall = false).auto)
+    fun defaultTakesFortyPercentOnCommonPhones() {
         assertEquals(5, phone(1080, 914, 2.625f).auto)
-        assertEquals(4, phone(1080, 852, 2.75f, tall = false).auto)
         assertEquals(5, phone(1080, 852, 2.75f).auto)
-        assertEquals(3, phone(1080, 780, 3f, tall = false).auto)
         assertEquals(4, phone(1080, 780, 3f).auto)
     }
 
@@ -46,17 +43,17 @@ class KeyboardRowsTest {
 
     @Test
     fun autoAndMaxStopAtTheirCaps() {
-        val capped = KeyboardRows.of(screenHeight = 3000, chrome = 0, rowHeight = 100, DefaultHeight.TALL)
+        val capped = KeyboardRows.of(screenHeight = 3000, chrome = 0, rowHeight = 100)
         assertEquals(6, capped.auto)
         assertEquals(8, capped.max)
-        val short = KeyboardRows.of(screenHeight = 1400, chrome = 0, rowHeight = 100, DefaultHeight.TALL)
+        val short = KeyboardRows.of(screenHeight = 1400, chrome = 0, rowHeight = 100)
         assertEquals(5, short.auto)
         assertEquals(7, short.max)
     }
 
     @Test
     fun unmeasuredRowHeightKeepsTheMinimum() {
-        val rows = KeyboardRows.of(screenHeight = 2400, chrome = 273, rowHeight = 0, DefaultHeight.TALL)
+        val rows = KeyboardRows.of(screenHeight = 2400, chrome = 273, rowHeight = 0)
         assertEquals(2, rows.auto)
         assertEquals(2, rows.max)
     }

@@ -1,7 +1,6 @@
 package vadiole.unicode.ui.keyboard
 
 import kotlin.math.abs
-import kotlin.math.exp
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sign
@@ -60,9 +59,7 @@ class BlockRoll {
     }
 
     companion object {
-        const val STEPS = 0
-        const val SPEEDS_UP = 1
-        const val OFF = 2
+        const val STEP_DP = 32f
 
         const val FADE_START = 0.5f
         const val COMMIT_AT = 0.6f
@@ -71,18 +68,7 @@ class BlockRoll {
 
         const val SETTLE_STIFFNESS = 900f
 
-        private const val SLOW_DP_PER_MS = 0.3f
-        private const val FAST_DP_PER_MS = 2f
-        private const val FAST_STEP_SHARE = 0.25f
-        private const val SMOOTHING_MS = 50f
-
         private const val EPSILON = 1e-4f
-
-        fun stepDp(variant: Int): Int = when (variant) {
-            1 -> 24
-            2 -> 44
-            else -> 32
-        }
 
         fun steps(dx: Float, stepWidth: Float): Float = -dx / stepWidth
 
@@ -108,17 +94,6 @@ class BlockRoll {
             val neighbour = index + sign(offset).toInt()
             return if (neighbour in 0 until count) neighbour else -1
         }
-
-        fun stepWidth(speedDpPerMs: Float, baseDp: Float): Float {
-            val fast = ((abs(speedDpPerMs) - SLOW_DP_PER_MS) / (FAST_DP_PER_MS - SLOW_DP_PER_MS)).coerceIn(0f, 1f)
-            return baseDp * (1f - fast * (1f - FAST_STEP_SHARE))
-        }
-
-        fun smooth(current: Float, target: Float, dtMs: Float): Float =
-            current + (target - current) * (1f - exp(-dtMs / SMOOTHING_MS))
-
-        fun shouldTick(travelSinceTickDp: Float, baseDp: Float, firstCommit: Boolean): Boolean =
-            firstCommit || travelSinceTickDp >= baseDp
 
         fun leadingSections(topRows: Int, favoriteRows: Int): Int = if (topRows > favoriteRows) 2 else 1
 

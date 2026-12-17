@@ -101,7 +101,6 @@
     <string name="keyboard_setup_step">%3$s, Schritt %1$d von %2$d</string>
     <string name="keyboard_setup_intro">Eine Tastatur zum Eingeben von Unicode-Zeichen in jeder App.</string>
     <string name="keyboard_setup_switch_note">Tippe auf %1$s, um zu deiner gewohnten Tastatur zurückzukehren. Zurück zu Unicode kommst du mit deren Taste zum Tastaturwechsel.</string>
-    <string name="keyboard_setup_switch_note_menu">Tippe auf %1$s und dann auf „Tastatur wechseln“, um zu deiner gewohnten Tastatur zurückzukehren. Zurück zu Unicode kommst du mit deren Taste zum Tastaturwechsel.</string>
     <string name="keyboard_lessons_title">Zum Ausprobieren</string>
     <string name="keyboard_lesson_hold">Halte ein Zeichen gedrückt, um seinen Namen zu sehen</string>
     <string name="keyboard_lesson_slide">Halte gedrückt und zieh weiter, um andere zu sehen</string>

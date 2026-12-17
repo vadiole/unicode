@@ -121,8 +121,6 @@
     <string name="keyboard_setup_intro">A keyboard for typing Unicode characters in any app.</string>
     <!-- Footnote on the keyboard screen once the keyboard is ready. %1$s is drawn as a keyboard icon, the key in the bottom-left corner of the Unicode keyboard, and TalkBack reads it as keyboard_previous (the key's own name), so keep %1$s and let the sentence work whether it is read or seen as an icon. "Its switch key" is the key on the person's usual keyboard that changes keyboards, often a globe. -->
     <string name="keyboard_setup_switch_note">Tap %1$s to return to your usual keyboard. To come back, use its switch key.</string>
-    <!-- Same footnote as keyboard_setup_switch_note when Switch keyboard is in the keyboard's More options menu. %1$s is drawn as the ⋯ icon and TalkBack reads it as keyboard_more_options. "Switch keyboard" must match keyboard_previous; put it in your language's quotation marks, as in favorites_empty_body_talkback. -->
-    <string name="keyboard_setup_switch_note_menu">To return to your usual keyboard, tap %1$s, then Switch keyboard. To come back, use its switch key.</string>
     <!-- Header on the keyboard screen above a list of gestures to try on the Unicode keyboard. Each row gets a check once the person has done that gesture. -->
     <string name="keyboard_lessons_title">Things to try</string>
     <!-- Row in Things to try, no period. While a character on the keyboard is held, its name and code appear at the top of the keyboard. "Touch & hold" is the gesture name, as in keyboard_favorites_empty. -->

@@ -40,7 +40,6 @@ import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.SearchResult
 import vadiole.unicode.data.binarySearch
 import vadiole.unicode.data.config.FavoriteRepository
-import vadiole.unicode.data.config.Prototype
 import vadiole.unicode.data.lowerBound
 import vadiole.unicode.ui.common.CollectionItemDecoration
 import vadiole.unicode.ui.common.CollectionView
@@ -187,11 +186,9 @@ class TableScreen(
     private var isShowingRecents = false
     private var pendingRecentsScroll = false
     private var emptySearch = SearchController.EmptySearch.EMPTY
-    private var favoritesAsList = userConfig.favoritesListRows
     private var favoritesExpanded = false
     private var favoritesTruncated = false
     private var favoriteRows: Array<CodePointArray> = emptyArray()
-    private var favoriteList = IntArray(0)
     private val favoriteLabels = BlankLabelCache()
     private val showAllFavorites = OnClickListener { expandFavorites() }
     private val editFavorites = OnClickListener {
@@ -202,7 +199,7 @@ class TableScreen(
     private var pendingFocusPosition = -1
     private var pendingFocusColumn = 0
     private val favoriteItems: Int
-        get() = if (favoritesAsList) favoriteList.size else favoriteRows.size
+        get() = favoriteRows.size
     private val favoritesItemCount: Int
         get() = if (favoriteItems == 0) 0 else favoriteItems + 1
     private val recentsHeaderCount: Int
@@ -216,7 +213,7 @@ class TableScreen(
             val favorites = favoritesItemCount
             return when {
                 position == 0 && favorites > 0 -> VIEW_TYPE_HEADER
-                position < favorites -> if (favoritesAsList) VIEW_TYPE_RESULT else VIEW_TYPE_FAVORITES
+                position < favorites -> VIEW_TYPE_FAVORITES
                 position == favorites && recentsHeaderCount > 0 -> VIEW_TYPE_HEADER
                 else -> VIEW_TYPE_RESULT
             }
@@ -266,9 +263,7 @@ class TableScreen(
                 }
                 else -> {
                     val view = holder.itemView as SearchResultCell
-                    if (isShowingRecents && position < favoritesItemCount) {
-                        view.bind(searchController.favoriteResult(favoriteList[position - 1]), tableController.abbreviations, null)
-                    } else if (isShowingRecents) {
+                    if (isShowingRecents) {
                         val index = position - favoritesItemCount - recentsHeaderCount
                         view.bind(emptySearch.recents[index], tableController.abbreviations, null)
                     } else {
@@ -330,7 +325,6 @@ class TableScreen(
 
     private class EmptySearchItems(
         val rows: Array<CodePointArray>,
-        val list: IntArray,
         val truncated: Boolean,
         val recents: Array<SearchResult>,
         val favorites: Int,
@@ -344,8 +338,7 @@ class TableScreen(
                 if (position >= favorites || position >= other.favorites) return false
                 if (position == 0) return truncated == other.truncated
                 val index = position - 1
-                return rows.getOrNull(index)?.storage.contentEquals(other.rows.getOrNull(index)?.storage) &&
-                    list.getOrNull(index) == other.list.getOrNull(index)
+                return rows.getOrNull(index)?.storage.contentEquals(other.rows.getOrNull(index)?.storage)
             }
             val offset = position - favorites
             val otherOffset = position - other.favorites
@@ -357,7 +350,7 @@ class TableScreen(
     }
 
     private fun emptySearchItems() = EmptySearchItems(
-        favoriteRows, favoriteList, favoritesTruncated, emptySearch.recents, favoritesItemCount, recentsHeaderCount,
+        favoriteRows, favoritesTruncated, emptySearch.recents, favoritesItemCount, recentsHeaderCount,
     )
 
     private fun notifyEmptySearchChanged(old: EmptySearchItems, new: EmptySearchItems) {
@@ -384,11 +377,6 @@ class TableScreen(
 
     private fun chunkFavorites() {
         val favorites = emptySearch.favorites
-        if (favoritesAsList) {
-            favoritesTruncated = !favoritesExpanded && favorites.size > COLLAPSED_FAVORITE_ROWS
-            favoriteList = if (favoritesTruncated) favorites.copyOf(COLLAPSED_FAVORITE_ROWS) else favorites
-            return
-        }
         val total = (favorites.size + spanCount - 1) / spanCount
         favoritesTruncated = !favoritesExpanded && total > COLLAPSED_FAVORITE_ROWS
         favoriteRows = Array(if (favoritesTruncated) COLLAPSED_FAVORITE_ROWS else total) { row ->
@@ -690,7 +678,6 @@ class TableScreen(
                 }
             }
         )
-        refreshFavoritesButton()
         addView(rootContainer, frameParams(matchParent, matchParent))
         rootContainer.addView(topBar, linearParams(matchParent, topBarHeight))
         rootContainer.addView(contentContainer, linearParams(matchParent, 0, weight = 1f))
@@ -774,10 +761,6 @@ class TableScreen(
         contentContainer.updateLayoutParams<LinearLayout.LayoutParams> {
             bottomMargin = if (searchAtTop) -topBarHeight else 0
         }
-    }
-
-    fun refreshFavoritesButton() {
-        topBar.setFavoritesStyle(beforeTitle = userConfig.prototype(Prototype.FavoritesButton) == 1)
     }
 
     fun favoritesTarget(out: IntArray): Boolean = topBar.favoritesCenterInWindow(out)
@@ -1052,10 +1035,6 @@ class TableScreen(
         pendingRecentsScroll = false
         topBar.setSearchShown(!searchAtTop)
         favoritesExpanded = false
-        if (favoritesAsList != userConfig.favoritesListRows) {
-            favoritesAsList = !favoritesAsList
-            boundRecents = false
-        }
         searchController.reset()
         updateSearchResults()
         searchResultView.scrollToPosition(0)

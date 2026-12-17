@@ -101,7 +101,6 @@
     <string name="keyboard_setup_step">%3$s, %1$d. adım (toplam %2$d)</string>
     <string name="keyboard_setup_intro">Herhangi bir uygulamada Unicode karakterleri yazmak için bir klavye.</string>
     <string name="keyboard_setup_switch_note">Her zamanki klavyenize dönmek için %1$s tuşuna dokunun. Unicode\'a geri gelmek için o klavyenin klavye değiştirme tuşunu kullanın.</string>
-    <string name="keyboard_setup_switch_note_menu">Her zamanki klavyenize dönmek için %1$s tuşuna, ardından “Klavyeyi değiştir” seçeneğine dokunun. Unicode\'a geri gelmek için o klavyenin klavye değiştirme tuşunu kullanın.</string>
     <string name="keyboard_lessons_title">Deneyebilecekleriniz</string>
     <string name="keyboard_lesson_hold">Adını görmek için bir karaktere dokunup basılı tutun</string>
     <string name="keyboard_lesson_slide">Basılı tutarken diğerlerini görmek için kaydırın</string>

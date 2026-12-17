@@ -28,8 +28,6 @@ class TopBar(
     private val favoritesIconHalf = 12.dp(context)
     private val sidePadding = if (centerTitle) 0 else 16.dp(context)
     private val titleEndPadding = if (centerTitle) 0 else 8.dp(context)
-    private var titleLeadPadding = sidePadding
-    private var titleLeadMargin = 0
     private val chevron = context.getDrawable(R.drawable.ic_chevron_down)!!.mutate().apply {
         setTint(context.getColor(R.color.windowTextSecondary))
         setBounds(0, 0, intrinsicWidth, intrinsicHeight)
@@ -65,12 +63,9 @@ class TopBar(
             onClick = { onFavorites() }
         }
     }
-    private var isFavoritesBeforeTitle = false
-    private val isFavoritesLeading: Boolean
-        get() = centerTitle || isFavoritesBeforeTitle
     private val reservedWidth: Int
         get() = when {
-            isFavoritesLeading -> slotWidth * 2
+            centerTitle -> slotWidth * 2
             favoritesButton != null -> slotWidth + settingsSize
             else -> slotWidth
         }
@@ -99,20 +94,9 @@ class TopBar(
     val titleStart: Int
         get() = (titleView.layoutParams as LayoutParams).leftMargin + titleView.paddingLeft
 
-    fun setFavoritesStyle(beforeTitle: Boolean) {
-        if (centerTitle || favoritesButton == null || isFavoritesBeforeTitle == beforeTitle) return
-        isFavoritesBeforeTitle = beforeTitle
-        titleLeadPadding = if (beforeTitle) settingsMargin else sidePadding
-        titleLeadMargin = if (beforeTitle) slotWidth else 0
-        titleView.setPadding(titleLeadPadding, 0, titleEndPadding, 0)
-        placeFavorites()
-        setInsets(leftInset, rightInset)
-    }
-
     private fun placeFavorites() {
         val button = favoritesButton ?: return
-        if (button.parent != null) removeView(button)
-        if (isFavoritesLeading) {
+        if (centerTitle) {
             button.setPadding(settingsMargin, 0, 0, 0)
             addView(button, 0, frameParams(slotWidth, matchParent, Gravity.LEFT))
         } else {
@@ -125,7 +109,7 @@ class TopBar(
     private fun updateFavoritesMargins() {
         val button = favoritesButton ?: return
         button.updateLayoutParams<LayoutParams> {
-            if (isFavoritesLeading) {
+            if (centerTitle) {
                 leftMargin = leftInset
                 rightMargin = 0
             } else {
@@ -224,7 +208,7 @@ class TopBar(
         val titleRight = if (centerTitle) titleLeft else right
         for (title in arrayOf(titleView, searchTitle)) {
             title.updateLayoutParams<LayoutParams> {
-                leftMargin = titleLeft + if (title === titleView) titleLeadMargin else 0
+                leftMargin = titleLeft
                 rightMargin = titleRight
             }
         }
@@ -240,7 +224,7 @@ class TopBar(
     }
 
     private fun fitTitle() {
-        val available = width - titleInsets - reservedWidth - titleLeadPadding - titleEndPadding -
+        val available = width - titleInsets - reservedWidth - sidePadding - titleEndPadding -
             chevron.intrinsicWidth - titleView.compoundDrawablePadding
         if (available <= 0) return
         val text = titleView.text.toString()

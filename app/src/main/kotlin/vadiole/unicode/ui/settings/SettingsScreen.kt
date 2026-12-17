@@ -154,10 +154,7 @@ class SettingsScreen(
         )))
         if (BuildConfig.PROTOTYPES) {
             add(SettingsGroup(context, Prototype.entries.map { prototype ->
-                PrototypeCell(context, prototype, userConfig.prototype(prototype)) { option ->
-                    userConfig.setPrototype(prototype, option)
-                    if (prototype == Prototype.VibrationDefault) userConfig.keyboardVibrationStrength = -1f
-                }
+                PrototypeCell(context, prototype, userConfig.prototype(prototype)) { option -> userConfig.setPrototype(prototype, option) }
             }), marginTop = 32.dp(context))
         }
     }

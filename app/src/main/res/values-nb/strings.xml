@@ -101,7 +101,6 @@
     <string name="keyboard_setup_step">%3$s, trinn %1$d av %2$d</string>
     <string name="keyboard_setup_intro">Et tastatur for å skrive Unicode-tegn i alle apper.</string>
     <string name="keyboard_setup_switch_note">Trykk på %1$s for å gå tilbake til det vanlige tastaturet ditt. For å komme tilbake til Unicode bruker du tasten for å bytte tastatur på det.</string>
-    <string name="keyboard_setup_switch_note_menu">Trykk på %1$s og deretter på «Bytt tastatur» for å gå tilbake til det vanlige tastaturet ditt. For å komme tilbake til Unicode bruker du tasten for å bytte tastatur på det.</string>
     <string name="keyboard_lessons_title">Ting du kan prøve</string>
     <string name="keyboard_lesson_hold">Trykk og hold på et tegn for å se navnet</string>
     <string name="keyboard_lesson_slide">Fortsett å holde og skyv for å se andre</string>

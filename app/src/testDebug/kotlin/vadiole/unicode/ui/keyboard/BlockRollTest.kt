@@ -4,7 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import vadiole.unicode.data.config.Prototype
 import vadiole.unicode.data.lowerBound
 import kotlin.math.abs
 import kotlin.math.sqrt
@@ -32,13 +31,8 @@ class BlockRollTest {
     }
 
     @Test
-    fun variantsMatchThePrototypeOptions() {
-        assertEquals("Steps", Prototype.BlockRoll.options[BlockRoll.STEPS])
-        assertEquals("Speeds up", Prototype.BlockRoll.options[BlockRoll.SPEEDS_UP])
-        assertEquals("Off", Prototype.BlockRoll.options[BlockRoll.OFF])
-        Prototype.BlockRollStep.options.forEachIndexed { variant, option ->
-            assertEquals(option, "${BlockRoll.stepDp(variant)} dp")
-        }
+    fun aStepIsThirtyTwoDp() {
+        assertEquals(32f, BlockRoll.STEP_DP, 0f)
     }
 
     @Test
@@ -266,54 +260,6 @@ class BlockRollTest {
     }
 
     @Test
-    fun speedsUpShrinksTheStepToAQuarter() {
-        assertEquals(32f, BlockRoll.stepWidth(0f, 32f), 0f)
-        assertEquals(32f, BlockRoll.stepWidth(0.3f, 32f), 0f)
-        assertEquals(20f, BlockRoll.stepWidth(1.15f, 32f), 1e-4f)
-        assertEquals(8f, BlockRoll.stepWidth(2f, 32f), 0f)
-        assertEquals(8f, BlockRoll.stepWidth(9f, 32f), 0f)
-        assertEquals(8f, BlockRoll.stepWidth(-3f, 32f), 0f)
-    }
-
-    @Test
-    fun smoothedStepConvergesWithinAboutAHundredFiftyMs() {
-        var width = 32f
-        var elapsed = 0f
-        while (elapsed < 150f) {
-            width = BlockRoll.smooth(width, 8f, 16f)
-            elapsed += 16f
-        }
-        assertTrue(abs(width - 8f) < 0.05f * 24f)
-        assertEquals(20f, BlockRoll.smooth(20f, 8f, 0f), 0f)
-        assertTrue(BlockRoll.smooth(32f, 8f, 16f) in 8f..32f)
-    }
-
-    @Test
-    fun speedsUpTicksAtMostOncePerStepOfTravel() {
-        val base = 32f
-        var sinceTick = 0f
-        var ticks = 0
-        var travel = 0f
-        var first = true
-        repeat(400) {
-            val move = 2f
-            travel += move
-            sinceTick += move
-            if (it % 2 == 0) {
-                if (BlockRoll.shouldTick(sinceTick, base, first)) {
-                    ticks++
-                    sinceTick = 0f
-                }
-                first = false
-            }
-        }
-        assertTrue(ticks <= travel / base + 1)
-        assertTrue(ticks >= travel / base - 1)
-        assertTrue(BlockRoll.shouldTick(0f, base, firstCommit = true))
-        assertFalse(BlockRoll.shouldTick(31.9f, base, firstCommit = false))
-    }
-
-    @Test
     fun settleVelocityKeepsOnlyThePullTowardTheSection() {
         val omega = sqrt(BlockRoll.SETTLE_STIFFNESS)
         val roll = roll()
@@ -368,7 +314,7 @@ class BlockRollTest {
     @Test
     fun blocksLandThroughTheKeyboardTableWhenControlsAreHidden() {
         val storage = ((0x00..0xFF) + (0x2190..0x2192)).toIntArray()
-        val table = KeyboardTable.of(storage, hidesControls = true)
+        val table = KeyboardTable.of(storage)
         fun start(first: Int) = table.keyboardIndex(storage.lowerBound(first))
         fun end(last: Int) = table.keyboardIndex(storage.lowerBound(last + 1))
         assertEquals(0, start(0x00))

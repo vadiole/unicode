@@ -23,7 +23,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnPreDraw
 import vadiole.unicode.ui.common.DISABLED_ALPHA
-import vadiole.unicode.ui.keyboard.BlockRoll
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -34,7 +33,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import vadiole.unicode.BuildConfig
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp
-import vadiole.unicode.data.config.Prototype
 import vadiole.unicode.ui.UnicodeActivity
 import vadiole.unicode.ui.common.ActionCell
 import vadiole.unicode.ui.common.InlineIconSpan
@@ -77,7 +75,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         setChevron()
         onClick = {
             val wasEnabled = KeyboardStatus.isEnabled(context)
-            isPickerArmed = !wasEnabled && userConfig.prototype(Prototype.PickerAfterEnable) == 0 && !accessibility.isTouchExplorationEnabled
+            isPickerArmed = !wasEnabled && !accessibility.isTouchExplorationEnabled
             UnicodeKeyboardService.openSetup(context)
             if (!wasEnabled) returnWhenEnabled()
         }
@@ -93,12 +91,9 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         }
     }
     private val variantsGroup = if (BuildConfig.PROTOTYPES) {
-        KeyboardVariantsGroup(context, userConfig) { prototype ->
+        KeyboardVariantsGroup(context, userConfig) {
             KeyVariants.load(userConfig)
-            if (prototype == Prototype.VibrationDefault) resetStrength()
-            if (prototype == Prototype.BlockRoll) updateLessons()
-            if (prototype == Prototype.BottomLeftKey) switchNote.text = switchNoteText()
-            preview?.refreshVariants()
+            preview.refreshVariants()
             if (tryField.hasFocus()) inputMethodManager.restartInput(tryField)
         }
     } else {
@@ -131,9 +126,9 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
     private val vibrationGroup = SettingsGroup(context, listOfNotNull(vibrationCell, strengthCell.takeIf { KeyFeedback.canScale(context) }))
     private val vibrationNote = list.makeFootnote(context.getString(R.string.keyboard_vibration_note))
-    private val preview = if (userConfig.prototype(Prototype.SetupPreview) == PREVIEW_NONE) null else KeyboardPreview(context, this)
+    private val preview = KeyboardPreview(context, this)
     private val previewBox = FoldBox(context, 16.dp(context)).apply {
-        preview?.let { addView(it, frameParams(matchParent, wrapContent)) }
+        addView(preview, frameParams(matchParent, wrapContent))
     }
     private val upperNoteBox = FoldBox(context, 8.dp(context)).apply {
         addView(list.makeFootnote(context.getString(R.string.keyboard_setup_note)), frameParams(matchParent, wrapContent))
@@ -216,11 +211,11 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         val anchor = list.scrollAnchor()
         out.putInt(KEY_SCROLL_CHILD, anchor[0])
         out.putInt(KEY_SCROLL_OFFSET, anchor[1])
-        preview?.saveState(out)
+        preview.saveState(out)
     }
 
     override fun restoreScreenState(state: Bundle) {
-        preview?.restoreState(state)
+        preview.restoreState(state)
         val child = state.getInt(KEY_SCROLL_CHILD, -1)
         if (child >= 0) list.doOnPreDraw { list.scrollToAnchor(child, state.getInt(KEY_SCROLL_OFFSET)) }
     }
@@ -307,11 +302,9 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
 
     private fun updateLessons() {
         val talkBack = accessibility.isTouchExplorationEnabled
-        val rolls = KeyVariants.blockRoll != BlockRoll.OFF
         val shown = lessonCells.filter { cell ->
             when (cell.lesson) {
                 KeyboardLessons.STAR, KeyboardLessons.STYLES -> true
-                KeyboardLessons.ROLL -> rolls && !talkBack
                 else -> !talkBack
             }
         }
@@ -354,13 +347,12 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
 
     private fun switchNoteText(): CharSequence {
-        val inMenu = KeyVariants.bottomLeftMenu
-        val key = context.getString(if (inMenu) R.string.keyboard_more_options else R.string.keyboard_previous)
-        val template = context.getString(if (inMenu) R.string.keyboard_setup_switch_note_menu else R.string.keyboard_setup_switch_note, ICON_SLOT)
+        val key = context.getString(R.string.keyboard_previous)
+        val template = context.getString(R.string.keyboard_setup_switch_note, ICON_SLOT)
         val start = template.indexOf(ICON_SLOT)
         if (start < 0) return template
         val note = SpannableStringBuilder(template).replace(start, start + ICON_SLOT.length, key)
-        val icon = context.getDrawable(if (inMenu) R.drawable.ic_more_horiz else R.drawable.ic_keyboard)?.mutate() ?: return note
+        val icon = context.getDrawable(R.drawable.ic_keyboard)?.mutate() ?: return note
         icon.setTint(context.getColor(R.color.windowTextSecondary))
         note.setSpan(InlineIconSpan(icon), start, start + key.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         return note
@@ -386,7 +378,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         switchCell.contentDescription = if (steps) stepDescription(switchCell, 2) else null
         if (state != shown) {
             applySections(state, fold = animate && shown != SetupState.Ready && !steps && animatorsEnabled)
-            if (animate && steps) preview?.replay()
+            if (animate && steps) preview.replay()
         }
         val marksShown = steps || isFolding
         enableMark.setState(if (enabled) StepMark.State.Done else StepMark.State.Current, animate && marksShown)
@@ -487,18 +479,9 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
 
     private fun updateStrength() {
-        val isOn = userConfig.keyboardVibration && !KeyVariants.vibrationSystem
+        val isOn = userConfig.keyboardVibration
         strengthCell.slider.isEnabled = isOn
         strengthCell.alpha = if (isOn) 1f else DISABLED_ALPHA
-    }
-
-    private fun resetStrength() {
-        userConfig.keyboardVibrationStrength = -1f
-        KeyFeedback.load(context, userConfig)
-        val strength = KeyFeedback.strength(userConfig)
-        strengthCell.slider.value = strength
-        strengthCell.setValue(strength)
-        updateStrength()
     }
 
     private fun saveStrength(value: Float) {
@@ -516,7 +499,6 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         const val ICON_SLOT = "\u0000"
         const val KEY_SCROLL_CHILD = "scroll.child"
         const val KEY_SCROLL_OFFSET = "scroll.offset"
-        const val PREVIEW_NONE = 2
         const val STEP_COUNT = 2
         const val PICKER_DELAY = 450L
         const val MIN_PREVIEW_HEIGHT = 480

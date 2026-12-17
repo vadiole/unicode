@@ -55,14 +55,12 @@ class KeyTimingTest {
     }
 
     @Test
-    fun spaceHoldIsFiveHundredMillisWithThreeHundredAndSevenFiftyToCompare() {
-        assertEquals(500L, KeyTiming.spaceHold(0, 400))
-        assertEquals(300L, KeyTiming.spaceHold(1, 400))
-        assertEquals(750L, KeyTiming.spaceHold(2, 400))
+    fun spaceHoldIsFiveHundredMillis() {
+        assertEquals(500L, KeyTiming.spaceHold(400))
     }
 
     @Test
     fun spaceHoldWaitsForALongerSystemTouchAndHold() {
-        assertEquals(1000L, KeyTiming.spaceHold(1, 1000))
+        assertEquals(1000L, KeyTiming.spaceHold(1000))
     }
 }

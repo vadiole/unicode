@@ -101,7 +101,6 @@
     <string name="keyboard_setup_step">%3$s, paso %1$d de %2$d</string>
     <string name="keyboard_setup_intro">Un teclado para escribir caracteres Unicode en cualquier app.</string>
     <string name="keyboard_setup_switch_note">Toca %1$s para ir a tu teclado habitual. Para volver a Unicode, usa su tecla para cambiar de teclado.</string>
-    <string name="keyboard_setup_switch_note_menu">Para ir a tu teclado habitual, toca %1$s y luego «Cambiar de teclado». Para volver a Unicode, usa su tecla para cambiar de teclado.</string>
     <string name="keyboard_lessons_title">Cosas que probar</string>
     <string name="keyboard_lesson_hold">Mantén pulsado un carácter para ver su nombre</string>
     <string name="keyboard_lesson_slide">Sin soltar, desliza para ver otros</string>

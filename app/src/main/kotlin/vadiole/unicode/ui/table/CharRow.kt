@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
@@ -18,20 +17,17 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityNodeProvider
 import kotlin.math.floor
-import vadiole.unicode.BuildConfig
 import vadiole.unicode.R
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.config.FavoriteList
 import vadiole.unicode.data.config.FavoriteRepository
-import vadiole.unicode.ui.common.PressFade
 import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.showsLayoutBounds
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.rippleDrawable
 import vadiole.unicode.ui.keyboard.KeyRoll
 import vadiole.unicode.ui.keyboard.KeyTiming
-import vadiole.unicode.ui.keyboard.KeyVariants
 import vadiole.unicode.ui.keyboard.Rollable
 
 class CharRow(
@@ -155,10 +151,6 @@ class CharRow(
     private var rippleRadius: Float = maxRippleRadius
     private var actionDownIndex = -1
     private var highlightIndex = -1
-    private var fadeIndex = -1
-    private val fillColor = context.getColor(R.color.ripple)
-    private val fadePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fillColor }
-    private val fillFade = if (typing && BuildConfig.PROTOTYPES) PressFade(this, FILL_FADE) else null
     private val ripple = context.rippleDrawable(mask = ShapeDrawable(OvalShape())).apply {
         callback = this@CharRow
     }
@@ -487,7 +479,7 @@ class CharRow(
         if (!isPressShown) showPress()
         delegate.onPressEnd(this, committed = true)
         clickCell(index)
-        releaseClick(index, fade = true)
+        releaseClick(index)
     }
 
     internal fun indexAt(x: Float): Int = floor(x / width * count).toInt()
@@ -536,30 +528,14 @@ class CharRow(
 
     override fun dispatchHoverEvent(event: MotionEvent): Boolean = accessibilityProvider().onHover(event) || super.dispatchHoverEvent(event)
 
-    private fun releaseClick(index: Int, fade: Boolean = false) {
+    private fun releaseClick(index: Int) {
         if (actionDownIndex != index) return
         actionDownIndex = -1
         removeCallbacks(longClickRunnable)
         removeCallbacks(pressRunnable)
         removeCallbacks(prefetchRunnable)
         roll?.release(this)
-        if (typing) releaseFill(index, fade) else ripple.state = EMPTY_STATE
-    }
-
-    private fun releaseFill(index: Int, fade: Boolean) {
-        val fading = fillFade
-        if (fade && KeyVariants.fillFades && fading != null) {
-            fadeIndex = index
-            fading.start()
-        } else {
-            invalidate()
-        }
-    }
-
-    private fun clearFill() {
-        fadeIndex = -1
-        fillFade?.stop()
-        invalidate()
+        if (typing) invalidate() else ripple.state = EMPTY_STATE
     }
 
     private fun showPress() {
@@ -590,7 +566,7 @@ class CharRow(
 
     private fun clearRipple() {
         if (typing) {
-            clearFill()
+            invalidate()
         } else {
             ripple.state = EMPTY_STATE
             ripple.jumpToCurrentState()
@@ -648,12 +624,7 @@ class CharRow(
     @SuppressLint("MissingSuperCall")
     override fun draw(canvas: Canvas) {
         if (!typing) ripple.draw(canvas)
-        val fadeAlpha = fillFade?.alpha ?: 0f
         val fillIndex = if (typing) actionDownIndex else -1
-        if (fadeAlpha > 0f && fadeIndex in 0 until codePoints.size && fadeIndex != fillIndex) {
-            fadePaint.alpha = (Color.alpha(fillColor) * fadeAlpha).toInt()
-            canvas.drawCircle(charCoordsX[fadeIndex], charPivotY, rippleRadius, fadePaint)
-        }
         for (index in 0 until codePoints.storage.size) {
             val charCoordX = charCoordsX[index]
             val isMarked = index == markIndex
@@ -761,7 +732,6 @@ class CharRow(
         const val SMALL_EXTENT = 0.6f
         const val MAX_BOOST = 2f
         const val PREVIEW_SCALE = 0.5f
-        const val FILL_FADE = 80L
         const val CELL_HYSTERESIS = 4f
         const val RING_WIDTH = 1.5f
         const val FLASH_DURATION = 600L

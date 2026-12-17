@@ -57,10 +57,10 @@ class TypedStackTest {
         val stack = TypedStack()
         stack.typed(1, 3)
         stack.typed(1, 3)
-        stack.deleted()
-        stack.typed(1, 5)
         stack.onSelection(4, 4)
         stack.onSelection(5, 5)
+        stack.deleted()
+        stack.typed(1, 5)
         stack.onSelection(4, 4)
         stack.onSelection(5, 5)
         assertTrue(stack.deleted())
@@ -128,13 +128,44 @@ class TypedStackTest {
     fun deletingPastStackFallsBackButKeepsCursor() {
         val stack = TypedStack()
         stack.typed(1, 3)
+        stack.onSelection(4, 4)
         assertTrue(stack.deleted())
         assertFalse(stack.deleted())
         stack.typed(1, 99)
-        stack.onSelection(4, 4)
         stack.onSelection(3, 3)
         stack.onSelection(4, 4)
         assertTrue(stack.deleted())
+    }
+
+    @Test
+    fun aCommitTheFieldNeverConfirmedDisarmsTheStack() {
+        val stack = TypedStack()
+        stack.typed(1, 3)
+        assertFalse(stack.deleted())
+        assertTrue(stack.isEmpty)
+    }
+
+    @Test
+    fun aRejectedCommitAfterConfirmedOnesDisarmsTheStack() {
+        val stack = TypedStack()
+        stack.typed(1, 3)
+        stack.onSelection(4, 4)
+        stack.typed(1, 4)
+        assertFalse(stack.deleted())
+        assertTrue(stack.isEmpty)
+        stack.onSelection(5, 5)
+        assertFalse(stack.deleted())
+    }
+
+    @Test
+    fun repeatedBackspacesKeepDeletingBeforeTheirUpdatesArrive() {
+        val stack = TypedStack()
+        stack.typed(1, 3)
+        stack.typed(1, 3)
+        stack.onSelection(5, 5)
+        assertTrue(stack.deleted())
+        assertTrue(stack.deleted())
+        assertFalse(stack.deleted())
     }
 
     @Test

@@ -51,12 +51,14 @@ class KeyboardRows(val auto: Int, val max: Int, val rowHeight: Int) {
         const val AUTO = 0
         const val MIN_ROWS = 2
         const val MAX_ROWS = 8
+        const val DEFAULT_SHARE = 0.40f
+        const val DEFAULT_CAP = 6
         const val MAX_SHARE = 0.55f
         const val SNAP_HYSTERESIS = 0.1f
 
-        fun of(screenHeight: Int, chrome: Int, rowHeight: Int, default: DefaultHeight): KeyboardRows {
+        fun of(screenHeight: Int, chrome: Int, rowHeight: Int): KeyboardRows {
             if (rowHeight <= 0) return KeyboardRows(MIN_ROWS, MIN_ROWS, rowHeight)
-            val auto = fit(screenHeight, chrome, rowHeight, default.share).coerceIn(MIN_ROWS, default.cap)
+            val auto = fit(screenHeight, chrome, rowHeight, DEFAULT_SHARE).coerceIn(MIN_ROWS, DEFAULT_CAP)
             val max = fit(screenHeight, chrome, rowHeight, MAX_SHARE).coerceIn(auto, MAX_ROWS)
             return KeyboardRows(auto, max, rowHeight)
         }
@@ -78,9 +80,4 @@ class KeyboardRows(val auto: Int, val max: Int, val rowHeight: Int) {
         private fun fit(screenHeight: Int, chrome: Int, rowHeight: Int, share: Float): Int =
             floor((screenHeight * share - chrome) / rowHeight).toInt()
     }
-}
-
-enum class DefaultHeight(val share: Float, val cap: Int) {
-    TALL(0.40f, 6),
-    COMPACT(0.35f, 5),
 }

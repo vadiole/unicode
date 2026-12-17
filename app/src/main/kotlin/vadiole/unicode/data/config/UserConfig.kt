@@ -150,15 +150,6 @@ class UserConfig(context: Context) {
         if (BuildConfig.PROTOTYPES) editor.putInt(PROTOTYPE_PREFIX + prototype.key, option).apply()
     }
 
-    val peekLingerShort: Boolean
-        get() = prototype(Prototype.PeekLinger) == 1
-
-    val favoritesListRows: Boolean
-        get() = prototype(Prototype.FavoritesInSearch) == 1
-
-    val favoritesGold: Boolean
-        get() = prototype(Prototype.FavoriteStar) == 1
-
     var keyboardStyle: String
         get() = sharedPreferences.getString(key_keyboardStyle, "bold") ?: "bold"
         set(value) {

@@ -101,7 +101,6 @@
     <string name="keyboard_setup_step">%3$s，第 %1$d 步，共 %2$d 步</string>
     <string name="keyboard_setup_intro">可在任何应用中输入 Unicode 字符的键盘。</string>
     <string name="keyboard_setup_switch_note">点按%1$s可回到常用键盘。要回到 Unicode，请使用该键盘上的切换键。</string>
-    <string name="keyboard_setup_switch_note_menu">要回到常用键盘，请点按%1$s，然后点按“切换键盘”。要回到 Unicode，请使用该键盘上的切换键。</string>
     <string name="keyboard_lessons_title">试试这些</string>
     <string name="keyboard_lesson_hold">长按字符即可查看名称</string>
     <string name="keyboard_lesson_slide">按住不放并滑动，即可查看其他字符</string>

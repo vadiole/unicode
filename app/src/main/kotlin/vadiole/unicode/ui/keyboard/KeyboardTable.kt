@@ -4,7 +4,6 @@ import vadiole.unicode.data.lowerBound
 
 class KeyboardTable private constructor(
     val storage: IntArray,
-    val hidesControls: Boolean,
     private val lead: Int,
     private val gapStart: Int,
     private val gapSize: Int,
@@ -37,17 +36,16 @@ class KeyboardTable private constructor(
 
     fun rowOf(codePoint: Int, spanCount: Int): Int = if (size == 0) 0 else minOf(keyboardIndex(storage.lowerBound(codePoint)), size - 1) / spanCount
 
-    fun isFor(storage: IntArray, hidesControls: Boolean) = storage === this.storage && hidesControls == this.hidesControls
+    fun isFor(storage: IntArray) = storage === this.storage
 
     companion object {
         private const val C0_END = 0x20
         private const val DEL = 0x7F
         private const val C1_END = 0xA0
 
-        fun of(storage: IntArray, hidesControls: Boolean): KeyboardTable {
-            if (!hidesControls) return KeyboardTable(storage, false, 0, storage.size, 0)
+        fun of(storage: IntArray): KeyboardTable {
             val gapStart = storage.lowerBound(DEL)
-            return KeyboardTable(storage, true, storage.lowerBound(C0_END), gapStart, storage.lowerBound(C1_END) - gapStart)
+            return KeyboardTable(storage, storage.lowerBound(C0_END), gapStart, storage.lowerBound(C1_END) - gapStart)
         }
     }
 }

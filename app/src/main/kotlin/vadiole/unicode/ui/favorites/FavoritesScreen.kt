@@ -80,7 +80,6 @@ class FavoritesScreen(
     }
 
     private val rows = ArrayList<Row>()
-    private val gold = userConfig.favoritesGold
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val maxContentWidth = maxContentWidth(context)
     private val maxSettleExtra = MAX_SETTLE_EXTRA.dp(context)
@@ -145,7 +144,7 @@ class FavoritesScreen(
         override fun getItemViewType(position: Int): Int = if (position == 0) TYPE_CAPTION else TYPE_ROW
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
-            if (viewType == TYPE_ROW) return CollectionView.Cell(FavoriteCell(context, gold, cellDelegate))
+            if (viewType == TYPE_ROW) return CollectionView.Cell(FavoriteCell(context, cellDelegate))
             return CollectionView.Cell(TextView(context).apply {
                 layoutParams = RecyclerView.LayoutParams(matchParent, wrapContent)
                 setPadding(64.dp(context), 12.dp(context), 16.dp(context), 8.dp(context))

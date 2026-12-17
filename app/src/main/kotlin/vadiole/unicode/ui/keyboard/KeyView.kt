@@ -18,10 +18,8 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
-import vadiole.unicode.BuildConfig
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.DISABLED_ALPHA
-import vadiole.unicode.ui.common.PressFade
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.addSquircle
@@ -94,7 +92,6 @@ class KeyView(
     private val borderPath = Path()
     private var pressColor = 0
     private val pressPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val pressFade = if (BuildConfig.PROTOTYPES) PressFade(this, FILL_FADE) else null
     private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val shadePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val borderWidth = borderWidth(context)
@@ -474,7 +471,6 @@ class KeyView(
     private fun beginPress() {
         isDown = true
         onDown?.invoke()
-        pressFade?.stop()
         isPressed = true
         isHeld = false
         isRepeating = false
@@ -493,9 +489,8 @@ class KeyView(
     private fun lift() {
         takeTracker()?.onCommit()
         val fire = isPressed && isPending && (!isHeld || firesAfterHold)
-        if (isPressed && !isHeld && !isDragging && !isRepeating) KeyFeedback.release(this)
         preview?.hide(this, animate = true)
-        release(hidePreview = false, fade = true)
+        release(hidePreview = false)
         if (fire) performClick()
     }
 
@@ -522,7 +517,7 @@ class KeyView(
 
     internal fun dropPress(animate: Boolean = false) {
         if (animate) preview?.hide(this, animate = true)
-        release(hidePreview = !animate, fade = animate)
+        release(hidePreview = !animate)
     }
 
     internal fun startDrag() {
@@ -589,7 +584,7 @@ class KeyView(
             if (!firesOnUp && !repeats) return
         }
         preview?.hide(this, animate = true)
-        release(hidePreview = false, fade = true)
+        release(hidePreview = false)
     }
 
     private fun commitPending() {
@@ -613,10 +608,9 @@ class KeyView(
         onHoldEnd?.invoke()
     }
 
-    private fun release(hidePreview: Boolean = true, fade: Boolean = false) {
+    private fun release(hidePreview: Boolean = true) {
         takeTracker()?.onCancel()
         if (hidePreview) preview?.hide(this)
-        if (isPressed && fade && KeyVariants.fillFades) pressFade?.start()
         isPressed = false
         isPending = false
         isRepeating = false
@@ -653,7 +647,6 @@ class KeyView(
     override fun onDetachedFromWindow() {
         roll?.slideCancel(this)
         release()
-        pressFade?.stop()
         snapIcon()
         super.onDetachedFromWindow()
     }
@@ -680,10 +673,8 @@ class KeyView(
     }
 
     private fun drawPress(canvas: Canvas) {
-        val alpha = if (isPressed) 1f else pressFade?.alpha ?: 0f
-        if (alpha <= 0f) return
+        if (!isPressed) return
         pressPaint.color = pressColor
-        pressPaint.alpha = (Color.alpha(pressColor) * alpha).toInt()
         canvas.drawPath(shapePath, pressPaint)
     }
 
@@ -749,7 +740,6 @@ class KeyView(
         const val MAX_LABEL_WIDTH = 0.7f
         const val INK_SHARE = 0.75f
         const val X_HEIGHT_SAMPLE = "x"
-        const val FILL_FADE = 80L
         const val STANDALONE_RADIUS = 8f
         const val ICON_STIFFNESS = 900f
         const val ICON_MIN_CHANGE = 0.002f
@@ -875,7 +865,7 @@ internal object KeyTiming {
     const val PREVIEW_EXIT = 53L
     const val PREVIEW_MIN_VISIBLE = 50L
     const val PEEK_PREFETCH = 200L
-    private val SPACE_HOLDS = longArrayOf(500L, 300L, 750L)
+    private const val SPACE_HOLD = 500L
     private const val HOLD = 300L
     private const val SLOW_HOLD = 1000
     private const val FAST_AFTER = 20
@@ -884,7 +874,7 @@ internal object KeyTiming {
 
     fun holdFor(systemTimeout: Int): Long = if (systemTimeout >= SLOW_HOLD) systemTimeout.toLong() else HOLD
 
-    fun spaceHold(option: Int, systemTimeout: Int): Long = maxOf(SPACE_HOLDS[option.coerceIn(0, SPACE_HOLDS.lastIndex)], holdFor(systemTimeout))
+    fun spaceHold(systemTimeout: Int): Long = maxOf(SPACE_HOLD, holdFor(systemTimeout))
 
     fun repeatCount(tick: Int): Int = if (tick < FAST_AFTER) 1 else 2
 }

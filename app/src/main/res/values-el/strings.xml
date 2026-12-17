@@ -101,7 +101,6 @@
     <string name="keyboard_setup_step">%3$s, βήμα %1$d από %2$d</string>
     <string name="keyboard_setup_intro">Ένα πληκτρολόγιο για πληκτρολόγηση χαρακτήρων Unicode σε οποιαδήποτε εφαρμογή.</string>
     <string name="keyboard_setup_switch_note">Πατήστε %1$s για να επιστρέψετε στο συνηθισμένο σας πληκτρολόγιο. Για να ξαναέρθετε στο Unicode, χρησιμοποιήστε το πλήκτρο αλλαγής πληκτρολογίου του.</string>
-    <string name="keyboard_setup_switch_note_menu">Για να επιστρέψετε στο συνηθισμένο σας πληκτρολόγιο, πατήστε %1$s και, στη συνέχεια, «Αλλαγή πληκτρολογίου». Για να ξαναέρθετε στο Unicode, χρησιμοποιήστε το πλήκτρο αλλαγής πληκτρολογίου του.</string>
     <string name="keyboard_lessons_title">Δοκιμάστε</string>
     <string name="keyboard_lesson_hold">Πατήστε παρατεταμένα έναν χαρακτήρα για να δείτε το όνομά του</string>
     <string name="keyboard_lesson_slide">Συνεχίστε να πατάτε και σύρετε για να δείτε άλλους</string>

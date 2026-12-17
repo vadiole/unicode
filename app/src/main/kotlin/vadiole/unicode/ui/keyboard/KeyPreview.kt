@@ -94,7 +94,6 @@ class KeyPreview(private val anchor: View) {
         })
     }
     private val exitRunnable = Runnable { exit.start() }
-    private val lingerRunnable = Runnable { finish() }
 
     fun show(
         source: View,
@@ -219,10 +218,6 @@ class KeyPreview(private val anchor: View) {
         }
         if (isLeaving) return
         isLeaving = true
-        if (KeyVariants.previewLingers) {
-            anchor.postDelayed(lingerRunnable, LINGER)
-            return
-        }
         val visible = SystemClock.uptimeMillis() - shownAt
         if (visible < KeyTiming.PREVIEW_MIN_VISIBLE) anchor.postDelayed(exitRunnable, KeyTiming.PREVIEW_MIN_VISIBLE - visible) else exit.start()
     }
@@ -274,7 +269,6 @@ class KeyPreview(private val anchor: View) {
         if (!isLeaving) return
         isLeaving = false
         anchor.removeCallbacks(exitRunnable)
-        anchor.removeCallbacks(lingerRunnable)
         exit.cancel()
         applyExit(0f)
     }
@@ -307,7 +301,6 @@ class KeyPreview(private val anchor: View) {
     }
 
     private companion object {
-        const val LINGER = 70L
         const val EXIT_SCALE = 0.94f
         const val CEILING = 80f
     }

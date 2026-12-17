@@ -115,19 +115,14 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     private var downX = 0f
     private var downY = 0f
     private var lastX = 0f
-    private var lastTime = 0L
     private var claimX = 0f
     private var rollStart = 0
-    private var stepWidth = 0f
-    private var baseStep = 0f
-    private var speedsUp = false
-    private var travelSinceTick = 0f
-    private var hasTicked = false
     private var shownPosition = 0f
     private var isSettling = false
     private var velocityTracker: VelocityTracker? = null
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val density = context.resources.displayMetrics.density
+    private val stepWidth = BlockRoll.STEP_DP.dp(context)
     private val tickerInset = TICKER_INSET.dp(context)
     private val unitIndex = intArrayOf(-1, -1, -1)
     private val unitText = arrayOfNulls<CharSequence>(UNIT_SLOTS)
@@ -250,7 +245,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     }
 
     private fun stepsByAccessibility(delegate: RollDelegate): Boolean =
-        KeyVariants.blockRoll != BlockRoll.OFF && isClickable && !announcesPeek && !isExpanded && delegate.canRoll(byTouch = false) &&
+        isClickable && !announcesPeek && !isExpanded && delegate.canRoll(byTouch = false) &&
             delegate.sectionCount() > 1
 
     private fun stepBlock(direction: Int): Boolean {
@@ -426,7 +421,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
             return
         }
         if (!isPeeking) {
-            if (showsLayoutBounds && rollDelegate != null && KeyVariants.blockRoll != BlockRoll.OFF) drawRollDebug(canvas)
+            if (showsLayoutBounds && rollDelegate != null) drawRollDebug(canvas)
             canvas.drawText(fittedTitle, 0, fittedTitle.length, titleStart, baseline(titlePaint), titlePaint)
             if (!chevron) return
             val left = (titleStart + titleWidth).toInt()
@@ -474,7 +469,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         if (isSettling) settleSpring.cancel()
         rollState = ROLL_NONE
         val delegate = rollDelegate ?: return
-        if (!chevron || KeyVariants.blockRoll == BlockRoll.OFF || !isEnabled || !isClickable) return
+        if (!chevron || !isEnabled || !isClickable) return
         if (isPeeking || isExpanded || event.x < leadingInset || event.x > width - trailingInset) return
         if (!delegate.canRoll(byTouch = true)) return
         activeId = event.getPointerId(0)
@@ -519,14 +514,8 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         rollStart = delegate.startIndex().coerceIn(0, count - 1)
         if (isSettling && count == roll.count && rollStart == roll.index) roll.start(count, rollStart, shownPosition) else roll.start(count, rollStart)
         isSettling = false
-        speedsUp = KeyVariants.blockRoll == BlockRoll.SPEEDS_UP
-        baseStep = BlockRoll.stepDp(KeyVariants.blockRollStep).toFloat().dp(context)
-        stepWidth = baseStep
         lastX = event.getX(index)
-        lastTime = event.eventTime
         claimX = lastX
-        travelSinceTick = 0f
-        hasTicked = false
         clearUnits()
         rollState = ROLL_ACTIVE
         setRollPosition(roll.drawPosition)
@@ -556,21 +545,9 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         val x = event.getX(index)
         val dx = x - lastX
         lastX = x
-        if (speedsUp) {
-            tracker.computeCurrentVelocity(1)
-            val speedDp = tracker.getXVelocity(activeId) / density
-            val target = BlockRoll.stepWidth(speedDp, baseStep)
-            stepWidth = BlockRoll.smooth(stepWidth, target, (event.eventTime - lastTime).toFloat())
-        }
-        lastTime = event.eventTime
-        travelSinceTick += abs(dx)
         if (roll.drag(BlockRoll.steps(dx, stepWidth))) {
             rollDelegate?.onRollCommit(roll.index)
-            if (!speedsUp || BlockRoll.shouldTick(travelSinceTick, baseStep, firstCommit = !hasTicked)) {
-                KeyFeedback.tick(this)
-                travelSinceTick = 0f
-                hasTicked = true
-            }
+            KeyFeedback.tick(this)
         }
         setRollPosition(roll.drawPosition)
     }

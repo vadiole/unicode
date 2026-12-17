@@ -79,12 +79,11 @@ class KeyboardSearchView(
 
     private val cellDelegate = object : SearchResultCell.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
-            if (KeyVariants.cellHapticOnDown) KeyFeedback.release(source) else KeyFeedback.press(source)
             delegate.onChar(codePoint)
         }
 
         override fun onPress(source: View) {
-            if (KeyVariants.cellHapticOnDown) KeyFeedback.press(source)
+            KeyFeedback.press(source)
         }
 
         override fun onLongClick(codePoint: CodePoint) = Unit

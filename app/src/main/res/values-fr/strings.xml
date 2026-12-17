@@ -101,7 +101,6 @@
     <string name="keyboard_setup_step">%3$s, étape %1$d sur %2$d</string>
     <string name="keyboard_setup_intro">Un clavier pour saisir des caractères Unicode dans n’importe quelle appli.</string>
     <string name="keyboard_setup_switch_note">Touchez %1$s pour revenir à votre clavier habituel. Pour retrouver Unicode, utilisez sa touche de changement de clavier.</string>
-    <string name="keyboard_setup_switch_note_menu">Pour revenir à votre clavier habituel, touchez %1$s, puis «\u00A0Changer de clavier\u00A0». Pour retrouver Unicode, utilisez sa touche de changement de clavier.</string>
     <string name="keyboard_lessons_title">À essayer</string>
     <string name="keyboard_lesson_hold">Appuyez de manière prolongée sur un caractère pour voir son nom</string>
     <string name="keyboard_lesson_slide">Sans relâcher, faites glisser pour en voir d\'autres</string>

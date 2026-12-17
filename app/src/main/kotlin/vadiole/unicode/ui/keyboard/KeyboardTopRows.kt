@@ -15,15 +15,13 @@ object KeyboardTopRows {
         recentsFilter: CodePointFilter,
         recentLimit: Int,
         recentsEnabled: Boolean,
-        fillsUntilFull: Boolean,
         favoritesHint: Boolean,
     ): Result {
         val shownFavorites = filter(favorites, filter, null, favorites.size)
         val sortedFavorites = favorites.copyOf().apply { sort() }
         val shownRecents = filter(recents, recentsFilter, sortedFavorites, recentLimit)
         val showsHint = favoritesHint && shownFavorites.isEmpty()
-        val fills = recentsEnabled && (fillsUntilFull || shownFavorites.isEmpty() && shownRecents.isEmpty())
-        if (!fills || shownRecents.size >= recentLimit) return Result(shownFavorites, shownRecents, isSuggested = false, showsHint)
+        if (!recentsEnabled || shownRecents.size >= recentLimit) return Result(shownFavorites, shownRecents, isSuggested = false, showsHint)
         val excluded = (sortedFavorites + shownRecents).apply { sort() }
         val fill = filter(starters, filter, excluded, recentLimit - shownRecents.size)
         return Result(shownFavorites, shownRecents + fill, isSuggested = fill.isNotEmpty(), showsHint)

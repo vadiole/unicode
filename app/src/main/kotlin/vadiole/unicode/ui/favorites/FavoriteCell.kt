@@ -50,7 +50,7 @@ import vadiole.unicode.ui.common.rippleDrawable
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.table.spokenName
 
-class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delegate) : LinearLayout(context) {
+class FavoriteCell(context: Context, private val delegate: Delegate) : LinearLayout(context) {
 
     interface Delegate {
         fun onCopy(cell: FavoriteCell)
@@ -123,7 +123,6 @@ class FavoriteCell(context: Context, gold: Boolean, private val delegate: Delega
         size = 44.dp(context),
         floating = false,
         altIcon = context.getDrawable(R.drawable.ic_star_filled)!!,
-        altIconColor = context.getColor(if (gold) R.color.favoriteGold else R.color.windowTextPrimary),
     ).apply {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         setOnClickListener { delegate.onToggle(this@FavoriteCell, fromAccessibility = false) }

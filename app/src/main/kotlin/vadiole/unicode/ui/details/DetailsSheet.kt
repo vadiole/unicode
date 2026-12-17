@@ -547,7 +547,6 @@ class DetailsSheet(
     fun bind(codePoint: CodePoint, abbreviations: Map<CodePoint, String>) {
         boundCodePoint = codePoint.value
         boundAbbreviation = abbreviations[codePoint]
-        actionFavorite.setGold(userConfig.favoritesGold)
         syncFavorite(animate = false)
         launch { bindInfo(codePoint, abbreviations) }
     }

@@ -101,7 +101,6 @@
     <string name="keyboard_setup_step">%3$s, шаг %1$d из %2$d</string>
     <string name="keyboard_setup_intro">Клавиатура для ввода символов Unicode в любом приложении.</string>
     <string name="keyboard_setup_switch_note">Нажмите клавишу %1$s, чтобы вернуться к обычной клавиатуре. Чтобы снова открыть Unicode, используйте на ней клавишу смены клавиатуры.</string>
-    <string name="keyboard_setup_switch_note_menu">Чтобы вернуться к обычной клавиатуре, нажмите клавишу %1$s, затем «Сменить клавиатуру». Чтобы снова открыть Unicode, используйте на ней клавишу смены клавиатуры.</string>
     <string name="keyboard_lessons_title">Что попробовать</string>
     <string name="keyboard_lesson_hold">Нажмите и удерживайте символ, чтобы увидеть его название</string>
     <string name="keyboard_lesson_slide">Не отпуская, проведите пальцем, чтобы увидеть другие</string>

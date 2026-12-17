@@ -29,10 +29,6 @@ class FavoriteActionCell(
         setIconDrawable(icon)
     }
 
-    fun setGold(gold: Boolean) {
-        icon.setColors(primary, if (gold) context.getColor(R.color.favoriteGold) else primary)
-    }
-
     fun setFavorite(favorite: Boolean, animate: Boolean) {
         isFavorite = favorite
         text = if (favorite) removeLabel else addLabel
