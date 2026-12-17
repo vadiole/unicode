@@ -2,6 +2,7 @@ package vadiole.unicode.ui.common
 
 import android.graphics.BlendMode
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RenderEffect
@@ -50,6 +51,7 @@ class EdgeBand internal constructor(private val horizontal: Boolean, private val
     private var cross = 0
     private var radius = 0f
     private var isRecorded = false
+    private var isDarkSurface = false
     var strength = 0f
 
     val isShown: Boolean
@@ -58,6 +60,7 @@ class EdgeBand internal constructor(private val horizontal: Boolean, private val
     fun setColor(@ColorInt color: Int) {
         if (surfacePaint.color == color) return
         surfacePaint.color = color
+        isDarkSurface = Color.luminance(color) < 0.5f
         isRecorded = false
     }
 
@@ -122,6 +125,7 @@ class EdgeBand internal constructor(private val horizontal: Boolean, private val
         shader.setFloatUniform("ramp", rampStart, rampEnd)
         shader.setFloatUniform("axis", if (horizontal) 1f else 0f, if (horizontal) 0f else 1f)
         shader.setFloatUniform("blurRadius", minOf(radius, MAX_RADIUS))
+        shader.setFloatUniform("linearLight", if (isDarkSurface) 1f else 0f)
         shader.setFloatUniform("direction", 1f, 0f)
         val across = RenderEffect.createRuntimeShaderEffect(shader, "content")
         shader.setFloatUniform("direction", 0f, 1f)
@@ -132,7 +136,7 @@ class EdgeBand internal constructor(private val horizontal: Boolean, private val
     private companion object {
         const val MIN_RADIUS = 1f
         const val MAX_RADIUS = 60f
-        const val PLATFORM_RADIUS_SCALE = 0.75f
+        const val PLATFORM_RADIUS_SCALE = 0.65f
         val MASK_STOPS = floatArrayOf(0f, 0.25f, 0.5f, 0.75f, 1f)
         val MASK_COLORS = IntArray(MASK_STOPS.size) { (easeIn(MASK_STOPS[it]) * 255f).toInt() shl 24 }
     }
@@ -153,24 +157,27 @@ uniform float2 ramp;
 uniform float2 axis;
 uniform float2 direction;
 uniform float blurRadius;
+uniform float linearLight;
 
 const float maxTaps = 64.0;
 
 float4 sample(float2 coord) {
-    return content.eval(clamp(coord, crop.xy + 0.5, crop.zw - 0.5));
+    float4 color = content.eval(clamp(coord, crop.xy + 0.5, crop.zw - 0.5));
+    return float4(mix(color.rgb, color.rgb * color.rgb, linearLight), color.a);
 }
 
 half4 main(float2 coord) {
     float t = clamp((dot(coord, axis) - ramp.x) / (ramp.y - ramp.x), 0.0, 1.0);
-    float radius = blurRadius * t * t;
-    float r = floor(radius + 0.5);
-    float4 result = sample(coord);
-    if (r < 1.0) return half4(result);
-    float sigma = max(radius / 2.0, 1.0);
-    float a = exp(-0.5 / (sigma * sigma));
+    float sigma = blurRadius * 0.5 * t * t;
+    if (sigma < 0.01) return content.eval(coord);
+    float4 source = sample(coord);
+    float s = max(sigma, 0.5);
+    float r = ceil(2.0 * s);
+    float a = exp(-0.5 / (s * s));
     float a2 = a * a;
     float g = a;
     float q = a2 * a;
+    float4 result = source;
     float weightSum = 1.0;
     for (float i = 1.0; i < maxTaps; i += 2.0) {
         if (i >= r) break;
@@ -190,6 +197,7 @@ half4 main(float2 coord) {
         result += g * (sample(coord - offset) + sample(coord + offset));
         weightSum += 2.0 * g;
     }
-    return half4(result / weightSum);
+    float4 blurred = mix(source, result / weightSum, min(sigma * 2.0, 1.0));
+    return half4(mix(blurred.rgb, sqrt(blurred.rgb), linearLight), blurred.a);
 }
 """
