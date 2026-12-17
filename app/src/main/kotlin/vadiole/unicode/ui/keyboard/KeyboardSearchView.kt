@@ -2,6 +2,7 @@ package vadiole.unicode.ui.keyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.drawable.InsetDrawable
 import android.os.SystemClock
@@ -135,9 +136,14 @@ class KeyboardSearchView(
         horizontal = false,
         startRamp = RESULTS_TOP_EDGE.dp(context).toFloat(),
         endRamp = RESULTS_BOTTOM_EDGE.dp(context).toFloat(),
+        blurRadius = RESULTS_BLUR.dp(context).toFloat(),
     )
     private val resultsView = object : CollectionView(context) {
+        private val drawChildren: (Canvas) -> Unit = { super.dispatchDraw(it) }
+
         override fun shouldDelayChildPressedState() = false
+
+        override fun dispatchDraw(canvas: Canvas) = resultsEdge.drawChildren(canvas, this, drawChildren)
     }.apply {
         layoutManager = LinearLayoutManager(context)
         clipChildren = true
@@ -476,6 +482,7 @@ class KeyboardSearchView(
         const val RESULTS_SHIFT = 4
         const val RESULTS_TOP_EDGE = 12
         const val RESULTS_BOTTOM_EDGE = 10
+        const val RESULTS_BLUR = 5
         val SWALLOWED_KEYS = intArrayOf(
             KeyEvent.KEYCODE_TAB,
             KeyEvent.KEYCODE_DPAD_UP,

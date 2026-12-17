@@ -33,5 +33,6 @@ class HeaderBandTest {
         assertEquals(34f, GridFade.opaqueEnd(34f, 28f, 40f))
         assertEquals(28f, GridFade.opaqueEnd(20f, 28f, 40f))
         assertEquals(40f, GridFade.opaqueEnd(43f, 28f, 40f))
+        assertEquals(35f, GridFade.opaqueEnd(34.2f, 28f, 40f))
     }
 }

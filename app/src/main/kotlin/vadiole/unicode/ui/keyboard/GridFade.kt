@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import vadiole.unicode.ui.common.ScrollEdge
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.straddleAlpha
+import kotlin.math.ceil
 
 internal class GridFade(context: Context, private val bandHeight: Int) {
     private val top = ScrollEdge(RAMP_STOPS, RAMP_ALPHAS)
@@ -42,14 +43,18 @@ internal class GridFade(context: Context, private val bandHeight: Int) {
             top.drawRamp(canvas, 0f, opaqueEnd, width, bandHeight.toFloat(), alpha)
         }
         val shift = list.top + list.translationY
+        bottom.drawRamp(canvas, 0f, shift + bottomEdge - bottomRamp, width, shift + bottomEdge, bottomCover(list, bottomEdge))
+    }
+
+    fun bottomCover(list: RecyclerView, bottomEdge: Float): Float {
+        if (list.visibility != View.VISIBLE || list.alpha <= 0f) return 0f
         for (index in list.childCount - 1 downTo 0) {
             val child = list.getChildAt(index)
             val childTop = child.top + child.translationY
             if (childTop >= bottomEdge) continue
-            val cover = straddleAlpha(childTop, child.bottom + child.translationY, bottomEdge, bottomRamp)
-            bottom.drawRamp(canvas, 0f, shift + bottomEdge - bottomRamp, width, shift + bottomEdge, cover * alpha)
-            return
+            return straddleAlpha(childTop, child.bottom + child.translationY, bottomEdge, bottomRamp) * list.alpha
         }
+        return 0f
     }
 
     fun drawDebug(canvas: Canvas, width: Float) {
@@ -65,6 +70,6 @@ internal class GridFade(context: Context, private val bandHeight: Int) {
         val RAMP_STOPS = floatArrayOf(0f, 0.4f, 0.75f, 1f)
         val RAMP_ALPHAS = floatArrayOf(1f, 0.8f, 0.5f, 0f)
 
-        fun opaqueEnd(contentBottom: Float, min: Float, max: Float): Float = contentBottom.coerceIn(min, maxOf(min, max))
+        fun opaqueEnd(contentBottom: Float, min: Float, max: Float): Float = ceil(contentBottom).coerceIn(min, maxOf(min, max))
     }
 }

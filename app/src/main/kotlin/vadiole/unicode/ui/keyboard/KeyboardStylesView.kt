@@ -2,6 +2,7 @@ package vadiole.unicode.ui.keyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.os.Build
@@ -166,9 +167,14 @@ class KeyboardStylesView(
         horizontal = true,
         startRamp = STRIP_EDGE.dp(context).toFloat(),
         endRamp = STRIP_EDGE.dp(context).toFloat(),
+        blurRadius = STRIP_BLUR.dp(context).toFloat(),
     )
     private val strip = object : CollectionView(context) {
+        private val drawChildren: (Canvas) -> Unit = { super.dispatchDraw(it) }
+
         override fun shouldDelayChildPressedState() = false
+
+        override fun dispatchDraw(canvas: Canvas) = stripEdge.drawChildren(canvas, this, drawChildren)
 
         override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
             if (event.actionMasked == MotionEvent.ACTION_DOWN && isRevealing) stopScroll()
@@ -850,6 +856,7 @@ class KeyboardStylesView(
         private const val MIN_CHIP_WIDTH = 64
         private const val HALF_CHIP = 0.5f
         private const val STRIP_EDGE = 16
+        private const val STRIP_BLUR = 5
         private const val NARROW_KEY = 40
         private const val TABLE_KEY = 44
         private const val STYLE_STIFFNESS = 900f
