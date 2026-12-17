@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.text.Layout
+import android.text.StaticLayout
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.VelocityTracker
@@ -146,7 +147,23 @@ class FavoritesScreen(
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
             if (viewType == TYPE_ROW) return CollectionView.Cell(FavoriteCell(context, cellDelegate))
-            return CollectionView.Cell(TextView(context).apply {
+            val longestHint = context.getString(R.string.favorites_hint)
+            return CollectionView.Cell(object : TextView(context) {
+                override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                    super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+                    val width = measuredWidth - totalPaddingLeft - totalPaddingRight
+                    if (rows.size < 2 || width <= 0) return
+                    val longest = StaticLayout.Builder.obtain(longestHint, 0, longestHint.length, paint, width)
+                        .setIncludePad(includeFontPadding)
+                        .setLineSpacing(lineSpacingExtra, lineSpacingMultiplier)
+                        .setBreakStrategy(breakStrategy)
+                        .setHyphenationFrequency(hyphenationFrequency)
+                        .apply { if (Build.VERSION.SDK_INT >= 28) setUseLineSpacingFromFallbacks(isFallbackLineSpacing) }
+                        .build()
+                    val height = longest.height + totalPaddingTop + totalPaddingBottom
+                    if (height > measuredHeight) setMeasuredDimension(measuredWidth, height)
+                }
+            }.apply {
                 layoutParams = RecyclerView.LayoutParams(matchParent, wrapContent)
                 setPadding(64.dp(context), 12.dp(context), 16.dp(context), 8.dp(context))
                 textSize = TEXT_SECONDARY
