@@ -59,13 +59,10 @@ class SearchHeaderCell(context: Context) : LinearLayout(context) {
             }
         })
     }
-    private val plainHeight = 40.dp(context)
-    private val actionHeight = 44.dp(context)
-
     init {
         layoutParams = RecyclerView.LayoutParams(matchParent, wrapContent)
         orientation = HORIZONTAL
-        minimumHeight = plainHeight
+        minimumHeight = 44.dp(context)
         addView(title, linearParams(0, wrapContent, Gravity.CENTER_VERTICAL, weight = 1f))
         addView(action, linearParams(wrapContent, matchParent, marginRight = 4.dp(context)))
     }
@@ -79,12 +76,10 @@ class SearchHeaderCell(context: Context) : LinearLayout(context) {
         action.contentDescription = context.getString(description)
         action.setOnClickListener(onClick)
         action.visibility = View.VISIBLE
-        minimumHeight = actionHeight
     }
 
     fun clearAction() {
         action.setOnClickListener(null)
         action.visibility = View.GONE
-        minimumHeight = plainHeight
     }
 }
