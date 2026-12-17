@@ -164,13 +164,7 @@ class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider
         if (!manager.isEnabled) return
         if (focused >= row.cellCount) focused = INVALID
         if (hovered >= row.cellCount) hovered = INVALID
-        val parent = row.parent ?: return
-        @Suppress("DEPRECATION")
-        val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
-        event.contentChangeTypes = AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE
-        event.packageName = row.context.packageName
-        event.setSource(row)
-        parent.requestSendAccessibilityEvent(row, event)
+        row.parent?.notifySubtreeAccessibilityStateChanged(row, row, AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE)
     }
 
     private fun setHovered(index: Int) {
