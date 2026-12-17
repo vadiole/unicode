@@ -117,7 +117,8 @@ class TableScreen(
         override fun favoriteState(codePoint: CodePoint, source: View) =
             if (favoriteRepository.contains(codePoint)) CharRow.FavoriteState.ON else CharRow.FavoriteState.OFF
 
-        override fun onToggleFavorite(codePoint: CodePoint, source: View) = favoriteRepository.toggle(codePoint.char)
+        override fun onToggleFavorite(codePoint: CodePoint, source: View) =
+            favoriteRepository.toggle(codePoint.char).also { if (it == FavoriteToggle.ADDED) favoriteRepository.taught = true }
     }
     private val tableAdapter = object : TableAdapter() {
         override fun getItemCount(): Int = (tableController.totalChars + spanCount - 1) / spanCount
