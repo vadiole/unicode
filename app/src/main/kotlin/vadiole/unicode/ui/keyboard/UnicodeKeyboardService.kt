@@ -439,7 +439,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
     private fun chooseKeyboard() {
         val others = getSystemService(InputMethodManager::class.java).enabledInputMethodList.any { it.packageName != packageName }
-        if (others) {
+        if (others || isDeviceLocked) {
             onKeyboardPicker()
             return
         }
