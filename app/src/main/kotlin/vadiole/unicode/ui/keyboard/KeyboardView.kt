@@ -567,7 +567,18 @@ class KeyboardView(
     private val suggestedTitle = context.getString(R.string.keyboard_suggested)
     private var isTouching = false
 
-    private val tableView: TableView = TableView(context, adapter, spanCount, tableDelegate)
+    private val tableView: TableView = object : TableView(context, adapter, spanCount, tableDelegate) {
+        private var edgeShift = 0f
+
+        override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) edgeShift = cellX(event.x) - event.x
+            if (edgeShift == 0f) return super.dispatchTouchEvent(event)
+            event.offsetLocation(edgeShift, 0f)
+            val handled = super.dispatchTouchEvent(event)
+            event.offsetLocation(-edgeShift, 0f)
+            return handled
+        }
+    }
 
     private lateinit var enterKey: KeyView
 
@@ -1255,9 +1266,14 @@ class KeyboardView(
         holdCell(row, position, index)
     }
 
+    private fun cellX(tableX: Float): Float {
+        val end = tableView.width - tableView.paddingRight - 1
+        return if (end < tableView.paddingLeft) tableX else tableX.coerceIn(tableView.paddingLeft.toFloat(), end.toFloat())
+    }
+
     private fun moveHold(origin: CharRow, x: Float, y: Float) {
         if (peek != Peek.HOLDING || origin !== holdOrigin) return
-        val tableX = (origin.left + origin.translationX + x).coerceIn(tableView.paddingLeft.toFloat(), (tableView.width - tableView.paddingRight - 1).toFloat())
+        val tableX = cellX(origin.left + origin.translationX + x)
         val tableY = (origin.top + origin.translationY + y).coerceIn(tableView.paddingTop + origin.height / 2f, (tableView.height - 1).toFloat())
         val held = tableView.findViewHolderForAdapterPosition(heldRow)?.itemView as? CharRow
         if (held != null && held.isNearCell(heldColumn, tableX - held.left - held.translationX, tableY - held.top - held.translationY)) return

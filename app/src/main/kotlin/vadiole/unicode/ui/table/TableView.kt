@@ -14,7 +14,7 @@ import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.showsLayoutBounds
 import vadiole.unicode.ui.common.dp
 
-class TableView(
+open class TableView(
     context: Context,
     private val adapter: TableAdapter,
     private val spanCount: Int,
