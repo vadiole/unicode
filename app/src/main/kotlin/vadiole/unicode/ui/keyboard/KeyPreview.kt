@@ -5,8 +5,10 @@ import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
@@ -37,6 +39,11 @@ class KeyPreview(private val anchor: View) {
     private val surface = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle { KeyboardSurfaces.bubbleRadius.dp(context) }).apply {
         setFill(KeyboardSurfaces.floating)
     }
+    private val shadowExtent = SHADOW_EXTENT.dp(context)
+    private var shadowPad = 0
+    private val shadowPath = Path()
+    private val shadowKeyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val shadowAmbientPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textColor = context.getColor(R.color.windowTextPrimary)
     private var abbreviationColor = KeyboardSurfaces.floatingTextSecondary
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
@@ -59,7 +66,7 @@ class KeyPreview(private val anchor: View) {
     private var bandY = 0
 
     private val bubble = object : Drawable() {
-        override fun draw(canvas: Canvas) = drawBubble(canvas, bounds.left.toFloat(), bounds.top.toFloat())
+        override fun draw(canvas: Canvas) = drawBubble(canvas, (bounds.left + shadowPad).toFloat(), (bounds.top + shadowPad).toFloat())
         override fun setAlpha(alpha: Int) = Unit
         override fun setColorFilter(colorFilter: ColorFilter?) = Unit
 
@@ -110,6 +117,7 @@ class KeyPreview(private val anchor: View) {
         if (!canShow()) return
         stopLeaving()
         applySpec()
+        applyShadow()
         anchor.getLocationInWindow(anchorLocation)
         source.getLocationInWindow(sourceLocation)
         val ceiling = anchorLocation[1] - extra
@@ -147,24 +155,25 @@ class KeyPreview(private val anchor: View) {
             bubbleWidth = width
             bubbleHeight = height
             surface.setBounds(0, 0, width, height)
+            surface.copySurfacePath(shadowPath)
         }
         val minX = anchorLocation[0] + gutter
         val maxX = anchorLocation[0] + anchor.width - gutter - width
         val x = (sourceLocation[0] + centerX - width / 2f).toInt().coerceIn(minX, maxOf(minX, maxX))
         val root = anchor.rootView
-        if (y >= 0 && y + height <= root.height) {
+        if (y - shadowPad >= 0 && y + height + shadowPad <= root.height) {
             if (windowRoot !== root) {
                 windowRoot?.overlay?.remove(bubble)
                 root.overlay.add(bubble)
                 windowRoot = root
             }
             overlay.visibility = View.INVISIBLE
-            bubble.setBounds(x, y, x + width, y + height)
+            bubble.setBounds(x - shadowPad, y - shadowPad, x + width + shadowPad, y + height + shadowPad)
         } else {
             leaveWindowRoot()
             if (!placeBand()) return
-            bandX = x - anchorLocation[0]
-            bandY = y - ceiling
+            bandX = x - anchorLocation[0] + shadowPad
+            bandY = y - ceiling + shadowPad
         }
         this.text = text
         this.owner = owner
@@ -207,6 +216,7 @@ class KeyPreview(private val anchor: View) {
     fun refreshSurface() {
         surface.setFill(KeyboardSurfaces.floating)
         surface.rebuildPath()
+        surface.copySurfacePath(shadowPath)
         abbreviationColor = KeyboardSurfaces.floatingTextSecondary
     }
 
@@ -225,6 +235,7 @@ class KeyPreview(private val anchor: View) {
     fun prewarm() {
         if (popup.isShowing || !canShow()) return
         applySpec()
+        applyShadow()
         anchor.getLocationInWindow(anchorLocation)
         if (anchorLocation[1] - extra >= 0) return
         placeBand()
@@ -240,7 +251,8 @@ class KeyPreview(private val anchor: View) {
     private fun drawBubble(canvas: Canvas, left: Float, top: Float) {
         val text = text ?: return
         val save = if (exitProgress > 0f) {
-            canvas.saveLayerAlpha(left, top, left + bubbleWidth, top + bubbleHeight, ((1f - exitProgress) * 255).toInt())
+            val pad = shadowPad.toFloat()
+            canvas.saveLayerAlpha(left - pad, top - pad, left + bubbleWidth + pad, top + bubbleHeight + pad, ((1f - exitProgress) * 255).toInt())
         } else {
             canvas.save()
         }
@@ -248,6 +260,10 @@ class KeyPreview(private val anchor: View) {
         if (exitProgress > 0f) {
             val scale = 1f - (1f - EXIT_SCALE) * exitInterpolator.getInterpolation(exitProgress)
             canvas.scale(scale, scale, bubbleWidth / 2f, bubbleHeight.toFloat())
+        }
+        if (shadowPad > 0) {
+            canvas.drawPath(shadowPath, shadowAmbientPaint)
+            canvas.drawPath(shadowPath, shadowKeyPaint)
         }
         surface.draw(canvas)
         textPaint.textSize = textSize
@@ -281,11 +297,24 @@ class KeyPreview(private val anchor: View) {
         leaveWindowRoot()
     }
 
+    private fun applyShadow() {
+        val key = KeyboardSurfaces.bubbleShadowKey
+        val ambient = KeyboardSurfaces.bubbleShadowAmbient
+        shadowPad = if (Color.alpha(key) == 0 && Color.alpha(ambient) == 0) 0 else shadowExtent
+        if (shadowPad == 0) return
+        val fill = KeyboardSurfaces.floating
+        shadowKeyPaint.color = fill
+        shadowKeyPaint.setShadowLayer(SHADOW_KEY_RADIUS * density, 0f, SHADOW_KEY_DY * density, key)
+        shadowAmbientPaint.color = fill
+        shadowAmbientPaint.setShadowLayer(SHADOW_AMBIENT_RADIUS * density, 0f, SHADOW_AMBIENT_DY * density, ambient)
+    }
+
     private fun placeBand(): Boolean {
-        val x = anchorLocation[0]
-        val y = anchorLocation[1] - extra
-        val width = anchor.width
-        val height = maxOf(0, -y) + maxHeight.toInt()
+        val pad = shadowPad
+        val x = anchorLocation[0] - pad
+        val y = anchorLocation[1] - extra - pad
+        val width = anchor.width + pad * 2
+        val height = maxOf(0, -(y + pad)) + maxHeight.toInt() + pad * 2
         if (!popup.isShowing) {
             popup.width = width
             popup.height = height
@@ -302,6 +331,11 @@ class KeyPreview(private val anchor: View) {
 
     private companion object {
         const val EXIT_SCALE = 0.94f
+        const val SHADOW_EXTENT = 14
+        const val SHADOW_KEY_RADIUS = 2f
+        const val SHADOW_KEY_DY = 1f
+        const val SHADOW_AMBIENT_RADIUS = 10f
+        const val SHADOW_AMBIENT_DY = 4f
         const val CEILING = 80f
     }
 }

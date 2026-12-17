@@ -25,6 +25,7 @@ internal object KeyboardSurfaces {
     const val CLIP = 2
 
     const val FROSTED_MIN_SDK = 31
+    private const val SHADOW_MIN_SDK = 28
     private val KEY = floatArrayOf(8f, 6f, 10f, 14f)
     private val LETTER = floatArrayOf(8f, 6f, 10f, 9f)
     private val BUBBLE = floatArrayOf(11f, 9f, 13f, 14f)
@@ -60,6 +61,14 @@ internal object KeyboardSurfaces {
     @ColorInt
     var border = 0
         private set
+
+    @ColorInt
+    var bubbleShadowKey = 0
+        private set
+
+    @ColorInt
+    var bubbleShadowAmbient = 0
+        private set
     var hasEdge = true
         private set
     var keyRadius = KEY[0]
@@ -86,11 +95,15 @@ internal object KeyboardSurfaces {
         val newFloating = context.getColor(if (tonal) R.color.keyboardFloating else R.color.layer1)
         val newFloatingText = context.getColor(if (tonal) R.color.keyboardFloatingTextSecondary else R.color.characterAbbreviation)
         val newBorder = context.getColor(R.color.floatingBorder)
+        val hasShadow = Build.VERSION.SDK_INT >= SHADOW_MIN_SDK
+        val newShadowKey = if (hasShadow) context.getColor(R.color.keyboardBubbleShadowKey) else 0
+        val newShadowAmbient = if (hasShadow) context.getColor(R.color.keyboardBubbleShadowAmbient) else 0
         val newHasEdge = surfaceOption != SAME_AS_APP
         val newKeyEdge = effectiveKeyEdge(surfaceOption, userConfig.prototype(Prototype.KeyEdge))
         val newHeaderEdge = effectiveHeaderEdge(userConfig.prototype(Prototype.HeaderEdge), Build.VERSION.SDK_INT)
         val changed = newSurface != surface || newKey != key || newShade != keyShade || newPress != keyPress || newFloating != floating ||
             newFloatingText != floatingTextSecondary || newBorder != border || newHasEdge != hasEdge ||
+            newShadowKey != bubbleShadowKey || newShadowAmbient != bubbleShadowAmbient ||
             KEY[corners] != keyRadius || LETTER[corners] != letterRadius || BUBBLE[corners] != bubbleRadius ||
             CHIP[corners] != chipRadius ||
             newKeyEdge != keyEdge || newHeaderEdge != headerEdge
@@ -102,6 +115,8 @@ internal object KeyboardSurfaces {
         floating = newFloating
         floatingTextSecondary = newFloatingText
         border = newBorder
+        bubbleShadowKey = newShadowKey
+        bubbleShadowAmbient = newShadowAmbient
         hasEdge = newHasEdge
         keyRadius = KEY[corners]
         letterRadius = LETTER[corners]

@@ -24,4 +24,6 @@
     <color name="keyboardKeyPress">#2E000000</color>
     <color name="keyboardFloating">#FFFFFFFF</color>
     <color name="keyboardFloatingTextSecondary">#FF636367</color>
+    <color name="keyboardBubbleShadowKey">#14000000</color>
+    <color name="keyboardBubbleShadowAmbient">#1A000000</color>
 </resources>
