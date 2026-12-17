@@ -19,16 +19,18 @@ class FavoriteLandingView(context: Context, private val dimFraction: () -> Float
     private var centerX = 0f
     private var centerY = 0f
     private var scale = 1f
+    private var restCrossings = 0
     private val scaleSpring = SpringAnimator(
         SwapIcon.POP_STIFFNESS,
         SwapIcon.POP_DAMPING,
         minVisibleChange = SwapIcon.MIN_VISIBLE_CHANGE,
         value = 1f,
         onUpdate = {
+            if ((scale - 1f) * (it - 1f) < 0f && ++restCrossings == LANDED_CROSSINGS) fade()
             scale = it
             invalidate()
         },
-        onEnd = { canceled -> if (!canceled) fade() },
+        onEnd = { canceled -> if (!canceled && restCrossings < LANDED_CROSSINGS) fade() },
     )
     private val alphaSpring = SpringAnimator(
         LIGHT_STIFFNESS,
@@ -47,6 +49,7 @@ class FavoriteLandingView(context: Context, private val dimFraction: () -> Float
         centerX = (windowX - location[0]).toFloat()
         centerY = (windowY - location[1]).toFloat()
         alphaSpring.animateTo(1f)
+        restCrossings = 0
         SwapIcon.impulse(scaleSpring, scale, SwapIcon.POP_VELOCITY, 1f)
     }
 
@@ -83,5 +86,6 @@ class FavoriteLandingView(context: Context, private val dimFraction: () -> Float
     private companion object {
         const val LIGHT_STIFFNESS = 1500f
         const val LIGHT_MIN_VISIBLE_CHANGE = 0.004f
+        const val LANDED_CROSSINGS = 2
     }
 }
