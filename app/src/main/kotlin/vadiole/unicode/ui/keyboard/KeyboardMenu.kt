@@ -135,7 +135,7 @@ internal class KeyboardMenu(context: Context) : FrameLayout(context) {
             color = iconColor
             textLocale = ConfigurationCompat.getLocales(context.resources.configuration)[0] ?: Locale.getDefault()
         }
-        private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.ripple) }
+        private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val highlightPath = Path()
         private val highlightRect = RectF()
         private var iconRes = 0
@@ -198,6 +198,7 @@ internal class KeyboardMenu(context: Context) : FrameLayout(context) {
         }
 
         private fun updateHighlight() {
+            highlightPaint.color = KeyboardSurfaces.keyPress
             highlightRect.set(highlightInsetX, highlightInsetY, width - highlightInsetX, height - highlightInsetY)
             highlightPath.rewind()
             highlightPath.addSquircle(highlightRect, (KeyboardSurfaces.bubbleRadius - HIGHLIGHT_INSET_X).dp(context))

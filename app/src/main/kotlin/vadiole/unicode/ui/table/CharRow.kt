@@ -28,6 +28,7 @@ import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.rippleDrawable
 import vadiole.unicode.ui.keyboard.KeyRoll
 import vadiole.unicode.ui.keyboard.KeyTiming
+import vadiole.unicode.ui.keyboard.KeyboardSurfaces
 import vadiole.unicode.ui.keyboard.Rollable
 
 class CharRow(
@@ -623,7 +624,7 @@ class CharRow(
 
     @SuppressLint("MissingSuperCall")
     override fun draw(canvas: Canvas) {
-        if (!typing) ripple.draw(canvas)
+        if (!typing) ripple.draw(canvas) else ripplePaint.color = KeyboardSurfaces.keyPress
         val fillIndex = if (typing) actionDownIndex else -1
         for (index in 0 until codePoints.storage.size) {
             val charCoordX = charCoordsX[index]
