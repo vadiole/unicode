@@ -199,7 +199,25 @@ class KeyboardSearchView(
     private val resultsView = object : CollectionView(context) {
         private val drawChildren: (Canvas) -> Unit = { super.dispatchDraw(it) }
 
+        private var touchShift = 0f
+
         override fun shouldDelayChildPressedState() = false
+
+        override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) touchShift = edgeShift(event.x, event.y)
+            if (touchShift == 0f) return super.dispatchTouchEvent(event)
+            event.offsetLocation(touchShift, 0f)
+            val handled = super.dispatchTouchEvent(event)
+            event.offsetLocation(-touchShift, 0f)
+            return handled
+        }
+
+        private fun edgeShift(x: Float, y: Float): Float {
+            val end = width - paddingRight - 1
+            if (end < paddingLeft || findChildViewUnder(x, y) != null) return 0f
+            val cellX = x.coerceIn(paddingLeft.toFloat(), end.toFloat())
+            return if (cellX != x && findChildViewUnder(cellX, y) != null) cellX - x else 0f
+        }
 
         override fun dispatchDraw(canvas: Canvas) = resultsEdge.drawChildren(canvas, this, drawChildren)
 
