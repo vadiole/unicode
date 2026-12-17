@@ -116,12 +116,18 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         isAlive = true
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        rebuiltSearchQuery = if (isWindowVisible) keyboardView?.openSearchQuery else null
+        super.onConfigurationChanged(newConfig)
+        rebuiltSearchQuery = null
+    }
+
     override fun onCreateInputView(): View {
         stylesController.finishRun()
         keyboardView?.cancelPopup()
         keyboardView?.finishResize(animate = false)
         if (isWindowVisible) saveResume()
-        rebuiltSearchQuery = if (isWindowVisible) keyboardView?.openSearchQuery else null
+        rebuiltSearchQuery = if (isWindowVisible) keyboardView?.openSearchQuery ?: rebuiltSearchQuery else null
         keyboardView = null
         setShowing(true)
         fallbackShownAt = 0L
