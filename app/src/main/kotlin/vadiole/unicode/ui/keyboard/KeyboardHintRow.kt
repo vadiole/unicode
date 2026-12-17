@@ -1,5 +1,6 @@
 package vadiole.unicode.ui.keyboard
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Paint
 import android.text.Layout
@@ -19,6 +20,7 @@ import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.sp
 import vadiole.unicode.ui.common.wrapContent
 
+@SuppressLint("WrongConstant")
 class KeyboardHintRow(context: Context, private val spanCount: Int) : TextView(context) {
     private val iconSize = ICON_SIZE.dp(context)
     private val verticalPadding = VERTICAL_PADDING.dp(context)
