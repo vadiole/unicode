@@ -333,6 +333,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     override fun onChar(codePoint: CodePoint): Boolean {
         if (codePoint.value == 0) return false
         if (isLineBreak(codePoint.value)) {
+            if (isMultiLine(currentInputEditorInfo?.inputType ?: 0)) return stylesController.commitText("\n")
             onEnter()
             return true
         }

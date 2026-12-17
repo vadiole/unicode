@@ -31,6 +31,9 @@ fun enterIcon(action: Int?): EnterIcon = when (action) {
 
 fun isLineBreak(codePoint: Int) = codePoint == 0x0A || codePoint == 0x0D
 
+fun isMultiLine(inputType: Int): Boolean =
+    inputType and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT && inputType and InputType.TYPE_TEXT_FLAG_MULTI_LINE != 0
+
 fun isPassword(inputType: Int): Boolean {
     val variation = inputType and InputType.TYPE_MASK_VARIATION
     return when (inputType and InputType.TYPE_MASK_CLASS) {

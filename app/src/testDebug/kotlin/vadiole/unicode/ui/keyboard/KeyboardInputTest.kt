@@ -19,6 +19,15 @@ class KeyboardInputTest {
     }
 
     @Test
+    fun aPickedLineBreakBreaksTheLineOnlyInMultiLineTextFields() {
+        assertTrue(isMultiLine(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE))
+        assertTrue(isMultiLine(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES))
+        assertFalse(isMultiLine(InputType.TYPE_CLASS_TEXT))
+        assertFalse(isMultiLine(InputType.TYPE_TEXT_FLAG_MULTI_LINE))
+        assertFalse(isMultiLine(InputType.TYPE_NULL))
+    }
+
+    @Test
     fun enterPerformsFieldAction() {
         assertEquals(EditorInfo.IME_ACTION_SEARCH, enterAction(EditorInfo.IME_ACTION_SEARCH, 0, false))
         assertEquals(EditorInfo.IME_ACTION_SEND, enterAction(EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_EXTRACT_UI, 0, false))
