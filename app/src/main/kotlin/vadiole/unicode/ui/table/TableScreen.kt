@@ -37,6 +37,7 @@ import vadiole.unicode.UnicodeApp.Companion.userConfig
 import vadiole.unicode.data.Block
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
+import vadiole.unicode.data.gridRow
 import vadiole.unicode.data.SearchResult
 import vadiole.unicode.data.binarySearch
 import vadiole.unicode.data.config.FavoriteRepository
@@ -381,10 +382,7 @@ class TableScreen(
         val favorites = emptySearch.favorites
         val total = (favorites.size + spanCount - 1) / spanCount
         favoritesTruncated = !favoritesExpanded && total > COLLAPSED_FAVORITE_ROWS
-        favoriteRows = Array(if (favoritesTruncated) COLLAPSED_FAVORITE_ROWS else total) { row ->
-            val start = row * spanCount
-            CodePointArray(favorites.copyOfRange(start, minOf(favorites.size, start + spanCount)))
-        }
+        favoriteRows = Array(if (favoritesTruncated) COLLAPSED_FAVORITE_ROWS else total) { row -> favorites.gridRow(row, spanCount) }
     }
 
     private fun expandFavorites() {

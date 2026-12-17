@@ -43,6 +43,7 @@ import vadiole.unicode.R
 import vadiole.unicode.data.Block
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
+import vadiole.unicode.data.gridRow
 import vadiole.unicode.data.CharObj
 import vadiole.unicode.data.UnicodeStorage
 import vadiole.unicode.data.lowerBound
@@ -1623,9 +1624,7 @@ class KeyboardView(
         topRows = favoriteRows + rowCount(topRecents.size)
         topRowChars = Array(topRows) { row ->
             if (showsHint && row == 0) return@Array HINT_ROW
-            val chars = if (row < favoriteRows) topFavorites else topRecents
-            val start = (if (row < favoriteRows) row else row - favoriteRows) * spanCount
-            CodePointArray(chars.copyOfRange(start, minOf(chars.size, start + spanCount)))
+            if (row < favoriteRows) topFavorites.gridRow(row, spanCount) else topRecents.gridRow(row - favoriteRows, spanCount)
         }
         if (heldRow >= 0) remapHeld(oldRows)
         if (leadingSections() != oldLeading) rolledIndex = -1
