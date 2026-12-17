@@ -1,59 +1,62 @@
 package vadiole.unicode.ui.keyboard
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class KeyboardSearchSizingTest {
-    private fun fit(budget: Int, rowHeight: Int = 48) =
-        KeyboardSearchSizing.fit(budget, fixed = 112, rowHeight = rowHeight, keyRows = 4, keyHeight = 42, minKeyHeight = 34)
+    private fun fit(height: Int, rowHeight: Int = 48) =
+        KeyboardSearchSizing.fit(height, fixed = 101, rowHeight = rowHeight, keyHeight = 52, minKeyHeight = 34, maxKeyHeight = 60)
+
+    private fun keys(sizing: KeyboardSearchSizing) = 3 * sizing.keyHeight + sizing.digitHeight
 
     @Test
-    fun roomyScreenKeepsEverything() {
-        val sizing = fit(400)
-        assertEquals(2, sizing.resultRows)
-        assertEquals(42, sizing.keyHeight)
+    fun thePanelTakesExactlyTheHeightItIsGiven() {
+        for (height in 300..700) {
+            val sizing = fit(height)
+            assertEquals(height, sizing.height)
+            assertEquals(height, 101 + 48 * sizing.resultRows + keys(sizing) + sizing.slack)
+        }
     }
 
     @Test
-    fun resultRowsGoBeforeKeysShrink() {
-        val sizing = fit(112 + 2 * 48 + 4 * 42 - 1)
+    fun theDefaultKeyboardKeepsOneResultRowAndFillsTheKeys() {
+        val sizing = fit(338)
         assertEquals(1, sizing.resultRows)
-        assertEquals(42, sizing.keyHeight)
+        assertEquals(50, sizing.keyHeight)
+        assertEquals(37, sizing.digitHeight)
     }
 
     @Test
-    fun keysShrinkAfterRowsAreGone() {
-        val sizing = fit(112 + 48 + 4 * 38)
+    fun resultRowsComeOnlyOnceKeysReachTheirSize() {
+        assertEquals(1, fit(101 + 2 * 48 + 3 * 52 + 39 - 1).resultRows)
+        assertEquals(2, fit(101 + 2 * 48 + 3 * 52 + 39).resultRows)
+        assertEquals(52, fit(101 + 2 * 48 + 3 * 52 + 39).keyHeight)
+    }
+
+    @Test
+    fun keysStopGrowingAtTheMaximumAndTheRestIsSlack() {
+        val sizing = fit(101 + 48 + 3 * 60 + 45 + 10)
         assertEquals(1, sizing.resultRows)
-        assertEquals(38, sizing.keyHeight)
+        assertEquals(60, sizing.keyHeight)
+        assertEquals(10, sizing.slack)
+        assertTrue(sizing.slack < 48)
     }
 
     @Test
-    fun keysNeverGoBelowTheMinimum() {
-        val sizing = fit(100)
+    fun aShortKeyboardGrowsThePanelOnlyToItsMinimum() {
+        val sizing = fit(200)
         assertEquals(1, sizing.resultRows)
         assertEquals(34, sizing.keyHeight)
+        assertEquals(KeyboardSearchSizing.minHeight(101, 48, 34), sizing.height)
+        assertEquals(0, sizing.slack)
     }
 
     @Test
-    fun largeTextDropsARowFirst() {
-        val sizing = fit(400, rowHeight = 80)
+    fun largeTextShrinksKeysBeforeGrowingThePanel() {
+        val sizing = fit(338, rowHeight = 80)
         assertEquals(1, sizing.resultRows)
-        assertEquals(42, sizing.keyHeight)
-    }
-
-    @Test
-    fun aTallerPanelGainsWholeRows() {
-        val sizing = fit(400)
-        assertEquals(2, sizing.rowsIn(2 * 48, 48))
-        assertEquals(2, sizing.rowsIn(3 * 48 - 1, 48))
-        assertEquals(3, sizing.rowsIn(3 * 48, 48))
-    }
-
-    @Test
-    fun aShorterAreaKeepsTheFittedRows() {
-        val sizing = fit(112 + 48 + 4 * 42)
-        assertEquals(1, sizing.rowsIn(10, 48))
-        assertEquals(1, sizing.rowsIn(200, 0))
+        assertEquals(338, sizing.height)
+        assertTrue(sizing.keyHeight in 34 until 50)
     }
 }

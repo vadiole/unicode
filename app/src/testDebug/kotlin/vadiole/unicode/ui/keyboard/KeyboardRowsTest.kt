@@ -27,6 +27,16 @@ class KeyboardRowsTest {
     }
 
     @Test
+    fun defaultGrowsToHoldThePanelsUpToTheMax() {
+        assertEquals(3, KeyboardRows.of(screenHeight = 1200, chrome = 100, rowHeight = 100).auto)
+        assertEquals(4, KeyboardRows.of(screenHeight = 1200, chrome = 100, rowHeight = 100, panelHeight = 450).auto)
+        assertEquals(4, KeyboardRows.of(screenHeight = 1200, chrome = 100, rowHeight = 100, panelHeight = 500).auto)
+        assertEquals(5, KeyboardRows.of(screenHeight = 1200, chrome = 100, rowHeight = 100, panelHeight = 501).auto)
+        assertEquals(5, KeyboardRows.of(screenHeight = 1200, chrome = 100, rowHeight = 100, panelHeight = 900).auto)
+        assertEquals(3, KeyboardRows.of(screenHeight = 1200, chrome = 100, rowHeight = 100, panelHeight = 300).auto)
+    }
+
+    @Test
     fun maxTakesAtMostEightRows() {
         assertEquals(8, phone(1080, 914, 2.625f).max)
         assertEquals(7, phone(1080, 852, 2.75f).max)

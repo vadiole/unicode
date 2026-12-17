@@ -101,6 +101,7 @@ class KeyboardView(
     private val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     private val estimatedRowHeight = KeyboardRows.rowHeight(minOf(resources.displayMetrics.widthPixels, maxWidth), 2 * TABLE_PADDING.dp(context), spanCount)
     private var measuredRowHeight = 0
+    private val panelRowHeight = KeyboardLetters.rowHeight(context)
     private var visibleRows = heightRows().rows(storedRows)
     private var maxRecentRows = KeyboardRows.maxRecentRows(visibleRows)
     private var recents = CodePointArray(0)
@@ -523,9 +524,9 @@ class KeyboardView(
             stylesPeekJob = null
         }
 
-        override fun onOpenPopup(key: KeyView, sources: String, labels: Array<String>, textSize: Float) {
+        override fun onOpenPopup(key: KeyView, sources: String, labels: Array<String>, textSize: Float, cellHeight: Int) {
             if (panel != Panel.STYLES || !key.isHolding) return
-            keyPopup.open(key, sources, labels, textSize, panelSizing.keyHeight, column.left, column.right)
+            keyPopup.open(key, sources, labels, textSize, cellHeight, column.left, column.right)
         }
     }
     private val keyPopup = KeyPopup(this) { char -> stylesController.key(char) }
@@ -539,8 +540,6 @@ class KeyboardView(
             stylesView?.refreshShift()
         }
     }
-    private val panelRowHeight by lazy(LazyThreadSafetyMode.NONE) { KeyboardLetters.rowHeight(context) }
-    private val panelSizing by lazy(LazyThreadSafetyMode.NONE) { KeyboardLetters.sizing(context, panelRowHeight) }
     private var searchView: KeyboardSearchView? = null
     private var stylesView: KeyboardStylesView? = null
     private var panel: Panel? = null
@@ -922,6 +921,7 @@ class KeyboardView(
         screenHeight = resources.configuration.screenHeightDp.dp(context),
         chrome = HEADER_HEIGHT.dp(context) + BottomRow.height(context, BottomRow.GRID_TOP),
         rowHeight = rowHeight(),
+        panelHeight = KeyboardLetters.minHeight(context, panelRowHeight),
     )
 
     private fun loadRows(): Boolean {
@@ -1813,7 +1813,6 @@ class KeyboardView(
             { labels },
             this,
             keyPreview,
-            panelSizing,
             panelRowHeight,
             searchDelegate,
         ).also {
@@ -1826,7 +1825,6 @@ class KeyboardView(
             stylesController,
             userConfig,
             keyPreview,
-            panelSizing,
             panelRowHeight,
             stylesDelegate,
         ).also {

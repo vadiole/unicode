@@ -32,7 +32,7 @@ class KeyView(
     icon: Drawable? = null,
     label: String? = null,
     private val repeats: Boolean = false,
-    private val labelSize: Float = TEXT_SECONDARY,
+    labelSize: Float = TEXT_SECONDARY,
     @ColorRes labelColor: Int = R.color.windowTextSecondary,
     private val flat: Boolean = false,
     private val standalone: Boolean = false,
@@ -72,6 +72,7 @@ class KeyView(
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val inkBounds = Rect()
     private var inkTarget = -1f
+    private var labelSize = labelSize
     private var current = LabelSlot()
     private var previous = LabelSlot()
     private var morph = 1f
@@ -241,6 +242,15 @@ class KeyView(
         shapeRect.set(keyBounds)
         shapePath.rewind()
         shapePath.addSquircle(shapeRect, radius)
+    }
+
+    fun setLabelSize(size: Float) {
+        if (labelSize == size) return
+        labelSize = size
+        inkTarget = -1f
+        measure(current)
+        measure(previous)
+        invalidate()
     }
 
     fun setLabel(text: String?, @ColorInt color: Int, inkReference: String? = null, tag: Int = current.tag) {

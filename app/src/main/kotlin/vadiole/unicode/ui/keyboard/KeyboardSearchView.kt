@@ -51,7 +51,6 @@ class KeyboardSearchView(
     private val labels: () -> Map<CodePoint, String>,
     private val scope: CoroutineScope,
     private val preview: KeyPreview,
-    private val sizing: KeyboardSearchSizing,
     private val rowHeight: Int,
     private val delegate: Delegate,
 ) : LinearLayout(context), KeyboardPanel {
@@ -178,6 +177,17 @@ class KeyboardSearchView(
     private val noResults = context.getString(R.string.search_no_results)
 
     private val fieldHeight = KeyboardLetters.FIELD_HEIGHT.dp(context)
+    private val results = FrameLayout(context)
+    private val letters = KeyboardLetters(
+        context,
+        roll = roll,
+        preview = preview,
+        leading = { View(context) },
+        onKeyDown = null,
+        onKey = { type(it) },
+        onKeyAccessibility = null,
+        onDelete = ::delete,
+    )
     private val pill = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.pill())
 
     init {
@@ -191,26 +201,20 @@ class KeyboardSearchView(
             addView(clearButton, linearParams(wrapContent, matchParent, marginRight = fieldInset))
         }
         addView(field, linearParams(matchParent, fieldHeight))
-        val results = FrameLayout(context).apply {
-            addView(resultsView, frameParams(matchParent, matchParent))
-            addView(messageView, frameParams(matchParent, matchParent))
-            addView(loader, frameParams(wrapContent, wrapContent, gravity = Gravity.CENTER))
-        }
-        addView(results, linearParams(matchParent, rowHeight * sizing.resultRows, weight = 1f))
-        val letters = KeyboardLetters(
-            context,
-            keyHeight = sizing.keyHeight,
-            roll = roll,
-            preview = preview,
-            leading = { View(context) },
-            onKeyDown = null,
-            onKey = { type(it) },
-            onKeyAccessibility = null,
-            onDelete = ::delete,
-        )
+        results.addView(resultsView, frameParams(matchParent, matchParent))
+        results.addView(messageView, frameParams(matchParent, matchParent))
+        results.addView(loader, frameParams(wrapContent, wrapContent, gravity = Gravity.CENTER))
+        addView(results, linearParams(matchParent, rowHeight))
         addView(letters, linearParams(matchParent, wrapContent))
         addBottomRow()
         refreshSurfaces()
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val sizing = KeyboardLetters.sizing(context, heightMeasureSpec, rowHeight)
+        results.layoutParams.height = rowHeight * sizing.resultRows
+        letters.applySizing(sizing)
+        super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(sizing.height, MeasureSpec.EXACTLY))
     }
 
     fun refreshSurfaces() {

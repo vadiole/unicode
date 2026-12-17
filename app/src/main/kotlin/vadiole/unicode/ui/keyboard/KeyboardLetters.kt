@@ -13,11 +13,9 @@ import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.sp
-import vadiole.unicode.ui.common.wrapContent
 
 class KeyboardLetters(
     context: Context,
-    keyHeight: Int,
     roll: KeyRoll,
     preview: KeyPreview,
     leading: (insets: Rect) -> View,
@@ -30,10 +28,14 @@ class KeyboardLetters(
     onHoldEnd: ((KeyView) -> Unit)? = null,
 ) : LinearLayout(context) {
     val keys: Array<KeyView>
+    var keyHeight = 0
+        private set
+    private val rows = arrayOfNulls<LinearLayout>(ROWS.size)
 
     init {
         orientation = VERTICAL
         val inset = 3.dp(context)
+        val insetY = VERTICAL_INSET.dp(context)
         val edge = 5.dp(context)
         val built = ArrayList<KeyView>(CHARS.length)
         for ((index, chars) in ROWS.withIndex()) {
@@ -44,9 +46,7 @@ class KeyboardLetters(
             val isFirst = index == 0
             val isLast = index == ROWS.lastIndex
             val isShort = chars.length < ROWS[0].length && !isLast
-            val top = if (isFirst) inset + edge else inset
-            val height = keyHeight + top - inset
-            if (isLast) row.addView(leading(Rect(inset + edge, inset, inset, inset)), linearParams(edge, height, weight = WIDE_WEIGHT))
+            if (isLast) row.addView(leading(Rect(inset + edge, insetY, inset, insetY)), linearParams(edge, matchParent, weight = WIDE_WEIGHT))
             for ((position, char) in chars.withIndex()) {
                 val isDigit = isFirst
                 val isStart = position == 0 && !isLast
@@ -56,10 +56,9 @@ class KeyboardLetters(
                 val key = KeyView(
                     context,
                     label = char.toString(),
-                    labelSize = fitLabel(context, if (isDigit) TEXT_BODY else TEXT_TITLE, keyHeight),
                     labelColor = if (isDigit) R.color.windowTextSecondary else R.color.windowTextPrimary,
                     flat = isDigit,
-                    insets = Rect(if (isStart) inset + edge else inset, top, if (isEnd) inset + edge else inset, inset),
+                    insets = Rect(if (isStart) inset + edge else inset, insetY, if (isEnd) inset + edge else inset, insetY),
                     extendLeft = if (isStart) extend else 0f,
                     extendRight = if (isEnd) extend else 0f,
                     roll = roll,
@@ -76,7 +75,7 @@ class KeyboardLetters(
                 roll.addSlideKey(key)
                 built += key
                 val weight = 1f + (if (isStart || isEnd) extend else 0f)
-                row.addView(key, linearParams(if (isStart || isEnd) edge else 0, height, weight = weight))
+                row.addView(key, linearParams(if (isStart || isEnd) edge else 0, matchParent, weight = weight))
             }
             if (isLast) {
                 lateinit var delete: KeyView
@@ -85,17 +84,28 @@ class KeyboardLetters(
                     icon = context.getDrawable(R.drawable.ic_backspace),
                     repeats = true,
                     flat = true,
-                    insets = Rect(inset, inset, inset + edge, inset),
+                    insets = Rect(inset, insetY, inset + edge, insetY),
                     roll = roll,
                     onPress = { onDelete(delete.isRepeating) },
                 ).apply { contentDescription = context.getString(R.string.keyboard_delete) }
                 if (onKeyDown != null) delete.onDown = { onKeyDown(DELETE) }
                 if (onDeleteEnd != null) delete.onRelease = onDeleteEnd
-                row.addView(delete, linearParams(edge, height, weight = WIDE_WEIGHT))
+                row.addView(delete, linearParams(edge, matchParent, weight = WIDE_WEIGHT))
             }
-            addView(row, linearParams(matchParent, wrapContent))
+            rows[index] = row
+            addView(row, linearParams(matchParent, 0))
         }
         keys = built.toTypedArray()
+    }
+
+    fun applySizing(sizing: KeyboardSearchSizing) {
+        (layoutParams as? MarginLayoutParams)?.topMargin = sizing.slack
+        if (keyHeight == sizing.keyHeight) return
+        keyHeight = sizing.keyHeight
+        for ((index, row) in rows.withIndex()) row!!.layoutParams.height = if (index == 0) sizing.digitHeight else sizing.keyHeight
+        val digitLabel = fitLabel(context, TEXT_BODY, sizing.digitHeight)
+        val letterLabel = fitLabel(context, TEXT_TITLE, sizing.keyHeight)
+        for ((index, key) in keys.withIndex()) key.setLabelSize(if (index < ROWS[0].length) digitLabel else letterLabel)
     }
 
     fun setMorph(progress: Float) {
@@ -111,10 +121,10 @@ class KeyboardLetters(
         val CHARS = ROWS.joinToString("")
         val PEEK_TIMEOUT: Long
             get() = 2L * KeyTiming.hold()
-        private const val HEIGHT_SHARE = 0.5f
-        private const val LETTERS_PADDING = 4
-        private const val KEY_HEIGHT = 46
+        private const val VERTICAL_INSET = 4
+        private const val KEY_HEIGHT = 52
         private const val MIN_KEY_HEIGHT = 34
+        private const val MAX_KEY_HEIGHT = 60
         private const val MAX_LABEL_SHARE = 0.45f
         private const val RESULT_HEIGHT = 48
         private const val RESULT_PADDING = 14
@@ -129,13 +139,17 @@ class KeyboardLetters(
         fun rowHeight(context: Context): Int =
             maxOf(RESULT_HEIGHT.dp(context), RESULT_PADDING.dp(context) + ((TEXT_SECONDARY + TEXT_CAPTION).sp(context) * LINE_HEIGHT).toInt())
 
-        fun sizing(context: Context, rowHeight: Int): KeyboardSearchSizing = KeyboardSearchSizing.fit(
-            budget = (context.resources.configuration.screenHeightDp * HEIGHT_SHARE).toInt().dp(context),
-            fixed = FIELD_HEIGHT.dp(context) + LETTERS_PADDING.dp(context) + BottomRow.height(context, BottomRow.PANEL_TOP),
+        fun sizing(context: Context, heightMeasureSpec: Int, rowHeight: Int): KeyboardSearchSizing = KeyboardSearchSizing.fit(
+            height = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) MeasureSpec.getSize(heightMeasureSpec) else 0,
+            fixed = fixed(context),
             rowHeight = rowHeight,
-            keyRows = ROWS.size,
             keyHeight = KEY_HEIGHT.dp(context),
             minKeyHeight = MIN_KEY_HEIGHT.dp(context),
+            maxKeyHeight = MAX_KEY_HEIGHT.dp(context),
         )
+
+        fun minHeight(context: Context, rowHeight: Int): Int = KeyboardSearchSizing.minHeight(fixed(context), rowHeight, MIN_KEY_HEIGHT.dp(context))
+
+        private fun fixed(context: Context): Int = FIELD_HEIGHT.dp(context) + BottomRow.height(context, BottomRow.PANEL_TOP)
     }
 }

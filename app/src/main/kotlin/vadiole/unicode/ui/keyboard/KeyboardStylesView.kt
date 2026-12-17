@@ -44,7 +44,6 @@ class KeyboardStylesView(
     private val controller: LetterStylesController,
     private val userConfig: UserConfig,
     private val preview: KeyPreview,
-    private val sizing: KeyboardSearchSizing,
     private val rowHeight: Int,
     private val delegate: Delegate,
 ) : LinearLayout(context), KeyboardPanel {
@@ -137,7 +136,7 @@ class KeyboardStylesView(
     private val stripPadding = STRIP_PADDING.dp(context)
     private val minChipWidth = MIN_CHIP_WIDTH.dp(context)
     private var chipWidth = minChipWidth
-    private val stripLayout = object : GridLayoutManager(context, sizing.resultRows, HORIZONTAL, false) {
+    private val stripLayout = object : GridLayoutManager(context, 1, HORIZONTAL, false) {
         override fun onInitializeAccessibilityNodeInfo(
             recycler: RecyclerView.Recycler,
             state: RecyclerView.State,
@@ -182,10 +181,6 @@ class KeyboardStylesView(
         }
 
         override fun onMeasure(widthSpec: Int, heightSpec: Int) {
-            if (MeasureSpec.getMode(heightSpec) == MeasureSpec.EXACTLY) {
-                val rows = sizing.rowsIn(MeasureSpec.getSize(heightSpec), rowHeight)
-                if (stripLayout.spanCount != rows) stripLayout.spanCount = rows
-            }
             super.onMeasure(widthSpec, heightSpec)
             updateChipWidth(measuredWidth)
         }
@@ -237,7 +232,6 @@ class KeyboardStylesView(
 
     private val letters = KeyboardLetters(
         context,
-        keyHeight = sizing.keyHeight,
         roll = roll,
         preview = preview,
         leading = { insets -> createShiftKey(insets) },
@@ -252,18 +246,25 @@ class KeyboardStylesView(
     private lateinit var commaKey: KeyView
     private lateinit var periodKey: KeyView
     private lateinit var enterKey: KeyView
-    private val popupTextSize = KeyboardLetters.fitLabel(context, TEXT_TITLE, sizing.keyHeight).sp(context)
 
     init {
         orientation = VERTICAL
         ViewCompat.setAccessibilityPaneTitle(this, context.getString(R.string.keyboard_styles))
         addView(headerRow, linearParams(matchParent, KeyboardLetters.FIELD_HEIGHT.dp(context)))
-        addView(strip, linearParams(matchParent, rowHeight * sizing.resultRows, weight = 1f))
+        addView(strip, linearParams(matchParent, rowHeight))
         addView(letters, linearParams(matchParent, wrapContent))
         addBottomRow()
         addAccessibilityPeeks()
         addPunctuationActions()
         refreshSurfaces()
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val sizing = KeyboardLetters.sizing(context, heightMeasureSpec, rowHeight)
+        strip.layoutParams.height = rowHeight * sizing.resultRows
+        if (stripLayout.spanCount != sizing.resultRows) stripLayout.spanCount = sizing.resultRows
+        letters.applySizing(sizing)
+        super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(sizing.height, MeasureSpec.EXACTLY))
     }
 
     fun refreshSurfaces() {
@@ -403,7 +404,8 @@ class KeyboardStylesView(
     private fun openPopup() {
         val map = controller.map
         val labels = Array(POPUP.length) { LetterStyles.render(POPUP[it], map) }
-        delegate.onOpenPopup(periodKey, POPUP, labels, popupTextSize)
+        val textSize = KeyboardLetters.fitLabel(context, TEXT_TITLE, letters.keyHeight).sp(context)
+        delegate.onOpenPopup(periodKey, POPUP, labels, textSize, letters.keyHeight)
     }
 
     fun setTable(shown: IntArray?, table: IntArray?) {
@@ -844,7 +846,7 @@ class KeyboardStylesView(
         fun onCursorMode()
         fun onPeek(codePoint: Int, key: KeyView)
         fun onPeekEnd()
-        fun onOpenPopup(key: KeyView, sources: String, labels: Array<String>, textSize: Float)
+        fun onOpenPopup(key: KeyView, sources: String, labels: Array<String>, textSize: Float, cellHeight: Int)
     }
 
     companion object {

@@ -56,11 +56,12 @@ class KeyboardRows(val auto: Int, val max: Int, val rowHeight: Int) {
         const val MAX_SHARE = 0.55f
         const val SNAP_HYSTERESIS = 0.1f
 
-        fun of(screenHeight: Int, chrome: Int, rowHeight: Int): KeyboardRows {
+        fun of(screenHeight: Int, chrome: Int, rowHeight: Int, panelHeight: Int = 0): KeyboardRows {
             if (rowHeight <= 0) return KeyboardRows(MIN_ROWS, MIN_ROWS, rowHeight)
             val auto = fit(screenHeight, chrome, rowHeight, DEFAULT_SHARE).coerceIn(MIN_ROWS, DEFAULT_CAP)
             val max = fit(screenHeight, chrome, rowHeight, MAX_SHARE).coerceIn(auto, MAX_ROWS)
-            return KeyboardRows(auto, max, rowHeight)
+            val panelRows = ceil((panelHeight - chrome).toFloat() / rowHeight).toInt()
+            return KeyboardRows(maxOf(auto, panelRows).coerceAtMost(max), max, rowHeight)
         }
 
         fun rowHeight(width: Int, horizontalPadding: Int, spanCount: Int): Int = (width - horizontalPadding) / spanCount
