@@ -2,6 +2,7 @@ package vadiole.unicode.ui.keyboard
 
 import android.content.Context
 import android.graphics.Paint
+import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
@@ -36,6 +37,7 @@ class KeyboardHintRow(context: Context, private val spanCount: Int) : TextView(c
         gravity = Gravity.CENTER_VERTICAL or Gravity.START
         includeFontPadding = false
         ellipsize = TextUtils.TruncateAt.END
+        breakStrategy = Layout.BREAK_STRATEGY_BALANCED
         val star = context.getDrawable(R.drawable.ic_star)!!.mutate().apply {
             setTint(context.getColor(R.color.windowTextSecondary))
             setBounds(0, 0, iconSize, iconSize)
@@ -79,7 +81,11 @@ class KeyboardHintRow(context: Context, private val spanCount: Int) : TextView(c
     private fun fits(size: Float, lines: Int, textWidth: Int): Boolean {
         if (textWidth <= 0) return true
         measurePaint.textSize = size
-        val layout = StaticLayout.Builder.obtain(text, 0, text.length, measurePaint, textWidth).setIncludePad(false).build()
+        val layout = StaticLayout.Builder.obtain(text, 0, text.length, measurePaint, textWidth)
+            .setIncludePad(false)
+            .setBreakStrategy(breakStrategy)
+            .setHyphenationFrequency(hyphenationFrequency)
+            .build()
         return layout.lineCount <= lines
     }
 
