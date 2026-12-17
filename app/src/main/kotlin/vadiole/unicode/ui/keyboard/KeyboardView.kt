@@ -326,6 +326,7 @@ class KeyboardView(
     private var sideDownTime = 0L
     private val sideProperties = arrayOf(MotionEvent.PointerProperties())
     private val sideCoords = arrayOf(MotionEvent.PointerCoords())
+    private val sideLastCoords = MotionEvent.PointerCoords()
     private var downX = 0f
     private var downY = 0f
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
@@ -2104,8 +2105,21 @@ class KeyboardView(
 
     private fun dispatchSide(event: MotionEvent, index: Int, action: Int) {
         val single = obtainSinglePointer(event, index, action, sideDownTime)
+        sideLastCoords.copyFrom(sideCoords[0])
         super.dispatchTouchEvent(single)
         single.recycle()
+    }
+
+    private fun releaseSide(source: Int) {
+        if (sidePointer == MotionEvent.INVALID_POINTER_ID) return
+        sideProperties[0].clear()
+        sideProperties[0].id = sidePointer
+        sideProperties[0].toolType = MotionEvent.TOOL_TYPE_FINGER
+        sideCoords[0].copyFrom(sideLastCoords)
+        val up = MotionEvent.obtain(sideDownTime, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, 1, sideProperties, sideCoords, 0, 0, 1f, 1f, 0, 0, source, 0)
+        sidePointer = MotionEvent.INVALID_POINTER_ID
+        super.dispatchTouchEvent(up)
+        up.recycle()
     }
 
     private fun dispatchMain(event: MotionEvent, index: Int, action: Int) {
@@ -2123,7 +2137,10 @@ class KeyboardView(
         )
     }
 
-    private fun dispatchToChildren(event: MotionEvent): Boolean = super.dispatchTouchEvent(event) || keepsUnclaimedDown(event)
+    private fun dispatchToChildren(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) releaseSide(event.source)
+        return super.dispatchTouchEvent(event) || keepsUnclaimedDown(event)
+    }
 
     private fun keepsUnclaimedDown(event: MotionEvent): Boolean {
         if (event.actionMasked != MotionEvent.ACTION_DOWN) return false
