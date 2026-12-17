@@ -193,4 +193,36 @@ class FavoriteListTest {
         assertArrayEquals(intArrayOf(3, 1, 2), codePoints)
         assertArrayEquals(intArrayOf(1, 2, 3), sorted)
     }
+
+    @Test
+    fun removedRowsKeepTheirPlaceAfterTheRowAboveThem() {
+        val shown = kotlin.collections.listOf("a", "b", "c", "d", "e")
+        val entries = kotlin.collections.listOf("a", "c", "e", "f")
+        assertEquals(kotlin.collections.listOf("a", "b", "c", "d", "e", "f"), FavoriteList.keepRemoved(entries, shown, setOf("b", "d")))
+    }
+
+    @Test
+    fun removedRowsAtTheTopStayOnTop() {
+        val shown = kotlin.collections.listOf("a", "b", "c")
+        assertEquals(kotlin.collections.listOf("a", "b", "c"), FavoriteList.keepRemoved(kotlin.collections.listOf("b", "c"), shown, setOf("a")))
+    }
+
+    @Test
+    fun removedRowsFollowTheirAnchorWhenItMoves() {
+        val shown = kotlin.collections.listOf("a", "b", "c")
+        assertEquals(kotlin.collections.listOf("c", "a", "b"), FavoriteList.keepRemoved(kotlin.collections.listOf("c", "a"), shown, setOf("b")))
+    }
+
+    @Test
+    fun removedRowsSkipAnAnchorRemovedElsewhere() {
+        val shown = kotlin.collections.listOf("a", "b", "c", "d")
+        assertEquals(kotlin.collections.listOf("a", "c", "d"), FavoriteList.keepRemoved(kotlin.collections.listOf("a", "d"), shown, setOf("c")))
+    }
+
+    @Test
+    fun aRemovedRowAddedBackElsewhereShowsOnceAsAnEntry() {
+        val shown = kotlin.collections.listOf("a", "b", "c")
+        val entries = kotlin.collections.listOf("b", "a", "c")
+        assertEquals(entries, FavoriteList.keepRemoved(entries, shown, setOf("b")))
+    }
 }

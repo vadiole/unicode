@@ -103,6 +103,24 @@ class FavoriteList private constructor(private var items: Array<String>) {
             return Decoded(FavoriteList(entries.toTypedArray()), dropped)
         }
 
+        fun keepRemoved(entries: List<String>, shown: List<String>, removed: Set<String>): List<String> {
+            val live = entries.toHashSet()
+            val kept = removed.filterTo(HashSet()) { it !in live }
+            if (kept.isEmpty()) return entries
+            val after = HashMap<String?, ArrayList<String>>()
+            var anchor: String? = null
+            for (text in shown) {
+                if (text in kept) after.getOrPut(anchor) { ArrayList() }.add(text) else if (text in live) anchor = text
+            }
+            val result = ArrayList<String>(entries.size + kept.size)
+            after[null]?.let(result::addAll)
+            for (text in entries) {
+                result.add(text)
+                after[text]?.let(result::addAll)
+            }
+            return result
+        }
+
         private fun parseEntry(part: String): String? {
             if (part.isEmpty()) return null
             val builder = StringBuilder()

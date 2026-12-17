@@ -104,7 +104,7 @@ class FavoritesScreen(
     private var releaseVelocity = 0f
     private var lastTickTime = 0L
     private var toast: Toast? = null
-    private val favoritesListener = FavoriteRepository.Listener { if (!isOwnWrite) rebuild() }
+    private val favoritesListener = FavoriteRepository.Listener { if (!isOwnWrite) rebuild(keepRemoved = true) }
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
     private val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener { updateEmptyState() }
 
@@ -430,15 +430,19 @@ class FavoritesScreen(
         super.onDetachedFromWindow()
     }
 
-    private fun rebuild() {
+    private fun rebuild(keepRemoved: Boolean = false) {
         drag = null
         list.removeCallbacks(handleHold)
         list.cancelTouches()
         moveAnimator.dragged = null
         moveAnimator.endAnimations()
         for (index in 0 until list.childCount) (list.getChildAt(index) as? FavoriteCell)?.reset()
+        val entries = repository.entries()
+        val removed = if (keepRemoved) rows.filter { it.dimmed }.mapTo(HashSet()) { it.text } else emptySet()
+        val texts = if (removed.isEmpty()) entries else FavoriteList.keepRemoved(entries, rows.map { it.text }, removed)
+        val live = if (removed.isEmpty()) emptySet() else entries.toHashSet()
         rows.clear()
-        for (text in repository.entries()) rows.add(Row(text, singleCodePoint(text)))
+        for (text in texts) rows.add(Row(text, singleCodePoint(text)).apply { dimmed = removed.isNotEmpty() && text !in live })
         adapter.notifyDataSetChanged()
         updateEmptyState()
         restorePlace()
