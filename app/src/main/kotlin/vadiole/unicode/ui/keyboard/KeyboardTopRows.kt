@@ -27,6 +27,9 @@ object KeyboardTopRows {
         return Result(shownFavorites, shownRecents + fill, isSuggested = fill.isNotEmpty(), showsHint)
     }
 
+    fun favoritesDividerRow(favorites: Int, favoriteRows: Int, topRows: Int, spanCount: Int, showsHint: Boolean): Int =
+        if (showsHint || favorites == 0 || favoriteRows >= topRows || favorites % spanCount != 0) -1 else favoriteRows - 1
+
     fun shouldRefreshRecents(isStale: Boolean, topRowsShown: Boolean, isTouching: Boolean, isScrollIdle: Boolean): Boolean =
         isStale && !topRowsShown && !isTouching && isScrollIdle
 

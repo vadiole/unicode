@@ -264,4 +264,24 @@ class KeyboardTopRowsTest {
     fun aHeldCharacterThatLeftTheTopRowsIsNotFound() {
         assertEquals(-1, KeyboardTopRows.locate(7, favorites = intArrayOf(1), recents = intArrayOf(4), favoriteRows = 1, spanCount = 8))
     }
+
+    @Test
+    fun wholeRowsOfFavoritesGetALineBeforeTheNextSection() {
+        assertEquals(1, KeyboardTopRows.favoritesDividerRow(favorites = 16, favoriteRows = 2, topRows = 3, spanCount = 8, showsHint = false))
+    }
+
+    @Test
+    fun aPartialFavoritesRowNeedsNoLine() {
+        assertEquals(-1, KeyboardTopRows.favoritesDividerRow(favorites = 11, favoriteRows = 2, topRows = 3, spanCount = 8, showsHint = false))
+    }
+
+    @Test
+    fun favoritesWithNothingBelowLeaveTheLineToTheGrid() {
+        assertEquals(-1, KeyboardTopRows.favoritesDividerRow(favorites = 8, favoriteRows = 1, topRows = 1, spanCount = 8, showsHint = false))
+    }
+
+    @Test
+    fun theHintRowGetsNoExtraLine() {
+        assertEquals(-1, KeyboardTopRows.favoritesDividerRow(favorites = 0, favoriteRows = 1, topRows = 2, spanCount = 8, showsHint = true))
+    }
 }

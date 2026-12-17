@@ -647,12 +647,13 @@ class KeyboardView(
 
         override fun onDraw(canvas: Canvas, parent: RecyclerView, state: RecyclerView.State) {
             if (topRows == 0) return
+            val favoritesEnd = KeyboardTopRows.favoritesDividerRow(topFavorites.size, favoriteRows, topRows, spanCount, showsHint)
             for (index in 0 until parent.childCount) {
                 val child = parent.getChildAt(index)
-                if (parent.getChildAdapterPosition(child) != topRows - 1) continue
+                val position = parent.getChildAdapterPosition(child)
+                if (position != topRows - 1 && position != favoritesEnd) continue
                 val y = child.bottom + child.translationY
                 canvas.drawRect((parent.paddingLeft + inset).toFloat(), y - thickness / 2f, (parent.width - parent.paddingRight - inset).toFloat(), y + thickness / 2f, paint)
-                return
             }
         }
     }
