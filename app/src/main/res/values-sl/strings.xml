@@ -131,6 +131,7 @@
     <string name="keyboard_vibration">Vibriranje</string>
     <string name="keyboard_vibration_strength">Moč vibriranja</string>
     <string name="keyboard_vibration_note">Ko je v nastavitvah Androida izklopljen odziv na dotik, tipkovnica ne vibrira.</string>
+    <string name="keyboard_vibration_note_keyboard">Ko je v nastavitvah Androida izklopljeno vibriranje tipkovnice, tipkovnica ne vibrira.</string>
     <string name="letter_style_plain">Navadno</string>
     <string name="letter_style_bold">Krepko</string>
     <string name="letter_style_italic">Ležeče</string>

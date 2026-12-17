@@ -131,6 +131,7 @@
     <string name="keyboard_vibration">Vibrace</string>
     <string name="keyboard_vibration_strength">Síla vibrací</string>
     <string name="keyboard_vibration_note">Když je v nastavení Androidu vypnutá odezva při dotyku, klávesnice nevibruje.</string>
+    <string name="keyboard_vibration_note_keyboard">Když je v nastavení Androidu vypnutá vibrace klávesnice, klávesnice nevibruje.</string>
     <string name="letter_style_plain">Obyčejný</string>
     <string name="letter_style_bold">Tučný</string>
     <string name="letter_style_italic">Kurzíva</string>

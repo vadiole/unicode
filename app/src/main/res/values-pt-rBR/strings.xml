@@ -130,6 +130,7 @@
     <string name="keyboard_vibration">Vibração</string>
     <string name="keyboard_vibration_strength">Intensidade da vibração</string>
     <string name="keyboard_vibration_note">Quando o retorno tátil está desativado nas configurações do Android, o teclado não vibra.</string>
+    <string name="keyboard_vibration_note_keyboard">Quando a vibração do teclado está desativada nas configurações do Android, o teclado não vibra.</string>
     <string name="letter_style_plain">Normal</string>
     <string name="letter_style_bold">Negrito</string>
     <string name="letter_style_italic">Itálico</string>

@@ -129,6 +129,7 @@
     <string name="keyboard_vibration">Vibration</string>
     <string name="keyboard_vibration_strength">Vibrationsstyrke</string>
     <string name="keyboard_vibration_note">Når berøringsfeedback er slået fra i Android-indstillingerne, vibrerer tastaturet ikke.</string>
+    <string name="keyboard_vibration_note_keyboard">Når tastaturvibration er slået fra i Android-indstillingerne, vibrerer tastaturet ikke.</string>
     <string name="letter_style_plain">Almindelig</string>
     <string name="letter_style_bold">Fed</string>
     <string name="letter_style_italic">Kursiv</string>

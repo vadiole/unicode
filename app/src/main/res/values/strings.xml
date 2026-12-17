@@ -174,6 +174,8 @@
     <string name="keyboard_vibration_strength">Vibration strength</string>
     <!-- Note under keyboard_vibration. "Touch feedback" is the Android setting under Sound and vibration, Vibration and haptics ("Touch vibration" on older versions); use the name Android shows in your language. -->
     <string name="keyboard_vibration_note">When touch feedback is off in Android settings, the keyboard doesn’t vibrate.</string>
+    <!-- Note under keyboard_vibration on Android 15 and later, shown instead of keyboard_vibration_note while Android's own "Keyboard vibration" switch (Sound and vibration, Vibration and haptics) is off; use the name Android shows in your language. -->
+    <string name="keyboard_vibration_note_keyboard">When keyboard vibration is off in Android settings, the keyboard doesn’t vibrate.</string>
     <!-- Letter style names. Each is shown alone as the title above the keyboard and as the TalkBack name of a radio button. If your language needs an agreeing noun, make every style name agree with your word for style in keyboard_styles, without writing that noun. -->
     <!-- Ordinary letters without styling. Keep it short. -->
     <string name="letter_style_plain">Plain</string>

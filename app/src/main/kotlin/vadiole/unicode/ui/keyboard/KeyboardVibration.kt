@@ -18,13 +18,28 @@ internal object KeyboardVibration {
     // https://cs.android.com/android/platform/superproject/main/+/main:frameworks/base/core/java/android/provider/Settings.java?q=KEYBOARD_VIBRATION_ENABLED
     private const val KEYBOARD_VIBRATION_ENABLED = "keyboard_vibration_enabled"
 
+    enum class SystemMute { TOUCH_FEEDBACK, KEYBOARD_VIBRATION }
+
     fun isSystemOn(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < 35) return true
-        return try {
-            Settings.System.getInt(context.contentResolver, KEYBOARD_VIBRATION_ENABLED, 1) != 0
-        } catch (_: SecurityException) {
-            true
-        }
+        return isSettingOn(context, KEYBOARD_VIBRATION_ENABLED)
+    }
+
+    @Suppress("DEPRECATION")
+    fun systemMute(context: Context, isSwitchOn: Boolean): SystemMute? =
+        systemMute(isSwitchOn, isSettingOn(context, Settings.System.HAPTIC_FEEDBACK_ENABLED), isSystemOn(context))
+
+    fun systemMute(isSwitchOn: Boolean, isTouchFeedbackOn: Boolean, isKeyboardVibrationOn: Boolean): SystemMute? = when {
+        !isSwitchOn -> null
+        !isTouchFeedbackOn -> SystemMute.TOUCH_FEEDBACK
+        !isKeyboardVibrationOn -> SystemMute.KEYBOARD_VIBRATION
+        else -> null
+    }
+
+    private fun isSettingOn(context: Context, name: String): Boolean = try {
+        Settings.System.getInt(context.contentResolver, name, 1) != 0
+    } catch (_: SecurityException) {
+        true
     }
 }
 

@@ -126,6 +126,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         userConfig.keyboardVibration = checked
         KeyFeedback.load(context, userConfig)
         updateStrength()
+        updateVibrationNote()
     }
     private val vibrationGroup = SettingsGroup(context, listOfNotNull(vibrationCell, strengthCell.takeIf { KeyFeedback.canScale(context) }))
     private val vibrationNote = list.makeFootnote(context.getString(R.string.keyboard_vibration_note))
@@ -394,6 +395,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         updateSwitchAlpha()
         shown = state
         updateStrength()
+        updateVibrationNote()
     }
 
     private fun stepDescription(cell: ActionCell, step: Int): String =
@@ -411,7 +413,6 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         }
         val tries = state != SetupState.Off
         attach(vibrationGroup, tries, 24.dp(context))
-        attach(vibrationNote, tries, 8.dp(context))
         attach(tryField, tries, 16.dp(context), before = vibrationGroup)
         variantsGroup?.let { attach(it, tries, 16.dp(context), before = tryField) }
         attach(readyBox, ready, 0, before = variantsGroup ?: tryField)
@@ -495,6 +496,16 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
 
     private fun stepOf(value: Float): Int = (value * STRENGTH_STEPS).roundToInt()
+
+    private fun updateVibrationNote() {
+        val mute = if (shown == SetupState.Off) null else KeyboardVibration.systemMute(context, userConfig.keyboardVibration)
+        when (mute) {
+            KeyboardVibration.SystemMute.TOUCH_FEEDBACK -> vibrationNote.setText(R.string.keyboard_vibration_note)
+            KeyboardVibration.SystemMute.KEYBOARD_VIBRATION -> vibrationNote.setText(R.string.keyboard_vibration_note_keyboard)
+            null -> Unit
+        }
+        attach(vibrationNote, mute != null, 8.dp(context))
+    }
 
     private fun saveStrength(value: Float) {
         if (value == KeyFeedback.strength(userConfig)) return

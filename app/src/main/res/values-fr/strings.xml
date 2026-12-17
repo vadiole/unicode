@@ -130,6 +130,7 @@
     <string name="keyboard_vibration">Vibration</string>
     <string name="keyboard_vibration_strength">Intensité des vibrations</string>
     <string name="keyboard_vibration_note">Lorsque le retour haptique au toucher est désactivé dans les paramètres Android, le clavier ne vibre pas.</string>
+    <string name="keyboard_vibration_note_keyboard">Lorsque la vibration du clavier est désactivée dans les paramètres Android, le clavier ne vibre pas.</string>
     <string name="letter_style_plain">Normal</string>
     <string name="letter_style_bold">Gras</string>
     <string name="letter_style_italic">Italique</string>

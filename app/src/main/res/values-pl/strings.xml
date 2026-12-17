@@ -131,6 +131,7 @@
     <string name="keyboard_vibration">Wibracje</string>
     <string name="keyboard_vibration_strength">Siła wibracji</string>
     <string name="keyboard_vibration_note">Gdy reakcja na dotyk jest wyłączona w ustawieniach Androida, klawiatura nie wibruje.</string>
+    <string name="keyboard_vibration_note_keyboard">Gdy wibracje klawiatury są wyłączone w ustawieniach Androida, klawiatura nie wibruje.</string>
     <string name="letter_style_plain">Zwykły</string>
     <string name="letter_style_bold">Pogrubiony</string>
     <string name="letter_style_italic">Kursywa</string>

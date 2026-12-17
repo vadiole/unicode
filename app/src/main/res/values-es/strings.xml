@@ -130,6 +130,7 @@
     <string name="keyboard_vibration">Vibración</string>
     <string name="keyboard_vibration_strength">Intensidad de la vibración</string>
     <string name="keyboard_vibration_note">Si la respuesta táctil está desactivada en los ajustes de Android, el teclado no vibra.</string>
+    <string name="keyboard_vibration_note_keyboard">Si la vibración del teclado está desactivada en los ajustes de Android, el teclado no vibra.</string>
     <string name="letter_style_plain">Normal</string>
     <string name="letter_style_bold">Negrita</string>
     <string name="letter_style_italic">Cursiva</string>

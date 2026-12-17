@@ -129,6 +129,7 @@
     <string name="keyboard_vibration">Titreşim</string>
     <string name="keyboard_vibration_strength">Titreşim gücü</string>
     <string name="keyboard_vibration_note">Android ayarlarında dokunma geri bildirimi kapalıyken klavye titremez.</string>
+    <string name="keyboard_vibration_note_keyboard">Android ayarlarında klavye titreşimi kapalıyken klavye titremez.</string>
     <string name="letter_style_plain">Normal</string>
     <string name="letter_style_bold">Kalın</string>
     <string name="letter_style_italic">İtalik</string>

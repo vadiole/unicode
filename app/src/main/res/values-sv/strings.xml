@@ -129,6 +129,7 @@
     <string name="keyboard_vibration">Vibration</string>
     <string name="keyboard_vibration_strength">Vibrationsstyrka</string>
     <string name="keyboard_vibration_note">När haptisk feedback vid tryck är avstängd i Android-inställningarna vibrerar inte tangentbordet.</string>
+    <string name="keyboard_vibration_note_keyboard">När tangentbordsvibration är avstängd i Android-inställningarna vibrerar inte tangentbordet.</string>
     <string name="letter_style_plain">Normal</string>
     <string name="letter_style_bold">Fet</string>
     <string name="letter_style_italic">Kursiv</string>

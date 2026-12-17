@@ -129,6 +129,7 @@
     <string name="keyboard_vibration">Δόνηση</string>
     <string name="keyboard_vibration_strength">Ένταση δόνησης</string>
     <string name="keyboard_vibration_note">Όταν η απόκριση αφής είναι απενεργοποιημένη στις ρυθμίσεις του Android, το πληκτρολόγιο δεν δονείται.</string>
+    <string name="keyboard_vibration_note_keyboard">Όταν η δόνηση πληκτρολογίου είναι απενεργοποιημένη στις ρυθμίσεις του Android, το πληκτρολόγιο δεν δονείται.</string>
     <string name="letter_style_plain">Απλό</string>
     <string name="letter_style_bold">Έντονο</string>
     <string name="letter_style_italic">Πλάγιο</string>

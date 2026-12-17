@@ -129,6 +129,7 @@
     <string name="keyboard_vibration">ვიბრაცია</string>
     <string name="keyboard_vibration_strength">ვიბრაციის სიძლიერე</string>
     <string name="keyboard_vibration_note">როცა Android-ის პარამეტრებში შეხების უკუკავშირი გამორთულია, კლავიატურა არ ვიბრირებს.</string>
+    <string name="keyboard_vibration_note_keyboard">როცა Android-ის პარამეტრებში კლავიატურის ვიბრაცია გამორთულია, კლავიატურა არ ვიბრირებს.</string>
     <string name="letter_style_plain">ჩვეულებრივი</string>
     <string name="letter_style_bold">მუქი</string>
     <string name="letter_style_italic">დახრილი</string>

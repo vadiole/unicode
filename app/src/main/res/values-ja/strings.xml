@@ -128,6 +128,7 @@
     <string name="keyboard_vibration">バイブレーション</string>
     <string name="keyboard_vibration_strength">バイブレーションの強さ</string>
     <string name="keyboard_vibration_note">Android の設定でタッチ操作のフィードバックがオフのときは、キーボードは振動しません。</string>
+    <string name="keyboard_vibration_note_keyboard">Android の設定でキーボードのバイブレーションがオフのときは、キーボードは振動しません。</string>
     <string name="letter_style_plain">標準</string>
     <string name="letter_style_bold">太字</string>
     <string name="letter_style_italic">斜体</string>

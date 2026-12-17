@@ -129,6 +129,7 @@
     <string name="keyboard_vibration">Trillen</string>
     <string name="keyboard_vibration_strength">Trilsterkte</string>
     <string name="keyboard_vibration_note">Als aanraakfeedback uitstaat in de Android-instellingen, trilt het toetsenbord niet.</string>
+    <string name="keyboard_vibration_note_keyboard">Als toetsenbordtrilling uitstaat in de Android-instellingen, trilt het toetsenbord niet.</string>
     <string name="letter_style_plain">Normaal</string>
     <string name="letter_style_bold">Vet</string>
     <string name="letter_style_italic">Cursief</string>

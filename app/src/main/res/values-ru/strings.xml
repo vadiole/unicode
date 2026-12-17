@@ -131,6 +131,7 @@
     <string name="keyboard_vibration">Вибрация</string>
     <string name="keyboard_vibration_strength">Сила вибрации</string>
     <string name="keyboard_vibration_note">Если в настройках Android выключен виброотклик при касании, клавиатура не вибрирует.</string>
+    <string name="keyboard_vibration_note_keyboard">Если в настройках Android выключена вибрация клавиатуры, клавиатура не вибрирует.</string>
     <string name="letter_style_plain">Обычный</string>
     <string name="letter_style_bold">Жирный</string>
     <string name="letter_style_italic">Курсив</string>

@@ -130,6 +130,7 @@
     <string name="keyboard_vibration">Vibrazione</string>
     <string name="keyboard_vibration_strength">Intensità della vibrazione</string>
     <string name="keyboard_vibration_note">Se il feedback al tocco è disattivato nelle impostazioni di Android, la tastiera non vibra.</string>
+    <string name="keyboard_vibration_note_keyboard">Se la vibrazione della tastiera è disattivata nelle impostazioni di Android, la tastiera non vibra.</string>
     <string name="letter_style_plain">Normale</string>
     <string name="letter_style_bold">Grassetto</string>
     <string name="letter_style_italic">Corsivo</string>

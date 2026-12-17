@@ -129,6 +129,7 @@
     <string name="keyboard_vibration">कंपन</string>
     <string name="keyboard_vibration_strength">कंपन की तीव्रता</string>
     <string name="keyboard_vibration_note">Android सेटिंग में टच फ़ीडबैक बंद होने पर कीबोर्ड वाइब्रेट नहीं करता।</string>
+    <string name="keyboard_vibration_note_keyboard">Android सेटिंग में कीबोर्ड वाइब्रेशन बंद होने पर कीबोर्ड वाइब्रेट नहीं करता।</string>
     <string name="letter_style_plain">सामान्य</string>
     <string name="letter_style_bold">बोल्ड</string>
     <string name="letter_style_italic">इटैलिक</string>

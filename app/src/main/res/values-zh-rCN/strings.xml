@@ -128,6 +128,7 @@
     <string name="keyboard_vibration">振动</string>
     <string name="keyboard_vibration_strength">振动强度</string>
     <string name="keyboard_vibration_note">如果在 Android 设置中关闭了触感反馈，键盘不会振动。</string>
+    <string name="keyboard_vibration_note_keyboard">如果在 Android 设置中关闭了键盘振动，键盘不会振动。</string>
     <string name="letter_style_plain">常规</string>
     <string name="letter_style_bold">粗体</string>
     <string name="letter_style_italic">斜体</string>
