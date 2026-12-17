@@ -1,5 +1,6 @@
 package vadiole.unicode.data.config
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Handler
@@ -51,9 +52,9 @@ class RecentRepository(private val context: Context, private val userConfig: Use
         handler.postDelayed(flushRunnable, FLUSH_DELAY_MS)
     }
 
-    fun flush() {
+    fun flush(sync: Boolean = false) {
         if (!dirty) return
-        saveToDisk()
+        saveToDisk(sync)
     }
 
     fun getRecents(): CodePointArray {
@@ -68,10 +69,12 @@ class RecentRepository(private val context: Context, private val userConfig: Use
         saveToDisk()
     }
 
-    private fun saveToDisk() {
+    @SuppressLint("ApplySharedPref")
+    private fun saveToDisk(sync: Boolean = false) {
         dirty = false
         handler.removeCallbacks(flushRunnable)
         val raw = recents.joinToString(",")
-        sharedPreferences?.edit()?.putString(KEY_RECENTS, raw)?.apply()
+        val editor = sharedPreferences?.edit()?.putString(KEY_RECENTS, raw) ?: return
+        if (sync) editor.commit() else editor.apply()
     }
 }

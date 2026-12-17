@@ -16,7 +16,9 @@ class UncaughtExceptionHandler(
 ) : UncaughtExceptionHandler {
 
     override fun uncaughtException(t: Thread, e: Throwable) {
-        val isKeyboardCrash = isKeyboardCrash(t === Looper.getMainLooper().thread, UnicodeKeyboardService.isShowing, e)
+        val isMainThread = t === Looper.getMainLooper().thread
+        if (isMainThread) runCatching { UnicodeApp.recentRepository.flush(sync = true) }
+        val isKeyboardCrash = isKeyboardCrash(isMainThread, UnicodeKeyboardService.isShowing, e)
         val kind = classifyCrash(UnicodeKeyboardService.isAlive, UnicodeApp.isAppVisible, isKeyboardCrash)
         val report = reportsEnabled()
         if (isKeyboardCrash) {
