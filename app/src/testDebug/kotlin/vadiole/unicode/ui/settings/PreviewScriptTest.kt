@@ -8,43 +8,95 @@ import vadiole.unicode.ui.settings.PreviewScript.ALMOST_EQUAL
 import vadiole.unicode.ui.settings.PreviewScript.ARROW
 import vadiole.unicode.ui.settings.PreviewScript.NONE
 import vadiole.unicode.ui.settings.PreviewScript.NOT_EQUAL
+import vadiole.unicode.ui.settings.PreviewScript.SEND
+import vadiole.unicode.ui.settings.PreviewScript.SPAN
 import vadiole.unicode.ui.settings.PreviewScript.STAR
 
 class PreviewScriptTest {
-    private fun targets(span: Int, width: Float): PreviewScript.Targets {
-        val rows = arrayOf(PreviewScript.fit(PreviewScript.ROW_1, span), PreviewScript.fit(PreviewScript.ROW_2, span))
-        val cell = width / span
-        val rowTop = 8f + 44f + 44f
+    private fun targets(density: Float, rtlSend: Boolean = false): PreviewScript.Targets {
+        val cell = (360f - 16f) / SPAN
+        val rowTop = 120f + 44f
         return PreviewScript.Targets().apply {
-            density = 1f
-            x[ARROW] = cell * (rows[0].indexOf(PreviewScript.CODE_POINTS[ARROW]) + 0.5f)
+            this.density = density
+            x[ARROW] = 8f + cell * (PreviewScript.ROW_1.indexOf(PreviewScript.CODE_POINTS[ARROW]) + 0.5f)
             y[ARROW] = rowTop + cell / 2f
-            x[NOT_EQUAL] = cell * (rows[1].indexOf(PreviewScript.CODE_POINTS[NOT_EQUAL]) + 0.5f)
+            x[NOT_EQUAL] = 8f + cell * (PreviewScript.ROW_2.indexOf(PreviewScript.CODE_POINTS[NOT_EQUAL]) + 0.5f)
             y[NOT_EQUAL] = rowTop + cell * 1.5f
-            x[ALMOST_EQUAL] = cell * (rows[1].indexOf(PreviewScript.CODE_POINTS[ALMOST_EQUAL]) + 0.5f)
+            x[ALMOST_EQUAL] = 8f + cell * (PreviewScript.ROW_2.indexOf(PreviewScript.CODE_POINTS[ALMOST_EQUAL]) + 0.5f)
             y[ALMOST_EQUAL] = y[NOT_EQUAL]
-            x[STAR] = width - 22f
-            y[STAR] = 8f + 44f + 22f
+            x[STAR] = 360f - 22f
+            y[STAR] = 120f + 22f
+            x[SEND] = if (rtlSend) 32f else 328f
+            y[SEND] = 92f
+            for (i in 0 until PreviewScript.TARGETS) {
+                x[i] *= density
+                y[i] *= density
+            }
         }
     }
 
     private fun forEachLayout(block: (PreviewScript.Targets) -> Unit) {
-        for (width in floatArrayOf(328f, 568f)) {
-            for (span in PreviewScript.MIN_SPAN..PreviewScript.MAX_SPAN) block(targets(span, width))
+        for (density in floatArrayOf(1f, 2.625f, 3.5f)) {
+            block(targets(density))
+            block(targets(density, rtlSend = true))
         }
     }
 
     @Test
-    fun fittedRowsKeepTheScriptedCharacters() {
-        for (span in PreviewScript.MIN_SPAN..PreviewScript.MAX_SPAN) {
-            val first = PreviewScript.fit(PreviewScript.ROW_1, span)
-            val second = PreviewScript.fit(PreviewScript.ROW_2, span)
-            assertEquals(span, first.size)
-            assertEquals(span, second.size)
-            assertTrue(0x2192 in first)
-            for (kept in intArrayOf(0x2260, 0x2248, 0x2605)) assertTrue(kept in second)
-            assertEquals(1, second.indexOf(0x2248) - second.indexOf(0x2260))
+    fun rowsHoldTheScriptedCharactersClearOfTheBackspaceColumn() {
+        assertEquals(SPAN, PreviewScript.ROW_1.size)
+        assertEquals(SPAN, PreviewScript.ROW_2.size)
+        val arrow = PreviewScript.ROW_1.indexOf(0x2192)
+        val notEqual = PreviewScript.ROW_2.indexOf(0x2260)
+        val almostEqual = PreviewScript.ROW_2.indexOf(0x2248)
+        for (index in intArrayOf(arrow, notEqual, almostEqual)) assertTrue(index in 0 until SPAN - 1)
+        assertEquals(1, almostEqual - notEqual)
+    }
+
+    @Test
+    fun sendPressStartsOnlyAfterTheAlmostEqualRelease() {
+        forEachLayout { targets ->
+            val frame = PreviewScript.Frame()
+            var released = false
+            for (ms in 5550 until PreviewScript.DURATION.toInt()) {
+                PreviewScript.frame(ms.toFloat(), false, targets, frame)
+                val atSend = abs(frame.dotX - targets.x[SEND]) < 0.5f && abs(frame.dotY - targets.y[SEND]) < 0.5f
+                if (frame.pressed == 0f) released = true
+                if (atSend && frame.pressed > 0f) {
+                    assertTrue("send pressed at $ms before release", released)
+                    return@forEachLayout
+                }
+            }
+            throw AssertionError("send never pressed")
         }
+    }
+
+    @Test
+    fun sendEmptiesTheFieldAndSettlesTheBubbleBeforeTheHold() {
+        val frame = PreviewScript.Frame()
+        PreviewScript.frame(PreviewScript.SEND_AT - 1f, false, targets(1f), frame)
+        assertEquals(2, PreviewScript.BEATS[frame.beat].field)
+        assertEquals(0f, frame.sendAlpha, 0f)
+        assertEquals(1f, frame.sendFill, 0f)
+        val settled = PreviewScript.SEND_AT + PreviewScript.RISE
+        for (ms in settled.toInt() until PreviewScript.DURATION.toInt()) {
+            PreviewScript.frame(ms.toFloat(), false, targets(1f), frame)
+            assertEquals(0, PreviewScript.BEATS[frame.beat].field)
+            assertEquals(1f, frame.sendProgress, 0f)
+            assertEquals(1f, frame.sendAlpha, 0f)
+            assertEquals(0.4f, frame.sendFill, 1e-6f)
+        }
+        assertTrue(settled <= 6500f)
+    }
+
+    @Test
+    fun dotIsGoneBeforeThePassEnds() {
+        val frame = PreviewScript.Frame()
+        PreviewScript.frame(PreviewScript.DURATION - 1f, false, targets(1f), frame)
+        assertEquals(0f, frame.dotAlpha, 0f)
+        PreviewScript.frame(0f, false, targets(1f), frame)
+        assertEquals(0f, frame.sendProgress, 0f)
+        assertEquals(0f, frame.sendAlpha, 0f)
     }
 
     @Test
@@ -68,7 +120,7 @@ class PreviewScriptTest {
     @Test
     fun starStaysFilledUntilItFadesOut() {
         val frame = PreviewScript.Frame()
-        val targets = targets(9, 379f)
+        val targets = targets(1f)
         var filled = PreviewScript.BEATS.last().starFilled
         for (ms in 0 until PreviewScript.DURATION.toInt()) {
             PreviewScript.frame(ms.toFloat(), false, targets, frame)
@@ -106,7 +158,7 @@ class PreviewScriptTest {
     @Test
     fun stillFrameShowsTheLingeringPeekWithoutTheDot() {
         val frame = PreviewScript.Frame()
-        PreviewScript.frame(PreviewScript.STILL_T, true, targets(9, 379f), frame)
+        PreviewScript.frame(PreviewScript.STILL_T, true, targets(1f), frame)
         val beat = PreviewScript.BEATS[frame.beat]
         assertEquals(0f, frame.dotAlpha, 0f)
         assertEquals(1, beat.field)
@@ -114,5 +166,7 @@ class PreviewScriptTest {
         assertTrue(beat.ring)
         assertEquals(ALMOST_EQUAL, beat.peek)
         assertTrue(!beat.starFilled)
+        assertEquals(0f, frame.sendAlpha, 0f)
+        assertEquals(1f, frame.sendFill, 0f)
     }
 }

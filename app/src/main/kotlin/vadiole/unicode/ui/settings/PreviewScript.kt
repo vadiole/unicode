@@ -13,25 +13,28 @@ internal object PreviewScript {
     const val NOT_EQUAL = 1
     const val ALMOST_EQUAL = 2
     const val STAR = 3
-    const val TARGETS = 4
+    const val SEND = 4
+    const val TARGETS = 5
     const val SLIDE_START = 2500f
-    const val MIN_SPAN = 7
-    const val MAX_SPAN = 12
+    const val SPAN = 8
+    const val SEND_AT = 6180f
+    const val RISE = 320f
     const val PRESS = 120f
     const val TRAVEL_MIN = 200f
     const val TRAVEL_MAX = 360f
     val FIELD_TEXTS = arrayOf("", "→", "→≈")
     val CODE_POINTS = intArrayOf(0x2192, 0x2260, 0x2248)
-    val ROW_1 = intArrayOf(0x2014, 0x2013, 0x2026, 0x00AB, 0x00BB, 0x201C, 0x201D, 0x2192, 0x2190, 0x2018, 0x2019, 0x2191)
-    val ROW_2 = intArrayOf(0x00D7, 0x00B1, 0x2260, 0x2248, 0x00B0, 0x2022, 0x2713, 0x2605, 0x221E, 0x00F7, 0x2264, 0x2265)
-    private val KEPT = intArrayOf(0x2192, 0x2260, 0x2248, 0x2605)
+    val ROW_1 = intArrayOf(0x2014, 0x2013, 0x2026, 0x00AB, 0x00BB, 0x2192, 0x201C, 0x201D)
+    val ROW_2 = intArrayOf(0x00D7, 0x00B1, 0x2260, 0x2248, 0x00B0, 0x2022, 0x2713, 0x221E)
+    private const val TYPED_AT = 750f
+    private const val TEXT_OUT = 100f
 
     class Beat(val at: Float, val field: Int, val mark: Int, val ring: Boolean, val peek: Int, val starFilled: Boolean)
 
     val BEATS = arrayOf(
         Beat(0f, field = 0, mark = NONE, ring = false, peek = NONE, starFilled = false),
         Beat(600f, field = 0, mark = ARROW, ring = false, peek = NONE, starFilled = false),
-        Beat(750f, field = 1, mark = ARROW, ring = false, peek = NONE, starFilled = false),
+        Beat(TYPED_AT, field = 1, mark = ARROW, ring = false, peek = NONE, starFilled = false),
         Beat(900f, field = 1, mark = NONE, ring = false, peek = NONE, starFilled = false),
         Beat(1400f, field = 1, mark = NOT_EQUAL, ring = false, peek = NONE, starFilled = false),
         Beat(2000f, field = 1, mark = NOT_EQUAL, ring = false, peek = NOT_EQUAL, starFilled = false),
@@ -42,14 +45,14 @@ internal object PreviewScript {
         Beat(5300f, field = 1, mark = ALMOST_EQUAL, ring = false, peek = NONE, starFilled = true),
         Beat(5450f, field = 2, mark = ALMOST_EQUAL, ring = false, peek = NONE, starFilled = true),
         Beat(5550f, field = 2, mark = NONE, ring = false, peek = NONE, starFilled = true),
-        Beat(6650f, field = 0, mark = NONE, ring = false, peek = NONE, starFilled = true),
+        Beat(SEND_AT + TEXT_OUT, field = 0, mark = NONE, ring = false, peek = NONE, starFilled = true),
     )
 
-    private val STOPS = intArrayOf(ARROW, NOT_EQUAL, ALMOST_EQUAL, STAR, ALMOST_EQUAL)
-    private val ARRIVALS = floatArrayOf(480f, 1400f, 2700f, 3900f, 5300f)
-    private val PRESSES = floatArrayOf(600f, 900f, 1400f, 3300f, 3900f, 4050f, 5300f, 5550f)
+    private val STOPS = intArrayOf(ARROW, NOT_EQUAL, ALMOST_EQUAL, STAR, ALMOST_EQUAL, SEND)
+    private val ARRIVALS = floatArrayOf(480f, 1400f, 2700f, 3900f, 5300f, 6030f)
+    private val PRESSES = floatArrayOf(600f, 900f, 1400f, 3300f, 3900f, 4050f, 5300f, 5550f, 6030f, SEND_AT)
     private const val DOT_IN = 480f
-    private const val DOT_OUT = 5670f
+    private const val DOT_OUT = SEND_AT + 120f
     private const val DOT_FADE = 150f
     private const val LAST_FADE = 3300f
     private const val PEEK_IN = 2000f
@@ -60,8 +63,9 @@ internal object PreviewScript {
     private const val POP_AT = 3900f
     private const val POP = 250f
     private const val POP_SCALE = 0.15f
-    private const val FIELD_FADE_START = 6400f
-    private const val FIELD_FADE_END = 6650f
+    private const val SEND_FILL_EMPTY = 0.4f
+    private const val SEND_FILL_FADE = 120f
+    private const val BUBBLE_IN = 0.4f
     private const val BLINK = 500L
     private const val TRAVEL_BASE = 280f
     private const val TRAVEL_REF_DP = 120f
@@ -82,24 +86,9 @@ internal object PreviewScript {
         var starScale = 1f
         var fieldAlpha = 1f
         var cursorOn = true
-    }
-
-    fun span(widthPx: Int, cellPx: Int): Int = (widthPx / cellPx.coerceAtLeast(1)).coerceIn(MIN_SPAN, MAX_SPAN)
-
-    fun fit(row: IntArray, span: Int): IntArray {
-        val keep = BooleanArray(row.size) { true }
-        var drop = row.size - span
-        for (index in row.indices.reversed()) {
-            if (drop <= 0) break
-            if (row[index] !in KEPT) {
-                keep[index] = false
-                drop--
-            }
-        }
-        val fitted = IntArray(keep.count { it })
-        var next = 0
-        for (index in row.indices) if (keep[index]) fitted[next++] = row[index]
-        return fitted
+        var sendFill = SEND_FILL_EMPTY
+        var sendProgress = 0f
+        var sendAlpha = 0f
     }
 
     fun travel(distancePx: Float, density: Float): Float =
@@ -126,10 +115,17 @@ internal object PreviewScript {
         out.starAlpha = star
         out.starScale = STAR_MIN_SCALE + (1f - STAR_MIN_SCALE) * star
         if (t >= POP_AT && t < POP_AT + POP) out.starScale *= 1f + POP_SCALE * sin(PI.toFloat() * (t - POP_AT) / POP)
-        out.fieldAlpha = when {
-            t < FIELD_FADE_START || t >= FIELD_FADE_END -> 1f
-            else -> 1f - (t - FIELD_FADE_START) / (FIELD_FADE_END - FIELD_FADE_START)
+        out.fieldAlpha = if (t < SEND_AT || t >= SEND_AT + TEXT_OUT) 1f else 1f - (t - SEND_AT) / TEXT_OUT
+        out.sendFill = SEND_FILL_EMPTY + (1f - SEND_FILL_EMPTY) * when {
+            t < TYPED_AT -> 0f
+            t < TYPED_AT + SEND_FILL_FADE -> (t - TYPED_AT) / SEND_FILL_FADE
+            t < SEND_AT -> 1f
+            t < SEND_AT + SEND_FILL_FADE -> 1f - (t - SEND_AT) / SEND_FILL_FADE
+            else -> 0f
         }
+        val rise = ((t - SEND_AT) / RISE).coerceIn(0f, 1f)
+        out.sendProgress = travelCurve(rise)
+        out.sendAlpha = (rise / BUBBLE_IN).coerceAtMost(1f)
         out.cursorOn = out.pressed > 0f || (t.toLong() / BLINK) % 2 == 0L
     }
 

@@ -46,6 +46,7 @@ import vadiole.unicode.ui.common.hideKeyboard
 import vadiole.unicode.ui.common.latinDigitsLocale
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
+import vadiole.unicode.ui.common.maxContentWidth
 import vadiole.unicode.ui.common.onClick
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.keyboard.KeyFeedback
@@ -254,8 +255,9 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     override fun onBackStarted() = cancelPicker()
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val stageWidth = minOf(MeasureSpec.getSize(widthMeasureSpec), maxContentWidth(context)) - 32.dp(context)
         val showsPreview = previewBox.childCount > 0 && previewBox.fraction > 0f &&
-            MeasureSpec.getSize(heightMeasureSpec) >= MIN_PREVIEW_HEIGHT.dp(context)
+            MeasureSpec.getSize(heightMeasureSpec) >= MIN_PREVIEW_HEIGHT.dp(context) && KeyboardPreview.fits(context, stageWidth)
         val visibility = if (showsPreview) VISIBLE else GONE
         if (previewBox.visibility != visibility) previewBox.visibility = visibility
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
