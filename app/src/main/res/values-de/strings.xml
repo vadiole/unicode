@@ -64,7 +64,6 @@
     <string name="crash_no_email_clients">Keine E-Mail-App installiert</string>
 
     <string name="settings_keyboard">Unicode-Tastatur</string>
-    <string name="keyboard_previous">Tastatur wechseln</string>
     <string name="keyboard_choose">Tastatur auswählen</string>
     <string name="keyboard_space">Leertaste</string>
     <string name="keyboard_space_description">Leertaste</string>
@@ -91,7 +90,6 @@
     <string name="keyboard_action_previous">Zurück</string>
     <string name="keyboard_action_done">Fertig</string>
     <string name="keyboard_styles">Schriftstile</string>
-    <string name="keyboard_styles_close">Schriftstile schließen</string>
     <string name="keyboard_shift">Umschalttaste</string>
     <string name="keyboard_shift_on">An</string>
     <string name="keyboard_caps_lock">Feststelltaste</string>
@@ -106,7 +104,7 @@
     <string name="keyboard_lesson_star_talkback">Nutze bei einem Zeichen die Aktion „Zu Favoriten hinzufügen“</string>
     <string name="keyboard_lesson_space">Zieh die Leertaste, um den Cursor zu bewegen</string>
     <string name="keyboard_lesson_styles">Tippe auf Aa, um in Schriftstilen zu schreiben</string>
-    <string name="keyboard_lesson_styles_talkback">Nutze die Schaltfläche „Schriftstile“ über den Zeichen</string>
+    <string name="keyboard_lesson_styles_talkback">Nutze die Schaltfläche „Schriftstile“ neben der Leertaste</string>
     <string name="keyboard_lesson_styles_note">Screenreader buchstabieren gestylte Buchstaben eventuell einzeln, und die Suche in anderen Apps findet sie vielleicht nicht.</string>
     <string name="keyboard_lesson_roll">Zieh den Blocknamen zur Seite, um den Block zu wechseln</string>
     <string name="keyboard_lesson_try_action">Ausprobieren</string>

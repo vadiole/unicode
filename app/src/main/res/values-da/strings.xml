@@ -64,7 +64,6 @@
     <string name="crash_no_email_clients">Ingen e-mailklienter installeret</string>
 
     <string name="settings_keyboard">Unicode-tastatur</string>
-    <string name="keyboard_previous">Skift tastatur</string>
     <string name="keyboard_choose">Vælg tastatur</string>
     <string name="keyboard_space">mellemrum</string>
     <string name="keyboard_space_description">Mellemrum</string>
@@ -91,7 +90,6 @@
     <string name="keyboard_action_previous">Forrige</string>
     <string name="keyboard_action_done">Udført</string>
     <string name="keyboard_styles">Bogstavstile</string>
-    <string name="keyboard_styles_close">Luk bogstavstile</string>
     <string name="keyboard_shift">Skift</string>
     <string name="keyboard_shift_on">Til</string>
     <string name="keyboard_caps_lock">Caps Lock</string>
@@ -106,7 +104,7 @@
     <string name="keyboard_lesson_star_talkback">Brug handlingen »Føj til favoritter« på et tegn</string>
     <string name="keyboard_lesson_space">Træk mellemrumstasten for at flytte markøren</string>
     <string name="keyboard_lesson_styles">Tryk på Aa for at skrive med bogstavstile</string>
-    <string name="keyboard_lesson_styles_talkback">Brug knappen »Bogstavstile« over tegnene</string>
+    <string name="keyboard_lesson_styles_talkback">Brug knappen »Bogstavstile« ved siden af mellemrumstasten</string>
     <string name="keyboard_lesson_styles_note">Skærmlæsere kan stave formaterede bogstaver ét ad gangen, og søgning i andre apps finder dem måske ikke.</string>
     <string name="keyboard_lesson_roll">Træk bloknavnet til siden for at skifte blok</string>
     <string name="keyboard_lesson_try_action">Prøv det</string>

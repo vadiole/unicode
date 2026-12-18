@@ -64,7 +64,6 @@
     <string name="crash_no_email_clients">E-posta uygulaması yüklü değil</string>
 
     <string name="settings_keyboard">Unicode klavyesi</string>
-    <string name="keyboard_previous">Klavyeyi değiştir</string>
     <string name="keyboard_choose">Klavye seç</string>
     <string name="keyboard_space">boşluk</string>
     <string name="keyboard_space_description">Boşluk</string>
@@ -91,7 +90,6 @@
     <string name="keyboard_action_previous">Geri</string>
     <string name="keyboard_action_done">Bitti</string>
     <string name="keyboard_styles">Harf stilleri</string>
-    <string name="keyboard_styles_close">Harf stillerini kapat</string>
     <string name="keyboard_shift">Üst karakter</string>
     <string name="keyboard_shift_on">Açık</string>
     <string name="keyboard_caps_lock">Büyük harf kilidi</string>
@@ -106,7 +104,7 @@
     <string name="keyboard_lesson_star_talkback">Bir karakterde “Favorilere ekle” işlemini kullanın</string>
     <string name="keyboard_lesson_space">İmleci taşımak için boşluk tuşunu sürükleyin</string>
     <string name="keyboard_lesson_styles">Harf stilleriyle yazmak için Aa\'ya dokunun</string>
-    <string name="keyboard_lesson_styles_talkback">Karakterlerin üstündeki “Harf stilleri” düğmesini kullanın</string>
+    <string name="keyboard_lesson_styles_talkback">Boşluk tuşunun yanındaki “Harf stilleri” düğmesini kullanın</string>
     <string name="keyboard_lesson_styles_note">Ekran okuyucular stilli harflerin her birini ayrı okuyabilir ve diğer uygulamalardaki arama bunları bulamayabilir.</string>
     <string name="keyboard_lesson_roll">Blok değiştirmek için blok adını yana sürükleyin</string>
     <string name="keyboard_lesson_try_action">Dene</string>

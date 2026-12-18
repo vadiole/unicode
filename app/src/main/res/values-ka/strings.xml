@@ -64,7 +64,6 @@
     <string name="crash_no_email_clients">ელფოსტის აპი არ არის დაინსტალირებული</string>
 
     <string name="settings_keyboard">Unicode კლავიატურა</string>
-    <string name="keyboard_previous">კლავიატურის შეცვლა</string>
     <string name="keyboard_choose">კლავიატურის არჩევა</string>
     <string name="keyboard_space">ჰარი</string>
     <string name="keyboard_space_description">ჰარი</string>
@@ -91,7 +90,6 @@
     <string name="keyboard_action_previous">წინა</string>
     <string name="keyboard_action_done">მზადაა</string>
     <string name="keyboard_styles">ასოების სტილები</string>
-    <string name="keyboard_styles_close">ასოების სტილების დახურვა</string>
     <string name="keyboard_shift">Shift</string>
     <string name="keyboard_shift_on">ჩართულია</string>
     <string name="keyboard_caps_lock">Caps Lock</string>
@@ -106,7 +104,7 @@
     <string name="keyboard_lesson_star_talkback">გამოიყენეთ სიმბოლოზე მოქმედება „რჩეულებში დამატება“</string>
     <string name="keyboard_lesson_space">გადაათრიეთ ჰარის კლავიში, რომ კურსორი გადაადგილოთ</string>
     <string name="keyboard_lesson_styles">შეეხეთ Aa-ს, რომ ასოების სტილებით აკრიფოთ</string>
-    <string name="keyboard_lesson_styles_talkback">გამოიყენეთ ღილაკი „ასოების სტილები“ სიმბოლოების ზემოთ</string>
+    <string name="keyboard_lesson_styles_talkback">გამოიყენეთ ღილაკი „ასოების სტილები“ ჰარის ღილაკის გვერდით</string>
     <string name="keyboard_lesson_styles_note">ეკრანის წამკითხველებმა შეიძლება სტილიზებული ასოები სათითაოდ წაიკითხონ, ხოლო სხვა აპებში ძიებამ შეიძლება ვერ იპოვოს ისინი.</string>
     <string name="keyboard_lesson_roll">გადაათრიეთ ბლოკის სახელი გვერდზე, რომ ბლოკი შეცვალოთ</string>
     <string name="keyboard_lesson_try_action">ცდა</string>

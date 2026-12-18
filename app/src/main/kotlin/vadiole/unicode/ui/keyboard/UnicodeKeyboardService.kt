@@ -439,18 +439,10 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
     private fun enterAction(info: EditorInfo): Int? = enterAction(info.imeOptions, info.actionId, !info.actionLabel.isNullOrEmpty())
 
-    override fun onPreviousKeyboard() {
-        if (!switchToPrevious()) chooseKeyboard()
-    }
-
-    override fun onKeyboardPicker() {
-        getSystemService(InputMethodManager::class.java).showInputMethodPicker()
-    }
-
     private fun chooseKeyboard() {
         val others = getSystemService(InputMethodManager::class.java).enabledInputMethodList.any { it.packageName != packageName }
         if (others || isDeviceLocked) {
-            onKeyboardPicker()
+            showPicker()
             return
         }
         requestHideSelf(0)
@@ -458,9 +450,11 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: ActivityNotFoundException) {
             Log.e("Keyboard", "No input method settings", e)
-            onKeyboardPicker()
+            showPicker()
         }
     }
+
+    private fun showPicker() = getSystemService(InputMethodManager::class.java).showInputMethodPicker()
 
     override val isDeviceLocked: Boolean
         get() = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true

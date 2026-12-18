@@ -24,7 +24,7 @@ open class TableView(
         override fun calculateExtraLayoutSpace(state: State, extraLayoutSpace: IntArray) {
             val rowHeight = getChildAt(0)?.height ?: 0
             extraLayoutSpace[0] = if (keepsRowsUnderPadding) maxOf(rowHeight, paddingTop) else rowHeight
-            extraLayoutSpace[1] = rowHeight
+            extraLayoutSpace[1] = if (keepsRowsUnderPadding) rowHeight + paddingBottom else rowHeight
         }
     }
 

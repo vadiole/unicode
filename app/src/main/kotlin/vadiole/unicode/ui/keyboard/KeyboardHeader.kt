@@ -125,6 +125,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     private val density = context.resources.displayMetrics.density
     private val stepWidth = BlockRoll.STEP_DP.dp(context)
     private val tickerInset = TICKER_INSET.dp(context)
+    private val tickerEnd = KeyboardView.HEADER_END.dp(context)
     private val unitIndex = intArrayOf(-1, -1, -1)
     private val unitText = arrayOfNulls<CharSequence>(UNIT_SLOTS)
     private val unitWidth = FloatArray(UNIT_SLOTS)
@@ -673,7 +674,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
 
     private fun drawTicker(canvas: Canvas) {
         val save = canvas.save()
-        canvas.clipRect(titleStart - tickerInset, 0f, width.toFloat(), height.toFloat())
+        canvas.clipRect(titleStart - tickerInset, 0f, (width - tickerEnd).toFloat(), height.toFloat())
         val committed = roll.index
         val distance = abs(shownPosition - committed)
         drawUnit(canvas, committed, BlockRoll.unitAlpha(distance, committed = true))

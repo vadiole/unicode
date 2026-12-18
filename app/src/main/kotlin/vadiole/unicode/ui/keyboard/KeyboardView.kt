@@ -20,8 +20,6 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.annotation.RequiresApi
 import androidx.core.view.ViewCompat
-import androidx.core.view.ViewCompat.replaceAccessibilityAction
-import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
@@ -307,12 +305,11 @@ class KeyboardView(
     private val editFavoritesLabel = context.getString(R.string.favorites_edit_description)
     private val keyboardSettingsLabel = context.getString(R.string.keyboard_settings)
     private val resizeLabel = context.getString(R.string.keyboard_resize)
-    private val switchKeyboardLabel = context.getString(R.string.keyboard_previous)
     private val headerFrame = FrameLayout(context).apply {
         clipChildren = false
         clipToPadding = false
         addView(header, frameParams(matchParent, matchParent))
-        addView(starSlot, frameParams(STAR_WIDTH.dp(context), matchParent, gravity = Gravity.END))
+        addView(starSlot, frameParams(STAR_WIDTH.dp(context), matchParent, gravity = Gravity.END, marginRight = HEADER_END.dp(context)))
         addView(menuButton, frameParams(MENU_SLOT_WIDTH.dp(context), matchParent, gravity = Gravity.START))
     }
     private val slotSpring = SpringAnimator(
@@ -412,38 +409,15 @@ class KeyboardView(
             super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), heightMeasureSpec)
         }
     }
-    private val searchButton = IconButton(
-        context,
-        icon = context.getDrawable(R.drawable.ic_search)!!,
-        size = 44.dp(context),
-        floating = false,
-        pressScale = false,
-    ).apply {
-        setPadding(0, 0, HEADER_END.dp(context), 0)
-        contentDescription = context.getString(R.string.search_title)
-        setOnClickListener { setPanel(Panel.SEARCH) }
+    private val modeKeys = ModeKeys(context) { tapped ->
+        if (tapped == Panel.STYLES && panel != Panel.STYLES) lessons.done(KeyboardLessons.STYLES)
+        setPanel(KeyboardMode.toggle(panel, tapped))
     }
-    private val stylesButton = IconButton(
-        context,
-        icon = context.getDrawable(R.drawable.ic_letter_styles)!!,
-        size = 44.dp(context),
-        floating = false,
-        pressScale = false,
-    ).apply {
-        contentDescription = context.getString(R.string.keyboard_styles)
-        setOnClickListener {
-            lessons.done(KeyboardLessons.STYLES)
-            setPanel(Panel.STYLES)
-        }
-    }
-    private val headerRow = object : LinearLayout(context) {
+    private val headerRow = object : FrameLayout(context) {
         @SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(event: MotionEvent) = true
     }.apply {
-        orientation = LinearLayout.HORIZONTAL
-        addView(headerFrame, linearParams(0, matchParent, weight = 1f))
-        addView(stylesButton, linearParams(wrapContent, matchParent))
-        addView(searchButton, linearParams(wrapContent, matchParent))
+        addView(headerFrame, frameParams(matchParent, matchParent))
     }
     private val gridStack = object : FrameLayout(context) {
         override fun addChildrenForAccessibility(outChildren: ArrayList<View>) {
@@ -457,10 +431,17 @@ class KeyboardView(
             if (BuildConfig.DEBUG) check(headerRow.left == 0 && headerRow.right == width) { "headerRow must span gridStack" }
         }
     }
-    private val tableGroup = object : LinearLayout(context) {
+    private val tableGroup = object : FrameLayout(context) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val corner = BottomRow.cornerWidth(MeasureSpec.getSize(widthMeasureSpec), TABLE_PADDING.dp(context), spanCount)
+            deleteKey.layoutParams.width = corner
+            enterKey.layoutParams.width = corner
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        }
+
         override fun dispatchTouchEvent(event: MotionEvent) =
             (panel == null || event.actionMasked == MotionEvent.ACTION_CANCEL) && super.dispatchTouchEvent(event)
-    }.apply { orientation = LinearLayout.VERTICAL }
+    }
     private val stage = object : FrameLayout(context) {
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             fitPanelsToGrid()
@@ -512,9 +493,6 @@ class KeyboardView(
         override val enlargeSmallChars: Boolean get() = this@KeyboardView.enlargeSmallChars
     }
     private val stylesDelegate = object : KeyboardStylesView.Delegate {
-        override fun onCloseStyles() = setPanel(null)
-        override fun onPreviousKeyboard() = delegate.onPreviousKeyboard()
-        override fun onKeyboardPicker() = delegate.onKeyboardPicker()
         override fun onFindInTable(codePoint: Int) = findInTable(codePoint)
         override fun onMoveCursor(steps: Int): Int = delegate.onMoveCursor(steps)
         override fun onCursorMode() = lessons.done(KeyboardLessons.SPACE)
@@ -614,75 +592,51 @@ class KeyboardView(
         }
     }
 
-    private lateinit var enterKey: KeyView
+    private val spaceKey = KeyView(
+        context,
+        label = context.getString(R.string.keyboard_space),
+        insets = Rect(BottomRow.HALF.dp(context), BottomRow.GRID_TOP.dp(context), BottomRow.HALF.dp(context), BottomRow.EDGE.dp(context)),
+        roll = roll,
+        onPress = {
+            endEcho()
+            delegate.onSpace()
+        },
+    ).apply {
+        id = generateViewId()
+        contentDescription = context.getString(R.string.keyboard_space_description)
+        dragTracker = SpaceCursor(this, roll, onEnter = { lessons.done(KeyboardLessons.SPACE) }) { steps -> delegate.onMoveCursor(steps) }
+    }
+
+    private val enterKey = KeyView(
+        context,
+        insets = Rect(BottomRow.HALF.dp(context), BottomRow.GRID_TOP.dp(context), BottomRow.EDGE.dp(context), BottomRow.EDGE.dp(context)),
+        roll = roll,
+        onPress = {
+            endEcho()
+            delegate.onEnter()
+        },
+    ).apply {
+        setIcon(enterIcon.drawable, animate = false)
+        contentDescription = enterDescription
+    }
+
+    private val deleteKey = KeyView(
+        context,
+        icon = context.getDrawable(R.drawable.ic_backspace),
+        repeats = true,
+        insets = Rect(BottomRow.HALF.dp(context), BottomRow.GRID_TOP.dp(context), BottomRow.EDGE.dp(context), 0),
+        roll = roll,
+        onPress = {
+            endEcho()
+            delegate.onDelete()
+        },
+    ).apply { contentDescription = context.getString(R.string.keyboard_delete) }
 
     private val keys = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
-        val half = BottomRow.HALF.dp(context)
-        val edge = BottomRow.EDGE.dp(context)
-        val top = BottomRow.GRID_TOP.dp(context)
-        val keyHeight = bottomRowHeight
-        val squareWidth = BottomRow.SQUARE.dp(context)
-        addView(
-            KeyView(
-                context,
-                icon = context.getDrawable(R.drawable.ic_keyboard),
-                insets = Rect(edge, top, half, edge),
-                roll = roll,
-                flushable = false,
-                onPress = { delegate.onPreviousKeyboard() },
-                onHold = { delegate.onKeyboardPicker() },
-            ).apply {
-                contentDescription = switchKeyboardLabel
-                replaceAccessibilityAction(this, ACTION_LONG_CLICK, context.getString(R.string.keyboard_choose), null)
-            },
-            linearParams(squareWidth + edge + half, keyHeight),
-        )
-        addView(
-            KeyView(
-                context,
-                label = context.getString(R.string.keyboard_space),
-                insets = Rect(half, top, half, edge),
-                roll = roll,
-                onPress = {
-                    endEcho()
-                    delegate.onSpace()
-                },
-            ).apply {
-                contentDescription = context.getString(R.string.keyboard_space_description)
-                dragTracker = SpaceCursor(this, roll, onEnter = { lessons.done(KeyboardLessons.SPACE) }) { steps -> delegate.onMoveCursor(steps) }
-            },
-            linearParams(0, keyHeight, weight = 1f),
-        )
-        addView(
-            KeyView(
-                context,
-                icon = context.getDrawable(R.drawable.ic_backspace),
-                repeats = true,
-                insets = Rect(half, top, half, edge),
-                roll = roll,
-                onPress = {
-                    endEcho()
-                    delegate.onDelete()
-                },
-            ).apply { contentDescription = context.getString(R.string.keyboard_delete) },
-            linearParams(squareWidth + half * 2, keyHeight),
-        )
-        addView(
-            KeyView(
-                context,
-                insets = Rect(half, top, edge, edge),
-                roll = roll,
-                onPress = {
-                    endEcho()
-                    delegate.onEnter()
-                },
-            ).apply {
-                setIcon(enterIcon.drawable, animate = false)
-                contentDescription = enterDescription
-            }.also { enterKey = it },
-            linearParams(squareWidth + half + edge, keyHeight),
-        )
+        addView(modeKeys.spacer(), linearParams(wrapContent, bottomRowHeight))
+        addView(spaceKey, linearParams(0, bottomRowHeight, weight = 1f))
+        addView(enterKey, linearParams(0, bottomRowHeight))
     }
 
     private val topRowsDivider = object : RecyclerView.ItemDecoration() {
@@ -802,8 +756,9 @@ class KeyboardView(
         content.addView(blocksView, frameParams(matchParent, matchParent))
         gridStack.addView(content, frameParams(matchParent, wrapContent))
         gridStack.addView(headerRow, frameParams(matchParent, headerHeight, gravity = Gravity.TOP))
-        tableGroup.addView(gridStack, linearParams(matchParent, wrapContent))
-        tableGroup.addView(keys, linearParams(matchParent, wrapContent))
+        tableGroup.addView(gridStack, frameParams(matchParent, wrapContent, marginBottom = bottomRowHeight))
+        tableGroup.addView(deleteKey, frameParams(0, BottomRow.CORNER.dp(context), gravity = Gravity.BOTTOM or Gravity.END, marginBottom = bottomRowHeight))
+        tableGroup.addView(keys, frameParams(matchParent, bottomRowHeight, gravity = Gravity.BOTTOM))
         gridFade.setColor(KeyboardSurfaces.surface)
         if (Build.VERSION.SDK_INT >= 31) edgeBlur?.setColor(KeyboardSurfaces.surface)
         header.onContentChanged = {
@@ -812,6 +767,8 @@ class KeyboardView(
         }
         applyHeaderEdge()
         stage.addView(tableGroup, frameParams(matchParent, wrapContent, gravity = Gravity.BOTTOM))
+        stage.addView(modeKeys, frameParams(wrapContent, wrapContent, gravity = Gravity.BOTTOM or Gravity.START))
+        modeKeys.traverseBefore(spaceKey)
         column.addView(stage, linearParams(matchParent, wrapContent))
         addView(column, frameParams(matchParent, wrapContent, gravity = Gravity.CENTER_HORIZONTAL))
         addView(typedStatus, frameParams(1, 1))
@@ -865,7 +822,7 @@ class KeyboardView(
         setBlocksOpen(false, animate = false)
         val target = when {
             searchQuery != null -> Panel.SEARCH
-            resume?.stylesOpen == true && stylesButton.visibility == VISIBLE -> Panel.STYLES
+            resume?.stylesOpen == true && modeKeys.isStylesAvailable -> Panel.STYLES
             else -> null
         }
         if (searchQuery != null) (panelView(Panel.SEARCH) as KeyboardSearchView).remember(searchQuery)
@@ -901,7 +858,7 @@ class KeyboardView(
     }
 
     fun setStylesAvailable(available: Boolean, animate: Boolean) {
-        stylesButton.visibility = if (available) VISIBLE else GONE
+        modeKeys.isStylesAvailable = available
         if (!available && panel == Panel.STYLES) setPanel(null, animate = animate && isLaidOut)
     }
 
@@ -985,12 +942,13 @@ class KeyboardView(
     private fun applyHeaderEdge() {
         val underHeader = !accessibility.isTouchExplorationEnabled
         isUnderHeader = underHeader
-        val padding = if (underHeader) headerHeight else 0
-        val margin = if (underHeader) 0 else headerHeight
+        val corner = BottomRow.CORNER.dp(context)
         for (list in arrayOf<CollectionView>(tableView, blocksView)) {
             list.keepsRowsUnderPadding = underHeader
-            list.updatePadding(top = padding)
-            (list.layoutParams as MarginLayoutParams).topMargin = margin
+            list.updatePadding(top = if (underHeader) headerHeight else 0, bottom = if (underHeader) corner else 0)
+            val params = list.layoutParams as MarginLayoutParams
+            params.topMargin = if (underHeader) 0 else headerHeight
+            params.bottomMargin = if (underHeader) 0 else corner
             list.requestLayout()
         }
         content.invalidate()
@@ -1015,7 +973,7 @@ class KeyboardView(
 
     private fun listBottomEdge(list: RecyclerView): Float {
         if (resize.isActive) return (headerHeight + resize.model.clipBottom(resize.liveRows) - list.top).toFloat()
-        return (list.height - list.paddingBottom).toFloat()
+        return list.height.toFloat()
     }
 
     val hasBackTarget: Boolean
@@ -1135,7 +1093,7 @@ class KeyboardView(
         bar.visibility = VISIBLE
         setResizeModal(true)
         content.requestLayout()
-        setFadeLayer(LAYER_TYPE_HARDWARE, bar, headerRow, keys)
+        setFadeLayer(LAYER_TYPE_HARDWARE, bar, headerRow, keys, deleteKey, modeKeys)
         resizeModeSpring.animateTo(1f)
         if (accessibility.isTouchExplorationEnabled) bar.focusHeight()
     }
@@ -1150,7 +1108,7 @@ class KeyboardView(
             delegate.onBackTargetChanged()
         }
         if (animate) {
-            setFadeLayer(LAYER_TYPE_HARDWARE, resizeBar, headerRow, keys)
+            setFadeLayer(LAYER_TYPE_HARDWARE, resizeBar, headerRow, keys, deleteKey, modeKeys)
             resizeModeSpring.animateTo(0f)
             focusLater(menuButton)
         } else if (resizeModeSpring.isRunning || resizeModeSpring.value != 0f) {
@@ -1165,7 +1123,7 @@ class KeyboardView(
 
     private fun setResizeModal(modal: Boolean) {
         val mode = if (modal) IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else IMPORTANT_FOR_ACCESSIBILITY_AUTO
-        for (view in arrayOf(headerRow, content, keys)) view.importantForAccessibility = mode
+        for (view in arrayOf(headerRow, content, keys, deleteKey, modeKeys)) view.importantForAccessibility = mode
         resizeBar?.importantForAccessibility = if (modal) IMPORTANT_FOR_ACCESSIBILITY_AUTO else IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     }
 
@@ -1173,17 +1131,18 @@ class KeyboardView(
         val fadeIn = ((progress - CROSSFADE_START) / (CROSSFADE_END - CROSSFADE_START)).coerceIn(0f, 1f)
         headerRow.alpha = 1f - fadeIn
         resizeBar?.alpha = fadeIn
-        keys.alpha = 1f - (1f - DISABLED_ALPHA) * progress
+        val keysAlpha = 1f - (1f - DISABLED_ALPHA) * progress
+        for (view in arrayOf(keys, deleteKey, modeKeys)) view.alpha = keysAlpha
         val inert = progress > 0.5f
         if (inert != isResizeInert) {
             isResizeInert = inert
-            for (view in arrayOf(header, stylesButton, searchButton, menuButton)) view.isClickable = !inert
+            for (view in arrayOf(header, menuButton)) view.isClickable = !inert
         }
         resizeBar?.isInteractive = inert && resize.isResizing
     }
 
     private fun settleResizeMode() {
-        setFadeLayer(LAYER_TYPE_NONE, resizeBar, headerRow, keys)
+        setFadeLayer(LAYER_TYPE_NONE, resizeBar, headerRow, keys, deleteKey, modeKeys)
         if (!resize.isResizing) resizeBar?.visibility = INVISIBLE
     }
 
@@ -1216,7 +1175,7 @@ class KeyboardView(
 
     private fun setMenuModal(modal: Boolean) {
         val mode = if (modal) IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else IMPORTANT_FOR_ACCESSIBILITY_AUTO
-        for (view in arrayOf(content, keys, header, stylesButton, searchButton)) view.importantForAccessibility = mode
+        for (view in arrayOf(content, keys, deleteKey, header, modeKeys)) view.importantForAccessibility = mode
     }
 
     private fun placeMenu(view: KeyboardMenu) {
@@ -1257,6 +1216,7 @@ class KeyboardView(
         val tableY = (origin.top + origin.translationY + y).coerceIn(tableView.paddingTop + origin.height / 2f, (tableView.height - 1).toFloat())
         val held = tableView.findViewHolderForAdapterPosition(heldRow)?.itemView as? CharRow
         if (held != null && held.isNearCell(heldColumn, tableX - held.left - held.translationX, tableY - held.top - held.translationY)) return
+        if (isOverDeleteKey(tableX, tableY)) return
         val target = tableView.findChildViewUnder(tableX, tableY) as? CharRow ?: return
         val column = target.indexAt(tableX - target.left - target.translationX)
         if (column !in 0 until target.cellCount) return
@@ -1266,6 +1226,12 @@ class KeyboardView(
         KeyFeedback.tick(origin)
         lessons.done(KeyboardLessons.SLIDE)
         holdCell(target, position, column)
+    }
+
+    private fun isOverDeleteKey(tableX: Float, tableY: Float): Boolean {
+        hitRect.set(0, 0, 0, 0)
+        offsetDescendantRectToMyCoords(tableView, hitRect)
+        return isInside(deleteKey, hitRect.left + tableX, hitRect.top + tableY)
     }
 
     private fun holdCell(row: CharRow, position: Int, column: Int) {
@@ -1844,6 +1810,7 @@ class KeyboardView(
             spanCount,
             ::searchRows,
             lessons,
+            modeKeys.spacer(),
             searchDelegate,
         ).also {
             searchView = it
@@ -1856,6 +1823,7 @@ class KeyboardView(
             userConfig,
             keyPreview,
             panelRowHeight,
+            modeKeys.spacer(),
             stylesDelegate,
         ).also {
             stylesView = it
@@ -1867,7 +1835,7 @@ class KeyboardView(
     private fun addPanelView(view: View) {
         view.visibility = GONE
         view.alpha = 0f
-        stage.addView(view, frameParams(matchParent, wrapContent, gravity = Gravity.BOTTOM))
+        stage.addView(view, stage.indexOfChild(modeKeys), frameParams(matchParent, wrapContent, gravity = Gravity.BOTTOM))
     }
 
     private fun existingView(target: Panel?): View? = when (target) {
@@ -1878,7 +1846,7 @@ class KeyboardView(
 
     private fun contentOf(target: Panel): KeyboardPanel = panelView(target) as KeyboardPanel
 
-    private fun setPanel(target: Panel?, animate: Boolean = true, focus: View = stylesButton) {
+    private fun setPanel(target: Panel?, animate: Boolean = true, focus: View? = null) {
         if (target != Panel.STYLES) keyPopup.close()
         if (target == panel) {
             if (!animate) panelSpring.snapTo(if (target != null) 1f else 0f)
@@ -1900,9 +1868,11 @@ class KeyboardView(
         if (target != null) shownPanel = target
         val active = shownPanel ?: return
         panel = target
+        modeKeys.select(target, animate)
         delegate.onBackTargetChanged()
         val view = panelView(active)
         val content = view as KeyboardPanel
+        modeKeys.traverseBefore(if (target != null) content.bottomStart else spaceKey)
         if (target != null) {
             bandRouter.cancel()
             header.cancelRoll()
@@ -1918,7 +1888,7 @@ class KeyboardView(
         } else {
             content.isInteractive = false
             content.close()
-            if (animate && previous == Panel.STYLES) focusLater(focus)
+            if (animate && focus != null) focusLater(focus)
         }
         view.visibility = VISIBLE
         tableGroup.visibility = VISIBLE
@@ -2078,7 +2048,7 @@ class KeyboardView(
     private fun routeSidePointer(event: MotionEvent): Boolean {
         val index = event.actionIndex
         if (sidePointer == MotionEvent.INVALID_POINTER_ID) {
-            if (!holdsGesture || !isInside(keys, event.getX(index), event.getY(index))) return dispatchHeld(event)
+            if (!holdsGesture || !isOnBottomKeys(event.getX(index), event.getY(index))) return dispatchHeld(event)
             sidePointer = event.getPointerId(index)
             sideDownTime = event.eventTime
             dispatchSide(event, index, MotionEvent.ACTION_DOWN)
@@ -2223,13 +2193,13 @@ class KeyboardView(
             MotionEvent.ACTION_DOWN -> {
                 if (peek == Peek.IDLE) return
                 if (peek == Peek.ECHO) {
-                    val keepsEcho = !isInside(headerRow, event.x, event.y) && (isInside(keys, event.x, event.y) || isInside(content, event.x, event.y))
+                    val keepsEcho = !isInside(headerRow, event.x, event.y) && (isOnBottomKeys(event.x, event.y) || isInside(content, event.x, event.y))
                     if (!keepsEcho) endPeek()
                     return
                 }
                 when {
                     isInside(starSlot, event.x, event.y) -> peek = Peek.LINGERING
-                    isInside(keys, event.x, event.y) -> endPeek()
+                    isOnBottomKeys(event.x, event.y) -> endPeek()
                     else -> peek = Peek.PENDING
                 }
             }
@@ -2253,7 +2223,7 @@ class KeyboardView(
                 when (peek) {
                     Peek.HOLDING -> liftHold()
                     Peek.ECHO -> typedEcho.restart()
-                    Peek.PENDING -> endPeek(snap = isInside(searchButton, event.x, event.y) || isInside(stylesButton, event.x, event.y))
+                    Peek.PENDING -> endPeek(snap = isInside(modeKeys, event.x, event.y))
                     else -> Unit
                 }
             }
@@ -2287,6 +2257,8 @@ class KeyboardView(
         val dy = event.getY(index) - downY
         return dx * dx + dy * dy > touchSlop * touchSlop
     }
+
+    private fun isOnBottomKeys(x: Float, y: Float): Boolean = isInside(keys, x, y) || isInside(deleteKey, x, y) || isInside(modeKeys, x, y)
 
     private fun isInside(view: View, x: Float, y: Float, visibleOnly: Boolean = true): Boolean {
         if (visibleOnly && view.visibility != VISIBLE) return false
@@ -2333,8 +2305,6 @@ class KeyboardView(
         fun onMoveCursor(steps: Int): Int
         fun onDelete()
         fun onEnter()
-        fun onPreviousKeyboard()
-        fun onKeyboardPicker()
         fun onBackTargetChanged()
         fun onOpenApp(destination: AppDestination)
         val isDeviceLocked: Boolean
@@ -2343,8 +2313,6 @@ class KeyboardView(
     enum class AppDestination { FAVORITES, KEYBOARD_SETTINGS }
 
     private enum class Peek { IDLE, HOLDING, LINGERING, PENDING, ECHO }
-
-    private enum class Panel { SEARCH, STYLES }
 
     internal companion object {
         private const val VIEW_TYPE_ROW = 0

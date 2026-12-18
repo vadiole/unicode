@@ -64,7 +64,6 @@
     <string name="crash_no_email_clients">Nessun client email installato</string>
 
     <string name="settings_keyboard">Tastiera Unicode</string>
-    <string name="keyboard_previous">Cambia tastiera</string>
     <string name="keyboard_choose">Scegli tastiera</string>
     <string name="keyboard_space">spazio</string>
     <string name="keyboard_space_description">Spazio</string>
@@ -91,7 +90,6 @@
     <string name="keyboard_action_previous">Indietro</string>
     <string name="keyboard_action_done">Fine</string>
     <string name="keyboard_styles">Stili delle lettere</string>
-    <string name="keyboard_styles_close">Chiudi stili delle lettere</string>
     <string name="keyboard_shift">Maiuscolo</string>
     <string name="keyboard_shift_on">Attivo</string>
     <string name="keyboard_caps_lock">Blocco maiuscole</string>
@@ -106,7 +104,7 @@
     <string name="keyboard_lesson_star_talkback">Usa l\'azione «Aggiungi ai preferiti» su un carattere</string>
     <string name="keyboard_lesson_space">Trascina la barra spaziatrice per spostare il cursore</string>
     <string name="keyboard_lesson_styles">Tocca Aa per scrivere con gli stili delle lettere</string>
-    <string name="keyboard_lesson_styles_talkback">Usa il pulsante «Stili delle lettere» sopra i caratteri</string>
+    <string name="keyboard_lesson_styles_talkback">Usa il pulsante «Stili delle lettere» accanto alla barra spaziatrice</string>
     <string name="keyboard_lesson_styles_note">Gli screen reader potrebbero leggere le lettere con stile una alla volta, e la ricerca in altre app potrebbe non trovarle.</string>
     <string name="keyboard_lesson_roll">Trascina di lato il nome del blocco per cambiare blocco</string>
     <string name="keyboard_lesson_try_action">Prova</string>

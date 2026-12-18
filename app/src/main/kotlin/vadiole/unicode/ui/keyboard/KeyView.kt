@@ -8,6 +8,7 @@ import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.MotionEvent
@@ -18,6 +19,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
+import androidx.core.graphics.ColorUtils
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.DISABLED_ALPHA
 import vadiole.unicode.ui.common.SpringAnimator
@@ -86,6 +88,23 @@ class KeyView(
         get() = previous.tag
     val isCrossfading: Boolean
         get() = morph < 1f && previousFrom > 0f
+    var isToggle = false
+    var isChecked = false
+    var selection = 0f
+        set(value) {
+            if (field == value) return
+            field = value
+            if (value > 0f && selectedIcon == null) selectedIcon = icon?.constantState?.newDrawable()?.mutate()?.apply {
+                setTint(selectedIconColor)
+                bounds = checkNotNull(icon).bounds
+            }
+            invalidate()
+        }
+    private var selectedIcon: Drawable? = null
+    private var keyColor = 0
+    private var shadeColor = 0
+    private var selectedColor = 0
+    private var selectedIconColor = 0
     private val shapeRect = RectF()
     private val shapePath = Path()
     private var pressColor = 0
@@ -225,16 +244,20 @@ class KeyView(
     private fun applySurface() {
         if (standalone) {
             radius = STANDALONE_RADIUS.dp(context)
-            keyPaint.color = context.getColor(R.color.keyboardKey)
+            keyColor = context.getColor(R.color.keyboardKey)
             pressColor = context.getColor(R.color.keyboardKeyPress)
             shaded = false
             return
         }
         surfaceVersion = KeyboardSurfaces.version
         radius = KeyboardSurfaces.KEY_RADIUS.dp(context)
-        keyPaint.color = KeyboardSurfaces.key
-        shadePaint.color = KeyboardSurfaces.keyShade
+        keyColor = KeyboardSurfaces.key
+        shadeColor = KeyboardSurfaces.keyShade
+        shadePaint.color = shadeColor
         pressColor = KeyboardSurfaces.keyPress
+        selectedColor = KeyboardSurfaces.keySelected
+        selectedIconColor = KeyboardSurfaces.keySelectedIcon
+        selectedIcon?.setTint(selectedIconColor)
         shaded = true
     }
 
@@ -397,6 +420,7 @@ class KeyView(
         buildShape()
         placeIcon(icon)
         placeIcon(previousIcon)
+        placeIcon(selectedIcon)
         measure(current)
         measure(previous)
     }
@@ -561,8 +585,23 @@ class KeyView(
         return true
     }
 
+    override fun getAccessibilityClassName(): CharSequence = if (isToggle) TOGGLE_BUTTON_CLASS else super.getAccessibilityClassName()
+
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        if (!isToggle) return
+        info.isCheckable = true
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            info.setChecked(if (isChecked) AccessibilityNodeInfo.CHECKED_STATE_TRUE else AccessibilityNodeInfo.CHECKED_STATE_FALSE)
+        } else {
+            @Suppress("DEPRECATION")
+            info.isChecked = isChecked
+        }
+    }
+
     override fun onInitializeAccessibilityEvent(event: AccessibilityEvent) {
         super.onInitializeAccessibilityEvent(event)
+        if (isToggle) event.isChecked = isChecked
         if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED) onAccessibilityFocusCleared?.invoke()
     }
 
@@ -660,24 +699,43 @@ class KeyView(
         drawPress(canvas)
         drawIcon(canvas, previousIcon, iconMorph.outAlpha)
         drawIcon(canvas, icon, iconMorph.inAlpha)
+        drawSelectedIcon(canvas)
         if (morph < 1f) drawLabel(canvas, previous, previousAlpha())
         drawLabel(canvas, current, currentAlpha())
         canvas.restoreToCount(save)
     }
 
     private fun drawSurface(canvas: Canvas) {
-        if (shaded) {
+        val selection = selection
+        if (shaded && selection < 1f) {
+            shadePaint.color = shadeColor
+            shadePaint.alpha = (Color.alpha(shadeColor) * (1f - selection)).toInt()
             canvas.translate(0f, shadeOffset)
             canvas.drawPath(shapePath, shadePaint)
             canvas.translate(0f, -shadeOffset)
+        }
+        keyPaint.color = if (selection > 0f) {
+            val on = if (isPressed) ColorUtils.blendARGB(selectedColor, keyColor, SELECTED_PRESS) else selectedColor
+            ColorUtils.blendARGB(keyColor, on, selection)
+        } else {
+            keyColor
         }
         canvas.drawPath(shapePath, keyPaint)
     }
 
     private fun drawPress(canvas: Canvas) {
-        if (!isPressed) return
+        if (!isPressed || selection >= 1f) return
         pressPaint.color = pressColor
+        pressPaint.alpha = (Color.alpha(pressColor) * (1f - selection)).toInt()
         canvas.drawPath(shapePath, pressPaint)
+    }
+
+    private fun drawSelectedIcon(canvas: Canvas) {
+        val drawable = selectedIcon ?: return
+        if (selection <= 0f) return
+        drawable.alpha = (OPAQUE * selection).toInt()
+        drawable.draw(canvas)
+        drawable.alpha = OPAQUE
     }
 
     private fun drawIcon(canvas: Canvas, drawable: Drawable?, alpha: Float) {
@@ -746,6 +804,8 @@ class KeyView(
         const val ICON_STIFFNESS = 900f
         const val ICON_MIN_CHANGE = 0.002f
         const val OPAQUE = 255
+        const val SELECTED_PRESS = 0.2f
+        const val TOGGLE_BUTTON_CLASS = "android.widget.ToggleButton"
     }
 }
 

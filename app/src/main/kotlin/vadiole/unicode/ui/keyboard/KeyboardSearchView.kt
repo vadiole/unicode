@@ -61,6 +61,7 @@ class KeyboardSearchView(
     private val spanCount: Int,
     private val resultRows: () -> IntRange,
     private val lessons: KeyboardLessons,
+    private val modeSpacer: View,
     private val delegate: Delegate,
 ) : LinearLayout(context), KeyboardPanel {
     private val edit = KeyboardQueryEdit(MAX_QUERY)
@@ -318,6 +319,17 @@ class KeyboardSearchView(
         refreshEmpty()
     }
 
+    private val spaceKey = KeyView(
+        context,
+        label = context.getString(R.string.keyboard_space),
+        insets = Rect(BottomRow.HALF.dp(context), BottomRow.PANEL_TOP.dp(context), BottomRow.EDGE.dp(context), BottomRow.EDGE.dp(context)),
+        roll = roll,
+        onPress = { type(' ') },
+    ).apply {
+        id = generateViewId()
+        contentDescription = context.getString(R.string.keyboard_space_description)
+    }
+
     init {
         orientation = VERTICAL
         ViewCompat.setAccessibilityPaneTitle(this, context.getString(R.string.search_title))
@@ -385,32 +397,15 @@ class KeyboardSearchView(
         resultsView.invalidate()
     }
 
+    override val bottomStart: View
+        get() = spaceKey
+
     private fun addBottomRow() {
-        val half = BottomRow.HALF.dp(context)
-        val edge = BottomRow.EDGE.dp(context)
-        val top = BottomRow.PANEL_TOP.dp(context)
         val keyHeight = BottomRow.height(context, BottomRow.PANEL_TOP)
         val row = LinearLayout(context).apply {
             orientation = HORIZONTAL
-            addView(
-                KeyView(
-                    context,
-                    icon = context.getDrawable(R.drawable.ic_table),
-                    insets = Rect(edge, top, half, edge),
-                    onPress = { delegate.onCloseSearch() },
-                ).apply { contentDescription = context.getString(R.string.search_close) },
-                linearParams(BottomRow.SQUARE.dp(context) + edge + half, keyHeight),
-            )
-            addView(
-                KeyView(
-                    context,
-                    label = context.getString(R.string.keyboard_space),
-                    insets = Rect(half, top, edge, edge),
-                    roll = roll,
-                    onPress = { type(' ') },
-                ).apply { contentDescription = context.getString(R.string.keyboard_space_description) },
-                linearParams(0, keyHeight, weight = 1f),
-            )
+            addView(modeSpacer, linearParams(wrapContent, keyHeight))
+            addView(spaceKey, linearParams(0, keyHeight, weight = 1f))
         }
         addView(row, linearParams(matchParent, wrapContent))
     }

@@ -44,6 +44,7 @@ class KeyboardStylesView(
     private val userConfig: UserConfig,
     private val preview: KeyPreview,
     private val rowHeight: Int,
+    private val modeSpacer: View,
     private val delegate: Delegate,
 ) : LinearLayout(context), KeyboardPanel {
     override var isInteractive = false
@@ -311,36 +312,11 @@ class KeyboardStylesView(
         val keyHeight = BottomRow.height(context, BottomRow.PANEL_TOP)
         val narrow = NARROW_KEY.dp(context) + half * 2
         val row = LinearLayout(context).apply { orientation = HORIZONTAL }
-        row.addView(
-            KeyView(
-                context,
-                icon = context.getDrawable(R.drawable.ic_table),
-                insets = Rect(edge, top, half, edge),
-                roll = roll,
-                flushable = false,
-                onPress = { delegate.onCloseStyles() },
-            ).apply { contentDescription = context.getString(R.string.keyboard_styles_close) },
-            linearParams(TABLE_KEY.dp(context) + edge + half, keyHeight),
-        )
-        row.addView(
-            KeyView(
-                context,
-                icon = context.getDrawable(R.drawable.ic_keyboard),
-                insets = Rect(half, top, half, edge),
-                roll = roll,
-                flushable = false,
-                onPress = {
-                    controller.finishRun()
-                    delegate.onPreviousKeyboard()
-                },
-                onHold = { delegate.onKeyboardPicker() },
-            ).apply {
-                contentDescription = context.getString(R.string.keyboard_previous)
-                ViewCompat.replaceAccessibilityAction(this, ACTION_LONG_CLICK, context.getString(R.string.keyboard_choose), null)
-            },
-            linearParams(narrow, keyHeight),
-        )
-        commaKey = punctuationKey(',', Rect(half, top, half, edge)).also { row.addView(it, linearParams(narrow, keyHeight)) }
+        row.addView(modeSpacer, linearParams(wrapContent, keyHeight))
+        commaKey = punctuationKey(',', Rect(half, top, half, edge)).also {
+            it.id = generateViewId()
+            row.addView(it, linearParams(narrow, keyHeight))
+        }
         roll.addSlideKey(commaKey)
         row.addView(
             KeyView(
@@ -808,10 +784,10 @@ class KeyboardStylesView(
     override fun dispatchTouchEvent(event: MotionEvent): Boolean =
         (isInteractive || event.actionMasked == MotionEvent.ACTION_CANCEL) && super.dispatchTouchEvent(event)
 
+    override val bottomStart: View
+        get() = commaKey
+
     interface Delegate {
-        fun onCloseStyles()
-        fun onPreviousKeyboard()
-        fun onKeyboardPicker()
         fun onFindInTable(codePoint: Int)
         fun onMoveCursor(steps: Int): Int
         fun onCursorMode()
@@ -831,7 +807,6 @@ class KeyboardStylesView(
         private const val STRIP_EDGE = 16
         private const val STRIP_BLUR = 3
         private const val NARROW_KEY = 40
-        private const val TABLE_KEY = 44
         private const val STYLE_STIFFNESS = 900f
         private const val STYLE_MIN_CHANGE = 0.002f
         private const val LABEL_CURRENT = 0

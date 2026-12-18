@@ -22,6 +22,8 @@
     <color name="keyboardKey">#FFFFFFFF</color>
     <color name="keyboardKeyShade">#24000000</color>
     <color name="keyboardKeyPress">#2E000000</color>
+    <color name="keyboardKeySelected">@color/windowTextPrimary</color>
+    <color name="keyboardKeySelectedIcon">@color/keyboardSurface</color>
     <color name="keyboardFloating">#FFFFFFFF</color>
     <color name="keyboardFloatingTextSecondary">#FF636367</color>
     <color name="keyboardBubbleShadowKey">#14000000</color>

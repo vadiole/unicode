@@ -64,7 +64,6 @@
     <string name="crash_no_email_clients">Inga e-postklienter installerade</string>
 
     <string name="settings_keyboard">Unicode-tangentbord</string>
-    <string name="keyboard_previous">Byt tangentbord</string>
     <string name="keyboard_choose">Välj tangentbord</string>
     <string name="keyboard_space">mellanslag</string>
     <string name="keyboard_space_description">Mellanslag</string>
@@ -91,7 +90,6 @@
     <string name="keyboard_action_previous">Föregående</string>
     <string name="keyboard_action_done">Klar</string>
     <string name="keyboard_styles">Bokstavsstilar</string>
-    <string name="keyboard_styles_close">Stäng bokstavsstilar</string>
     <string name="keyboard_shift">Skift</string>
     <string name="keyboard_shift_on">På</string>
     <string name="keyboard_caps_lock">Caps Lock</string>
@@ -106,7 +104,7 @@
     <string name="keyboard_lesson_star_talkback">Använd åtgärden ”Lägg till i favoriter” på ett tecken</string>
     <string name="keyboard_lesson_space">Dra i mellanslagstangenten för att flytta markören</string>
     <string name="keyboard_lesson_styles">Tryck på Aa för att skriva med bokstavsstilar</string>
-    <string name="keyboard_lesson_styles_talkback">Använd knappen ”Bokstavsstilar” ovanför tecknen</string>
+    <string name="keyboard_lesson_styles_talkback">Använd knappen ”Bokstavsstilar” bredvid mellanslagstangenten</string>
     <string name="keyboard_lesson_styles_note">Skärmläsare kan stava stiliserade bokstäver en i taget, och sökningar i andra appar kanske inte hittar dem.</string>
     <string name="keyboard_lesson_roll">Dra blocknamnet åt sidan för att byta block</string>
     <string name="keyboard_lesson_try_action">Prova</string>

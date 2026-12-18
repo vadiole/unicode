@@ -64,7 +64,6 @@
     <string name="crash_no_email_clients">未安装邮件应用</string>
 
     <string name="settings_keyboard">Unicode 键盘</string>
-    <string name="keyboard_previous">切换键盘</string>
     <string name="keyboard_choose">选择键盘</string>
     <string name="keyboard_space">空格</string>
     <string name="keyboard_space_description">空格</string>
@@ -91,7 +90,6 @@
     <string name="keyboard_action_previous">上一个</string>
     <string name="keyboard_action_done">完成</string>
     <string name="keyboard_styles">字母样式</string>
-    <string name="keyboard_styles_close">关闭字母样式</string>
     <string name="keyboard_shift">Shift</string>
     <string name="keyboard_shift_on">已开启</string>
     <string name="keyboard_caps_lock">大写锁定</string>
@@ -106,7 +104,7 @@
     <string name="keyboard_lesson_star_talkback">对字符使用“添加到收藏”操作</string>
     <string name="keyboard_lesson_space">拖动空格键即可移动光标</string>
     <string name="keyboard_lesson_styles">点按 Aa 即可使用字母样式输入</string>
-    <string name="keyboard_lesson_styles_talkback">使用字符上方的“字母样式”按钮</string>
+    <string name="keyboard_lesson_styles_talkback">使用空格键旁边的“字母样式”按钮</string>
     <string name="keyboard_lesson_styles_note">屏幕阅读器可能会逐个读出样式字母，其他应用的搜索也可能找不到它们。</string>
     <string name="keyboard_lesson_roll">向一侧拖动区块名称即可切换区块</string>
     <string name="keyboard_lesson_try_action">试试</string>

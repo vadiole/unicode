@@ -65,7 +65,6 @@
 
     <!-- Keyboard -->
     <string name="settings_keyboard">Unicode keyboard</string>
-    <string name="keyboard_previous">Switch keyboard</string>
     <string name="keyboard_choose">Choose keyboard</string>
     <string name="keyboard_space">space</string>
     <string name="keyboard_space_description">Space</string>
@@ -102,7 +101,6 @@
     <!-- Content description of the button next to search at the top of the keyboard. It opens a panel for typing letters in Unicode styles such as bold or script. Also the TalkBack title of that panel. "Styles" as in typeface styles, not languages or alphabets. -->
     <string name="keyboard_styles">Letter styles</string>
     <!-- TalkBack name of the bottom-left key in the letter styles panel. It returns to the character table. -->
-    <string name="keyboard_styles_close">Close letter styles</string>
     <!-- TalkBack name of the shift key. Use the key's usual name on keyboards in your language. -->
     <string name="keyboard_shift">Shift</string>
     <!-- TalkBack state spoken together with the shift key's name (keyboard_shift), for example "Shift, on": the next letter will be a capital, or shift is being held. It must make sense on its own, because TalkBack may say it before or after the name. If your language agrees adjectives, agree with your word in keyboard_shift. Not the same as keyboard_setup_on. -->
@@ -131,8 +129,8 @@
     <string name="keyboard_lesson_space">Drag the space bar to move the cursor</string>
     <!-- Row in Things to try, no period. Keep Aa as is: it is the label of the key that opens letter styles. "Letter styles" matches keyboard_styles, lowercase if your language allows. -->
     <string name="keyboard_lesson_styles">Tap Aa to type in letter styles</string>
-    <!-- Replaces keyboard_lesson_styles while TalkBack is on, no period. TalkBack users hear the Aa button by its name, so this names it. "Letter styles" must match keyboard_styles exactly; put it in your language's quotation marks, as in favorites_empty_body_talkback. The button sits in the keyboard's title row, above the grid of characters. -->
-    <string name="keyboard_lesson_styles_talkback">Use the Letter styles button above the characters</string>
+    <!-- Replaces keyboard_lesson_styles while TalkBack is on, no period. TalkBack users hear the Aa button by its name, so this names it. "Letter styles" must match keyboard_styles exactly; put it in your language's quotation marks, as in favorites_empty_body_talkback. The button sits at the start of the keyboard's bottom row, next to the space bar. -->
+    <string name="keyboard_lesson_styles_talkback">Use the Letter styles button next to the space bar</string>
     <!-- Second line under keyboard_lesson_styles. Styled letters are separate Unicode characters, not formatting, so screen readers often read each one by its name and search may not match them with plain letters. -->
     <string name="keyboard_lesson_styles_note">Screen readers may spell out styled letters one by one, and search in other apps may not find them.</string>
     <!-- Row in Things to try, no period. The block name at the top of the keyboard can be dragged sideways to move to the next or previous Unicode block. "Block" is the same word as in table_choose_block. -->

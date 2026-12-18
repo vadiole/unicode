@@ -64,7 +64,6 @@
     <string name="crash_no_email_clients">कोई ईमेल ऐप इंस्टॉल नहीं है</string>
 
     <string name="settings_keyboard">Unicode कीबोर्ड</string>
-    <string name="keyboard_previous">कीबोर्ड बदलें</string>
     <string name="keyboard_choose">कीबोर्ड चुनें</string>
     <string name="keyboard_space">स्पेस</string>
     <string name="keyboard_space_description">स्पेस</string>
@@ -91,7 +90,6 @@
     <string name="keyboard_action_previous">पिछला</string>
     <string name="keyboard_action_done">हो गया</string>
     <string name="keyboard_styles">अक्षर शैलियाँ</string>
-    <string name="keyboard_styles_close">अक्षर शैलियाँ बंद करें</string>
     <string name="keyboard_shift">शिफ़्ट</string>
     <string name="keyboard_shift_on">चालू</string>
     <string name="keyboard_caps_lock">कैप्स लॉक</string>
@@ -106,7 +104,7 @@
     <string name="keyboard_lesson_star_talkback">किसी वर्ण पर “पसंदीदा में जोड़ें” कार्रवाई इस्तेमाल करें</string>
     <string name="keyboard_lesson_space">कर्सर खिसकाने के लिए स्पेस बार को खींचें</string>
     <string name="keyboard_lesson_styles">अक्षर शैलियों में लिखने के लिए Aa पर टैप करें</string>
-    <string name="keyboard_lesson_styles_talkback">वर्णों के ऊपर “अक्षर शैलियाँ” बटन इस्तेमाल करें</string>
+    <string name="keyboard_lesson_styles_talkback">स्पेस बार के पास “अक्षर शैलियाँ” बटन इस्तेमाल करें</string>
     <string name="keyboard_lesson_styles_note">स्क्रीन रीडर शैली वाले अक्षरों को एक-एक करके पढ़ सकते हैं, और दूसरे ऐप्लिकेशन की खोज उन्हें शायद न ढूँढ पाए।</string>
     <string name="keyboard_lesson_roll">ब्लॉक बदलने के लिए ब्लॉक के नाम को बगल में खींचें</string>
     <string name="keyboard_lesson_try_action">आज़माएँ</string>

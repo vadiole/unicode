@@ -25,7 +25,9 @@ class KeyboardBlocksView(
     private val blocksLayoutManager = object : LinearLayoutManager(context) {
         override fun calculateExtraLayoutSpace(state: State, extraLayoutSpace: IntArray) {
             super.calculateExtraLayoutSpace(state, extraLayoutSpace)
-            if (keepsRowsUnderPadding) extraLayoutSpace[0] = maxOf(extraLayoutSpace[0], paddingTop)
+            if (!keepsRowsUnderPadding) return
+            extraLayoutSpace[0] = maxOf(extraLayoutSpace[0], paddingTop)
+            extraLayoutSpace[1] = maxOf(extraLayoutSpace[1], paddingBottom)
         }
     }
     private val clickListener = OnClickListener { cell ->

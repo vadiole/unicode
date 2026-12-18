@@ -64,7 +64,6 @@
     <string name="crash_no_email_clients">メールアプリがインストールされていません</string>
 
     <string name="settings_keyboard">Unicode キーボード</string>
-    <string name="keyboard_previous">キーボードを切り替える</string>
     <string name="keyboard_choose">キーボードを選択</string>
     <string name="keyboard_space">空白</string>
     <string name="keyboard_space_description">スペース</string>
@@ -91,7 +90,6 @@
     <string name="keyboard_action_previous">前へ</string>
     <string name="keyboard_action_done">完了</string>
     <string name="keyboard_styles">文字スタイル</string>
-    <string name="keyboard_styles_close">文字スタイルを閉じる</string>
     <string name="keyboard_shift">シフト</string>
     <string name="keyboard_shift_on">オン</string>
     <string name="keyboard_caps_lock">Caps Lock</string>
@@ -106,7 +104,7 @@
     <string name="keyboard_lesson_star_talkback">文字で「お気に入りに追加」アクションを使用します</string>
     <string name="keyboard_lesson_space">スペースバーをドラッグするとカーソルが移動します</string>
     <string name="keyboard_lesson_styles">Aa をタップすると、文字スタイルで入力できます</string>
-    <string name="keyboard_lesson_styles_talkback">文字の上にある「文字スタイル」ボタンを使用します</string>
+    <string name="keyboard_lesson_styles_talkback">スペースキーの隣にある「文字スタイル」ボタンを使用します</string>
     <string name="keyboard_lesson_styles_note">スクリーンリーダーではスタイル付きの文字が 1 文字ずつ読み上げられることがあり、ほかのアプリの検索では見つからない場合があります。</string>
     <string name="keyboard_lesson_roll">ブロック名を横にドラッグすると、ブロックが切り替わります</string>
     <string name="keyboard_lesson_try_action">試す</string>
