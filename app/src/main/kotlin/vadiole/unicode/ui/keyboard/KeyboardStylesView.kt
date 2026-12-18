@@ -292,7 +292,6 @@ class KeyboardStylesView(
     private fun createShiftKey(insets: Rect): View = KeyView(
         context,
         icon = shiftOff,
-        flat = true,
         insets = insets,
         roll = roll,
         firesOnUp = false,

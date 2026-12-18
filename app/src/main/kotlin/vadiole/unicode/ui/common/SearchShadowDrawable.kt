@@ -38,7 +38,7 @@ class SearchShadowDrawable(context: Context) : Drawable() {
         leftTarget.set(bounds.left - padding, top, centerLeft, bottom)
         rightTarget.set(centerRight, top, bounds.right + padding, bottom)
         centerTarget.set(centerLeft, top, centerRight, bottom)
-        matrix.setScale(scale, scale)
+        matrix.setScale(scale, (bottom - top) / bitmap.height)
         matrix.postTranslate(bounds.left.toFloat(), top)
         shader.setLocalMatrix(matrix)
     }

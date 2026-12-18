@@ -83,7 +83,6 @@ class KeyboardLetters(
                     context,
                     icon = context.getDrawable(R.drawable.ic_backspace),
                     repeats = true,
-                    flat = true,
                     insets = Rect(inset, insetY, inset + edge, insetY),
                     roll = roll,
                     onPress = { onDelete(delete.isRepeating) },

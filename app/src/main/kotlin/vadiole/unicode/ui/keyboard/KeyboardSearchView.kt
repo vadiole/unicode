@@ -36,6 +36,7 @@ import vadiole.unicode.ui.common.DotsLoader
 import vadiole.unicode.ui.common.FloatingSurfaceDrawable
 import vadiole.unicode.ui.common.IconButton
 import vadiole.unicode.ui.common.ScrollEdgeDecoration
+import vadiole.unicode.ui.common.SearchShadowDrawable
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.announceStatus
@@ -181,11 +182,12 @@ class KeyboardSearchView(
         context,
         icon = context.getDrawable(R.drawable.ic_close)!!,
         iconSize = 20.dp(context),
-        size = 44.dp(context),
+        size = 40.dp(context),
         iconColor = context.getColor(R.color.windowTextSecondary),
         floating = false,
         pressScale = false,
     ).apply {
+        setPadding(0, 0, FIELD_INSET.dp(context), 0)
         contentDescription = context.getString(R.string.keyboard_clear)
         visibility = INVISIBLE
         setOnClickListener { setQuery("") }
@@ -287,7 +289,7 @@ class KeyboardSearchView(
         onKeyAccessibility = null,
         onDelete = ::delete,
     )
-    private val pill = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.pill())
+    private val pill = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.pill(), shadow = SearchShadowDrawable(context))
     private val field = LinearLayout(context)
     private val peekHeader = KeyboardHeader(context, chevron = false).apply {
         trailingInset = KeyboardView.STAR_WIDTH.dp(context).toFloat()
@@ -334,11 +336,16 @@ class KeyboardSearchView(
         orientation = VERTICAL
         ViewCompat.setAccessibilityPaneTitle(this, context.getString(R.string.search_title))
         val fieldInset = FIELD_INSET.dp(context)
+        clipChildren = false
+        isChildrenDrawingOrderEnabled = true
+        topRow.clipChildren = false
         field.apply {
             orientation = HORIZONTAL
+            clipChildren = false
             background = InsetDrawable(pill, fieldInset, PILL_INSET.dp(context), fieldInset, PILL_INSET.dp(context))
+            setPadding(0, 0, 0, 0)
             addView(queryView, linearParams(0, matchParent, weight = 1f, marginLeft = fieldInset))
-            addView(clearButton, linearParams(wrapContent, matchParent, marginRight = fieldInset))
+            addView(clearButton, linearParams(wrapContent, matchParent))
         }
         topRow.addView(field, frameParams(matchParent, matchParent))
         topRow.addView(peekHeader, frameParams(matchParent, matchParent))
@@ -351,6 +358,12 @@ class KeyboardSearchView(
         addView(letters, linearParams(matchParent, wrapContent))
         addBottomRow()
         refreshSurfaces()
+    }
+
+    override fun getChildDrawingOrder(childCount: Int, drawingPosition: Int): Int = when (drawingPosition) {
+        0 -> 1
+        1 -> 0
+        else -> drawingPosition
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -392,7 +405,8 @@ class KeyboardSearchView(
     }
 
     fun refreshSurfaces() {
-        pill.paintAsKey(context)
+        pill.setFill(KeyboardSurfaces.floating)
+        pill.setBorder(KeyboardSurfaces.border)
         resultsEdge.setColor(KeyboardSurfaces.surface)
         resultsView.invalidate()
     }

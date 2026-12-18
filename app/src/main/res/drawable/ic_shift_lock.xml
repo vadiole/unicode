@@ -7,6 +7,6 @@
         android:fillColor="#FFFFFFFF"
         android:pathData="M12 3.75L19.25 11H15.25V15.5H8.75V11H4.75ZM8.75 18.25H15.25V19.75H8.75Z"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.2"
+        android:strokeWidth="1.14"
         android:strokeLineJoin="round" />
 </vector>

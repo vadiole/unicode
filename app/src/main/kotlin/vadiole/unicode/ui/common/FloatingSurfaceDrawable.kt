@@ -57,6 +57,12 @@ class FloatingSurfaceDrawable(
         invalidateSelf()
     }
 
+    fun setBorder(@ColorInt color: Int) {
+        if (borderPaint.color == color) return
+        borderPaint.color = color
+        invalidateSelf()
+    }
+
     fun setShade(@ColorInt color: Int, offset: Float) {
         if (shadePaint.color == color && shadeOffset == offset) return
         shadePaint.color = color

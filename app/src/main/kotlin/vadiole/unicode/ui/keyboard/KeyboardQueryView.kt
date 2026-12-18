@@ -15,6 +15,7 @@ import android.widget.EditText
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.sp
 import kotlin.math.hypot
 
@@ -25,6 +26,7 @@ class KeyboardQueryView(
 ) : View(context) {
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = TEXT_BODY.sp(context)
+        typeface = fontRegular
         color = context.getColor(R.color.windowTextPrimary)
     }
     private val hintPaint = Paint(textPaint).apply {
@@ -50,8 +52,8 @@ class KeyboardQueryView(
     }
     private val hint = context.getString(R.string.search_hint)
     private val iconSize = 24.dp(context)
-    private val iconLeft = 12.dp(context)
-    private val textLeft = 44f.dp(context)
+    private val iconLeft = 8.dp(context)
+    private val textLeft = 40f.dp(context)
     private val caretWidth = 2f.dp(context)
     private val caretHeight = 20f.dp(context)
     private val caretGap = 1f.dp(context)
@@ -232,7 +234,7 @@ class KeyboardQueryView(
         val save = canvas.save()
         canvas.clipRect(textLeft, 0f, width.toFloat(), height.toFloat())
         if (query.isEmpty()) {
-            canvas.drawText(hint, textLeft + caretWidth + caretGap * 3, baseline, hintPaint)
+            canvas.drawText(hint, textLeft, baseline, hintPaint)
         } else {
             if (isQueryReplacing) {
                 val top = baseline + textPaint.ascent() - selectionPadding
