@@ -16,10 +16,10 @@ import kotlin.math.abs
 import kotlin.math.ceil
 
 @RequiresApi(31)
-class EdgeBlur(horizontal: Boolean = false) {
+class EdgeBlur(horizontal: Boolean = false, progressive: Boolean = true) {
     private val content = RenderNode("edgeContent")
-    val start = EdgeBand(horizontal, content)
-    val end = EdgeBand(horizontal, content)
+    val start = EdgeBand(horizontal, progressive, content)
+    val end = EdgeBand(horizontal, progressive, content)
 
     fun setColor(@ColorInt color: Int) {
         start.setColor(color)
@@ -41,13 +41,18 @@ class EdgeBlur(horizontal: Boolean = false) {
 }
 
 @RequiresApi(31)
-class EdgeBand internal constructor(private val horizontal: Boolean, private val content: RenderNode) {
+class EdgeBand internal constructor(
+    private val horizontal: Boolean,
+    private val progressive: Boolean,
+    private val content: RenderNode,
+) {
     private val clip = RenderNode("edgeClip").apply { setClipToBounds(true) }
     private val blur = RenderNode("edgeBlur")
     private val shift = RenderNode("edgeShift")
     private val surfacePaint = Paint()
     private var position = 0f
     private var reach = 0f
+    private var ramp = 0f
     private var cross = 0
     private var radius = 0f
     private var isRecorded = false
@@ -64,10 +69,11 @@ class EdgeBand internal constructor(private val horizontal: Boolean, private val
         isRecorded = false
     }
 
-    fun set(edge: Float, reach: Float, cross: Int, radius: Float) {
+    fun set(edge: Float, reach: Float, cross: Int, radius: Float, ramp: Float = abs(reach)) {
         position = if (reach < 0f) edge + reach else edge
-        if (reach == this.reach && cross == this.cross && radius == this.radius) return
+        if (reach == this.reach && ramp == this.ramp && cross == this.cross && radius == this.radius) return
         this.reach = reach
+        this.ramp = ramp
         this.cross = cross
         this.radius = radius
         isRecorded = false
@@ -90,12 +96,13 @@ class EdgeBand internal constructor(private val horizontal: Boolean, private val
 
     private fun record() {
         isRecorded = true
-        val length = ceil(abs(reach)).toInt()
-        val width = if (horizontal) length else cross
-        val height = if (horizontal) cross else length
+        val length = abs(reach)
+        val size = ceil(length).toInt()
+        val width = if (horizontal) size else cross
+        val height = if (horizontal) cross else size
         clip.setPosition(0, 0, width, height)
         blur.setPosition(0, 0, width, height)
-        blur.setRenderEffect(if (reach > 0f) effect(width, height, reach, 0f) else effect(width, height, 0f, -reach))
+        blur.setRenderEffect(if (reach > 0f) effect(width, height, length, length - ramp) else effect(width, height, 0f, ramp))
         shift.beginRecording().drawRenderNode(content)
         shift.endRecording()
         val canvas = blur.beginRecording(width, height)
@@ -107,9 +114,9 @@ class EdgeBand internal constructor(private val horizontal: Boolean, private val
     }
 
     private fun effect(width: Int, height: Int, rampStart: Float, rampEnd: Float): RenderEffect {
-        if (Build.VERSION.SDK_INT >= 33) return progressiveEffect(width, height, rampStart, rampEnd)
-        val sigmaRadius = radius * PLATFORM_RADIUS_SCALE
-        val blurred = RenderEffect.createBlurEffect(sigmaRadius, sigmaRadius, Shader.TileMode.CLAMP)
+        if (progressive && Build.VERSION.SDK_INT >= 33) return progressiveEffect(width, height, rampStart, rampEnd)
+        val platformRadius = if (progressive) radius * PLATFORM_RADIUS_SCALE else radius
+        val blurred = RenderEffect.createBlurEffect(platformRadius, platformRadius, Shader.TileMode.CLAMP)
         val x1 = if (horizontal) rampStart else 0f
         val y1 = if (horizontal) 0f else rampStart
         val x2 = if (horizontal) rampEnd else 0f
@@ -143,6 +150,12 @@ class EdgeBand internal constructor(private val horizontal: Boolean, private val
 }
 
 internal fun easeIn(t: Float): Float = t * t
+
+fun blurRadius(sigma: Float): Float = maxOf(0f, (sigma - SKIA_SIGMA_OFFSET) / SKIA_SIGMA_SCALE)
+
+// HWUI turns a RenderEffect blur radius into a Gaussian sigma as 0.57735 * radius + 0.5: https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/libs/hwui/utils/Blur.cpp
+private const val SKIA_SIGMA_SCALE = 0.57735f
+private const val SKIA_SIGMA_OFFSET = 0.5f
 
 @RequiresApi(33)
 private object ProgressiveShader {

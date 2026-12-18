@@ -23,6 +23,14 @@ internal object KeyboardSurfaces {
         private set
 
     @ColorInt
+    var glass = 0
+        private set
+
+    @ColorInt
+    var glassFlat = 0
+        private set
+
+    @ColorInt
     var key = 0
         private set
 
@@ -64,6 +72,8 @@ internal object KeyboardSurfaces {
 
     fun load(context: Context) {
         val newSurface = context.getColor(R.color.keyboardSurface)
+        val newGlass = context.getColor(R.color.keyboardGlass)
+        val newGlassFlat = context.getColor(R.color.keyboardGlassFlat)
         val newKey = context.getColor(R.color.keyboardKey)
         val newShade = context.getColor(R.color.keyboardKeyShade)
         val newPress = context.getColor(R.color.keyboardKeyPress)
@@ -75,12 +85,15 @@ internal object KeyboardSurfaces {
         val hasShadow = Build.VERSION.SDK_INT >= SHADOW_MIN_SDK
         val newShadowKey = if (hasShadow) context.getColor(R.color.keyboardBubbleShadowKey) else 0
         val newShadowAmbient = if (hasShadow) context.getColor(R.color.keyboardBubbleShadowAmbient) else 0
-        val changed = newSurface != surface || newKey != key || newShade != keyShade || newPress != keyPress ||
+        val changed = newSurface != surface || newGlass != glass || newGlassFlat != glassFlat ||
+            newKey != key || newShade != keyShade || newPress != keyPress ||
             newSelected != keySelected || newSelectedIcon != keySelectedIcon || newFloating != floating ||
             newFloatingText != floatingTextSecondary || newBorder != border ||
             newShadowKey != bubbleShadowKey || newShadowAmbient != bubbleShadowAmbient
         if (!changed) return
         surface = newSurface
+        glass = newGlass
+        glassFlat = newGlassFlat
         key = newKey
         keyShade = newShade
         keyPress = newPress

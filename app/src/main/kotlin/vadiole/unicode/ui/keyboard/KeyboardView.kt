@@ -58,6 +58,7 @@ import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.borderWidth
 import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.EdgeBlur
+import vadiole.unicode.ui.common.blurRadius
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.underlapAlpha
 import vadiole.unicode.ui.common.frameParams
@@ -250,7 +251,7 @@ class KeyboardView(
                 header.endStepAnnouncement()
                 updateTitle()
             }
-            if (isUnderHeader) content.invalidate()
+            if (isUnderlapping) content.invalidate()
         }
     }
 
@@ -299,7 +300,10 @@ class KeyboardView(
         accessibilityTraversalBefore = header.id
         setOnClickListener { if (isMenuOpen) closeMenu(animate = true) else openMenu() }
     }
-    private val menuButtonFade = MenuButtonFade(menuButton)
+    private val menuButtonFade = MenuButtonFade(menuButton) { progress ->
+        glassBands.headerSolidity = 1f - progress
+        if (isUnderlapping) content.invalidate()
+    }
     private var menu: KeyboardMenu? = null
     private var isConsumingDismiss = false
     private val editFavoritesLabel = context.getString(R.string.favorites_edit_description)
@@ -353,7 +357,7 @@ class KeyboardView(
         alpha = 0f
         addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if (isUnderHeader) content.invalidate()
+                if (isUnderlapping) content.invalidate()
             }
         })
     }
@@ -366,14 +370,11 @@ class KeyboardView(
     )
     private val headerHeight = HEADER_HEIGHT.dp(context)
     private val bottomRowHeight = BottomRow.height(context, BottomRow.GRID_TOP)
-    private val gridFade = GridFade(context, headerHeight)
-    private var isUnderHeader = false
-    private val edgeBlur = if (Build.VERSION.SDK_INT >= 31) EdgeBlur() else null
+    private val glassBands = GlassBands(context, headerHeight)
+    private var isUnderlapping = false
+    private val edgeBlur = if (Build.VERSION.SDK_INT >= 31) EdgeBlur(progressive = false) else null
     private val frostRamp = FROST_RAMP.dp(context).toFloat()
-    private val topBlurReach = TOP_BLUR_REACH.dp(context).toFloat()
-    private val topBlurRadius = TOP_BLUR.dp(context)
-    private val bottomBlurReach = BOTTOM_BLUR_REACH.dp(context).toFloat()
-    private val bottomBlurRadius = BOTTOM_BLUR.dp(context)
+    private val glassRadius = blurRadius(GLASS_SIGMA.dp(context))
     private val content: FrameLayout = object : FrameLayout(context) {
         private val drawChildren: (Canvas) -> Unit = { super.dispatchDraw(it) }
 
@@ -381,7 +382,8 @@ class KeyboardView(
             val rowHeight = KeyboardRows.rowHeight(MeasureSpec.getSize(widthMeasureSpec), tableView.paddingLeft + tableView.paddingRight, spanCount)
             measuredRowHeight = rowHeight
             val rowsHeight = if (resize.isActive) resize.model.stretchedHeight() else rowHeight * visibleRows
-            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(headerHeight + rowsHeight, MeasureSpec.EXACTLY))
+            val underKeys = if (isUnderlapping) bottomRowHeight else 0
+            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(headerHeight + rowsHeight + underKeys, MeasureSpec.EXACTLY))
         }
 
         override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
@@ -390,17 +392,22 @@ class KeyboardView(
         }
 
         override fun dispatchDraw(canvas: Canvas) {
-            if (Build.VERSION.SDK_INT >= 31 && edgeBlur != null && isUnderHeader) {
-                placeEdgeBlur(edgeBlur, width)
-                edgeBlur.draw(canvas, width, height, drawChildren)
-            } else {
+            if (!isUnderlapping) {
                 super.dispatchDraw(canvas)
+                return
             }
-            if (!isUnderHeader) return
-            val width = width.toFloat()
-            gridFade.draw(canvas, width, tableView, listBottomEdge(tableView))
-            gridFade.draw(canvas, width, blocksView, listBottomEdge(blocksView))
-            if (showsLayoutBounds) gridFade.drawDebug(canvas, width)
+            val edge = glassEdge()
+            val isBlurred = drawBlurred(canvas, edge)
+            if (!isBlurred) super.dispatchDraw(canvas)
+            glassBands.draw(canvas, width.toFloat(), edge, height.toFloat(), isBlurred)
+            if (showsLayoutBounds) glassBands.drawDebug(canvas, width.toFloat(), edge)
+        }
+
+        private fun drawBlurred(canvas: Canvas, edge: Float): Boolean {
+            if (Build.VERSION.SDK_INT < 31 || edgeBlur == null || !canvas.isHardwareAccelerated) return false
+            placeEdgeBlur(edgeBlur, width, edge)
+            edgeBlur.draw(canvas, width, height, drawChildren)
+            return true
         }
     }
     private val column = object : LinearLayout(context) {
@@ -535,7 +542,7 @@ class KeyboardView(
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
     private val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener {
         if (showsHint) adapter.notifyItemChanged(0)
-        applyHeaderEdge()
+        applyUnderlap()
     }
     private var isSearchEnsured = false
     private val loader = FrameLayout(context).apply {
@@ -632,7 +639,10 @@ class KeyboardView(
         },
     ).apply { contentDescription = context.getString(R.string.keyboard_delete) }
 
-    private val keys = LinearLayout(context).apply {
+    private val keys = object : LinearLayout(context) {
+        @SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(event: MotionEvent) = true
+    }.apply {
         orientation = LinearLayout.HORIZONTAL
         addView(modeKeys.spacer(), linearParams(wrapContent, bottomRowHeight))
         addView(spaceKey, linearParams(0, bottomRowHeight, weight = 1f))
@@ -659,7 +669,7 @@ class KeyboardView(
 
     private val bandRouter = HeaderBandRouter(this, touchSlop, object : HeaderBandRouter.Host {
         override fun routesHeaderBand(x: Float, y: Float): Boolean =
-            isUnderHeader && peek == Peek.IDLE && panel == null && !isMenuOpen && isInside(headerFrame, x, y) &&
+            isUnderlapping && peek == Peek.IDLE && panel == null && !isMenuOpen && isInside(headerFrame, x, y) &&
                 !isInside(starSlot, x, y) && !isInside(menuButton, x, y)
 
         override fun headerBandList(): RecyclerView = if (isBlocksOpen) blocksView else tableView
@@ -756,16 +766,15 @@ class KeyboardView(
         content.addView(blocksView, frameParams(matchParent, matchParent))
         gridStack.addView(content, frameParams(matchParent, wrapContent))
         gridStack.addView(headerRow, frameParams(matchParent, headerHeight, gravity = Gravity.TOP))
-        tableGroup.addView(gridStack, frameParams(matchParent, wrapContent, marginBottom = bottomRowHeight))
+        tableGroup.addView(gridStack, frameParams(matchParent, wrapContent))
         tableGroup.addView(deleteKey, frameParams(0, BottomRow.CORNER.dp(context), gravity = Gravity.BOTTOM or Gravity.END, marginBottom = bottomRowHeight))
         tableGroup.addView(keys, frameParams(matchParent, bottomRowHeight, gravity = Gravity.BOTTOM))
-        gridFade.setColor(KeyboardSurfaces.surface)
-        if (Build.VERSION.SDK_INT >= 31) edgeBlur?.setColor(KeyboardSurfaces.surface)
+        setGlassColors()
         header.onContentChanged = {
-            val moved = gridFade.setContentBottom(header.contentBottom)
-            if (isUnderHeader && moved) content.invalidate()
+            val moved = glassBands.setContentBottom(header.contentBottom)
+            if (isUnderlapping && moved) content.invalidate()
         }
-        applyHeaderEdge()
+        applyUnderlap()
         stage.addView(tableGroup, frameParams(matchParent, wrapContent, gravity = Gravity.BOTTOM))
         stage.addView(modeKeys, frameParams(wrapContent, wrapContent, gravity = Gravity.BOTTOM or Gravity.START))
         modeKeys.traverseBefore(spaceKey)
@@ -925,10 +934,9 @@ class KeyboardView(
         surfaceVersion = KeyboardSurfaces.version
         backgroundPaint.color = KeyboardSurfaces.surface
         edgePaint.color = KeyboardSurfaces.border
-        gridFade.setColor(KeyboardSurfaces.surface)
-        if (Build.VERSION.SDK_INT >= 31) edgeBlur?.setColor(KeyboardSurfaces.surface)
+        setGlassColors()
         loader.setBackgroundColor(KeyboardSurfaces.surface)
-        applyHeaderEdge()
+        applyUnderlap()
         stage.refreshKeySurfaces()
         searchView?.refreshSurfaces()
         stylesView?.refreshSurfaces()
@@ -939,30 +947,37 @@ class KeyboardView(
         invalidate()
     }
 
-    private fun applyHeaderEdge() {
-        val underHeader = !accessibility.isTouchExplorationEnabled
-        isUnderHeader = underHeader
+    private fun setGlassColors() {
+        glassBands.setColors(KeyboardSurfaces.surface, KeyboardSurfaces.glass, KeyboardSurfaces.glassFlat)
+        if (Build.VERSION.SDK_INT >= 31) edgeBlur?.setColor(KeyboardSurfaces.surface)
+    }
+
+    private fun applyUnderlap() {
+        val underlap = !accessibility.isTouchExplorationEnabled
+        isUnderlapping = underlap
         val corner = BottomRow.CORNER.dp(context)
         for (list in arrayOf<CollectionView>(tableView, blocksView)) {
-            list.keepsRowsUnderPadding = underHeader
-            list.updatePadding(top = if (underHeader) headerHeight else 0, bottom = if (underHeader) corner else 0)
+            list.keepsRowsUnderPadding = underlap
+            list.underlapBottom = if (underlap) bottomRowHeight else 0
+            list.updatePadding(top = if (underlap) headerHeight else 0, bottom = if (underlap) bottomRowHeight + corner else 0)
             val params = list.layoutParams as MarginLayoutParams
-            params.topMargin = if (underHeader) 0 else headerHeight
-            params.bottomMargin = if (underHeader) 0 else corner
+            params.topMargin = if (underlap) 0 else headerHeight
+            params.bottomMargin = if (underlap) 0 else corner
             list.requestLayout()
         }
+        (gridStack.layoutParams as MarginLayoutParams).bottomMargin = if (underlap) 0 else bottomRowHeight
+        content.requestLayout()
         content.invalidate()
     }
 
     @RequiresApi(31)
-    private fun placeEdgeBlur(blur: EdgeBlur, width: Int) {
-        blur.start.set(gridFade.opaqueEnd, headerHeight + topBlurReach - gridFade.opaqueEnd, width, topBlurRadius)
-        blur.start.strength = maxOf(listFrost(tableView), listFrost(blocksView))
-        val tableCover = gridFade.bottomCover(tableView, listBottomEdge(tableView))
-        val blocksCover = gridFade.bottomCover(blocksView, listBottomEdge(blocksView))
-        val list = if (blocksCover > tableCover) blocksView else tableView
-        blur.end.set(list.top + list.translationY + listBottomEdge(list), -bottomBlurReach, width, bottomBlurRadius)
-        blur.end.strength = maxOf(tableCover, blocksCover)
+    private fun placeEdgeBlur(blur: EdgeBlur, width: Int, edge: Float) {
+        val topEnd = glassBands.topEnd
+        val ramp = glassBands.innerRamp
+        blur.start.set(0f, topEnd, width, glassRadius, ramp = topEnd - glassBands.opaqueEnd)
+        blur.start.strength = if (glassBands.headerSolidity < 1f) maxOf(listFrost(tableView), listFrost(blocksView)) else 0f
+        blur.end.set(edge + bottomRowHeight, -(bottomRowHeight + ramp), width, glassRadius, ramp = 2f * ramp)
+        blur.end.strength = maxOf(listUnderKeys(tableView, edge), listUnderKeys(blocksView, edge))
     }
 
     private fun listFrost(list: RecyclerView): Float {
@@ -971,9 +986,16 @@ class KeyboardView(
         return list.alpha * underlapAlpha(list.paddingTop.toFloat(), first.top + first.translationY, frostRamp)
     }
 
-    private fun listBottomEdge(list: RecyclerView): Float {
-        if (resize.isActive) return (headerHeight + resize.model.clipBottom(resize.liveRows) - list.top).toFloat()
-        return list.height.toFloat()
+    private fun listUnderKeys(list: RecyclerView, edge: Float): Float {
+        if (list.visibility != VISIBLE || list.alpha <= 0f || list.childCount == 0) return 0f
+        val last = list.getChildAt(list.childCount - 1)
+        val bottom = list.top + list.translationY + last.bottom + last.translationY
+        return list.alpha * underlapAlpha(bottom, edge - glassBands.innerRamp, glassBands.innerRamp)
+    }
+
+    private fun glassEdge(): Float {
+        if (resize.isActive) return (headerHeight + resize.model.clipBottom(resize.liveRows)).toFloat()
+        return (content.height - bottomRowHeight).toFloat()
     }
 
     val hasBackTarget: Boolean
@@ -1160,7 +1182,7 @@ class KeyboardView(
         } else {
             return
         }
-        if (isUnderHeader) content.invalidate()
+        if (isUnderlapping) content.invalidate()
         stage.invalidate()
         invalidate()
     }
@@ -1213,7 +1235,7 @@ class KeyboardView(
     private fun moveHold(origin: CharRow, x: Float, y: Float) {
         if (peek != Peek.HOLDING || origin !== holdOrigin) return
         val tableX = cellX(origin.left + origin.translationX + x)
-        val tableY = (origin.top + origin.translationY + y).coerceIn(tableView.paddingTop + origin.height / 2f, (tableView.height - 1).toFloat())
+        val tableY = (origin.top + origin.translationY + y).coerceIn(tableView.paddingTop + origin.height / 2f, (tableView.height - tableView.underlapBottom - 1).toFloat())
         val held = tableView.findViewHolderForAdapterPosition(heldRow)?.itemView as? CharRow
         if (held != null && held.isNearCell(heldColumn, tableX - held.left - held.translationX, tableY - held.top - held.translationY)) return
         if (isOverDeleteKey(tableX, tableY)) return
@@ -1767,7 +1789,7 @@ class KeyboardView(
             val leading = ArrayList<LeadingBlock>(rollLeading)
             leading += LeadingBlock.of(LeadingBlock.FAVORITES_ID, favoritesTitle, topFavorites, shownLabels) { !SequenceCells.isSequence(it) }
             if (rollLeading > 1) leading += LeadingBlock.of(LeadingBlock.RECENTS_ID, recentsLabel(), topRecents, shownLabels)
-            blocksView.show(blockList, leading, section, content.height - headerHeight)
+            blocksView.show(blockList, leading, section, content.height - headerHeight - blocksView.underlapBottom)
         }
         isBlocksOpen = open
         delegate.onBackTargetChanged()
@@ -1789,7 +1811,7 @@ class KeyboardView(
         blocksView.translationY = (progress - 1f) * blocksShift
         tableView.alpha = 1f - progress
         header.openProgress = progress
-        if (isUnderHeader) content.invalidate()
+        if (isUnderlapping) content.invalidate()
     }
 
     private fun settleBlocks() {
@@ -2272,7 +2294,7 @@ class KeyboardView(
         favoriteRepository.addListener(favoritesListener)
         stylesController.listener = stylesListener
         accessibility.addTouchExplorationStateChangeListener(touchExplorationListener)
-        applyHeaderEdge()
+        applyUnderlap()
         requestApplyInsets()
     }
 
@@ -2321,10 +2343,7 @@ class KeyboardView(
         const val STAR_WIDTH = 44
         private const val HEADER_HEIGHT = 44
         private const val FROST_RAMP = 8
-        private const val TOP_BLUR = 3f
-        private const val TOP_BLUR_REACH = 14
-        private const val BOTTOM_BLUR = 2.5f
-        private const val BOTTOM_BLUR_REACH = 20
+        private const val GLASS_SIGMA = 1.5f
         const val SLOT_IN_STIFFNESS = 900f
         const val SLOT_OUT_STIFFNESS = 1500f
         const val SLOT_MIN_SCALE = 0.8f

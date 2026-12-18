@@ -30,9 +30,9 @@ class HeaderBandTest {
 
     @Test
     fun `opaque end follows the header content inside its clamps`() {
-        assertEquals(34f, GridFade.opaqueEnd(34f, 28f, 40f))
-        assertEquals(28f, GridFade.opaqueEnd(20f, 28f, 40f))
-        assertEquals(40f, GridFade.opaqueEnd(43f, 28f, 40f))
-        assertEquals(35f, GridFade.opaqueEnd(34.2f, 28f, 40f))
+        assertEquals(34f, GlassBands.opaqueEnd(34f, 28f, 40f))
+        assertEquals(28f, GlassBands.opaqueEnd(20f, 28f, 40f))
+        assertEquals(40f, GlassBands.opaqueEnd(43f, 28f, 40f))
+        assertEquals(35f, GlassBands.opaqueEnd(34.2f, 28f, 40f))
     }
 }
