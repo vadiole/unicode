@@ -110,7 +110,6 @@
     <string name="keyboard_lesson_try_action">Proberen</string>
     <string name="keyboard_lesson_done">Klaar</string>
     <string name="keyboard_more_options">Meer opties</string>
-    <string name="keyboard_settings">Toetsenbordinstellingen</string>
     <string name="keyboard_resize">Formaat wijzigen</string>
     <plurals name="keyboard_rows">
         <item quantity="one">%1$s rij</item>

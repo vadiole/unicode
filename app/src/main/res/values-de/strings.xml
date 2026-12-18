@@ -110,7 +110,6 @@
     <string name="keyboard_lesson_try_action">Ausprobieren</string>
     <string name="keyboard_lesson_done">Erledigt</string>
     <string name="keyboard_more_options">Weitere Optionen</string>
-    <string name="keyboard_settings">Tastatureinstellungen</string>
     <string name="keyboard_resize">Größe ändern</string>
     <plurals name="keyboard_rows">
         <item quantity="one">%1$s Zeile</item>

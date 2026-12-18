@@ -110,7 +110,6 @@
     <string name="keyboard_lesson_try_action">试试</string>
     <string name="keyboard_lesson_done">已完成</string>
     <string name="keyboard_more_options">更多选项</string>
-    <string name="keyboard_settings">键盘设置</string>
     <string name="keyboard_resize">调整大小</string>
     <plurals name="keyboard_rows">
         <item quantity="other">%1$s 行</item>

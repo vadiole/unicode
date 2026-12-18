@@ -215,7 +215,6 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         stylesController.updateSelection(newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         cursorGate.onSelection(newSelStart, newSelEnd, SystemClock.uptimeMillis())
         typedStack.onSelection(newSelStart, newSelEnd)
-        if (oldSelStart != newSelStart || oldSelEnd != newSelEnd) keyboardView?.closeMenu(animate = false)
     }
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {

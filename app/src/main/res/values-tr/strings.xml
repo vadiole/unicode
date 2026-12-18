@@ -110,7 +110,6 @@
     <string name="keyboard_lesson_try_action">Dene</string>
     <string name="keyboard_lesson_done">Tamamlandı</string>
     <string name="keyboard_more_options">Diğer seçenekler</string>
-    <string name="keyboard_settings">Klavye ayarları</string>
     <string name="keyboard_resize">Yeniden boyutlandır</string>
     <plurals name="keyboard_rows">
         <item quantity="one">%1$s satır</item>

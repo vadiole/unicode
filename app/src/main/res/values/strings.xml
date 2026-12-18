@@ -142,7 +142,6 @@
     <!-- TalkBack name and tooltip of the button at the start of the keyboard's title row. It opens a short menu: Resize, Edit favorites, Keyboard settings. Use the platform's usual words for an overflow menu button. Also the TalkBack title of that menu. -->
     <string name="keyboard_more_options">More options</string>
     <!-- Keyboard menu item. Opens the app's screen titled settings_keyboard ("Unicode keyboard"). A shorter form such as "Settings" is fine when the menu makes the keyboard clear. It may wrap. -->
-    <string name="keyboard_settings">Keyboard settings</string>
     <!-- Keyboard menu item. A short verb: starts a mode where dragging makes the keyboard taller or shorter. It may wrap. -->
     <string name="keyboard_resize">Resize</string>
     <!-- While resizing: the keyboard's height in rows of characters, for example "6 rows". %1$s is the number of rows, 2 to 8. Shown small, centred in the title row between Reset and Done, and spoken by TalkBack as the value of keyboard_height. -->

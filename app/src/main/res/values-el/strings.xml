@@ -110,7 +110,6 @@
     <string name="keyboard_lesson_try_action">Δοκιμή</string>
     <string name="keyboard_lesson_done">Ολοκληρώθηκε</string>
     <string name="keyboard_more_options">Περισσότερες επιλογές</string>
-    <string name="keyboard_settings">Ρυθμίσεις πληκτρολογίου</string>
     <string name="keyboard_resize">Αλλαγή μεγέθους</string>
     <plurals name="keyboard_rows">
         <item quantity="one">%1$s σειρά</item>

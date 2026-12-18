@@ -110,7 +110,6 @@
     <string name="keyboard_lesson_try_action">試す</string>
     <string name="keyboard_lesson_done">完了</string>
     <string name="keyboard_more_options">その他のオプション</string>
-    <string name="keyboard_settings">キーボードの設定</string>
     <string name="keyboard_resize">サイズを変更</string>
     <plurals name="keyboard_rows">
         <item quantity="other">%1$s 行</item>

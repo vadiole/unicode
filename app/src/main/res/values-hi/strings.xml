@@ -110,7 +110,6 @@
     <string name="keyboard_lesson_try_action">आज़माएँ</string>
     <string name="keyboard_lesson_done">हो गया</string>
     <string name="keyboard_more_options">ज़्यादा विकल्प</string>
-    <string name="keyboard_settings">कीबोर्ड सेटिंग</string>
     <string name="keyboard_resize">आकार बदलें</string>
     <plurals name="keyboard_rows">
         <item quantity="one">%1$s पंक्ति</item>

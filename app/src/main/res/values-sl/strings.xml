@@ -110,7 +110,6 @@
     <string name="keyboard_lesson_try_action">Preizkusi</string>
     <string name="keyboard_lesson_done">Opravljeno</string>
     <string name="keyboard_more_options">Več možnosti</string>
-    <string name="keyboard_settings">Nastavitve tipkovnice</string>
     <string name="keyboard_resize">Spremeni velikost</string>
     <plurals name="keyboard_rows">
         <item quantity="one">%1$s vrstica</item>

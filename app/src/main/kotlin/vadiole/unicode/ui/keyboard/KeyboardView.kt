@@ -298,16 +298,27 @@ class KeyboardView(
         setPadding(MENU_BUTTON_START.dp(context), 0, 0, 0)
         contentDescription = context.getString(R.string.keyboard_more_options)
         accessibilityTraversalBefore = header.id
-        setOnClickListener { if (isMenuOpen) closeMenu(animate = true) else openMenu() }
+        setOnClickListener { if (isMenuOpen) setMenuOpen(false) else openMenu() }
     }
     private val menuButtonFade = MenuButtonFade(menuButton) { progress ->
         glassBands.headerSolidity = 1f - progress
         if (isUnderlapping) content.invalidate()
     }
-    private var menu: KeyboardMenu? = null
+    private val menu = KeyboardMenu(context, spanCount).apply {
+        visibility = INVISIBLE
+        alpha = 0f
+        setOnScrollChangeListener { _, _, _, _, _ -> if (isUnderlapping) content.invalidate() }
+    }
+    private val menuSpring = SpringAnimator(
+        BLOCKS_STIFFNESS,
+        minVisibleChange = 0.002f,
+        onUpdate = { applyMenu(it) },
+        onEnd = { canceled -> if (!canceled) settleGrid() },
+    )
+    private var isMenuOpen = false
     private var isConsumingDismiss = false
-    private val editFavoritesLabel = context.getString(R.string.favorites_edit_description)
-    private val keyboardSettingsLabel = context.getString(R.string.keyboard_settings)
+    private val favoritesLabel = context.getString(R.string.favorites_title)
+    private val settingsLabel = context.getString(R.string.settings_title)
     private val resizeLabel = context.getString(R.string.keyboard_resize)
     private val headerFrame = FrameLayout(context).apply {
         clipChildren = false
@@ -335,7 +346,6 @@ class KeyboardView(
     private var downY = 0f
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val hitRect = Rect()
-    private val menuArea = Rect()
     private var landingCodePoint = -1
     private val restoredPlace = RestoredPlace()
     private val favoritesFull = context.getString(R.string.favorites_full)
@@ -366,7 +376,7 @@ class KeyboardView(
         BLOCKS_STIFFNESS,
         minVisibleChange = 0.002f,
         onUpdate = { applyBlocks(it) },
-        onEnd = { canceled -> if (!canceled) settleBlocks() },
+        onEnd = { canceled -> if (!canceled) settleGrid() },
     )
     private val headerHeight = HEADER_HEIGHT.dp(context)
     private val bottomRowHeight = BottomRow.height(context, BottomRow.GRID_TOP)
@@ -764,6 +774,7 @@ class KeyboardView(
         column.orientation = LinearLayout.VERTICAL
         content.addView(tableView, frameParams(matchParent, matchParent))
         content.addView(blocksView, frameParams(matchParent, matchParent))
+        content.addView(menu, frameParams(matchParent, matchParent))
         gridStack.addView(content, frameParams(matchParent, wrapContent))
         gridStack.addView(headerRow, frameParams(matchParent, headerHeight, gravity = Gravity.TOP))
         tableGroup.addView(gridStack, frameParams(matchParent, wrapContent))
@@ -965,6 +976,9 @@ class KeyboardView(
             params.bottomMargin = if (underlap) 0 else corner
             list.requestLayout()
         }
+        menu.updatePadding(top = if (underlap) headerHeight else 0, bottom = if (underlap) bottomRowHeight else 0)
+        (menu.layoutParams as MarginLayoutParams).topMargin = if (underlap) 0 else headerHeight
+        menu.requestLayout()
         (gridStack.layoutParams as MarginLayoutParams).bottomMargin = if (underlap) 0 else bottomRowHeight
         content.requestLayout()
         content.invalidate()
@@ -975,9 +989,9 @@ class KeyboardView(
         val topEnd = glassBands.topEnd
         val ramp = glassBands.innerRamp
         blur.start.set(0f, topEnd, width, glassRadius, ramp = topEnd - glassBands.opaqueEnd)
-        blur.start.strength = if (glassBands.headerSolidity < 1f) maxOf(listFrost(tableView), listFrost(blocksView)) else 0f
+        blur.start.strength = if (glassBands.headerSolidity < 1f) maxOf(listFrost(tableView), listFrost(blocksView), menuFrost()) else 0f
         blur.end.set(edge + bottomRowHeight, -(bottomRowHeight + ramp), width, glassRadius, ramp = 2f * ramp)
-        blur.end.strength = maxOf(listUnderKeys(tableView, edge), listUnderKeys(blocksView, edge))
+        blur.end.strength = maxOf(listUnderKeys(tableView, edge), listUnderKeys(blocksView, edge), menuUnderKeys(edge))
     }
 
     private fun listFrost(list: RecyclerView): Float {
@@ -993,6 +1007,17 @@ class KeyboardView(
         return list.alpha * underlapAlpha(bottom, edge - glassBands.innerRamp, glassBands.innerRamp)
     }
 
+    private fun menuFrost(): Float {
+        if (menu.visibility != VISIBLE || menu.alpha <= 0f) return 0f
+        return menu.alpha * underlapAlpha(0f, -menu.scrollY.toFloat(), frostRamp)
+    }
+
+    private fun menuUnderKeys(edge: Float): Float {
+        if (menu.visibility != VISIBLE || menu.alpha <= 0f || menu.childCount == 0) return 0f
+        val bottom = menu.top + menu.translationY + menu.paddingTop + menu.getChildAt(0).height - menu.scrollY
+        return menu.alpha * underlapAlpha(bottom, edge - glassBands.innerRamp, glassBands.innerRamp)
+    }
+
     private fun glassEdge(): Float {
         if (resize.isActive) return (headerHeight + resize.model.clipBottom(resize.liveRows)).toFloat()
         return (content.height - bottomRowHeight).toFloat()
@@ -1003,9 +1028,9 @@ class KeyboardView(
 
     fun handleBack(): Boolean {
         when {
-            isMenuOpen -> closeMenu(animate = true)
             resize.isResizing -> finishResize(animate = true)
             panel != null -> setPanel(null)
+            isMenuOpen -> setMenuOpen(false)
             isBlocksOpen -> setBlocksOpen(false)
             else -> return false
         }
@@ -1035,7 +1060,7 @@ class KeyboardView(
         typedStatus.clear()
         bandRouter.cancel()
         resizeGesture = RESIZE_NONE
-        closeMenu(animate = false)
+        setMenuOpen(false, animate = false)
         finishResize(animate = false)
         endPeek(snap = true)
         stylesView?.endTouchPeek()
@@ -1044,49 +1069,57 @@ class KeyboardView(
         jumpPending = false
     }
 
-    private val isMenuOpen: Boolean
-        get() = menu?.isOpen == true
-
     private fun openMenu() {
         if (peek != Peek.IDLE || panel != null) return
-        setBlocksOpen(false)
-        val view = menu ?: KeyboardMenu(context).also {
-            menu = it
-            it.visibility = GONE
-            addView(it, frameParams(wrapContent, wrapContent))
-        }
         val isUnlocked = !delegate.isDeviceLocked
         val rows = heightRows()
-        view.setItems(
+        menu.setItems(
             listOfNotNull(
                 if (rows.canResize) KeyboardMenu.Item(R.drawable.ic_resize, resizeLabel, isEnabled = true) { enterResize(rows) } else null,
-                KeyboardMenu.Item(R.drawable.ic_star, editFavoritesLabel, isUnlocked) { openApp(AppDestination.FAVORITES) },
-                KeyboardMenu.Item(R.drawable.ic_settings, keyboardSettingsLabel, isUnlocked) { openApp(AppDestination.KEYBOARD_SETTINGS) },
+                KeyboardMenu.Item(R.drawable.ic_star, favoritesLabel, isUnlocked) { openApp(AppDestination.FAVORITES) },
+                KeyboardMenu.Item(R.drawable.ic_settings, settingsLabel, isUnlocked) { openApp(AppDestination.KEYBOARD_SETTINGS) },
             ),
         )
-        view.refreshSurface()
-        placeMenu(view)
-        view.open()
-        setMenuModal(true)
-        delegate.onBackTargetChanged()
-        view.firstItem?.let { focusLater(it) }
+        menu.refreshSurface()
+        setMenuOpen(true)
     }
 
-    fun closeMenu(animate: Boolean, returnFocus: Boolean = animate) {
-        val view = menu ?: return
-        if (!view.isOpen) {
-            if (!animate) view.finishClosing()
+    private fun setMenuOpen(open: Boolean, animate: Boolean = true) {
+        if (open == isMenuOpen) {
+            if (!animate) menuSpring.snapTo(if (open) 1f else 0f)
             return
         }
-        val returnsFocus = returnFocus && view.hasAccessibilityFocus
-        setMenuModal(false)
-        view.close(animate)
+        if (open) {
+            setBlocksOpen(false)
+            tableView.stopScroll()
+        }
+        val returnsFocus = !open && animate && menu.hasAccessibilityFocus
+        isMenuOpen = open
         delegate.onBackTargetChanged()
+        menu.visibility = VISIBLE
+        tableView.visibility = VISIBLE
+        syncGridAccessibility()
+        val target = if (open) 1f else 0f
+        if (animate) {
+            menuSpring.stiffness = if (open) BLOCKS_STIFFNESS else SLOT_OUT_STIFFNESS
+            setFadeLayer(LAYER_TYPE_HARDWARE, menu, tableView)
+            menuSpring.animateTo(target)
+        } else {
+            menuSpring.snapTo(target)
+        }
+        if (open) menu.firstItem?.let { focusLater(it) }
         if (returnsFocus) focusLater(menuButton)
     }
 
+    private fun applyMenu(progress: Float) {
+        menu.alpha = progress
+        menu.translationY = (progress - 1f) * blocksShift
+        menu.isInteractive = isMenuOpen && progress >= 0.5f
+        applyGridAlpha()
+    }
+
     private fun openApp(destination: AppDestination) {
-        closeMenu(animate = false)
+        setMenuOpen(false, animate = false)
         delegate.onOpenApp(destination)
     }
 
@@ -1098,7 +1131,7 @@ class KeyboardView(
     private fun enterResize(rows: KeyboardRows) {
         if (panel != null || resize.isResizing) return
         resize.enter(rows, visibleRows)
-        closeMenu(animate = true, returnFocus = false)
+        setMenuOpen(false, animate = false)
         setBlocksOpen(false, animate = false)
         endPeek(snap = true)
         bandRouter.cancel()
@@ -1195,28 +1228,12 @@ class KeyboardView(
         return bar.isOnButton(x - hitRect.left, y - hitRect.top - gridStack.translationY)
     }
 
-    private fun setMenuModal(modal: Boolean) {
-        val mode = if (modal) IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else IMPORTANT_FOR_ACCESSIBILITY_AUTO
-        for (view in arrayOf(content, keys, deleteKey, header, modeKeys)) view.importantForAccessibility = mode
-    }
-
-    private fun placeMenu(view: KeyboardMenu) {
-        menuArea.set(column.left, column.top, column.right, column.bottom)
-        hitRect.set(0, 0, headerRow.width, headerRow.height)
-        offsetDescendantRectToMyCoords(headerRow, hitRect)
-        val headerBottom = hitRect.bottom
-        val anchor = menuButton
-        hitRect.set(0, 0, anchor.width, anchor.height)
-        offsetDescendantRectToMyCoords(anchor, hitRect)
-        view.place(menuArea, headerBottom, hitRect.left + anchor.paddingLeft + (anchor.width - anchor.paddingLeft) / 2f, hitRect.exactCenterY())
-    }
-
     private fun startHold(row: CharRow, index: Int) {
         val position = tableView.getChildAdapterPosition(row)
         if (position == RecyclerView.NO_POSITION) return
         if (peek == Peek.ECHO) header.endPeek()
         typedEcho.clear()
-        closeMenu(animate = false)
+        setMenuOpen(false, animate = false)
         menuButtonFade.hide()
         holdOrigin = row
         isHoldGesture = true
@@ -1380,7 +1397,7 @@ class KeyboardView(
 
     private fun showEcho(char: CharObj) {
         if (peek != Peek.ECHO) {
-            closeMenu(animate = false)
+            setMenuOpen(false, animate = false)
             menuButtonFade.hide()
             peek = Peek.ECHO
         }
@@ -1781,6 +1798,7 @@ class KeyboardView(
         if (open) {
             val blockList = tableController.blockList
             if (blockList.blocks.isEmpty()) return
+            setMenuOpen(false)
             endPeek(snap = true)
             tableView.stopScroll()
             val section = refreshedSection()
@@ -1797,6 +1815,7 @@ class KeyboardView(
         blocksView.isInteractive = open
         blocksView.visibility = VISIBLE
         tableView.visibility = VISIBLE
+        syncGridAccessibility()
         val target = if (open) 1f else 0f
         if (animate) {
             setFadeLayer(LAYER_TYPE_HARDWARE, blocksView, tableView)
@@ -1809,15 +1828,25 @@ class KeyboardView(
     private fun applyBlocks(progress: Float) {
         blocksView.alpha = progress
         blocksView.translationY = (progress - 1f) * blocksShift
-        tableView.alpha = 1f - progress
         header.openProgress = progress
+        applyGridAlpha()
+    }
+
+    private fun applyGridAlpha() {
+        tableView.alpha = (1f - blocksSpring.value) * (1f - menuSpring.value)
         if (isUnderlapping) content.invalidate()
     }
 
-    private fun settleBlocks() {
+    private fun syncGridAccessibility() {
+        tableView.importantForAccessibility = if (isBlocksOpen || isMenuOpen) IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else IMPORTANT_FOR_ACCESSIBILITY_AUTO
+    }
+
+    private fun settleGrid() {
+        if (blocksSpring.isRunning || menuSpring.isRunning) return
         blocksView.visibility = if (isBlocksOpen) VISIBLE else INVISIBLE
-        tableView.visibility = if (isBlocksOpen) INVISIBLE else VISIBLE
-        setFadeLayer(LAYER_TYPE_NONE, blocksView, tableView)
+        menu.visibility = if (isMenuOpen) VISIBLE else INVISIBLE
+        tableView.visibility = if (isBlocksOpen || isMenuOpen) INVISIBLE else VISIBLE
+        setFadeLayer(LAYER_TYPE_NONE, blocksView, menu, tableView)
     }
 
     private fun panelView(target: Panel): View = when (target) {
@@ -1899,7 +1928,6 @@ class KeyboardView(
             bandRouter.cancel()
             header.cancelRoll()
             tableGroup.cancelTouches()
-            closeMenu(animate = false)
             finishResize(animate = false)
             endPeek(snap = true)
             tableView.stopScroll()
@@ -1970,6 +1998,7 @@ class KeyboardView(
         setFadeLayer(LAYER_TYPE_NONE, tableGroup)
         if (open != null) {
             setBlocksOpen(false, animate = false)
+            setMenuOpen(false, animate = false)
             return
         }
         val closed = shownPanel ?: return
@@ -2032,7 +2061,7 @@ class KeyboardView(
             if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) resizeGesture = RESIZE_NONE
             return true
         }
-        if (event.actionMasked == MotionEvent.ACTION_DOWN) isConsumingDismiss = startsMenuDismiss(event) || endsEchoAtMenu(event)
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) isConsumingDismiss = endsEchoAtMenu(event)
         if (isConsumingDismiss) {
             if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) isConsumingDismiss = false
             return true
@@ -2152,13 +2181,6 @@ class KeyboardView(
         return false
     }
 
-    private fun startsMenuDismiss(event: MotionEvent): Boolean {
-        val view = menu ?: return false
-        if (!isMenuOpen || isInside(view, event.x, event.y) || isInside(menuButton, event.x, event.y)) return false
-        closeMenu(animate = true)
-        return true
-    }
-
     private fun endsEchoAtMenu(event: MotionEvent): Boolean {
         if (peek != Peek.ECHO || !isInside(menuButton, event.x, event.y, visibleOnly = false)) return false
         endPeek()
@@ -2169,7 +2191,6 @@ class KeyboardView(
         super.onLayout(changed, left, top, right, bottom)
         restoredPlace.onGridLayout(tableView.isShown && !tableView.isLayoutRequested, tableView.firstVisibleRow)
         applyResizeFrame()
-        menu?.takeIf { it.visibility != GONE }?.let { placeMenu(it) }
     }
 
     private fun startsHeaderDismiss(event: MotionEvent): Boolean =

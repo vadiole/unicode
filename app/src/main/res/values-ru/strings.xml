@@ -110,7 +110,6 @@
     <string name="keyboard_lesson_try_action">Попробовать</string>
     <string name="keyboard_lesson_done">Готово</string>
     <string name="keyboard_more_options">Другие параметры</string>
-    <string name="keyboard_settings">Настройки клавиатуры</string>
     <string name="keyboard_resize">Изменить размер</string>
     <plurals name="keyboard_rows">
         <item quantity="one">%1$s ряд</item>

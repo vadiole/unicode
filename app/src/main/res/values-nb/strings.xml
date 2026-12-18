@@ -110,7 +110,6 @@
     <string name="keyboard_lesson_try_action">Prøv</string>
     <string name="keyboard_lesson_done">Ferdig</string>
     <string name="keyboard_more_options">Flere alternativer</string>
-    <string name="keyboard_settings">Tastaturinnstillinger</string>
     <string name="keyboard_resize">Endre størrelse</string>
     <plurals name="keyboard_rows">
         <item quantity="one">%1$s rad</item>

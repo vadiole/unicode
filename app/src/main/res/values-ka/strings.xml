@@ -110,7 +110,6 @@
     <string name="keyboard_lesson_try_action">ცდა</string>
     <string name="keyboard_lesson_done">შესრულებულია</string>
     <string name="keyboard_more_options">მეტი ვარიანტი</string>
-    <string name="keyboard_settings">კლავიატურის პარამეტრები</string>
     <string name="keyboard_resize">ზომის შეცვლა</string>
     <plurals name="keyboard_rows">
         <item quantity="one">%1$s მწკრივი</item>

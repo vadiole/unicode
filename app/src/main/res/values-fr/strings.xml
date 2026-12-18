@@ -110,7 +110,6 @@
     <string name="keyboard_lesson_try_action">Essayer</string>
     <string name="keyboard_lesson_done">Terminé</string>
     <string name="keyboard_more_options">Plus d’options</string>
-    <string name="keyboard_settings">Paramètres du clavier</string>
     <string name="keyboard_resize">Redimensionner</string>
     <plurals name="keyboard_rows">
         <item quantity="one">%1$s ligne</item>
