@@ -570,9 +570,10 @@ class KeyView(
         get() = touchSlop.toFloat()
 
     override fun performClick(): Boolean {
+        if (isToggle) onPress()
         super.performClick()
         roll?.committed()
-        onPress()
+        if (!isToggle) onPress()
         return true
     }
 

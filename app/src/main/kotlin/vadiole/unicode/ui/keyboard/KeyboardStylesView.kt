@@ -44,6 +44,7 @@ class KeyboardStylesView(
     private val userConfig: UserConfig,
     private val preview: KeyPreview,
     private val rowHeight: Int,
+    private val spanCount: Int,
     private val modeSpacer: View,
     private val delegate: Delegate,
 ) : LinearLayout(context), KeyboardPanel {
@@ -257,6 +258,9 @@ class KeyboardStylesView(
         strip.layoutParams.height = rowHeight * sizing.resultRows
         if (stripLayout.spanCount != sizing.resultRows) stripLayout.spanCount = sizing.resultRows
         letters.applySizing(sizing)
+        val corner = BottomRow.cornerWidth(MeasureSpec.getSize(widthMeasureSpec), KeyboardView.TABLE_PADDING.dp(context), spanCount)
+        letters.setWideWidth(corner)
+        enterKey.layoutParams.width = corner
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(sizing.height, MeasureSpec.EXACTLY))
     }
 
@@ -343,7 +347,7 @@ class KeyboardStylesView(
             contentDescription = context.getString(R.string.keyboard_enter)
             onDown = { controller.keyDown('\n') }
         }
-        row.addView(enterKey, linearParams(BottomRow.SQUARE.dp(context) + half + edge, keyHeight))
+        row.addView(enterKey, linearParams(0, keyHeight))
         addView(row, linearParams(matchParent, wrapContent))
     }
 
@@ -507,6 +511,8 @@ class KeyboardStylesView(
         }
         cell.setSpecimen(specimen, mapOf(style), dimmable = style != LetterStyle.PLAIN)
     }
+
+    override fun flush() = roll.flush()
 
     override fun reset() {
         endPeek()

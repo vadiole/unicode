@@ -5,7 +5,6 @@ import vadiole.unicode.ui.common.dp
 
 object BottomRow {
     const val KEY = 46
-    const val SQUARE = 52
     const val MODE = 44
     const val HALF = 3
     const val EDGE = 8

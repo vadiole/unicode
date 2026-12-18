@@ -427,6 +427,7 @@ class KeyboardView(
         }
     }
     private val modeKeys = ModeKeys(context) { tapped ->
+        panel?.let { contentOf(it).flush() } ?: roll.flush()
         if (tapped == Panel.STYLES && panel != Panel.STYLES) lessons.done(KeyboardLessons.STYLES)
         setPanel(KeyboardMode.toggle(panel, tapped))
     }
@@ -1187,11 +1188,14 @@ class KeyboardView(
         headerRow.alpha = 1f - fadeIn
         resizeBar?.alpha = fadeIn
         val keysAlpha = 1f - (1f - DISABLED_ALPHA) * progress
-        for (view in arrayOf(keys, deleteKey, modeKeys)) view.alpha = keysAlpha
+        keys.alpha = keysAlpha
+        deleteKey.alpha = keysAlpha
+        modeKeys.alpha = keysAlpha
         val inert = progress > 0.5f
         if (inert != isResizeInert) {
             isResizeInert = inert
-            for (view in arrayOf(header, menuButton)) view.isClickable = !inert
+            header.isClickable = !inert
+            menuButton.isClickable = !inert
         }
         resizeBar?.isInteractive = inert && resize.isResizing
     }
@@ -1874,6 +1878,7 @@ class KeyboardView(
             userConfig,
             keyPreview,
             panelRowHeight,
+            spanCount,
             modeKeys.spacer(),
             stylesDelegate,
         ).also {

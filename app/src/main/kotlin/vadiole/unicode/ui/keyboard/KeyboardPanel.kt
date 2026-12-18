@@ -8,4 +8,5 @@ interface KeyboardPanel {
     fun open()
     fun close()
     fun reset()
+    fun flush()
 }

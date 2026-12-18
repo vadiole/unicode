@@ -89,7 +89,7 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
         (isInteractive || event.actionMasked != MotionEvent.ACTION_DOWN) && super.dispatchTouchEvent(event)
 
     private class TileGrid(context: Context, private val spanCount: Int) : ViewGroup(context) {
-        private val padding = KeyboardView.TABLE_PADDING.dp(context)
+        private val padding = KeyboardView.TABLE_PADDING.dp(context) - BottomRow.HALF.dp(context)
         private val top = (BottomRow.GRID_TOP - BottomRow.HALF).dp(context)
         private val perRow = maxOf(1, spanCount / TILE_SPAN)
 

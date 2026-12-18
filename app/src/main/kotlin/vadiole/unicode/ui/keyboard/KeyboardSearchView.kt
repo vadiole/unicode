@@ -377,6 +377,7 @@ class KeyboardSearchView(
         results.layoutParams.height = cell * sizing.resultRows
         if (resultsLayout.spanCount != sizing.resultRows) resultsLayout.spanCount = sizing.resultRows
         letters.applySizing(sizing)
+        letters.setWideWidth(BottomRow.cornerWidth(MeasureSpec.getSize(widthMeasureSpec), KeyboardView.TABLE_PADDING.dp(context), spanCount))
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(sizing.height, MeasureSpec.EXACTLY))
     }
 
@@ -630,6 +631,8 @@ class KeyboardSearchView(
         removeCallbacks(showLoader)
         finishReveal()
     }
+
+    override fun flush() = roll.flush()
 
     override fun reset() {
         endPeek()

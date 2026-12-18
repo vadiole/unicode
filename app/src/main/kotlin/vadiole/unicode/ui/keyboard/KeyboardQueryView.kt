@@ -243,15 +243,17 @@ class KeyboardQueryView(
             }
             canvas.drawText(query, textLeft + shift, baseline, textPaint)
         }
-        if (isCaretOn && !isQueryReplacing) {
-            val left = if (query.isEmpty()) textLeft else textLeft + shift + textWidth + caretGap
-            val top = (height - caretHeight) / 2f
-            canvas.drawRoundRect(left, top, left + caretWidth, top + caretHeight, caretWidth / 2f, caretWidth / 2f, caretPaint)
-        }
+        if (isCaretOn && !isQueryReplacing && query.isNotEmpty()) drawCaret(canvas, textLeft + shift + textWidth + caretGap)
         canvas.restoreToCount(save)
+        if (isCaretOn && !isQueryReplacing && query.isEmpty()) drawCaret(canvas, textLeft - caretGap - caretWidth)
         if (status.isNotEmpty() && textLeft + textWidth + caretGap + caretWidth + statusGap + statusWidth <= width) {
             canvas.drawText(status, width.toFloat(), baseline, statusPaint)
         }
+    }
+
+    private fun drawCaret(canvas: Canvas, left: Float) {
+        val top = (height - caretHeight) / 2f
+        canvas.drawRoundRect(left, top, left + caretWidth, top + caretHeight, caretWidth / 2f, caretWidth / 2f, caretPaint)
     }
 
     private companion object {

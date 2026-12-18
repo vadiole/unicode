@@ -107,6 +107,21 @@ class KeyboardLetters(
         for ((index, key) in keys.withIndex()) key.setLabelSize(if (index < ROWS[0].length) digitLabel else letterLabel)
     }
 
+    fun setWideWidth(width: Int) {
+        val row = rows[ROWS.lastIndex]!!
+        row.weightSum = ROWS.last().length.toFloat()
+        setFixedWidth(row.getChildAt(0), width)
+        setFixedWidth(row.getChildAt(row.childCount - 1), width)
+    }
+
+    private fun setFixedWidth(view: View, width: Int) {
+        val params = view.layoutParams as LayoutParams
+        if (params.width == width && params.weight == 0f) return
+        params.width = width
+        params.weight = 0f
+        view.layoutParams = params
+    }
+
     fun setMorph(progress: Float) {
         for (key in keys) key.setMorph(progress)
     }
