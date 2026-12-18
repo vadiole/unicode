@@ -21,4 +21,13 @@ class GlassBandsTest {
         assertEquals(0f, GlassBands.FALLING.last())
         assertEquals(GlassBands.RISING[1], GlassBands.FALLING[GlassBands.FALLING.lastIndex - 1], 1e-6f)
     }
+
+    @Test
+    fun `the tint over the blur starts clear at the grid and is full at the outer edge`() {
+        assertEquals(0f, GlassBands.EASE_RISING.first(), 1e-6f)
+        assertEquals(1f, GlassBands.EASE_RISING.last(), 1e-6f)
+        assertEquals(1f, GlassBands.EASE_FALLING.first(), 1e-6f)
+        assertEquals(0f, GlassBands.EASE_FALLING.last(), 1e-6f)
+        for (i in 1 until GlassBands.EASE_RISING.size) assert(GlassBands.EASE_RISING[i] > GlassBands.EASE_RISING[i - 1])
+    }
 }

@@ -196,7 +196,7 @@ class KeyboardSearchView(
         horizontal = true,
         startRamp = RESULTS_EDGE.dp(context).toFloat(),
         endRamp = RESULTS_EDGE.dp(context).toFloat(),
-        blurRadius = RESULTS_BLUR.dp(context).toFloat(),
+        blurSigma = KeyboardSurfaces.BLUR_SIGMA.dp(context).toFloat(),
     )
     private val resultsLayout = GridLayoutManager(context, KeyboardSearchSizing.SEARCH_ROWS, RecyclerView.HORIZONTAL, false)
     private val resultsView = object : CollectionView(context) {
@@ -854,7 +854,6 @@ class KeyboardSearchView(
         const val RESULTS_DIP = 0.8f
         const val RESULTS_SHIFT = 4
         const val RESULTS_EDGE = 16
-        const val RESULTS_BLUR = 3
         const val SHARPEN_DELAY = 67L
         val SWALLOWED_KEYS = intArrayOf(
             KeyEvent.KEYCODE_TAB,

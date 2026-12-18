@@ -54,30 +54,30 @@ class ScrollEdgeDecoration(
     private val horizontal: Boolean,
     private val startRamp: Float,
     private val endRamp: Float,
-    private val blurRadius: Float = 0f,
+    private val blurSigma: Float = 0f,
 ) : RecyclerView.ItemDecoration() {
     private val startEdge = ScrollEdge(EDGE_STOPS, EDGE_ALPHAS, horizontal)
     private val endEdge = ScrollEdge(mirroredStops(EDGE_STOPS), EDGE_ALPHAS.reversedArray(), horizontal)
-    private val blur = if (blurRadius > 0f && Build.VERSION.SDK_INT >= 31) EdgeBlur(horizontal) else null
+    private val blur = if (blurSigma > 0f && Build.VERSION.SDK_INT >= 33) EdgeBlur(horizontal) else null
 
     fun setColor(@ColorInt color: Int) {
         startEdge.setColor(color)
         endEdge.setColor(color)
-        if (Build.VERSION.SDK_INT >= 31) blur?.setColor(color)
+        if (Build.VERSION.SDK_INT >= 33) blur?.setColor(color)
     }
 
     fun drawChildren(canvas: Canvas, parent: RecyclerView, drawChildren: (Canvas) -> Unit) {
         val blur = blur
-        if (blur == null || Build.VERSION.SDK_INT < 31 || parent.childCount == 0) {
+        if (blur == null || Build.VERSION.SDK_INT < 33 || parent.childCount == 0) {
             drawChildren(canvas)
             return
         }
         val cross = if (horizontal) parent.height else parent.width
         val clipStart = clipStart(parent)
         val clipEnd = clipEnd(parent)
-        blur.start.set(clipStart, startRamp * BLUR_REACH, cross, blurRadius)
+        blur.start.set(clipStart, startRamp * BLUR_REACH, cross, blurSigma)
         blur.start.strength = startAlpha(parent)
-        blur.end.set(clipEnd, -endRamp * BLUR_REACH, cross, blurRadius)
+        blur.end.set(clipEnd, -endRamp * BLUR_REACH, cross, blurSigma)
         blur.end.strength = endAlpha(parent, clipEnd)
         blur.draw(canvas, parent.width, parent.height, drawChildren)
     }

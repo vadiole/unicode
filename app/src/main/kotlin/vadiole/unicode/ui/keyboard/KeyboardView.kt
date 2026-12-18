@@ -58,7 +58,6 @@ import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.borderWidth
 import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.EdgeBlur
-import vadiole.unicode.ui.common.blurRadius
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.underlapAlpha
 import vadiole.unicode.ui.common.frameParams
@@ -382,9 +381,9 @@ class KeyboardView(
     private val bottomRowHeight = BottomRow.height(context, BottomRow.GRID_TOP)
     private val glassBands = GlassBands(context, headerHeight)
     private var isUnderlapping = false
-    private val edgeBlur = if (Build.VERSION.SDK_INT >= 31) EdgeBlur(progressive = false) else null
+    private val edgeBlur = if (Build.VERSION.SDK_INT >= 33) EdgeBlur() else null
     private val frostRamp = FROST_RAMP.dp(context).toFloat()
-    private val glassRadius = blurRadius(GLASS_SIGMA.dp(context))
+    private val glassSigma = KeyboardSurfaces.BLUR_SIGMA.dp(context).toFloat()
     private val content: FrameLayout = object : FrameLayout(context) {
         private val drawChildren: (Canvas) -> Unit = { super.dispatchDraw(it) }
 
@@ -414,7 +413,7 @@ class KeyboardView(
         }
 
         private fun drawBlurred(canvas: Canvas, edge: Float): Boolean {
-            if (Build.VERSION.SDK_INT < 31 || edgeBlur == null || !canvas.isHardwareAccelerated) return false
+            if (Build.VERSION.SDK_INT < 33 || edgeBlur == null || !canvas.isHardwareAccelerated) return false
             placeEdgeBlur(edgeBlur, width, edge)
             edgeBlur.draw(canvas, width, height, drawChildren)
             return true
@@ -961,7 +960,7 @@ class KeyboardView(
 
     private fun setGlassColors() {
         glassBands.setColors(KeyboardSurfaces.surface, KeyboardSurfaces.glass, KeyboardSurfaces.glassFlat)
-        if (Build.VERSION.SDK_INT >= 31) edgeBlur?.setColor(KeyboardSurfaces.surface)
+        if (Build.VERSION.SDK_INT >= 33) edgeBlur?.setColor(KeyboardSurfaces.surface)
     }
 
     private fun applyUnderlap() {
@@ -985,13 +984,12 @@ class KeyboardView(
         content.invalidate()
     }
 
-    @RequiresApi(31)
+    @RequiresApi(33)
     private fun placeEdgeBlur(blur: EdgeBlur, width: Int, edge: Float) {
-        val topEnd = glassBands.topEnd
-        val ramp = glassBands.innerRamp
-        blur.start.set(0f, topEnd, width, glassRadius, ramp = topEnd - glassBands.opaqueEnd)
+        val top = headerHeight.toFloat()
+        blur.start.set(0f, top, width, glassSigma)
         blur.start.strength = if (glassBands.headerSolidity < 1f) maxOf(listFrost(tableView), listFrost(blocksView), menuFrost()) else 0f
-        blur.end.set(edge + bottomRowHeight, -(bottomRowHeight + ramp), width, glassRadius, ramp = 2f * ramp)
+        blur.end.set(edge + bottomRowHeight, -bottomRowHeight.toFloat(), width, glassSigma)
         blur.end.strength = maxOf(listUnderKeys(tableView, edge), listUnderKeys(blocksView, edge), menuUnderKeys(edge))
     }
 
@@ -2369,7 +2367,6 @@ class KeyboardView(
         const val STAR_WIDTH = 44
         private const val HEADER_HEIGHT = 44
         private const val FROST_RAMP = 8
-        private const val GLASS_SIGMA = 1.5f
         const val SLOT_IN_STIFFNESS = 900f
         const val SLOT_OUT_STIFFNESS = 1500f
         const val SLOT_MIN_SCALE = 0.8f

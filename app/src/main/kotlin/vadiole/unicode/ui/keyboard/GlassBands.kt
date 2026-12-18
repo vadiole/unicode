@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import androidx.annotation.ColorInt
 import vadiole.unicode.ui.common.ScrollEdge
+import vadiole.unicode.ui.common.blurEase
 import vadiole.unicode.ui.common.dp
 import kotlin.math.ceil
 
@@ -14,6 +15,8 @@ internal class GlassBands(context: Context, private val headerHeight: Int) {
     private val topInner = ScrollEdge(RAMP_STOPS, FALLING)
     private val bottomInner = ScrollEdge(RAMP_STOPS, RISING)
     private val bottomOuter = ScrollEdge(RAMP_STOPS, RISING_LINEAR)
+    private val topTint = ScrollEdge(EASE_STOPS, EASE_FALLING)
+    private val bottomTint = ScrollEdge(EASE_STOPS, EASE_RISING)
     private val minOpaque = MIN_OPAQUE.dp(context).toFloat()
     private val maxOpaque = (headerHeight - HEADER_GAP.dp(context)).toFloat()
     private val outerFade = OUTER_FADE.dp(context).toFloat()
@@ -29,7 +32,7 @@ internal class GlassBands(context: Context, private val headerHeight: Int) {
     var headerSolidity = 0f
 
     fun setColors(@ColorInt surface: Int, @ColorInt glass: Int, @ColorInt flat: Int) {
-        for (edge in arrayOf(topOuter, topInner, bottomInner, bottomOuter)) edge.setColor(surface)
+        for (edge in arrayOf(topOuter, topInner, bottomInner, bottomOuter, topTint, bottomTint)) edge.setColor(surface)
         this.glass = Color.alpha(glass) / 255f
         this.flat = Color.alpha(flat) / 255f
     }
@@ -42,13 +45,23 @@ internal class GlassBands(context: Context, private val headerHeight: Int) {
     }
 
     fun draw(canvas: Canvas, width: Float, edge: Float, bottom: Float, isBlurred: Boolean) {
-        val level = if (isBlurred) glass else flat
-        val header = headerLevel(level, headerSolidity)
+        if (isBlurred) drawOverBlur(canvas, width, edge, bottom) else drawFlat(canvas, width, edge, bottom)
+    }
+
+    private fun drawOverBlur(canvas: Canvas, width: Float, edge: Float, bottom: Float) {
+        val top = headerHeight.toFloat()
+        topInner.drawSolid(canvas, 0f, 0f, width, top, headerSolidity)
+        topTint.drawRamp(canvas, 0f, 0f, width, top, glass * (1f - headerSolidity))
+        bottomTint.drawRamp(canvas, 0f, edge, width, bottom, glass)
+    }
+
+    private fun drawFlat(canvas: Canvas, width: Float, edge: Float, bottom: Float) {
+        val header = headerLevel(flat, headerSolidity)
         topInner.drawSolid(canvas, 0f, 0f, width, opaqueEnd, header)
         topOuter.drawRamp(canvas, 0f, 0f, width, outerFade, 1f)
         topInner.drawRamp(canvas, 0f, opaqueEnd, width, topEnd, header)
-        bottomInner.drawRamp(canvas, 0f, edge - innerRamp, width, edge + innerRamp, level)
-        bottomInner.drawSolid(canvas, 0f, edge + innerRamp, width, bottom, level)
+        bottomInner.drawRamp(canvas, 0f, edge - innerRamp, width, edge + innerRamp, flat)
+        bottomInner.drawSolid(canvas, 0f, edge + innerRamp, width, bottom, flat)
         bottomOuter.drawRamp(canvas, 0f, bottom - outerFade, width, bottom, 1f)
     }
 
@@ -67,6 +80,9 @@ internal class GlassBands(context: Context, private val headerHeight: Int) {
         val FALLING = FloatArray(RAMP_STOPS.size) { (1f - RAMP_STOPS[it]) * (1f - RAMP_STOPS[it]) }
         val RISING_LINEAR = RAMP_STOPS
         val FALLING_LINEAR = FloatArray(RAMP_STOPS.size) { 1f - RAMP_STOPS[it] }
+        val EASE_STOPS = FloatArray(9) { it / 8f }
+        val EASE_RISING = FloatArray(EASE_STOPS.size) { blurEase(EASE_STOPS[it]) }
+        val EASE_FALLING = EASE_RISING.reversedArray()
 
         fun opaqueEnd(contentBottom: Float, min: Float, max: Float): Float = ceil(contentBottom).coerceIn(min, maxOf(min, max))
 

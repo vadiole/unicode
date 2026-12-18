@@ -19,7 +19,7 @@
     <color name="searchMatchHighlight">#3DFFFFFF</color>
 
     <color name="keyboardSurface">#FF1C1C1F</color>
-    <color name="keyboardGlass">#8C1C1C1F</color>
+    <color name="keyboardGlass">#4D1C1C1F</color>
     <color name="keyboardGlassFlat">#B81C1C1F</color>
     <color name="deviceFrame">#FF48484A</color>
     <color name="keyboardKey">#FF2C2C31</color>

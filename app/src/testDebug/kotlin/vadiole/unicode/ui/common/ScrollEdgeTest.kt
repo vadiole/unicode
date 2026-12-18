@@ -45,4 +45,20 @@ class ScrollEdgeTest {
     fun `mirrored stops keep each alpha at the same distance from the opaque edge`() {
         assertArrayEquals(floatArrayOf(0f, 0.25f, 0.6f, 1f), mirroredStops(floatArrayOf(0f, 0.4f, 0.75f, 1f)), 1e-6f)
     }
+
+    @Test
+    fun `the blur rises on the reference ease-in-out curve`() {
+        for (i in 0..20) {
+            val u = i / 20f
+            val x = bezier(u, 0.37f, 0.63f)
+            assertEquals(bezier(u, 0f, 1f), blurEase(x), 2e-3f)
+        }
+        assertEquals(0f, blurEase(-1f))
+        assertEquals(1f, blurEase(2f), 1e-6f)
+    }
+
+    private fun bezier(u: Float, p1: Float, p2: Float): Float {
+        val v = 1f - u
+        return 3f * v * v * u * p1 + 3f * v * u * u * p2 + u * u * u
+    }
 }
