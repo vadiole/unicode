@@ -105,7 +105,6 @@
     <string name="keyboard_lesson_space">Trascina la barra spaziatrice per spostare il cursore</string>
     <string name="keyboard_lesson_styles">Tocca Aa per scrivere con gli stili delle lettere</string>
     <string name="keyboard_lesson_styles_talkback">Usa il pulsante «Stili delle lettere» accanto alla barra spaziatrice</string>
-    <string name="keyboard_lesson_styles_note">Gli screen reader potrebbero leggere le lettere con stile una alla volta, e la ricerca in altre app potrebbe non trovarle.</string>
     <string name="keyboard_lesson_roll">Trascina di lato il nome del blocco per cambiare blocco</string>
     <string name="keyboard_lesson_try_action">Prova</string>
     <string name="keyboard_lesson_done">Fatto</string>

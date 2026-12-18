@@ -13,9 +13,7 @@ import android.view.View
 import android.view.ViewTreeObserver
 import android.view.accessibility.AccessibilityManager
 import android.view.inputmethod.InputMethodManager
-import android.widget.FrameLayout
 import android.widget.LinearLayout
-import androidx.annotation.StringRes
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnPreDraw
@@ -42,6 +40,7 @@ import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.formatNumber
 import vadiole.unicode.ui.common.frameParams
+import vadiole.unicode.ui.common.hairline
 import vadiole.unicode.ui.common.hideKeyboard
 import vadiole.unicode.ui.common.latinDigitsLocale
 import vadiole.unicode.ui.common.linearParams
@@ -124,33 +123,44 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         addView(SettingsGroup(context, listOf(enableCell, switchCell)), frameParams(matchParent, wrapContent))
     }
     private val lessons = UnicodeApp.keyboardLessons
-    private val lessonCells = listOf(
-        lessonCell(KeyboardLessons.HOLD, LessonCell.Leading.glyph(context, "\u2260", R.drawable.ic_keyboard), R.string.keyboard_lesson_hold),
-        lessonCell(KeyboardLessons.SLIDE, LessonCell.Leading.icon(context, R.drawable.ic_slide), R.string.keyboard_lesson_slide),
-        lessonCell(KeyboardLessons.STAR, LessonCell.Leading.icon(context, R.drawable.ic_star), R.string.keyboard_lesson_star),
-        lessonCell(KeyboardLessons.SPACE, LessonCell.Leading.icon(context, R.drawable.ic_space_bar), R.string.keyboard_lesson_space),
-        lessonCell(KeyboardLessons.STYLES, LessonCell.Leading.icon(context, R.drawable.ic_letter_styles), R.string.keyboard_lesson_styles, R.string.keyboard_lesson_styles_note),
-        lessonCell(KeyboardLessons.ROLL, LessonCell.Leading.icon(context, R.drawable.ic_roll), R.string.keyboard_lesson_roll),
+    private val leadings = mapOf(
+        KeyboardLessons.HOLD to LessonCell.Leading.glyph(context, "\u2260", R.drawable.ic_keyboard),
+        KeyboardLessons.SLIDE to LessonCell.Leading.icon(context, R.drawable.ic_slide),
+        KeyboardLessons.STAR to LessonCell.Leading.icon(context, R.drawable.ic_star),
+        KeyboardLessons.STYLES to LessonCell.Leading.icon(context, R.drawable.ic_letter_styles),
+        KeyboardLessons.ROLL to LessonCell.Leading.icon(context, R.drawable.ic_roll),
+        KeyboardLessons.SPACE to LessonCell.Leading.icon(context, R.drawable.ic_space_bar),
     )
-    private val starLesson = lessonCells.first { it.lesson == KeyboardLessons.STAR }
-    private val stylesLesson = lessonCells.first { it.lesson == KeyboardLessons.STYLES }
-    private var shownLessons = emptyList<LessonCell>()
+    private val slots = List(LESSON_SLOTS) { LessonSlot(lessonCell()) }
+    private var activeSlots = emptyList<LessonSlot>()
+    private var departingSlot: LessonSlot? = null
     private var lessonsForTalkBack = false
-    private val lessonsBox = FrameLayout(context)
+    private val lessonDivider = View(context).apply { setBackgroundColor(context.getColor(R.color.layer0)) }
+    private val lessonsGroup = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val advanceLessons = Runnable { advanceLessons() }
     private val lessonListener = KeyboardLessons.Listener { lesson ->
-        lessonCells.firstOrNull { it.lesson == lesson }?.setDone(true, animate = hasWindowFocus() && isShown)
+        val cell = activeSlots.firstOrNull { it.cell.lesson == lesson }?.cell ?: return@Listener
+        val visible = hasWindowFocus() && isShown
+        cell.setDone(true, animate = visible)
+        if (visible && !lessonsForTalkBack) {
+            removeCallbacks(advanceLessons)
+            postDelayed(advanceLessons, LESSON_HOLD)
+        }
     }
-    private val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener { updateLessons() }
+    private val touchExplorationListener = AccessibilityManager.TouchExplorationStateChangeListener { presentLessons() }
     private val readyContent = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         addView(
             list.makeHeader(context.getString(R.string.keyboard_lessons_title)),
             linearParams(matchParent, wrapContent, marginTop = 24.dp(context), marginBottom = 8.dp(context)),
         )
-        addView(lessonsBox, linearParams(matchParent, wrapContent))
+        addView(lessonsGroup, linearParams(matchParent, wrapContent))
     }
     private val readyBox = FoldBox(context, 8.dp(context)).apply {
         addView(readyContent, frameParams(matchParent, wrapContent))
+    }
+    private val lessonsSection = FoldBox(context, 0).apply {
+        addView(readyBox, frameParams(matchParent, wrapContent))
     }
     private val foldSpring = SpringAnimator(
         FOLD_STIFFNESS,
@@ -158,8 +168,24 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         onUpdate = { applyFold(it) },
         onEnd = { canceled -> if (!canceled) endFold() },
     )
+    private val rowFoldSpring = SpringAnimator(
+        FOLD_STIFFNESS,
+        minVisibleChange = FOLD_MIN_VISIBLE_CHANGE,
+        onUpdate = { applyRowFold(it) },
+        onEnd = { canceled -> if (!canceled) endRowFold() },
+    )
+    private val sectionFoldSpring = SpringAnimator(
+        FOLD_STIFFNESS,
+        minVisibleChange = FOLD_MIN_VISIBLE_CHANGE,
+        onUpdate = { applySectionFold(it) },
+        onEnd = { canceled -> if (!canceled) endSectionFold() },
+    )
     private val isFolding: Boolean
         get() = foldSpring.isRunning
+    private val isLessonMoving: Boolean
+        get() = rowFoldSpring.isRunning || sectionFoldSpring.isRunning || slots.any { it.cell.isSwapping }
+    private val isMoving: Boolean
+        get() = isFolding || isLessonMoving
     private var anchorObserver: ViewTreeObserver? = null
     private var anchorY = NO_ANCHOR
     private val anchor = ViewTreeObserver.OnPreDrawListener {
@@ -170,7 +196,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
             }
             anchorY = tryField.top - list.scrollY
         }
-        if (!isFolding) removeAnchor()
+        if (!isMoving) removeAnchor()
         true
     }
     private val selectionObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
@@ -189,6 +215,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         }, frameParams(matchParent, matchParent))
         list.add(previewBox, marginTop = 0)
         list.add(stepsBox, marginTop = 0)
+        presentLessons()
         updateState()
     }
 
@@ -212,14 +239,14 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         }
         lessons.addListener(lessonListener)
         accessibility.addTouchExplorationStateChangeListener(touchExplorationListener)
-        for (cell in lessonCells) cell.setDone(lessons.isDone(cell.lesson), animate = false)
-        updateLessons()
+        presentLessons()
         updateState()
     }
 
     override fun onDetachedFromWindow() {
         cancelPicker()
         if (isFolding) settleFold(ready = true)
+        presentLessons()
         context.contentResolver.unregisterContentObserver(selectionObserver)
         lessons.removeListener(lessonListener)
         accessibility.removeTouchExplorationStateChangeListener(touchExplorationListener)
@@ -233,7 +260,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
             return
         }
         enableWatch?.cancel()
-        updateLessons()
+        if (!accessibility.isTouchExplorationEnabled) presentLessons()
         updateState()
         if (isPickerArmed) {
             isPickerArmed = false
@@ -247,7 +274,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             cancelPicker()
             isTryPending = false
-            if (isFolding) removeAnchor()
+            if (isMoving) removeAnchor()
         }
         return super.dispatchTouchEvent(event)
     }
@@ -278,39 +305,123 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         list.revealFocused()
     }
 
-    private fun lessonCell(lesson: Int, leading: LessonCell.Leading, @StringRes label: Int, @StringRes note: Int? = null) =
-        LessonCell(context, lesson, leading).apply {
-            setLabel(context.getString(label), note?.let(context::getString))
-            onClick = {
-                if (KeyboardStatus.isSelected(context)) {
-                    focusTryField()
-                } else {
-                    openPicker()
-                }
+    private fun lessonCell() = LessonCell(context).apply {
+        onClick = {
+            if (KeyboardStatus.isSelected(context)) {
+                focusTryField()
+            } else {
+                openPicker()
             }
         }
+    }
 
-    private fun updateLessons() {
+    private fun lessonLabel(lesson: Int): String = context.getString(
+        when (lesson) {
+            KeyboardLessons.HOLD -> R.string.keyboard_lesson_hold
+            KeyboardLessons.SLIDE -> R.string.keyboard_lesson_slide
+            KeyboardLessons.STAR -> if (lessonsForTalkBack) R.string.keyboard_lesson_star_talkback else R.string.keyboard_lesson_star
+            KeyboardLessons.STYLES -> if (lessonsForTalkBack) R.string.keyboard_lesson_styles_talkback else R.string.keyboard_lesson_styles
+            KeyboardLessons.ROLL -> R.string.keyboard_lesson_roll
+            else -> R.string.keyboard_lesson_space
+        },
+    )
+
+    private fun presentLessons() {
+        removeCallbacks(advanceLessons)
         val talkBack = accessibility.isTouchExplorationEnabled
-        val shown = lessonCells.filter { cell ->
-            when (cell.lesson) {
-                KeyboardLessons.STAR, KeyboardLessons.STYLES -> true
-                else -> !talkBack
+        val next = LessonOrder.upNext(lessons::isDone, talkBack)
+        if (isLessonMoving || talkBack != lessonsForTalkBack || next != activeSlots.map { it.cell.lesson }) {
+            rowFoldSpring.cancel()
+            sectionFoldSpring.cancel()
+            departingSlot = null
+            lessonsForTalkBack = talkBack
+            activeSlots = slots.take(next.size)
+            activeSlots.forEachIndexed { index, slot ->
+                val lesson = next[index]
+                slot.cell.bind(lesson, leadings.getValue(lesson), lessonLabel(lesson))
+            }
+            buildLessonsGroup()
+            lessonsSection.fraction = 1f
+            lessonsSection.alpha = 1f
+        }
+        attach(lessonsSection, shown == SetupState.Ready && activeSlots.isNotEmpty(), 0, before = tryField)
+    }
+
+    private fun buildLessonsGroup() {
+        for (slot in slots) {
+            slot.box.fraction = 1f
+            slot.box.alpha = 1f
+        }
+        lessonDivider.alpha = 1f
+        lessonsGroup.removeAllViews()
+        activeSlots.forEachIndexed { index, slot ->
+            if (index > 0) lessonsGroup.addView(lessonDivider, linearParams(matchParent, hairline(context)))
+            slot.cell.setCorners(top = index == 0, bottom = index == activeSlots.lastIndex)
+            lessonsGroup.addView(slot.box, linearParams(matchParent, wrapContent))
+        }
+    }
+
+    private fun advanceLessons() {
+        if (!isAttachedToWindow || activeSlots.isEmpty()) return
+        val next = LessonOrder.upNext(lessons::isDone, lessonsForTalkBack)
+        holdTryField()
+        if (next.isEmpty()) {
+            activeSlots = emptyList()
+            sectionFoldSpring.value = 0f
+            if (animatorsEnabled) sectionFoldSpring.animateTo(1f) else endSectionFold()
+            return
+        }
+        val fresh = next.filter { lesson -> activeSlots.none { it.cell.lesson == lesson } }.iterator()
+        val remaining = ArrayList<LessonSlot>()
+        var departing: LessonSlot? = null
+        for (slot in activeSlots) {
+            val cell = slot.cell
+            when {
+                !lessons.isDone(cell.lesson) -> remaining.add(slot)
+                fresh.hasNext() -> {
+                    val lesson = fresh.next()
+                    cell.swapTo(lesson, leadings.getValue(lesson), lessonLabel(lesson))
+                    remaining.add(slot)
+                }
+                else -> departing = slot
             }
         }
-        if (talkBack != lessonsForTalkBack) {
-            lessonsForTalkBack = talkBack
-            starLesson.setLabel(context.getString(if (talkBack) R.string.keyboard_lesson_star_talkback else R.string.keyboard_lesson_star))
-            stylesLesson.setLabel(
-                context.getString(if (talkBack) R.string.keyboard_lesson_styles_talkback else R.string.keyboard_lesson_styles),
-                context.getString(R.string.keyboard_lesson_styles_note),
-            )
-        }
-        if (shown == shownLessons) return
-        shownLessons = shown
-        (lessonsBox.getChildAt(0) as? SettingsGroup)?.removeAllViews()
-        lessonsBox.removeAllViews()
-        lessonsBox.addView(SettingsGroup(context, shown), frameParams(matchParent, wrapContent))
+        activeSlots = remaining
+        departingSlot = departing ?: return
+        for (slot in remaining) slot.cell.setCorners(top = true, bottom = true)
+        rowFoldSpring.value = 0f
+        if (animatorsEnabled) rowFoldSpring.animateTo(1f) else endRowFold()
+    }
+
+    private fun applyRowFold(progress: Float) {
+        val box = departingSlot?.box ?: return
+        val alpha = 1f - phase(progress, 0f, FOLD_MIDPOINT)
+        box.fraction = 1f - progress
+        box.alpha = alpha
+        lessonDivider.alpha = alpha
+    }
+
+    private fun endRowFold() {
+        val box = departingSlot?.box ?: return
+        departingSlot = null
+        lessonsGroup.removeView(box)
+        lessonsGroup.removeView(lessonDivider)
+        box.fraction = 1f
+        box.alpha = 1f
+        lessonDivider.alpha = 1f
+    }
+
+    private fun applySectionFold(progress: Float) {
+        lessonsSection.fraction = 1f - progress
+        lessonsSection.alpha = 1f - phase(progress, 0f, FOLD_MIDPOINT)
+    }
+
+    private fun endSectionFold() {
+        rowFoldSpring.cancel()
+        departingSlot = null
+        attach(lessonsSection, false, 0)
+        lessonsSection.fraction = 1f
+        lessonsSection.alpha = 1f
     }
 
     private fun returnWhenEnabled() {
@@ -403,16 +514,20 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         val tries = state != SetupState.Off
         attach(vibrationGroup, tries, 24.dp(context))
         attach(tryField, tries, 16.dp(context), before = vibrationGroup)
-        attach(readyBox, ready, 0, before = tryField)
+        attach(lessonsSection, ready && activeSlots.isNotEmpty(), 0, before = tryField)
         if (fold) startFold() else settleFold(ready)
     }
 
     private fun startFold() {
         list.suppressReveal = true
         list.stopScroll()
+        holdTryField()
+        foldSpring.animateTo(1f)
+    }
+
+    private fun holdTryField() {
         anchorY = if (tryField.isLaidOut) tryField.top - list.scrollY else NO_ANCHOR
         if (anchorObserver == null) anchorObserver = viewTreeObserver.apply { addOnPreDrawListener(anchor) }
-        foldSpring.animateTo(1f)
     }
 
     private fun applyFold(progress: Float) {
@@ -491,8 +606,14 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         KeyFeedback.press(strengthCell.slider)
     }
 
+    private class LessonSlot(val cell: LessonCell) {
+        val box = FoldBox(cell.context, 0).apply { addView(cell, frameParams(matchParent, wrapContent)) }
+    }
+
     private companion object {
         const val STRENGTH_STEPS = 20
+        const val LESSON_SLOTS = 2
+        const val LESSON_HOLD = 900L
         const val FOLD_STIFFNESS = 500f
         const val FOLD_MIN_VISIBLE_CHANGE = 0.001f
         const val FOLD_MIDPOINT = 0.5f

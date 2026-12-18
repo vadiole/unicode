@@ -117,24 +117,22 @@
     <string name="keyboard_setup_intro">A keyboard for typing Unicode characters in any app.</string>
     <!-- Header on the keyboard screen above a list of gestures to try on the Unicode keyboard. Each row gets a check once the person has done that gesture. -->
     <string name="keyboard_lessons_title">Things to try</string>
-    <!-- Row in Things to try, no period. While a character on the keyboard is held, its name and code appear at the top of the keyboard. "Touch & hold" is the gesture name, as in keyboard_favorites_empty. -->
-    <string name="keyboard_lesson_hold">Touch &amp; hold a character to see its name</string>
-    <!-- Row in Things to try that follows keyboard_lesson_hold, no period: without lifting the finger, slide to other characters to see their names. -->
-    <string name="keyboard_lesson_slide">Keep holding and slide to see others</string>
-    <!-- Row in Things to try, no period. The star appears next to the held character's name (keyboard_lesson_hold). "Add to favorites" matches favorites_add. Translate star as the shape, as in keyboard_favorites_empty. -->
-    <string name="keyboard_lesson_star">Tap the star next to the name to add the character to favorites</string>
+    <!-- Row in Things to try: one short line, about 30 characters, no period. While a character on the keyboard is held, its name and code appear at the top of the keyboard. "Touch & hold" is the gesture name, as in keyboard_favorites_empty. -->
+    <string name="keyboard_lesson_hold">Touch &amp; hold a character</string>
+    <!-- Row in Things to try that follows keyboard_lesson_hold: one short line, about 30 characters, no period. Without lifting the finger, slide to other characters to see their names. -->
+    <string name="keyboard_lesson_slide">Keep holding and slide</string>
+    <!-- Row in Things to try: one short line, about 30 characters, no period. The star appears next to the held character's name (keyboard_lesson_hold); tapping it adds the character to favorites. Translate star as the shape, as in keyboard_favorites_empty. -->
+    <string name="keyboard_lesson_star">Tap the star to add a favorite</string>
     <!-- Replaces keyboard_lesson_star while TalkBack is on, no period. "Add to favorites" is the name of the accessibility action and must match favorites_add exactly. Put Add to favorites in your language's quotation marks, as in favorites_empty_body_talkback. -->
     <string name="keyboard_lesson_star_talkback">Use the Add to favorites action on a character</string>
-    <!-- Row in Things to try, no period: drag sideways on the keyboard's space bar to move the text cursor. -->
-    <string name="keyboard_lesson_space">Drag the space bar to move the cursor</string>
-    <!-- Row in Things to try, no period. Keep Aa as is: it is the label of the key that opens letter styles. "Letter styles" matches keyboard_styles, lowercase if your language allows. -->
-    <string name="keyboard_lesson_styles">Tap Aa to type in letter styles</string>
+    <!-- Row in Things to try: one short line, about 30 characters, no period. Drag sideways on the keyboard's space bar to move the text cursor. -->
+    <string name="keyboard_lesson_space">Drag space to move the cursor</string>
+    <!-- Row in Things to try: one short line, about 30 characters, no period. Keep Aa as is: it is the label of the key that opens letter styles. "Letter styles" matches keyboard_styles, lowercase if your language allows. -->
+    <string name="keyboard_lesson_styles">Tap Aa for letter styles</string>
     <!-- Replaces keyboard_lesson_styles while TalkBack is on, no period. TalkBack users hear the Aa button by its name, so this names it. "Letter styles" must match keyboard_styles exactly; put it in your language's quotation marks, as in favorites_empty_body_talkback. The button sits at the start of the keyboard's bottom row, next to the space bar. -->
     <string name="keyboard_lesson_styles_talkback">Use the Letter styles button next to the space bar</string>
-    <!-- Second line under keyboard_lesson_styles. Styled letters are separate Unicode characters, not formatting, so screen readers often read each one by its name and search may not match them with plain letters. -->
-    <string name="keyboard_lesson_styles_note">Screen readers may spell out styled letters one by one, and search in other apps may not find them.</string>
-    <!-- Row in Things to try, no period. The block name at the top of the keyboard can be dragged sideways to move to the next or previous Unicode block. "Block" is the same word as in table_choose_block. -->
-    <string name="keyboard_lesson_roll">Drag the block name sideways to change blocks</string>
+    <!-- Row in Things to try: one short line, about 30 characters, no period. The block name at the top of the keyboard can be dragged sideways to move to the next or previous Unicode block. "Block" is the same word as in table_choose_block. -->
+    <string name="keyboard_lesson_roll">Drag the block name sideways</string>
     <!-- Spoken only, by TalkBack, as the action of a row in Things to try: "double-tap to try it". It focuses the text field and opens the keyboard. -->
     <string name="keyboard_lesson_try_action">Try it</string>
     <!-- Spoken only, by TalkBack: the state of a row in Things to try once the person has done that gesture. Never shown. -->

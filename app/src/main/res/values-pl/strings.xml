@@ -105,7 +105,6 @@
     <string name="keyboard_lesson_space">Przeciągnij spację, aby przesunąć kursor</string>
     <string name="keyboard_lesson_styles">Dotknij Aa, aby pisać stylami liter</string>
     <string name="keyboard_lesson_styles_talkback">Użyj przycisku „Style liter” obok spacji</string>
-    <string name="keyboard_lesson_styles_note">Czytniki ekranu mogą literować stylizowane litery jedna po drugiej, a wyszukiwanie w innych aplikacjach może ich nie znaleźć.</string>
     <string name="keyboard_lesson_roll">Przeciągnij nazwę bloku w bok, aby zmienić blok</string>
     <string name="keyboard_lesson_try_action">Wypróbuj</string>
     <string name="keyboard_lesson_done">Gotowe</string>

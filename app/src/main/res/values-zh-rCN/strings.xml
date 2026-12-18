@@ -105,7 +105,6 @@
     <string name="keyboard_lesson_space">拖动空格键即可移动光标</string>
     <string name="keyboard_lesson_styles">点按 Aa 即可使用字母样式输入</string>
     <string name="keyboard_lesson_styles_talkback">使用空格键旁边的“字母样式”按钮</string>
-    <string name="keyboard_lesson_styles_note">屏幕阅读器可能会逐个读出样式字母，其他应用的搜索也可能找不到它们。</string>
     <string name="keyboard_lesson_roll">向一侧拖动区块名称即可切换区块</string>
     <string name="keyboard_lesson_try_action">试试</string>
     <string name="keyboard_lesson_done">已完成</string>

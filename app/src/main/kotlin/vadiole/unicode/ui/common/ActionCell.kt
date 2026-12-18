@@ -6,7 +6,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.text.TextPaint
@@ -38,7 +37,6 @@ open class ActionCell(
     private val wordBreaks = BreakIterator.getLineInstance()
     private val leadingStart = 16.dp(context)
     private val leadingSlot = 36.dp(context)
-    private val lineBounds = Rect()
     private var leadingMark: Drawable? = null
 
     var value: String? = null
@@ -183,7 +181,7 @@ open class ActionCell(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         leadingMark?.let { mark ->
-            val centerY = firstLineCenterY()
+            val centerY = markCenterY()
             val size = mark.intrinsicWidth
             mark.setBounds(leadingStart, centerY - size / 2, leadingStart + size, centerY - size / 2 + size)
             mark.draw(canvas)
@@ -207,7 +205,7 @@ open class ActionCell(
         canvas.restoreToCount(save)
     }
 
-    protected fun firstLineCenterY(): Int = Math.round(getLineBounds(0, lineBounds) + (paint.descent() + paint.ascent()) / 2f)
+    protected fun markCenterY(): Int = (paddingTop + height - paddingBottom) / 2
 
     private fun updateShapePath() {
         shapeRect.set(0f, 0f, width.toFloat(), height.toFloat())

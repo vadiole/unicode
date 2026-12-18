@@ -105,7 +105,6 @@
     <string name="keyboard_lesson_space">İmleci taşımak için boşluk tuşunu sürükleyin</string>
     <string name="keyboard_lesson_styles">Harf stilleriyle yazmak için Aa\'ya dokunun</string>
     <string name="keyboard_lesson_styles_talkback">Boşluk tuşunun yanındaki “Harf stilleri” düğmesini kullanın</string>
-    <string name="keyboard_lesson_styles_note">Ekran okuyucular stilli harflerin her birini ayrı okuyabilir ve diğer uygulamalardaki arama bunları bulamayabilir.</string>
     <string name="keyboard_lesson_roll">Blok değiştirmek için blok adını yana sürükleyin</string>
     <string name="keyboard_lesson_try_action">Dene</string>
     <string name="keyboard_lesson_done">Tamamlandı</string>

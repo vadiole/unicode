@@ -105,7 +105,6 @@
     <string name="keyboard_lesson_space">Проведите по пробелу, чтобы переместить курсор</string>
     <string name="keyboard_lesson_styles">Нажмите Aa, чтобы печатать стилями букв</string>
     <string name="keyboard_lesson_styles_talkback">Используйте кнопку «Стили букв» рядом с пробелом</string>
-    <string name="keyboard_lesson_styles_note">Программы чтения с экрана могут читать стилизованные буквы по одной, а поиск в других приложениях может их не найти.</string>
     <string name="keyboard_lesson_roll">Проведите по названию блока в сторону, чтобы сменить блок</string>
     <string name="keyboard_lesson_try_action">Попробовать</string>
     <string name="keyboard_lesson_done">Готово</string>

@@ -105,7 +105,6 @@
     <string name="keyboard_lesson_space">Dra i mellanslagstangenten för att flytta markören</string>
     <string name="keyboard_lesson_styles">Tryck på Aa för att skriva med bokstavsstilar</string>
     <string name="keyboard_lesson_styles_talkback">Använd knappen ”Bokstavsstilar” bredvid mellanslagstangenten</string>
-    <string name="keyboard_lesson_styles_note">Skärmläsare kan stava stiliserade bokstäver en i taget, och sökningar i andra appar kanske inte hittar dem.</string>
     <string name="keyboard_lesson_roll">Dra blocknamnet åt sidan för att byta block</string>
     <string name="keyboard_lesson_try_action">Prova</string>
     <string name="keyboard_lesson_done">Klart</string>

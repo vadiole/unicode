@@ -105,7 +105,6 @@
     <string name="keyboard_lesson_space">कर्सर खिसकाने के लिए स्पेस बार को खींचें</string>
     <string name="keyboard_lesson_styles">अक्षर शैलियों में लिखने के लिए Aa पर टैप करें</string>
     <string name="keyboard_lesson_styles_talkback">स्पेस बार के पास “अक्षर शैलियाँ” बटन इस्तेमाल करें</string>
-    <string name="keyboard_lesson_styles_note">स्क्रीन रीडर शैली वाले अक्षरों को एक-एक करके पढ़ सकते हैं, और दूसरे ऐप्लिकेशन की खोज उन्हें शायद न ढूँढ पाए।</string>
     <string name="keyboard_lesson_roll">ब्लॉक बदलने के लिए ब्लॉक के नाम को बगल में खींचें</string>
     <string name="keyboard_lesson_try_action">आज़माएँ</string>
     <string name="keyboard_lesson_done">हो गया</string>

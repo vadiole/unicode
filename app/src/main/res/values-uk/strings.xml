@@ -105,7 +105,6 @@
     <string name="keyboard_lesson_space">Проведіть по пробілу, щоб перемістити курсор</string>
     <string name="keyboard_lesson_styles">Торкніться Aa, щоб друкувати стилями літер</string>
     <string name="keyboard_lesson_styles_talkback">Скористайтеся кнопкою «Стилі літер» поруч із пробілом</string>
-    <string name="keyboard_lesson_styles_note">Програми зчитування з екрана можуть читати стилізовані літери по одній, а пошук в інших застосунках може їх не знайти.</string>
     <string name="keyboard_lesson_roll">Проведіть по назві блоку вбік, щоб змінити блок</string>
     <string name="keyboard_lesson_try_action">Спробувати</string>
     <string name="keyboard_lesson_done">Готово</string>

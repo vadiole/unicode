@@ -105,7 +105,6 @@
     <string name="keyboard_lesson_space">Arraste a barra de espaço para mover o cursor</string>
     <string name="keyboard_lesson_styles">Toque em Aa para digitar com estilos de letra</string>
     <string name="keyboard_lesson_styles_talkback">Use o botão “Estilos de letra” ao lado da barra de espaço</string>
-    <string name="keyboard_lesson_styles_note">Leitores de tela podem soletrar letras estilizadas uma a uma, e a pesquisa em outros apps pode não encontrá-las.</string>
     <string name="keyboard_lesson_roll">Arraste o nome do bloco para o lado para trocar de bloco</string>
     <string name="keyboard_lesson_try_action">Testar</string>
     <string name="keyboard_lesson_done">Concluído</string>

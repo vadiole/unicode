@@ -105,7 +105,6 @@
     <string name="keyboard_lesson_space">Povlecite preslednico, da premaknete kazalec</string>
     <string name="keyboard_lesson_styles">Tapnite Aa za tipkanje v slogih črk</string>
     <string name="keyboard_lesson_styles_talkback">Uporabite gumb »Slogi črk« ob preslednici</string>
-    <string name="keyboard_lesson_styles_note">Bralniki zaslona lahko oblikovane črke črkujejo eno za drugo, iskanje v drugih aplikacijah pa jih morda ne bo našlo.</string>
     <string name="keyboard_lesson_roll">Povlecite ime bloka vstran, da zamenjate blok</string>
     <string name="keyboard_lesson_try_action">Preizkusi</string>
     <string name="keyboard_lesson_done">Opravljeno</string>

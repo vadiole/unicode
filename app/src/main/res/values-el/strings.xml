@@ -105,7 +105,6 @@
     <string name="keyboard_lesson_space">Σύρετε το πλήκτρο διαστήματος για να μετακινήσετε τον δρομέα</string>
     <string name="keyboard_lesson_styles">Πατήστε Aa για να γράψετε με στυλ γραμμάτων</string>
     <string name="keyboard_lesson_styles_talkback">Χρησιμοποιήστε το κουμπί «Στυλ γραμμάτων» δίπλα στο πλήκτρο διαστήματος</string>
-    <string name="keyboard_lesson_styles_note">Οι αναγνώστες οθόνης μπορεί να διαβάζουν τα μορφοποιημένα γράμματα ένα ένα και η αναζήτηση σε άλλες εφαρμογές μπορεί να μην τα βρίσκει.</string>
     <string name="keyboard_lesson_roll">Σύρετε το όνομα του μπλοκ στο πλάι για να αλλάξετε μπλοκ</string>
     <string name="keyboard_lesson_try_action">Δοκιμή</string>
     <string name="keyboard_lesson_done">Ολοκληρώθηκε</string>

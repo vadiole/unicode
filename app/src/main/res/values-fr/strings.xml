@@ -105,7 +105,6 @@
     <string name="keyboard_lesson_space">Faites glisser la barre d\'espace pour déplacer le curseur</string>
     <string name="keyboard_lesson_styles">Touchez Aa pour écrire en styles de lettres</string>
     <string name="keyboard_lesson_styles_talkback">Utilisez le bouton «\u00A0Styles de lettres\u00A0» à côté de la barre d\'espace</string>
-    <string name="keyboard_lesson_styles_note">Les lecteurs d\'écran peuvent épeler les lettres stylisées une à une, et la recherche dans d\'autres applis risque de ne pas les trouver.</string>
     <string name="keyboard_lesson_roll">Faites glisser le nom du bloc sur le côté pour changer de bloc</string>
     <string name="keyboard_lesson_try_action">Essayer</string>
     <string name="keyboard_lesson_done">Terminé</string>
