@@ -233,7 +233,7 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
         val half = BottomRow.HALF.dp(context).toFloat()
         val keyBottom = height - NAV_HEIGHT.dp(context) - edge
         val keyTop = keyBottom - BottomRow.KEY.dp(context)
-        val modeKey = MODE_KEY.dp(context)
+        val modeKey = BottomRow.MODE.dp(context)
         val searchEnd = edge + modeKey
         val stylesStart = searchEnd + 2 * half
         val stylesEnd = stylesStart + modeKey
@@ -386,7 +386,6 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
         private const val PLACEHOLDER_WIDTH = 96f
         private const val PLACEHOLDER_HEIGHT = 8f
         private const val MAX_BUBBLES = 3
-        private const val MODE_KEY = 44
         private const val KEY_ICON = 24f
         private const val HANDLE_WIDTH = 108f
         private const val HANDLE_HEIGHT = 4f
