@@ -71,11 +71,14 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
     private val sent = PreviewScript.FIELD_TEXTS.last()
     private val bubbleWidth = bubblePaint.measureText(sent) + 2 * BUBBLE_PADDING.dp(context)
     private val sendIcon = icon(R.drawable.ic_send, BUBBLE_TEXT)
-    private val key = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle { KeyboardSurfaces.KEY_RADIUS.dp(context) })
-    private val searchIcon = icon(R.drawable.ic_search, primaryText)
-    private val stylesIcon = icon(R.drawable.ic_letter_styles, primaryText)
-    private val enterIcon = icon(R.drawable.ic_enter, primaryText)
-    private val backspaceIcon = icon(R.drawable.ic_backspace, primaryText)
+    private val keyIcons = arrayOf(
+        icon(R.drawable.ic_search, primaryText),
+        icon(R.drawable.ic_letter_styles, primaryText),
+        null,
+        icon(R.drawable.ic_enter, primaryText),
+        icon(R.drawable.ic_backspace, primaryText),
+    )
+    private val keys = Array(keyIcons.size) { FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle { KeyboardSurfaces.KEY_RADIUS.dp(context) }) }
     private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = primaryText }
     private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -106,7 +109,7 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
     }
 
     fun refreshSurfaces() {
-        key.paintAsKey(context)
+        for (key in keys) key.paintAsKey(context)
         invalidate()
     }
 
@@ -144,6 +147,7 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
         targets.y[STAR] = header.top + header.height / 2f
         targets.x[SEND] = startX(SEND_CENTER_X.dp(context))
         targets.y[SEND] = COMPOSER_CENTER_Y.dp(context)
+        placeKeys()
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -228,7 +232,7 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
         canvas.drawText(sent, rect.left + BUBBLE_PADDING.dp(context), baseline, bubblePaint)
     }
 
-    private fun drawKeys(canvas: Canvas) {
+    private fun placeKeys() {
         val edge = BottomRow.EDGE.dp(context).toFloat()
         val half = BottomRow.HALF.dp(context).toFloat()
         val keyBottom = height - NAV_HEIGHT.dp(context) - edge
@@ -240,19 +244,27 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
         val columnStart = WIDTH.dp(context) - gridInset - (WIDTH.dp(context) - 2f * gridInset) / SPAN
         val enterStart = columnStart + half
         val enterEnd = WIDTH.dp(context) - edge
-        drawKey(canvas, edge, keyTop, searchEnd, keyBottom, searchIcon)
-        drawKey(canvas, stylesStart, keyTop, stylesEnd, keyBottom, stylesIcon)
-        drawKey(canvas, stylesEnd + 2 * half, keyTop, enterStart - 2 * half, keyBottom, null)
-        drawKey(canvas, enterStart, keyTop, enterEnd, keyBottom, enterIcon)
         val backspaceBottom = keyTop - BottomRow.GRID_TOP.dp(context)
-        drawKey(canvas, enterStart, backspaceBottom - BottomRow.KEY.dp(context), enterEnd, backspaceBottom, backspaceIcon)
+        placeKey(0, edge, keyTop, searchEnd, keyBottom)
+        placeKey(1, stylesStart, keyTop, stylesEnd, keyBottom)
+        placeKey(2, stylesEnd + 2 * half, keyTop, enterStart - 2 * half, keyBottom)
+        placeKey(3, enterStart, keyTop, enterEnd, keyBottom)
+        placeKey(4, enterStart, backspaceBottom - BottomRow.KEY.dp(context), enterEnd, backspaceBottom)
     }
 
-    private fun drawKey(canvas: Canvas, start: Float, top: Float, end: Float, bottom: Float, icon: Drawable?) {
+    private fun placeKey(index: Int, start: Float, top: Float, end: Float, bottom: Float) {
         setStartRect(start, top, end, bottom)
-        key.setBounds(rect.left.roundToInt(), rect.top.roundToInt(), rect.right.roundToInt(), rect.bottom.roundToInt())
-        key.draw(canvas)
-        if (icon != null) drawIcon(canvas, icon, rect.centerX(), rect.centerY(), KEY_ICON.dp(context))
+        keys[index].setBounds(rect.left.roundToInt(), rect.top.roundToInt(), rect.right.roundToInt(), rect.bottom.roundToInt())
+        val icon = keyIcons[index] ?: return
+        icon.layoutDirection = layoutDirection
+        placeIcon(icon, rect.centerX(), rect.centerY(), KEY_ICON.dp(context))
+    }
+
+    private fun drawKeys(canvas: Canvas) {
+        for (index in keys.indices) {
+            keys[index].draw(canvas)
+            keyIcons[index]?.draw(canvas)
+        }
     }
 
     private fun drawHandle(canvas: Canvas) {
@@ -349,10 +361,14 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
     private fun icon(id: Int, color: Int): Drawable = context.getDrawable(id)!!.mutate().apply { setTint(color) }
 
     private fun drawIcon(canvas: Canvas, icon: Drawable, cx: Float, cy: Float, size: Float) {
-        val half = size / 2f
         icon.layoutDirection = layoutDirection
-        icon.setBounds((cx - half).roundToInt(), (cy - half).roundToInt(), (cx + half).roundToInt(), (cy + half).roundToInt())
+        placeIcon(icon, cx, cy, size)
         icon.draw(canvas)
+    }
+
+    private fun placeIcon(icon: Drawable, cx: Float, cy: Float, size: Float) {
+        val half = size / 2f
+        icon.setBounds((cx - half).roundToInt(), (cy - half).roundToInt(), (cx + half).roundToInt(), (cy + half).roundToInt())
     }
 
     private object NoRowDelegate : CharRow.Delegate {

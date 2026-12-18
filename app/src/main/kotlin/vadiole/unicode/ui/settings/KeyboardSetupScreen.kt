@@ -469,7 +469,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         switchCell.contentDescription = if (steps) stepDescription(switchCell, 2) else null
         if (state != shown) {
             applySections(state, fold = animate && shown != SetupState.Ready && !steps && animatorsEnabled)
-            if (animate && steps) preview.replay()
+            if (steps && (animate || shown == SetupState.Ready)) preview.replay()
         }
         val marksShown = steps || isFolding
         enableMark.setState(if (enabled) StepMark.State.Done else StepMark.State.Current, animate && marksShown)

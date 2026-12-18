@@ -117,6 +117,7 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
 
     private val visibleRect = Rect()
     private val scrollListener = ViewTreeObserver.OnScrollChangedListener { updatePlayback() }
+    private val layoutListener = ViewTreeObserver.OnGlobalLayoutListener { updatePlayback() }
 
     fun saveState(out: Bundle) {
         out.putBoolean(KEY_FINISHED, isFinished)
@@ -158,6 +159,7 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
         screen.refreshSurfaces()
         accessibility.addTouchExplorationStateChangeListener(touchExplorationListener)
         viewTreeObserver.addOnScrollChangedListener(scrollListener)
+        viewTreeObserver.addOnGlobalLayoutListener(layoutListener)
         if (!hasNames && namesJob == null) loadNames()
         if (isStillForced) finish() else updatePlayback()
     }
@@ -165,6 +167,7 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
     override fun onDetachedFromWindow() {
         accessibility.removeTouchExplorationStateChangeListener(touchExplorationListener)
         viewTreeObserver.removeOnScrollChangedListener(scrollListener)
+        viewTreeObserver.removeOnGlobalLayoutListener(layoutListener)
         namesJob?.cancel()
         namesJob = null
         stop()
