@@ -46,6 +46,8 @@ internal class GlassBands(context: Context, private val headerHeight: Int) {
 
     fun draw(canvas: Canvas, width: Float, edge: Float, bottom: Float, isBlurred: Boolean) {
         if (isBlurred) drawOverBlur(canvas, width, edge, bottom) else drawFlat(canvas, width, edge, bottom)
+        topOuter.drawRamp(canvas, 0f, 0f, width, outerFade, 1f)
+        bottomOuter.drawRamp(canvas, 0f, bottom - outerFade, width, bottom, 1f)
     }
 
     private fun drawOverBlur(canvas: Canvas, width: Float, edge: Float, bottom: Float) {
@@ -58,11 +60,9 @@ internal class GlassBands(context: Context, private val headerHeight: Int) {
     private fun drawFlat(canvas: Canvas, width: Float, edge: Float, bottom: Float) {
         val header = headerLevel(flat, headerSolidity)
         topInner.drawSolid(canvas, 0f, 0f, width, opaqueEnd, header)
-        topOuter.drawRamp(canvas, 0f, 0f, width, outerFade, 1f)
         topInner.drawRamp(canvas, 0f, opaqueEnd, width, topEnd, header)
         bottomInner.drawRamp(canvas, 0f, edge - innerRamp, width, edge + innerRamp, flat)
         bottomInner.drawSolid(canvas, 0f, edge + innerRamp, width, bottom, flat)
-        bottomOuter.drawRamp(canvas, 0f, bottom - outerFade, width, bottom, 1f)
     }
 
     fun drawDebug(canvas: Canvas, width: Float, edge: Float) {

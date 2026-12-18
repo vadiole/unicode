@@ -163,7 +163,7 @@ class KeyboardStylesView(
         horizontal = true,
         startRamp = STRIP_EDGE.dp(context).toFloat(),
         endRamp = STRIP_EDGE.dp(context).toFloat(),
-        blurSigma = KeyboardSurfaces.BLUR_SIGMA.dp(context).toFloat(),
+        blurSigma = KeyboardSurfaces.EDGE_BLUR_SIGMA.dp(context).toFloat(),
     )
     private val strip = object : CollectionView(context) {
         private val drawChildren: (Canvas) -> Unit = { super.dispatchDraw(it) }

@@ -142,7 +142,7 @@ uniform float2 direction;
 uniform float finalSigma;
 uniform float linearLight;
 
-const float maxTaps = 16.0;
+const float maxTaps = 48.0;
 
 float4 sample(float2 coord) {
     float4 color = content.eval(clamp(coord, crop.xy + 0.5, crop.zw - 0.5));

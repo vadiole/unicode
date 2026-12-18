@@ -15,6 +15,7 @@ internal object KeyboardSurfaces {
     const val BUBBLE_RADIUS = 11f
     const val CHIP_RADIUS = 8f
     const val BLUR_SIGMA = 12f
+    const val EDGE_BLUR_SIGMA = 3f
 
     var version = 0
         private set

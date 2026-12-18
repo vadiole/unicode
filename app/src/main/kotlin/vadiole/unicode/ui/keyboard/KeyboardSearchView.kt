@@ -196,7 +196,7 @@ class KeyboardSearchView(
         horizontal = true,
         startRamp = RESULTS_EDGE.dp(context).toFloat(),
         endRamp = RESULTS_EDGE.dp(context).toFloat(),
-        blurSigma = KeyboardSurfaces.BLUR_SIGMA.dp(context).toFloat(),
+        blurSigma = KeyboardSurfaces.EDGE_BLUR_SIGMA.dp(context).toFloat(),
     )
     private val resultsLayout = GridLayoutManager(context, KeyboardSearchSizing.SEARCH_ROWS, RecyclerView.HORIZONTAL, false)
     private val resultsView = object : CollectionView(context) {
