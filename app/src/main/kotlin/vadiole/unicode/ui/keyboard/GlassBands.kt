@@ -11,10 +11,10 @@ import vadiole.unicode.ui.common.dp
 import kotlin.math.ceil
 
 internal class GlassBands(context: Context, private val headerHeight: Int) {
-    private val topOuter = ScrollEdge(RAMP_STOPS, FALLING_LINEAR)
+    private val topOuter = ScrollEdge(RAMP_STOPS, OUTER_FALLING)
     private val topInner = ScrollEdge(RAMP_STOPS, FALLING)
     private val bottomInner = ScrollEdge(RAMP_STOPS, RISING)
-    private val bottomOuter = ScrollEdge(RAMP_STOPS, RISING_LINEAR)
+    private val bottomOuter = ScrollEdge(RAMP_STOPS, OUTER_RISING)
     private val topTint = ScrollEdge(EASE_STOPS, EASE_FALLING)
     private val bottomTint = ScrollEdge(EASE_STOPS, EASE_RISING)
     private val minOpaque = MIN_OPAQUE.dp(context).toFloat()
@@ -78,8 +78,8 @@ internal class GlassBands(context: Context, private val headerHeight: Int) {
         val RAMP_STOPS = floatArrayOf(0f, 0.25f, 0.5f, 0.75f, 1f)
         val RISING = FloatArray(RAMP_STOPS.size) { RAMP_STOPS[it] * RAMP_STOPS[it] }
         val FALLING = FloatArray(RAMP_STOPS.size) { (1f - RAMP_STOPS[it]) * (1f - RAMP_STOPS[it]) }
-        val RISING_LINEAR = RAMP_STOPS
-        val FALLING_LINEAR = FloatArray(RAMP_STOPS.size) { 1f - RAMP_STOPS[it] }
+        val OUTER_RISING = FloatArray(RAMP_STOPS.size) { 1f - FALLING[it] }
+        val OUTER_FALLING = FloatArray(RAMP_STOPS.size) { 1f - RISING[it] }
         val EASE_STOPS = FloatArray(9) { it / 8f }
         val EASE_RISING = FloatArray(EASE_STOPS.size) { blurEase(EASE_STOPS[it]) }
         val EASE_FALLING = EASE_RISING.reversedArray()
