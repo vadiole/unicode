@@ -149,27 +149,38 @@ float4 sample(float2 coord) {
     return float4(mix(color.rgb, color.rgb * color.rgb, linearLight), color.a);
 }
 
-half4 main(float2 coord) {
+float sigmaAt(float2 coord) {
     float t = clamp((dot(coord, axis) - ramp.x) / (ramp.y - ramp.x), 0.0, 1.0);
-    float sigma = finalSigma * (0.5 - 0.5 * cos(3.14159265 * t));
-    if (sigma < 0.05) return content.eval(coord);
+    return finalSigma * (0.5 - 0.5 * cos(3.14159265 * t));
+}
+
+float tapWeight(float2 coord, float x) {
+    float s = max(sigmaAt(coord), 0.5);
+    return exp(-0.5 * x * x / (s * s)) / s;
+}
+
+half4 main(float2 coord) {
+    float sigma = sigmaAt(coord);
+    float span = 2.0 * finalSigma;
+    float widest = max(sigma, max(sigmaAt(coord - direction * span), sigmaAt(coord + direction * span)));
+    if (widest < 0.05) return content.eval(coord);
     float4 source = sample(coord);
-    float s = max(sigma, 0.5);
-    float reach = ceil(2.0 * s);
+    float reach = ceil(2.0 * max(widest, 0.5));
     float taps = min(ceil(reach * 0.5), maxTaps);
     float stride = reach / taps;
-    float spread = -0.5 / (s * s);
-    float4 result = source;
-    float weightSum = 1.0;
+    float centerWeight = 1.0 / max(sigma, 0.5);
+    float4 result = source * centerWeight;
+    float weightSum = centerWeight;
     for (float i = 1.0; i <= maxTaps; i += 1.0) {
         if (i > taps) break;
         float x = (i - 1.0) * stride + 0.5 * (stride + 1.0);
-        float weight = stride * exp(x * x * spread);
         float2 offset = direction * x;
-        result += weight * (sample(coord - offset) + sample(coord + offset));
-        weightSum += 2.0 * weight;
+        float before = stride * tapWeight(coord - offset, x);
+        float after = stride * tapWeight(coord + offset, x);
+        result += before * sample(coord - offset) + after * sample(coord + offset);
+        weightSum += before + after;
     }
-    float4 blurred = mix(source, result / weightSum, min(sigma * 2.0, 1.0));
+    float4 blurred = mix(source, result / weightSum, min(widest * 2.0, 1.0));
     return half4(mix(blurred.rgb, sqrt(blurred.rgb), linearLight), blurred.a);
 }
 """
