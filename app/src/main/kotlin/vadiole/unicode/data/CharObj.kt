@@ -18,8 +18,6 @@ class CharObj(
         "\\$hex",
         version,
     )
-
-    fun getLink(): String = "unicode.vadiole.me/share?c=$codePointRaw"
 }
 
 

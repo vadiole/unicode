@@ -10,6 +10,7 @@ class SearchResultView(
     context: Context,
     adapter: Adapter,
     private val delegate: Delegate,
+    dividerSkip: CollectionItemDecoration.DividerSkip? = null,
 ) : CollectionView(context) {
 
     interface Delegate {
@@ -18,7 +19,7 @@ class SearchResultView(
     }
 
     private val searchLayoutManager = LinearLayoutManager(context)
-    private val itemDecoration = CollectionItemDecoration(leftPadding = 14f.dp(context))
+    private val itemDecoration = CollectionItemDecoration(leftPadding = 14f.dp(context), skip = dividerSkip)
     var keyboardInset = 0
 
     init {

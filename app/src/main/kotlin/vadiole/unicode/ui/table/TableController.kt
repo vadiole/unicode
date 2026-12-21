@@ -36,17 +36,22 @@ class TableController(
     var scrollScale: ScrollScale? = null
         private set
     private val blocksLock = Any()
+    private val loadGeneration = AtomicInteger()
     private val glyphPaint = Paint()
     private var previewEnd = 0
     private var previewShowAll = false
     private var lastBlock: Block? = null
     private var lastBlockIndex = -1
+    @Volatile
+    private var loadedShowAll: Boolean? = null
 
     suspend fun awaitSearch() = suspendCancellableCoroutine { continuation ->
         unicodeStorage.search.whenReady { if (continuation.isActive) continuation.resume(Unit) }
     }
 
     fun needsRevalidation() = !isRevalidated
+
+    fun isCurrent() = loadedShowAll == userConfig.showUnsupportedChars
 
     fun loadCache(): Boolean {
         val showAll = userConfig.showUnsupportedChars
@@ -56,6 +61,7 @@ class TableController(
         } else {
             TableCache.read(cacheFile(unicodeStorage), cacheKey(unicodeStorage, showAll))?.also { cache -> Companion.snapshot = Snapshot(showAll) { cache } }
         } ?: return false
+        if (cache.abbreviations.isEmpty()) return false
         tableChars = CodePointArray(cache.chars)
         totalChars = cache.chars.size
         abbreviations = cache.abbreviations
@@ -63,6 +69,7 @@ class TableController(
             blockList = cache.blockList
             scrollScale = cache.scrollScale
         }
+        loadedShowAll = showAll
         updateShown()
         return true
     }
@@ -87,6 +94,7 @@ class TableController(
 
     suspend fun loadChars(background: Boolean = false): Boolean {
         val showAll = userConfig.showUnsupportedChars
+        if (abbreviations.isEmpty()) abbreviations = unicodeStorage.getAbbreviations()
         val paint = if (background) Paint() else glyphPaint
         val prefix = tableChars.takeIf { previewEnd > 0 && previewShowAll == showAll }
         val from = if (prefix != null) previewEnd else 0
@@ -108,6 +116,7 @@ class TableController(
 
     suspend fun loadBlocks() = worker {
         val generation = blocksGeneration.incrementAndGet()
+        val localGeneration = loadGeneration.incrementAndGet()
         val chars = tableChars
         val showAll = userConfig.showUnsupportedChars
         val allBlocks = unicodeStorage.getBlocks()
@@ -129,15 +138,19 @@ class TableController(
         }
         val scale = ScrollScale.create(chars.storage, filteredBlocks, data)
         val list = BlockList(filteredBlocks, icons, iconFlags, types, labels)
-        val cache = TableCache(chars.storage, abbreviations, list, scale)
+        val cache = TableCache(chars.storage, abbreviations.ifEmpty { unicodeStorage.getAbbreviations() }, list, scale)
         synchronized(blocksLock) {
-            if (generation != blocksGeneration.get()) return@worker
+            if (localGeneration != loadGeneration.get()) return@worker
             lastBlock = null
             lastBlockIndex = -1
             blockList = list
             scrollScale = scale
-            snapshot = Snapshot(showAll) { cache }
+            loadedShowAll = showAll
         }
+        val isLatest = synchronized(writeLock) {
+            (generation == blocksGeneration.get()).also { if (it) snapshot = Snapshot(showAll) { cache } }
+        }
+        if (!isLatest) return@worker
         isRevalidated = true
         val file = cacheFile(unicodeStorage)
         file.parentFile?.mkdirs()

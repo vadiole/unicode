@@ -1,7 +1,6 @@
 package vadiole.unicode.data.config
 
 import android.content.Context
-import vadiole.unicode.BuildConfig
 
 class UserConfig(context: Context) {
     companion object {
@@ -25,6 +24,13 @@ class UserConfig(context: Context) {
         private const val key_dockScroll = "dockScroll"
         private const val key_tableCharacterScale = "tableCharacterScale"
         private const val key_enlargeSmallChars = "enlargeSmallChars"
+        private const val key_keyboardStyle = "keyboardStyle"
+        private const val key_keyboardUsed = "keyboardUsed"
+        private const val key_keyboardLessons = "keyboardLessons"
+        private const val key_keyboardRowsPortrait = "keyboardRowsPortrait"
+        private const val key_keyboardRowsLandscape = "keyboardRowsLandscape"
+        private const val key_keyboardVibration = "keyboardVibration"
+        private const val key_keyboardVibrationStrength = "keyboardVibrationStrength"
     }
 
     private val sharedPreferences = context.getSharedPreferences("unicode", Context.MODE_PRIVATE)
@@ -132,6 +138,48 @@ class UserConfig(context: Context) {
         get() = sharedPreferences.getBoolean(key_enlargeSmallChars, false)
         set(value) {
             editor.putBoolean(key_enlargeSmallChars, value).apply()
+        }
+
+    var keyboardStyle: String
+        get() = sharedPreferences.getString(key_keyboardStyle, "bold") ?: "bold"
+        set(value) {
+            editor.putString(key_keyboardStyle, value).apply()
+        }
+
+    var keyboardUsed: Boolean
+        get() = sharedPreferences.getBoolean(key_keyboardUsed, false)
+        set(value) {
+            editor.putBoolean(key_keyboardUsed, value).apply()
+        }
+
+    var keyboardLessons: Int
+        get() = sharedPreferences.getInt(key_keyboardLessons, 0)
+        set(value) {
+            editor.putInt(key_keyboardLessons, value).apply()
+        }
+
+    var keyboardRowsPortrait: Int
+        get() = sharedPreferences.getInt(key_keyboardRowsPortrait, 0)
+        set(value) {
+            editor.putInt(key_keyboardRowsPortrait, value).apply()
+        }
+
+    var keyboardRowsLandscape: Int
+        get() = sharedPreferences.getInt(key_keyboardRowsLandscape, 0)
+        set(value) {
+            editor.putInt(key_keyboardRowsLandscape, value).apply()
+        }
+
+    var keyboardVibration: Boolean
+        get() = sharedPreferences.getBoolean(key_keyboardVibration, true)
+        set(value) {
+            editor.putBoolean(key_keyboardVibration, value).apply()
+        }
+
+    var keyboardVibrationStrength: Float
+        get() = sharedPreferences.getFloat(key_keyboardVibrationStrength, -1f)
+        set(value) {
+            editor.putFloat(key_keyboardVibrationStrength, value).apply()
         }
 
     var dockEnabled: Boolean

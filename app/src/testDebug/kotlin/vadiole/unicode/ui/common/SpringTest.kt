@@ -189,6 +189,32 @@ class SpringTest {
     }
 
     @Test
+    fun snapToSettlesAtTargetAtOnce() {
+        val idle = TestSpring(600f, 1f, value = 0f)
+        idle.snapTo(1f)
+        assertEquals(listOf(1f), idle.updates)
+        assertEquals(listOf(false), idle.ends)
+        assertEquals(1f, idle.value)
+        assertEquals(1f, idle.target)
+        assertFalse(idle.pending)
+
+        val running = TestSpring(600f, 1f, value = 0f)
+        running.animateTo(100f)
+        running.deliver(0L)
+        running.deliver(16_000_000L)
+        running.snapTo(0f)
+        assertEquals(listOf(true, false), running.ends)
+        assertEquals(0f, running.updates.last())
+        assertEquals(0f, running.value)
+        assertEquals(0f, running.target)
+        assertEquals(0f, running.velocity)
+        assertFalse(running.isRunning)
+        val updates = running.updates.size
+        running.deliver(32_000_000L)
+        assertEquals(updates, running.updates.size)
+    }
+
+    @Test
     fun restartAfterCancelReusesThePostedFrame() {
         val spring = TestSpring(600f, 1f, value = 0f)
         spring.animateTo(100f)

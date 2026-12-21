@@ -8,6 +8,7 @@ import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -60,6 +61,11 @@ class BlockSelectorCell(context: Context) : TextView(context) {
     private var labelOffsetX = 0f
     private var labelOffsetY = 0f
     private var labelScale = 1f
+    private val starSize = STAR_SIZE.dp(context)
+    private val star: Drawable by lazy(LazyThreadSafetyMode.NONE) {
+        context.getDrawable(R.drawable.ic_star)!!.mutate().apply { setTint(context.getColor(R.color.windowTextSecondary)) }
+    }
+    private var showsStar = false
 
     init {
         layoutParams = RecyclerView.LayoutParams(matchParent, wrapContent)
@@ -87,12 +93,26 @@ class BlockSelectorCell(context: Context) : TextView(context) {
         while (type != BlockList.TYPE_NOTHING && available < BlockList.ICON_SLOTS && icons[offset + available] != 0) available++
         glyphCount = 0
         label = null
+        showsStar = false
         when {
+            available == 0 && blockList.labels[position] == null && blockList.blocks[position].id == LeadingBlock.FAVORITES_ID -> bindStar()
             available == 0 -> bindLabel(blockList.labels[position])
             available < BlockList.ICON_SLOTS || type == BlockList.TYPE_SCRIPT -> bindGlyphs(1, blockList, offset)
             else -> bindGlyphs(BlockList.ICON_SLOTS, blockList, offset)
         }
         invalidate()
+    }
+
+    private fun bindStar() {
+        showsStar = true
+        placeStar()
+    }
+
+    private fun placeStar() {
+        if (!showsStar) return
+        val left = (iconRect.centerX() - starSize / 2f).toInt()
+        val top = (iconRect.centerY() - starSize / 2f).toInt()
+        star.setBounds(left, top, left + starSize, top + starSize)
     }
 
     private fun bindLabel(text: String?) {
@@ -144,10 +164,12 @@ class BlockSelectorCell(context: Context) : TextView(context) {
         iconPath.rewind()
         iconPath.addSquircle(iconRect, iconRadius)
         iconRect.inset(-inset, -inset)
+        placeStar()
     }
 
     override fun onDraw(canvas: Canvas) {
         canvas.drawPath(iconPath, borderPaint)
+        if (showsStar) star.draw(canvas)
         val label = label
         if (label != null) {
             val centerX = iconRect.centerX()
@@ -189,6 +211,7 @@ class BlockSelectorCell(context: Context) : TextView(context) {
         private const val LARGE_GLYPH = 20f
         private const val GRID_GLYPH = 13f
         private const val LABEL_SIZE = 11f
+        private const val STAR_SIZE = 24
 
         fun textStart(context: Context) = (ICON_START + ICON_SIZE + 12f).dp(context).toInt()
 

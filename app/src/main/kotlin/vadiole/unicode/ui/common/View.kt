@@ -2,7 +2,9 @@ package vadiole.unicode.ui.common
 
 import android.content.Context
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
+import android.view.MotionEvent
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 
@@ -48,3 +50,10 @@ fun View.hideKeyboard() {
 
 val View.showsLayoutBounds: Boolean
     get() = Build.VERSION.SDK_INT >= 30 && isShowingLayoutBounds
+
+fun View.cancelTouches() {
+    val now = SystemClock.uptimeMillis()
+    val event = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
+    dispatchTouchEvent(event)
+    event.recycle()
+}

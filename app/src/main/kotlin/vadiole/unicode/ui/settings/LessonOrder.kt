@@ -1,0 +1,18 @@
+package vadiole.unicode.ui.settings
+
+import vadiole.unicode.ui.keyboard.KeyboardLessons
+
+object LessonOrder {
+    private val ORDER = listOf(
+        KeyboardLessons.HOLD,
+        KeyboardLessons.SLIDE,
+        KeyboardLessons.STAR,
+        KeyboardLessons.STYLES,
+        KeyboardLessons.ROLL,
+        KeyboardLessons.SPACE,
+    )
+    private val TALKBACK = listOf(KeyboardLessons.STAR, KeyboardLessons.STYLES)
+
+    fun upNext(isDone: (Int) -> Boolean, talkBack: Boolean, limit: Int = 2): List<Int> =
+        (if (talkBack) TALKBACK else ORDER).filterNot(isDone).take(limit)
+}

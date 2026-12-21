@@ -35,6 +35,11 @@ inline fun CodePointArray(size: Int, init: (Int) -> CodePoint): CodePointArray {
     return CodePointArray(IntArray(size) { index -> (init(index)).value })
 }
 
+fun IntArray.gridRow(row: Int, spanCount: Int): CodePointArray {
+    val start = row * spanCount
+    return CodePointArray(copyOfRange(start, minOf(size, start + spanCount)))
+}
+
 fun CodePointArray.binarySearch(element: CodePoint, fromIndex: Int = 0, toIndex: Int = size): Int {
     return java.util.Arrays.binarySearch(storage, fromIndex, toIndex, element.value)
 }

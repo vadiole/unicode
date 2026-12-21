@@ -10,23 +10,34 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.ShapeDrawable
 import android.graphics.drawable.shapes.OvalShape
+import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.accessibility.AccessibilityNodeProvider
 import kotlin.math.floor
 import vadiole.unicode.R
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
+import vadiole.unicode.data.config.FavoriteToggle
+import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.showsLayoutBounds
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.rippleDrawable
+import vadiole.unicode.ui.keyboard.KeyRoll
+import vadiole.unicode.ui.keyboard.KeyTiming
+import vadiole.unicode.ui.keyboard.KeyboardSurfaces
+import vadiole.unicode.ui.keyboard.Rollable
 
 class CharRow(
     context: Context,
     private val count: Int,
     private val delegate: Delegate,
-) : View(context) {
+    private val typing: Boolean = false,
+    private val longClickDuration: Long = ViewConfiguration.getLongPressTimeout().toLong(),
+    private val roll: KeyRoll? = null,
+) : View(context), Rollable {
     private var codePoints: CodePointArray = CodePointArray(0)
     private val charPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
@@ -39,18 +50,45 @@ class CharRow(
     private val longClickRunnable = object : Runnable {
         override fun run() {
             val index = actionDownIndex
-            if (index >= 0) {
-                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                val codePoint = codePoints[index]
-                delegate.onLongClick(codePoint)
-                releaseClick(index)
+            if (index < 0) return
+            if (typing) {
+                parent?.requestDisallowInterceptTouchEvent(true)
+                actionDownIndex = -1
+                removeCallbacks(prefetchRunnable)
+                roll?.release(this@CharRow)
+                isHolding = true
+                delegate.onHoldStart(this@CharRow, index)
+                return
             }
+            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            delegate.onPressEnd(this@CharRow, committed = false)
+            delegate.onLongClick(codePoints[index])
+            releaseClick(index)
         }
     }
+    private val prefetchRunnable = Runnable {
+        val index = actionDownIndex
+        if (index in codePoints.indices) delegate.onPrefetch(codePoints[index])
+    }
+    private var isHolding = false
+    private var markIndex = -1
+    private var isMarkRing = false
+    private val cellHysteresis = CELL_HYSTERESIS.dp(context)
+    private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = RING_WIDTH.dp(context)
+        color = context.getColor(R.color.windowTextSecondary)
+    }
+    private val ringAlpha = ringPaint.alpha
+    private var flashIndex = -1
+    private var flashStart = 0L
+    private var flashFades = true
     private val clearHighlightRunnable = object : Runnable {
         override fun run() = clearHighlight()
     }
-    private val longClickDuration: Long = ViewConfiguration.getLongPressTimeout().toLong()
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+    private var activePointer = MotionEvent.INVALID_POINTER_ID
+    private var accessibility: CharRowAccessibility? = null
     private val ripplePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val baseCharSize = 18f.dp(context)
     val charSize: Float
@@ -86,6 +124,7 @@ class CharRow(
     private val isSprite = BooleanArray(count)
     private val labels = arrayOfNulls<String>(count)
     private val isAbbreviation = BooleanArray(count)
+    private val isSequence = BooleanArray(count)
     private val spriteInk = IntArray(count * 4)
     private var hasEmojiCandidates = false
     private var spriteGeneration = 0
@@ -121,13 +160,15 @@ class CharRow(
         isFocusable = true
     }
 
-    fun bind(codePoints: CodePointArray, abbreviations: Map<CodePoint, String>) {
+    fun bind(codePoints: CodePointArray, abbreviations: Map<CodePoint, String>, sequences: CellText? = null) {
         this.codePoints = codePoints
         for (i in codePoints.storage.indices) {
             val codePoint = CodePoint(codePoints.storage[i])
-            val abbreviation = abbreviations[codePoint]
+            val sequence = sequences?.textOf(codePoint.value)
+            val abbreviation = if (sequence == null) abbreviations[codePoint] else null
+            isSequence[i] = sequence != null
             isAbbreviation[i] = abbreviation != null
-            labels[i] = abbreviation ?: codePoint.char
+            labels[i] = sequence ?: abbreviation ?: codePoint.char
         }
         if (enlargeSmallChars) loadInk()
         updateInkTransforms()
@@ -142,8 +183,11 @@ class CharRow(
         removeCallbacks(clearHighlightRunnable)
         clearHighlight()
         charRipples.fill(false)
+        markIndex = -1
+        flashIndex = -1
         clearRipple()
         invalidate()
+        accessibility?.onContentChanged()
     }
 
     fun sharpenEmoji(textSize: Float, sharpener: EmojiSharpener, onDone: Runnable) {
@@ -193,7 +237,7 @@ class CharRow(
         for (index in storage.indices) {
             isSprite[index] = false
             val codePoint = CodePoint(storage[index])
-            if (!EmojiGlyphs.mayBeColored(codePoint.value) || isAbbreviation[index]) continue
+            if (!EmojiGlyphs.mayBeColored(codePoint.value) || isAbbreviation[index] || isSequence[index]) continue
             val target = strip ?: obtainSprites(EmojiGlyphs.cellSize(textSize)).also {
                 EmojiGlyphs.painter.begin(it, textSize)
                 strip = it
@@ -242,7 +286,29 @@ class CharRow(
         clearHighlight()
         charRipples[index] = true
         highlightIndex = index
+        invalidate()
         handler.postDelayed(clearHighlightRunnable, 2000)
+    }
+
+    fun flashRing(index: Int) {
+        if (index !in codePoints.indices) return
+        flashIndex = index
+        flashStart = SystemClock.uptimeMillis()
+        flashFades = animatorsEnabled
+        invalidate()
+    }
+
+    private fun drawFlash(canvas: Canvas, centerX: Float) {
+        val elapsed = SystemClock.uptimeMillis() - flashStart
+        if (elapsed >= FLASH_DURATION) {
+            flashIndex = -1
+            return
+        }
+        val alpha = if (flashFades) 1f - elapsed.toFloat() / FLASH_DURATION else 1f
+        ringPaint.alpha = (ringAlpha * alpha).toInt()
+        canvas.drawCircle(centerX, charPivotY, rippleRadius - ringPaint.strokeWidth / 2f, ringPaint)
+        ringPaint.alpha = ringAlpha
+        if (flashFades) postInvalidateOnAnimation() else postInvalidateDelayed(FLASH_DURATION - elapsed)
     }
 
     private fun clearHighlight() {
@@ -254,54 +320,223 @@ class CharRow(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        val index = floor(event.x / width * count).toInt()
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                val index = indexAt(event.x)
                 if (index !in codePoints.indices) return false
-                startRipple(index, event.x, event.y)
-                postDelayed(longClickRunnable, longClickDuration)
+                isHolding = false
+                if (typing && !delegate.canPress(this)) {
+                    activePointer = MotionEvent.INVALID_POINTER_ID
+                    return true
+                }
+                activePointer = event.getPointerId(0)
+                beginPress(index, event.x, event.y)
+            }
+
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                if (!typing || isHolding || !delegate.canPress(this)) return true
+                if (actionDownIndex >= 0) commit()
+                val pointer = event.actionIndex
+                val x = event.getX(pointer)
+                val index = indexAt(x)
+                if (index in codePoints.indices) {
+                    activePointer = event.getPointerId(pointer)
+                    beginPress(index, x, event.getY(pointer))
+                } else {
+                    activePointer = MotionEvent.INVALID_POINTER_ID
+                }
+            }
+
+            MotionEvent.ACTION_POINTER_UP -> {
+                if (typing && event.getPointerId(event.actionIndex) == activePointer) {
+                    if (isHolding) endHold(canceled = false) else if (actionDownIndex >= 0) commit()
+                    activePointer = MotionEvent.INVALID_POINTER_ID
+                }
             }
 
             MotionEvent.ACTION_UP -> {
-                if (actionDownIndex >= 0) {
-                    if (actionDownIndex == index) {
-                        val codePoint = codePoints[index]
-                        val scale = inkScales[index]
-                        val centerX = inkPivotsX[index] + (charCoordsX[index] - inkPivotsX[index]) * scale
-                        val centerY = inkPivotsY[index] + (charPivotY - inkPivotsY[index]) * scale
-                        delegate.onClick(codePoint, this, centerX, centerY, charSize * scale)
-                    }
+                val isActive = !typing || event.getPointerId(0) == activePointer
+                activePointer = MotionEvent.INVALID_POINTER_ID
+                if (isHolding) {
+                    endHold(canceled = false)
+                } else if (isActive && actionDownIndex >= 0 && (typing || isInCell(actionDownIndex, event.x, event.y))) {
+                    commit()
+                } else if (actionDownIndex >= 0) {
+                    delegate.onPressEnd(this, committed = false)
                     releaseClick(actionDownIndex)
                 }
             }
 
             MotionEvent.ACTION_CANCEL -> {
+                activePointer = MotionEvent.INVALID_POINTER_ID
+                if (isHolding) endHold(canceled = true)
                 if (actionDownIndex >= 0) {
+                    delegate.onPressEnd(this, committed = false)
                     releaseClick(actionDownIndex)
+                    ripple.jumpToCurrentState()
                 }
             }
 
             MotionEvent.ACTION_MOVE -> {
-                if (actionDownIndex >= 0) {
-                    if (actionDownIndex != index) {
+                if (isHolding) {
+                    val pointer = event.findPointerIndex(activePointer)
+                    if (pointer >= 0) delegate.onHoldMove(this, event.getX(pointer), event.getY(pointer))
+                } else if (actionDownIndex >= 0) {
+                    val pointer = if (typing) event.findPointerIndex(activePointer) else 0
+                    if (pointer < 0) return true
+                    val x = event.getX(pointer)
+                    val y = event.getY(pointer)
+                    if (typing) return slide(x, y)
+                    if (!isInCell(actionDownIndex, x, y)) {
+                        delegate.onPressEnd(this, committed = false)
                         releaseClick(actionDownIndex)
                         return false
                     }
-                    ripple.setHotspot(event.x, event.y)
+                    ripple.setHotspot(x, y)
                 }
             }
         }
         return true
     }
 
+    private fun isInCell(index: Int, x: Float, y: Float): Boolean =
+        x >= width * index / count - touchSlop && x < width * (index + 1) / count + touchSlop &&
+            y >= -touchSlop && y < height + touchSlop
+
+    private fun slide(x: Float, y: Float): Boolean {
+        val index = actionDownIndex
+        if (y < -touchSlop || y >= height + touchSlop) {
+            delegate.onPressEnd(this, committed = false)
+            releaseClick(index)
+            return false
+        }
+        if (isNearCell(index, x, y)) return true
+        val next = indexAt(x).coerceIn(0, codePoints.size - 1)
+        if (next == index) return true
+        actionDownIndex = next
+        restartTimers()
+        invalidate()
+        previewCell(next, owner = this)
+        return true
+    }
+
+    private fun endHold(canceled: Boolean) {
+        isHolding = false
+        delegate.onHoldEnd(this, canceled)
+    }
+
+    private fun beginPress(index: Int, x: Float, y: Float) {
+        flashIndex = -1
+        if (typing) roll?.press(this)
+        startRipple(index, x, y)
+        if (typing) {
+            delegate.onPress(this)
+            previewCell(index, owner = this)
+            restartTimers()
+        } else {
+            postDelayed(longClickRunnable, longClickDuration)
+        }
+    }
+
+    private fun restartTimers() {
+        removeCallbacks(longClickRunnable)
+        removeCallbacks(prefetchRunnable)
+        postDelayed(longClickRunnable, longClickDuration)
+        postDelayed(prefetchRunnable, KeyTiming.PEEK_PREFETCH)
+    }
+
+    override fun flush() {
+        if (!isHolding && actionDownIndex >= 0) commit()
+    }
+
+    internal fun setMark(index: Int, ring: Boolean) {
+        if (markIndex == index && isMarkRing == ring) return
+        markIndex = index
+        isMarkRing = ring
+        invalidate()
+    }
+
+    internal fun clearMark() = setMark(-1, ring = false)
+
+    internal fun isNearCell(index: Int, x: Float, y: Float): Boolean =
+        x >= width * index / count - cellHysteresis && x < width * (index + 1) / count + cellHysteresis &&
+            y >= -cellHysteresis && y < height + cellHysteresis
+
+    internal fun previewCell(index: Int, owner: View) {
+        if (index !in codePoints.indices) return
+        delegate.onPreview(this, owner, labels[index]!!, isAbbreviation[index], charCoordsX[index], charSize, inkScales[index])
+    }
+
+    private fun commit() {
+        val index = actionDownIndex
+        delegate.onPressEnd(this, committed = true)
+        clickCell(index)
+        releaseClick(index)
+    }
+
+    internal fun indexAt(x: Float): Int = floor(x / width * count).toInt()
+
+    internal val cellCount: Int
+        get() = codePoints.size
+
+    internal val hasHoldAction: Boolean
+        get() = !typing
+
+    internal fun codePointAt(index: Int): CodePoint = codePoints[index]
+
+    internal fun sequenceAt(index: Int): String? = if (isSequence[index]) labels[index] else null
+
+    internal fun indexOf(codePoint: CodePoint): Int = codePoints.storage.indexOf(codePoint.value)
+
+    internal fun cellBounds(index: Int, out: Rect) {
+        out.set(width * index / count, 0, width * (index + 1) / count, height)
+    }
+
+    internal fun clickCell(index: Int) {
+        val codePoint = codePoints[index]
+        val scale = inkScales[index]
+        val centerX = inkPivotsX[index] + (charCoordsX[index] - inkPivotsX[index]) * scale
+        val centerY = inkPivotsY[index] + (charPivotY - inkPivotsY[index]) * scale
+        delegate.onClick(codePoint, this, centerX, centerY, charSize * scale)
+    }
+
+    internal fun longClickCell(index: Int) = delegate.onLongClick(codePoints[index])
+
+    internal fun favoriteState(index: Int): FavoriteState = delegate.favoriteState(codePoints[index], this)
+
+    internal fun toggleFavorite(index: Int): FavoriteToggle = delegate.onToggleFavorite(codePoints[index], this)
+
+    fun focusCell(index: Int) {
+        if (index in 0 until cellCount) accessibilityProvider().focus(index)
+    }
+
+    fun clearCellFocus() {
+        accessibility?.clearFocus()
+    }
+
+    private fun accessibilityProvider(): CharRowAccessibility = accessibility ?: CharRowAccessibility(this).also { accessibility = it }
+
+    override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider = accessibilityProvider()
+
+    override fun dispatchHoverEvent(event: MotionEvent): Boolean = accessibilityProvider().onHover(event) || super.dispatchHoverEvent(event)
+
     private fun releaseClick(index: Int) {
         if (actionDownIndex != index) return
         actionDownIndex = -1
         removeCallbacks(longClickRunnable)
-        ripple.state = EMPTY_STATE
+        removeCallbacks(prefetchRunnable)
+        roll?.release(this)
+        if (typing) invalidate() else ripple.state = EMPTY_STATE
     }
 
     private fun startRipple(index: Int, x: Float, y: Float) {
+        if (typing) {
+            removeCallbacks(longClickRunnable)
+            removeCallbacks(prefetchRunnable)
+            actionDownIndex = index
+            invalidate()
+            return
+        }
         clearRipple()
         actionDownIndex = index
         val centerX = charCoordsX[index]
@@ -316,10 +551,16 @@ class CharRow(
     }
 
     private fun clearRipple() {
-        ripple.state = EMPTY_STATE
-        ripple.jumpToCurrentState()
+        if (typing) {
+            invalidate()
+        } else {
+            ripple.state = EMPTY_STATE
+            ripple.jumpToCurrentState()
+        }
         actionDownIndex = -1
         removeCallbacks(longClickRunnable)
+        removeCallbacks(prefetchRunnable)
+        roll?.release(this)
         invalidate()
     }
 
@@ -333,10 +574,12 @@ class CharRow(
     }
 
     override fun onDetachedFromWindow() {
+        isHolding = false
         releaseSprites()
         clearRipple()
         removeCallbacks(clearHighlightRunnable)
         clearHighlight()
+        flashIndex = -1
         super.onDetachedFromWindow()
     }
 
@@ -365,11 +608,18 @@ class CharRow(
 
     @SuppressLint("MissingSuperCall")
     override fun draw(canvas: Canvas) {
-        ripple.draw(canvas)
+        if (!typing) ripple.draw(canvas) else ripplePaint.color = KeyboardSurfaces.keyPress
+        val fillIndex = if (typing) actionDownIndex else -1
         for (index in 0 until codePoints.storage.size) {
             val charCoordX = charCoordsX[index]
-            if (charRipples[index]) {
+            val isMarked = index == markIndex
+            if (charRipples[index] || index == fillIndex || (isMarked && !isMarkRing)) {
                 canvas.drawCircle(charCoordX, charPivotY, rippleRadius, ripplePaint)
+            }
+            if (isMarked && isMarkRing) {
+                canvas.drawCircle(charCoordX, charPivotY, rippleRadius - ringPaint.strokeWidth / 2f, ringPaint)
+            } else if (index == flashIndex) {
+                drawFlash(canvas, charCoordX)
             }
             val scale = inkScales[index]
             val bitmap = sprites
@@ -387,7 +637,7 @@ class CharRow(
 
     private fun loadInk() {
         for (index in 0 until codePoints.size) {
-            if (isAbbreviation[index]) {
+            if (isAbbreviation[index] || isSequence[index]) {
                 inkBoxes.fill(0f, index * 4, index * 4 + 4)
             } else {
                 GlyphInk.load(codePoints[index], inkBoxes, index * 4)
@@ -445,7 +695,19 @@ class CharRow(
     interface Delegate {
         fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float)
         fun onLongClick(codePoint: CodePoint)
+        fun onPress(source: View) = Unit
+        fun onPreview(source: View, owner: View, label: String, isAbbreviation: Boolean, centerX: Float, charSize: Float, inkScale: Float) = Unit
+        fun onPressEnd(source: View, committed: Boolean) = Unit
+        fun canPress(source: View): Boolean = true
+        fun onPrefetch(codePoint: CodePoint) = Unit
+        fun onHoldStart(source: CharRow, index: Int) = Unit
+        fun onHoldMove(source: CharRow, x: Float, y: Float) = Unit
+        fun onHoldEnd(source: CharRow, canceled: Boolean) = Unit
+        fun favoriteState(codePoint: CodePoint, source: View): FavoriteState = FavoriteState.NONE
+        fun onToggleFavorite(codePoint: CodePoint, source: View): FavoriteToggle = FavoriteToggle.NONE
     }
+
+    enum class FavoriteState { NONE, OFF, ON, ON_QUIET }
 
     private companion object {
         val PRESSED_STATE = intArrayOf(android.R.attr.state_enabled, android.R.attr.state_pressed)
@@ -453,7 +715,14 @@ class CharRow(
         const val SMALL_EXTENT = 0.6f
         const val MAX_BOOST = 2f
         const val PREVIEW_SCALE = 0.5f
+        const val CELL_HYSTERESIS = 4f
+        const val RING_WIDTH = 1.5f
+        const val FLASH_DURATION = 600L
         const val PREVIEW_TINT = 0x66FF3B30
         const val STRETCHED_TINT = 0x66007AFF
     }
+}
+
+fun interface CellText {
+    fun textOf(cell: Int): String?
 }

@@ -1,6 +1,7 @@
 package vadiole.unicode.ui.common
 
 import android.content.Context
+import android.os.Bundle
 import android.util.Log
 import android.widget.FrameLayout
 import android.widget.Toast
@@ -24,6 +25,12 @@ abstract class Screen(context: Context) : FrameLayout(context), CoroutineScope {
         isClickable = true
         isFocusable = true
     }
+
+    open fun onBackStarted() = Unit
+
+    open fun saveScreenState(out: Bundle) = Unit
+
+    open fun restoreScreenState(state: Bundle) = Unit
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()

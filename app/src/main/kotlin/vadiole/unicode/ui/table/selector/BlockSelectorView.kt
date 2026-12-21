@@ -24,7 +24,7 @@ class BlockSelectorView(
         fun onBlockSelected(block: Block)
     }
 
-    private val blocks = blockList.blocks
+    val blocks = blockList.blocks
     private val iconList = blockList
     private val floatingInset = BlockSelectorGeometry.FLOATING_INSET_DP.dp(context)
     private val topMargin = (

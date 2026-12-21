@@ -14,7 +14,7 @@ import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.showsLayoutBounds
 import vadiole.unicode.ui.common.dp
 
-class TableView(
+open class TableView(
     context: Context,
     private val adapter: TableAdapter,
     private val spanCount: Int,
@@ -23,8 +23,8 @@ class TableView(
     private val tableLayoutManager = object : LinearLayoutManager(context) {
         override fun calculateExtraLayoutSpace(state: State, extraLayoutSpace: IntArray) {
             val rowHeight = getChildAt(0)?.height ?: 0
-            extraLayoutSpace[0] = rowHeight
-            extraLayoutSpace[1] = rowHeight
+            extraLayoutSpace[0] = if (keepsRowsUnderPadding) maxOf(rowHeight, paddingTop) else rowHeight
+            extraLayoutSpace[1] = if (keepsRowsUnderPadding) rowHeight + paddingBottom else rowHeight
         }
     }
 
@@ -53,13 +53,12 @@ class TableView(
             if (!canSharpen() || isSharpening || !isWindowShown) return
             for (pass in 0..1) {
                 for (index in 0 until childCount) {
-                    val row = getChildAt(index) as CharRow
+                    val row = getChildAt(index) as? CharRow ?: continue
                     if (!row.hasEmojiSprites || row.spriteTextSize == row.charSize || isRowVisible(row) != (pass == 0)) continue
-                    val sharpener = sharpener ?: EmojiSharpener().also { sharpener = it }
                     isSharpening = true
                     sharpeningRow = row
                     if (showsLayoutBounds) invalidate()
-                    row.sharpenEmoji(row.charSize, sharpener, sharpened)
+                    row.sharpenEmoji(row.charSize, emojiSharpener, sharpened)
                     return
                 }
             }
@@ -72,6 +71,8 @@ class TableView(
         scheduleRefineEmoji(0L)
     }
     private var sharpener: EmojiSharpener? = null
+    val emojiSharpener: EmojiSharpener
+        get() = sharpener ?: EmojiSharpener().also { sharpener = it }
     private var isWindowShown = true
     private var isSharpening = false
     private var sharpeningRow: CharRow? = null
@@ -106,11 +107,11 @@ class TableView(
         if (shown == isWindowShown) return
         isWindowShown = shown
         if (shown) {
-            for (index in 0 until childCount) (getChildAt(index) as CharRow).restoreSprites()
+            for (index in 0 until childCount) (getChildAt(index) as? CharRow)?.restoreSprites()
             scheduleRefineEmoji(SHARPEN_DELAY)
         } else {
             removeCallbacks(refineEmoji)
-            for (index in 0 until childCount) (getChildAt(index) as CharRow).releaseSprites()
+            for (index in 0 until childCount) (getChildAt(index) as? CharRow)?.releaseSprites()
             EmojiGlyphs.clearFree()
         }
     }
@@ -125,7 +126,7 @@ class TableView(
         var sharp = 0
         var scaled = 0
         for (index in 0 until childCount) {
-            val row = getChildAt(index) as CharRow
+            val row = getChildAt(index) as? CharRow ?: continue
             if (!row.hasEmojiSprites || !isRowVisible(row)) continue
             when {
                 row.isSpritePreview -> preview++

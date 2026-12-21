@@ -9,15 +9,26 @@ import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.dp
 import kotlin.math.hypot
 
-class FlyOverlay(context: Context, private val delegate: Delegate) : View(context) {
+internal const val FLY_LANDING = 0.98f
+
+internal fun landingFade(progress: Float, fadeOutFrom: Float): Float {
+    if (fadeOutFrom >= 1f) return 1f
+    return 1f - ((progress - fadeOutFrom) / (FLY_LANDING - fadeOutFrom)).coerceIn(0f, 1f)
+}
+
+class FlyOverlay(
+    context: Context,
+    private val delegate: Delegate,
+    private val endGlyphSize: Float,
+    private val fadeOutFrom: Float,
+) : View(context) {
     interface Delegate {
         fun getSlotCenter(slotLeft: Float, slotRight: Float, out: FloatArray)
-        fun onLanded(end: Int)
+        fun onLanded(end: Int, key: String)
     }
 
     private val launch = 96f.dp(context)
     private val referenceDistance = 400f.dp(context)
-    private val dockGlyphSize = DockView.glyphSize(context)
     private val charColor = context.getColor(R.color.windowTextPrimary)
     private val abbreviationColor = context.getColor(R.color.characterAbbreviation)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -45,6 +56,7 @@ class FlyOverlay(context: Context, private val delegate: Delegate) : View(contex
         slotLeft: Float,
         slotRight: Float,
         end: Int,
+        key: String,
     ) {
         getLocationInWindow(tmpLocation)
         val originX = tmpLocation[0]
@@ -53,10 +65,13 @@ class FlyOverlay(context: Context, private val delegate: Delegate) : View(contex
         val flyer = if (pool.isEmpty()) Flyer() else pool.removeAt(pool.lastIndex)
         flyer.label = label
         flyer.isAbbreviation = isAbbreviation
+        flyer.key = key
+        flyer.dismissAlpha = 1f
+        flyer.dismissing = false
         flyer.startX = tmpLocation[0] - originX + centerX * source.scaleX
         flyer.startY = tmpLocation[1] - originY + centerY * source.scaleY
         flyer.textSize = if (isAbbreviation) glyphSize * 0.5f else glyphSize
-        flyer.endScale = dockGlyphSize / glyphSize
+        flyer.endScale = endGlyphSize / glyphSize
         flyer.slotLeft = slotLeft
         flyer.slotRight = slotRight
         flyer.end = end
@@ -71,6 +86,13 @@ class FlyOverlay(context: Context, private val delegate: Delegate) : View(contex
         invalidate()
     }
 
+    fun dismiss(predicate: (key: String) -> Boolean) {
+        for (i in active.indices.reversed()) {
+            val flyer = active[i]
+            if (!flyer.dismissing && predicate(flyer.key)) flyer.dismiss()
+        }
+    }
+
     fun cancelAll() {
         for (i in active.indices.reversed()) release(active[i])
         invalidate()
@@ -78,8 +100,7 @@ class FlyOverlay(context: Context, private val delegate: Delegate) : View(contex
 
     private fun release(flyer: Flyer) {
         flyer.stop()
-        active.remove(flyer)
-        pool.add(flyer)
+        if (active.remove(flyer)) pool.add(flyer)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -101,6 +122,8 @@ class FlyOverlay(context: Context, private val delegate: Delegate) : View(contex
             val scale = 1f + (flyer.endScale - 1f) * p.coerceIn(0f, 1f)
             paint.textSize = flyer.textSize
             paint.color = if (flyer.isAbbreviation) abbreviationColor else charColor
+            paint.alpha = (255 * landingFade(p, fadeOutFrom) * flyer.dismissAlpha).toInt()
+            if (paint.alpha == 0) continue
             val baseline = -(paint.ascent() + paint.descent()) / 2f
             val count = canvas.save()
             canvas.translate(x, y)
@@ -126,6 +149,7 @@ class FlyOverlay(context: Context, private val delegate: Delegate) : View(contex
     private inner class Flyer {
         var label = ""
         var isAbbreviation = false
+        var key = ""
         var startX = 0f
         var startY = 0f
         var textSize = 0f
@@ -134,11 +158,27 @@ class FlyOverlay(context: Context, private val delegate: Delegate) : View(contex
         var slotRight = 0f
         var end = 0
         var away = 0f
+        var dismissAlpha = 1f
+        var dismissing = false
         val progress = SpringAnimator(
             stiffness = BASE_STIFFNESS,
             dampingRatio = 0.85f,
             minVisibleChange = 0.001f,
-            onUpdate = { if (it >= LANDING) land() else invalidate() },
+            onUpdate = { if (it >= FLY_LANDING) land() else invalidate() },
+        )
+        private val fade = SpringAnimator(
+            stiffness = DISMISS_STIFFNESS,
+            minVisibleChange = 0.004f,
+            onUpdate = {
+                dismissAlpha = it
+                invalidate()
+            },
+            onEnd = { canceled ->
+                if (!canceled) {
+                    release(this)
+                    invalidate()
+                }
+            },
         )
 
         fun start(stiffness: Float) {
@@ -147,15 +187,24 @@ class FlyOverlay(context: Context, private val delegate: Delegate) : View(contex
             progress.animateTo(1f)
         }
 
+        fun dismiss() {
+            dismissing = true
+            progress.cancel()
+            fade.value = dismissAlpha
+            fade.animateTo(0f)
+        }
+
         fun stop() {
             progress.cancel()
+            fade.cancel()
         }
 
         private fun land() {
             val end = end
+            val key = key
             release(this)
             invalidate()
-            delegate.onLanded(end)
+            delegate.onLanded(end, key)
         }
     }
 
@@ -163,6 +212,6 @@ class FlyOverlay(context: Context, private val delegate: Delegate) : View(contex
         const val BASE_STIFFNESS = 140f
         const val MIN_STIFFNESS = 70f
         const val MAX_STIFFNESS = 350f
-        const val LANDING = 0.98f
+        const val DISMISS_STIFFNESS = 1500f
     }
 }

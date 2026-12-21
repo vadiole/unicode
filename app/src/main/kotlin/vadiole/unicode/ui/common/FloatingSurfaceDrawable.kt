@@ -11,6 +11,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.os.Build
+import androidx.annotation.ColorInt
 import vadiole.unicode.R
 
 class FloatingSurfaceDrawable(
@@ -37,6 +38,41 @@ class FloatingSurfaceDrawable(
         strokeJoin = Paint.Join.ROUND
         strokeCap = Paint.Cap.ROUND
         color = context.getColor(R.color.floatingBorder)
+    }
+    private val shadePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    var shadeOffset = 0f
+        private set
+
+    var drawsBorder = true
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidateSelf()
+        }
+
+    fun setFill(@ColorInt color: Int) {
+        if (surfacePaint.color == color) return
+        surfacePaint.color = color
+        invalidateSelf()
+    }
+
+    fun setBorder(@ColorInt color: Int) {
+        if (borderPaint.color == color) return
+        borderPaint.color = color
+        invalidateSelf()
+    }
+
+    fun setShade(@ColorInt color: Int, offset: Float) {
+        if (shadePaint.color == color && shadeOffset == offset) return
+        shadePaint.color = color
+        shadeOffset = offset
+        invalidateSelf()
+    }
+
+    fun rebuildPath() {
+        onBoundsChange(bounds)
+        invalidateSelf()
     }
 
     override fun onBoundsChange(bounds: Rect) {
@@ -67,8 +103,13 @@ class FloatingSurfaceDrawable(
     override fun draw(canvas: Canvas) {
         if (surfacePath.isEmpty) return
         shadow?.draw(canvas)
+        if (shadePaint.color != 0 && shadeOffset != 0f) {
+            canvas.translate(0f, shadeOffset)
+            canvas.drawPath(surfacePath, shadePaint)
+            canvas.translate(0f, -shadeOffset)
+        }
         canvas.drawPath(surfacePath, surfacePaint)
-        canvas.drawPath(borderPath, borderPaint)
+        if (drawsBorder) canvas.drawPath(borderPath, borderPaint)
     }
 
     override fun setAlpha(alpha: Int) = Unit
@@ -84,6 +125,13 @@ class FloatingSurfaceDrawable(
             surfacePath.addSquircle(rect, radius)
             rect.inset(borderInset, borderInset)
             borderPath.addSquircle(rect, radius - borderInset)
+        }
+
+        fun squircle(radius: () -> Float): PathProvider {
+            val rect = RectF()
+            return PathProvider { bounds, borderInset, surfacePath, borderPath ->
+                addSquircles(rect, bounds, borderInset, radius(), surfacePath, borderPath)
+            }
         }
 
         fun circle(): PathProvider = PathProvider { bounds, borderInset, surfacePath, borderPath ->

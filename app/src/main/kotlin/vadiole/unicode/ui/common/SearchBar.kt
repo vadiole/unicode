@@ -131,6 +131,9 @@ class SearchBar(
 
     fun isExpanded(): Boolean = isExpandedState
 
+    val query: String
+        get() = searchField.text?.toString().orEmpty()
+
     fun startScrub() {
         progressSpring.cancel()
     }
