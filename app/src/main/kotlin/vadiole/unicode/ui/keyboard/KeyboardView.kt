@@ -642,7 +642,7 @@ class KeyboardView(
         context,
         icon = context.getDrawable(R.drawable.ic_backspace),
         repeats = true,
-        insets = Rect(BottomRow.HALF.dp(context), BottomRow.GRID_TOP.dp(context), BottomRow.EDGE.dp(context), 0),
+        insets = Rect(BottomRow.HALF.dp(context), BottomRow.GRID_TOP.dp(context), BottomRow.EDGE.dp(context), BottomRow.HALF.dp(context)),
         roll = roll,
         onPress = {
             endEcho()
@@ -779,7 +779,7 @@ class KeyboardView(
         gridStack.addView(content, frameParams(matchParent, wrapContent))
         gridStack.addView(headerRow, frameParams(matchParent, headerHeight, gravity = Gravity.TOP))
         tableGroup.addView(gridStack, frameParams(matchParent, wrapContent))
-        tableGroup.addView(deleteKey, frameParams(0, BottomRow.CORNER.dp(context), gravity = Gravity.BOTTOM or Gravity.END, marginBottom = bottomRowHeight))
+        tableGroup.addView(deleteKey, frameParams(0, (BottomRow.CORNER + BottomRow.HALF).dp(context), gravity = Gravity.BOTTOM or Gravity.END, marginBottom = bottomRowHeight - BottomRow.HALF.dp(context)))
         tableGroup.addView(keys, frameParams(matchParent, bottomRowHeight, gravity = Gravity.BOTTOM))
         setGlassColors()
         header.onContentChanged = {
