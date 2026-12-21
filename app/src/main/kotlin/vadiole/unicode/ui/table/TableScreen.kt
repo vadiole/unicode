@@ -7,12 +7,14 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.os.Build
+import android.os.Bundle
 import android.os.SystemClock
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.Gravity.LEFT
 import android.view.Gravity.TOP
 import android.view.HapticFeedbackConstants
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -21,6 +23,10 @@ import android.widget.LinearLayout
 import androidx.recyclerview.widget.RecyclerView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener
 import androidx.core.view.ViewCompat.setWindowInsetsAnimationCallback
 import androidx.core.view.WindowInsetsAnimationCompat
@@ -51,6 +57,7 @@ import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.DotsLoader
 import vadiole.unicode.ui.common.TopBar
 import vadiole.unicode.ui.common.animatorsEnabled
+import vadiole.unicode.ui.common.announceStatus
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fadeOutLoader
 import vadiole.unicode.ui.common.isLandscape
@@ -84,7 +91,11 @@ class TableScreen(
     private val dockController: DockController,
     private val delegate: Delegate,
 ) : Screen(context) {
-    private val spanCount = if (resources.configuration.isLandscape) 16 else 8
+    private val ladder = ZoomLadder(resources.configuration.isLandscape)
+    private val spanCount: Int
+        get() = tableView.spanCount
+    private val favoriteColumns: Int
+        get() = ladder.defaultColumns
     private var characterScale = userConfig.tableCharacterScale
     private var enlargeSmallChars = userConfig.enlargeSmallChars
     private var topInset = 0
@@ -103,6 +114,7 @@ class TableScreen(
     private val blockSelectorDelegate = object : BlockSelectorView.Delegate {
         override fun onBlockSelected(block: Block) {
             popup?.dismiss()
+            zoom.finishNow()
             tableView.scrollToPositionTop((tableController.getPosition(block) / spanCount) + 1)
         }
     }
@@ -121,21 +133,32 @@ class TableScreen(
         override fun onToggleFavorite(codePoint: CodePoint, source: View) =
             favoriteRepository.toggle(codePoint.char).also { if (it == FavoriteToggle.ADDED) favoriteRepository.taught = true }
     }
-    private val tableAdapter = object : TableAdapter() {
+    private val rowAccessibility = object : AccessibilityDelegateCompat() {
+        override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+            super.onInitializeAccessibilityNodeInfo(host, info)
+            if (zoom.canStepIn) info.addAction(AccessibilityActionCompat(R.id.action_table_zoom_in, context.getString(R.string.table_zoom_in)))
+            if (zoom.canStepOut) info.addAction(AccessibilityActionCompat(R.id.action_table_zoom_out, context.getString(R.string.table_zoom_out)))
+        }
+
+        override fun performAccessibilityAction(host: View, action: Int, args: Bundle?) =
+            performZoomAction(action) || super.performAccessibilityAction(host, action, args)
+    }
+    private val tableAdapter: TableAdapter = object : TableAdapter() {
         override fun getItemCount(): Int = (tableController.totalChars + spanCount - 1) / spanCount
         override fun getBlock(position: Int) = tableController.getBlock(position)
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
-            val charCell = CharRow(context, spanCount, charCellDelegate)
+            val charCell = CharRow(context, ladder.defaultColumns, charCellDelegate, maxColumns = ladder.maxColumns)
+            ViewCompat.setAccessibilityDelegate(charCell, rowAccessibility)
             return CollectionView.Cell(charCell)
         }
 
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
             val cell = holder.itemView as CharRow
-            val codePoints = tableController.getChars(position, spanCount)
-            val abbreviations = tableController.abbreviations
             cell.characterScale = characterScale
             cell.enlargeSmallChars = enlargeSmallChars
-            cell.bind(codePoints, abbreviations)
+            cell.setColumns(spanCount)
+            val size = tableController.fillChars(position, spanCount, cell.chars)
+            cell.bind(size, tableController, adoptFrom = if (zoom.isRevealPending) zoomOverlay.adoptRowFor(position, spanCount) else null)
         }
 
         override fun onViewRecycled(holder: CollectionView.Cell) {
@@ -230,7 +253,7 @@ class TableScreen(
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
             val view = when (viewType) {
                 VIEW_TYPE_HEADER -> SearchHeaderCell(context)
-                VIEW_TYPE_FAVORITES -> CharRow(context, spanCount, favoritesRowDelegate).apply {
+                VIEW_TYPE_FAVORITES -> CharRow(context, favoriteColumns, favoritesRowDelegate).apply {
                     layoutParams = RecyclerView.LayoutParams(matchParent, wrapContent).apply {
                         leftMargin = 8.dp(context)
                         rightMargin = 8.dp(context)
@@ -380,9 +403,9 @@ class TableScreen(
 
     private fun chunkFavorites() {
         val favorites = emptySearch.favorites
-        val total = (favorites.size + spanCount - 1) / spanCount
+        val total = (favorites.size + favoriteColumns - 1) / favoriteColumns
         favoritesTruncated = !favoritesExpanded && total > COLLAPSED_FAVORITE_ROWS
-        favoriteRows = Array(if (favoritesTruncated) COLLAPSED_FAVORITE_ROWS else total) { row -> favorites.gridRow(row, spanCount) }
+        favoriteRows = Array(if (favoritesTruncated) COLLAPSED_FAVORITE_ROWS else total) { row -> favorites.gridRow(row, favoriteColumns) }
     }
 
     private fun expandFavorites() {
@@ -434,9 +457,14 @@ class TableScreen(
 
     private val rootContainer = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
+        isMotionEventSplittingEnabled = false
     }
-    private val contentContainer = FrameLayout(context)
-    private val tableLayer = FrameLayout(context)
+    private val contentContainer = FrameLayout(context).apply {
+        isMotionEventSplittingEnabled = false
+    }
+    private val tableLayer = FrameLayout(context).apply {
+        isMotionEventSplittingEnabled = false
+    }
     private val loader = FrameLayout(context).apply {
         setBackgroundColor(context.getColor(R.color.layer0))
         isClickable = true
@@ -551,7 +579,9 @@ class TableScreen(
             fastScrollView.setScrollProgress(tableController.scrollScale?.toThumb(progress) ?: progress)
         }
     }
-    private val tableView: TableView = TableView(context, tableAdapter, spanCount = spanCount, tableViewDelegate).apply {
+    private val tableView: TableView = TableView(context, tableAdapter, ladder.defaultColumns, tableViewDelegate, ladder.maxColumns).apply {
+        spanCount = ladder.steps[ladder.index(userConfig.tableZoomStep)]
+        isMotionEventSplittingEnabled = false
         addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
             override fun onChildViewAttachedToWindow(view: View) {
                 (view as CharRow).characterScale = characterScale
@@ -561,8 +591,46 @@ class TableScreen(
             override fun onChildViewDetachedFromWindow(view: View) = Unit
         })
     }
+    private val zoomHost = object : TableZoom.Host {
+        override val totalChars: Int
+            get() = tableController.totalChars
+
+        override val characterScale: Float
+            get() = this@TableScreen.characterScale
+
+        override val enlargeSmallChars: Boolean
+            get() = this@TableScreen.enlargeSmallChars
+
+        override fun canZoom(): Boolean {
+            return tableController.totalChars > 0 &&
+                loader.visibility != VISIBLE &&
+                !searchBar.isExpanded() &&
+                searchProgress == 0f &&
+                tableView.width > 0 &&
+                tableView.childCount > 0
+        }
+
+        override fun commitColumns(columns: Int, anchorRow: Int, rowTopOffset: Int) {
+            if (columns != spanCount) {
+                tableView.spanCount = columns
+                userConfig.tableZoomStep = ladder.step(ladder.indexOf(columns))
+                tableAdapter.notifyDataSetChanged()
+            }
+            tableView.scrollToPositionTop(anchorRow, rowTopOffset)
+        }
+
+        override fun onZoomFinished(announce: Boolean) {
+            tableViewDelegate.onBlockChanged(tableView.currentBlock()?.name)
+            tableViewDelegate.onScrollProgressChanged(tableView.getScrollProgress())
+            updateZoomActions()
+            if (announce) tableView.announceStatus(resources.getQuantityString(R.plurals.table_columns, spanCount, spanCount))
+        }
+    }
+    private val zoomOverlay = ZoomOverlay(context, ladder, tableController, tableView, zoomHost)
+    private val zoom: TableZoom = TableZoom(tableView, zoomOverlay, ladder, zoomHost)
+    private var searchProgress = 0f
     private val fastScrollDelegate = object : FastScrollView.Delegate {
-        override fun onFastScrollStart() = Unit
+        override fun onFastScrollStart() = zoom.finishNow()
 
         override fun onFastScroll(progress: Float, precisionLevel: Int) {
             tableView.scrollToProgress(linearProgress(progress), precisionLevel)
@@ -631,6 +699,8 @@ class TableScreen(
     private var isImeAnimationRunning = false
 
     init {
+        tableView.zoom = zoom
+        updateZoomActions()
         fastScrollView = FastScrollView(context, fastScrollDelegate)
         searchFastScrollView = FastScrollView(context, searchFastScrollDelegate).apply {
             visibility = INVISIBLE
@@ -684,6 +754,7 @@ class TableScreen(
         contentContainer.addView(tableLayer, frameParams(matchParent, matchParent))
         contentContainer.addView(resultsLayer, frameParams(matchParent, matchParent))
         tableLayer.addView(tableView, frameParams(matchParent, matchParent))
+        tableLayer.addView(zoomOverlay, frameParams(matchParent, matchParent))
         tableLayer.addView(fastScrollView, frameParams(matchParent, matchParent))
         tableLayer.addView(tableDim, frameParams(matchParent, matchParent))
         tableLayer.addView(loader, frameParams(matchParent, matchParent))
@@ -702,6 +773,7 @@ class TableScreen(
             loader.visibility = VISIBLE
         } else if (tableController.loadCache()) {
             tableAdapter.notifyDataSetChanged()
+            zoomOverlay.scheduleRows()
             scrollToCodePoint(userConfig.tableScrollCodePoint, userConfig.tableScrollOffset)
             if (tableController.needsRevalidation()) reloadChars(background = true)
         } else {
@@ -712,10 +784,12 @@ class TableScreen(
                 val loaderShownAt = SystemClock.uptimeMillis()
                 tableController.loadPreview(scrollCodePoint)
                 tableAdapter.notifyDataSetChanged()
+                zoomOverlay.scheduleRows()
                 scrollToCodePoint(scrollCodePoint, userConfig.tableScrollOffset)
                 hideLoader(loaderShownAt)
                 tableController.loadChars()
                 if (showAll != userConfig.showUnsupportedChars) return@launch
+                zoom.finishNow()
                 tableAdapter.notifyDataSetChanged()
                 loadBlocks()
             }
@@ -743,6 +817,7 @@ class TableScreen(
 
     fun setSearchAtTop(atTop: Boolean) {
         if (searchAtTop == atTop) return
+        zoom.finishNow()
         hideSearch()
         (searchBar.parent as ViewGroup).removeView(searchBar)
         searchAtTop = atTop
@@ -782,6 +857,7 @@ class TableScreen(
 
     fun setDockEnabled(enabled: Boolean) {
         if (isDockEnabled == enabled) return
+        zoom.finishNow()
         isDockEnabled = enabled
         flyOverlay.cancelAll()
         dockView.visibility = if (enabled) VISIBLE else GONE
@@ -789,6 +865,7 @@ class TableScreen(
     }
 
     fun saveState() {
+        zoom.finishNow(forceReveal = true)
         if (tableView.firstVisibleRow >= 0 && tableController.tableChars.isNotEmpty()) {
             userConfig.tableScrollCodePoint = firstVisibleCodePoint()
             userConfig.tableScrollOffset = tableView.firstVisibleRowOffset
@@ -805,6 +882,7 @@ class TableScreen(
     }
 
     private fun updateContentInsets() {
+        zoom.finishNow()
         val dockChrome = if (isDockEnabled) dockView.chromeHeight else 0
         val bottomPadding = if (isDockEnabled) 0 else navigationInset
         if (bottomContainer.paddingBottom != bottomPadding) bottomContainer.setPadding(0, 0, 0, bottomPadding)
@@ -845,6 +923,8 @@ class TableScreen(
     }
 
     private fun applySearchProgress(p: Float) {
+        if (p > 0f) zoom.finishNow()
+        searchProgress = p
         applyTopSearchProgress(if (searchAtTop) p else 0f)
         val scaleProgress = if (searchAtTop) 0f else p
         val tableScale = 1f - 0.08f * scaleProgress
@@ -879,6 +959,45 @@ class TableScreen(
             IMPORTANT_FOR_ACCESSIBILITY_AUTO
         }
         contentContainer.translationY = offset
+    }
+
+    private fun updateZoomActions() {
+        setZoomAction(R.id.action_table_zoom_in, R.string.table_zoom_in, zoom.canStepIn)
+        setZoomAction(R.id.action_table_zoom_out, R.string.table_zoom_out, zoom.canStepOut)
+    }
+
+    private fun setZoomAction(id: Int, label: Int, enabled: Boolean) {
+        if (enabled) {
+            ViewCompat.replaceAccessibilityAction(tableView, AccessibilityActionCompat(id, null), context.getString(label)) { _, _ -> performZoomAction(id) }
+        } else {
+            ViewCompat.removeAccessibilityAction(tableView, id)
+        }
+    }
+
+    private fun performZoomAction(action: Int): Boolean {
+        val direction = when (action) {
+            R.id.action_table_zoom_in -> -1
+            R.id.action_table_zoom_out -> 1
+            else -> return false
+        }
+        zoom.stepAtCenter(direction, announce = true)
+        return true
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        return onZoomKey(event) || super.dispatchKeyEvent(event)
+    }
+
+    fun onZoomKey(event: KeyEvent): Boolean {
+        if (!event.isCtrlPressed || searchBar.isExpanded()) return false
+        val direction = when (event.keyCode) {
+            KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_PLUS, KeyEvent.KEYCODE_NUMPAD_ADD -> -1
+            KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_NUMPAD_SUBTRACT -> 1
+            KeyEvent.KEYCODE_0, KeyEvent.KEYCODE_NUMPAD_0 -> 0
+            else -> return false
+        }
+        if (event.action == KeyEvent.ACTION_DOWN) zoom.stepAtCenter(direction, announce = false)
+        return true
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -922,6 +1041,7 @@ class TableScreen(
             }
         }
 
+        zoom.finishNow()
         setMainScrollerHidden(true)
         if (popup.isShowing) {
             popup.reopen()
@@ -995,6 +1115,7 @@ class TableScreen(
             if (background) tableController.awaitSearch()
             val chars = tableController.tableChars
             if (!tableController.loadChars(background)) return@launch
+            zoom.finishNow()
             val topCodePoint = firstVisibleCodePoint(chars)
             val topOffset = tableView.firstVisibleRowOffset
             tableAdapter.notifyDataSetChanged()
@@ -1058,6 +1179,7 @@ class TableScreen(
     }
 
     fun setCharacterScale(value: Float) {
+        zoom.finishNow()
         characterScale = value
         forEachRow { it.characterScale = value }
         tableView.onCharacterScaleChanged()
@@ -1068,6 +1190,7 @@ class TableScreen(
     }
 
     fun setEnlargeSmallChars(enabled: Boolean) {
+        zoom.finishNow()
         enlargeSmallChars = enabled
         forEachRow { it.enlargeSmallChars = enabled }
     }
@@ -1123,12 +1246,10 @@ class TableScreen(
     }
 
     fun scrollToChar(codePoint: CodePoint) {
+        zoom.finishNow()
         val position = tableController.tableChars.binarySearch(codePoint)
-        val row = position / spanCount
-        val indexInRow = position % spanCount
-        if (position >= 0) {
-            tableView.scrollToPositionInCenter(row, indexInRow)
-        }
+        if (position < 0) return
+        tableView.scrollToPositionInCenter(position / spanCount, position % spanCount)
     }
 
     override fun onDraw(canvas: Canvas) {

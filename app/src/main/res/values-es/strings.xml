@@ -14,6 +14,13 @@
     <string name="search_recents">Recientes</string>
     <string name="search_title">Buscar</string>
     <string name="table_choose_block">Elegir bloque Unicode</string>
+    <string name="table_zoom_in">Mostrar menos caracteres por fila</string>
+    <string name="table_zoom_out">Mostrar más caracteres por fila</string>
+    <plurals name="table_columns">
+        <item quantity="one">%d carácter por fila</item>
+        <item quantity="many">%d caracteres por fila</item>
+        <item quantity="other">%d caracteres por fila</item>
+    </plurals>
 
     <!-- Dock -->
     <string name="dock_tip_collect">Toca los caracteres para reunirlos</string>

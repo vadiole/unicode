@@ -14,6 +14,12 @@
     <string name="search_recents">Siste</string>
     <string name="search_title">Søk</string>
     <string name="table_choose_block">Velg Unicode-blokk</string>
+    <string name="table_zoom_in">Vis færre tegn per rad</string>
+    <string name="table_zoom_out">Vis flere tegn per rad</string>
+    <plurals name="table_columns">
+        <item quantity="one">%d tegn per rad</item>
+        <item quantity="other">%d tegn per rad</item>
+    </plurals>
 
     <!-- Dock -->
     <string name="dock_tip_collect">Trykk på tegn for å samle dem</string>

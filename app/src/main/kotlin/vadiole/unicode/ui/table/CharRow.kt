@@ -17,6 +17,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityNodeProvider
 import kotlin.math.floor
+import kotlin.math.sqrt
 import vadiole.unicode.R
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
@@ -30,15 +31,28 @@ import vadiole.unicode.ui.keyboard.KeyTiming
 import vadiole.unicode.ui.keyboard.KeyboardSurfaces
 import vadiole.unicode.ui.keyboard.Rollable
 
+interface CharLabels {
+    fun label(codePoint: Int): String
+    fun isAbbreviation(codePoint: Int): Boolean
+    val widestAbbreviationEm: Float
+}
+
 class CharRow(
     context: Context,
-    private val count: Int,
-    private val delegate: Delegate,
+    private val defaultColumns: Int,
+    delegate: Delegate?,
     private val typing: Boolean = false,
     private val longClickDuration: Long = ViewConfiguration.getLongPressTimeout().toLong(),
     private val roll: KeyRoll? = null,
+    private val maxColumns: Int = defaultColumns,
 ) : View(context), Rollable {
-    private var codePoints: CodePointArray = CodePointArray(0)
+    private val isInert = delegate == null
+    private val delegate: Delegate = delegate ?: InertDelegate
+    val chars = IntArray(maxColumns)
+    var cellCount = 0
+        private set
+    var columns = defaultColumns
+        private set
     private val charPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         isSubpixelText = true
@@ -50,25 +64,25 @@ class CharRow(
     private val longClickRunnable = object : Runnable {
         override fun run() {
             val index = actionDownIndex
-            if (index < 0) return
+            if (index !in 0 until cellCount) return
             if (typing) {
                 parent?.requestDisallowInterceptTouchEvent(true)
                 actionDownIndex = -1
                 removeCallbacks(prefetchRunnable)
                 roll?.release(this@CharRow)
                 isHolding = true
-                delegate.onHoldStart(this@CharRow, index)
+                this@CharRow.delegate.onHoldStart(this@CharRow, index)
                 return
             }
             performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-            delegate.onPressEnd(this@CharRow, committed = false)
-            delegate.onLongClick(codePoints[index])
+            this@CharRow.delegate.onPressEnd(this@CharRow, committed = false)
+            this@CharRow.delegate.onLongClick(CodePoint(chars[index]))
             releaseClick(index)
         }
     }
     private val prefetchRunnable = Runnable {
         val index = actionDownIndex
-        if (index in codePoints.indices) delegate.onPrefetch(codePoints[index])
+        if (index in 0 until cellCount) this.delegate.onPrefetch(CodePoint(chars[index]))
     }
     private var isHolding = false
     private var markIndex = -1
@@ -91,18 +105,24 @@ class CharRow(
     private var accessibility: CharRowAccessibility? = null
     private val ripplePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val baseCharSize = 18f.dp(context)
+    private val columnScale: Float
+        get() = defaultColumns.toFloat() / columns
     val charSize: Float
-        get() = baseCharSize * characterScale
+        get() = baseCharSize * characterScale * columnScale
+    private var abbreviationEm = 0f
     private val abbreviationSize: Float
-        get() = charSize * 0.5f
+        get() {
+            val size = charSize * 0.5f * sqrt(maxOf(1f, columns / defaultColumns.toFloat()))
+            if (abbreviationEm <= 0f || width == 0) return size
+            return minOf(size, ABBREVIATION_FILL * width / columns / abbreviationEm)
+        }
     var characterScale = 1f
         set(value) {
             if (field == value) return
             field = value
-            charPaint.textSize = charSize
-            abbreviationPaint.textSize = abbreviationSize
-            updateBaselines(height)
+            updateTextSizes()
             updateInkTransforms()
+            if (!hasEmojiCandidates) releaseSprites() else if (!isInert) restoreSprites()
             invalidate()
         }
     var enlargeSmallChars = false
@@ -113,31 +133,40 @@ class CharRow(
             updateInkTransforms()
             invalidate()
         }
-    private val inkBoxes = FloatArray(count * 4)
-    private val inkScales = FloatArray(count) { 1f }
-    private val inkPivotsX = FloatArray(count)
-    private val inkPivotsY = FloatArray(count)
-    private val charRipples: BooleanArray = BooleanArray(count)
+    private val inkBoxes = FloatArray(maxColumns * 4)
+    private val inkScales = FloatArray(maxColumns) { 1f }
+    private val inkPivotsX = FloatArray(maxColumns)
+    private val inkPivotsY = FloatArray(maxColumns)
+    private val charRipples: BooleanArray = BooleanArray(maxColumns)
     private val spritePaint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val spriteSource = Rect()
     private val spriteTarget = RectF()
-    private val isSprite = BooleanArray(count)
-    private val labels = arrayOfNulls<String>(count)
-    private val isAbbreviation = BooleanArray(count)
-    private val isSequence = BooleanArray(count)
-    private val spriteInk = IntArray(count * 4)
-    private var hasEmojiCandidates = false
+    private val isSprite = BooleanArray(maxColumns)
+    private val labels = arrayOfNulls<String>(maxColumns)
+    private val isAbbreviation = BooleanArray(maxColumns)
+    private val isSequence = BooleanArray(maxColumns)
+    private val spriteInk = IntArray(maxColumns * 4)
+    private val sharpenChars = arrayOfNulls<String>(maxColumns)
+    private val spriteMinSize = SPRITE_MIN_SIZE.dp(context)
+    private var hasEmojiChars = false
+    private val hasEmojiCandidates: Boolean
+        get() = hasEmojiChars && charSize >= spriteMinSize
     private var spriteGeneration = 0
     private var sprites: Bitmap? = null
+    private var spritesBorrowed = false
+    val ownsSprites: Boolean
+        get() = sprites != null && !spritesBorrowed
     var spriteTextSize = 0f
         private set
     var isSpritePreview = false
+        private set
+    var spritesDeferred = false
         private set
     private val previewTintPaint = Paint().apply { color = PREVIEW_TINT }
     private val stretchedTintPaint = Paint().apply { color = STRETCHED_TINT }
     val hasEmojiSprites: Boolean
         get() = spriteTextSize > 0f
-    private val charCoordsX: FloatArray = FloatArray(count)
+    private val charCoordsX: FloatArray = FloatArray(maxColumns)
     private var charCoordY: Float = 0f
     private var abbreviationCoordY: Float = 0f
     private var charPivotY: Float = 0f
@@ -146,8 +175,10 @@ class CharRow(
     private var rippleRadius: Float = maxRippleRadius
     private var actionDownIndex = -1
     private var highlightIndex = -1
-    private val ripple = context.rippleDrawable(mask = ShapeDrawable(OvalShape())).apply {
-        callback = this@CharRow
+    private val ripple = if (isInert) {
+        null
+    } else {
+        context.rippleDrawable(mask = ShapeDrawable(OvalShape())).apply { callback = this@CharRow }
     }
 
     init {
@@ -156,58 +187,185 @@ class CharRow(
         ripplePaint.color = context.getColor(R.color.ripple)
         charPaint.textSize = charSize
         abbreviationPaint.textSize = abbreviationSize
-        isClickable = true
-        isFocusable = true
+        isClickable = !isInert
+        isFocusable = !isInert
+        if (isInert) importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+    }
+
+    fun setColumns(value: Int) {
+        if (value == columns) return
+        columns = value
+        charPaint.textSize = charSize
+        abbreviationPaint.textSize = abbreviationSize
+        forceLayout()
+        if (width > 0 && height == width / value) updateGeometry(width, height)
     }
 
     fun bind(codePoints: CodePointArray, abbreviations: Map<CodePoint, String>, sequences: CellText? = null) {
-        this.codePoints = codePoints
-        for (i in codePoints.storage.indices) {
-            val codePoint = CodePoint(codePoints.storage[i])
+        val count = codePoints.size
+        codePoints.storage.copyInto(chars, 0, 0, count)
+        for (index in 0 until count) {
+            val codePoint = CodePoint(chars[index])
             val sequence = sequences?.textOf(codePoint.value)
             val abbreviation = if (sequence == null) abbreviations[codePoint] else null
-            isSequence[i] = sequence != null
-            isAbbreviation[i] = abbreviation != null
-            labels[i] = sequence ?: abbreviation ?: codePoint.char
+            isSequence[index] = sequence != null
+            isAbbreviation[index] = abbreviation != null
+            labels[index] = sequence ?: abbreviation ?: codePoint.char
         }
+        if (abbreviationEm != 0f) {
+            abbreviationEm = 0f
+            updateTextSizes()
+        }
+        onBound(count, null, null, deferSprites = false)
+    }
+
+    fun bind(size: Int, source: CharLabels, borrowFrom: CharRow? = null, adoptFrom: CharRow? = null, deferSprites: Boolean = false) {
+        if (abbreviationEm != source.widestAbbreviationEm) {
+            abbreviationEm = source.widestAbbreviationEm
+            updateTextSizes()
+        }
+        for (index in 0 until size) {
+            val codePoint = chars[index]
+            isSequence[index] = false
+            isAbbreviation[index] = source.isAbbreviation(codePoint)
+            labels[index] = source.label(codePoint)
+        }
+        onBound(size, borrowFrom, adoptFrom, deferSprites)
+    }
+
+    private fun onBound(size: Int, borrowFrom: CharRow?, adoptFrom: CharRow?, deferSprites: Boolean) {
+        cellCount = size
         if (enlargeSmallChars) loadInk()
         updateInkTransforms()
-        hasEmojiCandidates = false
-        for (value in codePoints.storage) {
-            if (EmojiGlyphs.isCandidate(value)) {
-                hasEmojiCandidates = true
+        hasEmojiChars = false
+        for (index in 0 until size) {
+            if (EmojiGlyphs.isCandidate(chars[index])) {
+                hasEmojiChars = true
                 break
             }
         }
-        if (hasEmojiCandidates) loadSprites(charSize * PREVIEW_SCALE) else releaseSprites()
-        removeCallbacks(clearHighlightRunnable)
-        clearHighlight()
-        charRipples.fill(false)
-        markIndex = -1
-        flashIndex = -1
-        clearRipple()
+        spritesDeferred = false
+        when {
+            !hasEmojiCandidates -> releaseSprites()
+            adoptFrom != null && adoptFrom.ownsSprites && hasSameChars(adoptFrom) -> takeSprites(adoptFrom)
+            borrowFrom != null && borrowFrom.hasEmojiSprites && hasSameChars(borrowFrom) && borrowSprites(borrowFrom) -> Unit
+            deferSprites -> {
+                releaseSprites()
+                spritesDeferred = true
+            }
+            else -> loadSprites(charSize * PREVIEW_SCALE)
+        }
+        if (!isInert) {
+            removeCallbacks(clearHighlightRunnable)
+            clearHighlight()
+            charRipples.fill(false)
+            markIndex = -1
+            flashIndex = -1
+            clearRipple()
+        }
         invalidate()
         accessibility?.onContentChanged()
     }
 
+    private fun isColorCandidate(index: Int) = !isAbbreviation[index] && !isSequence[index] && EmojiGlyphs.mayBeColored(chars[index])
+
+    fun colorCandidates(): Int {
+        if (!hasEmojiChars) return 0
+        var count = 0
+        for (index in 0 until cellCount) if (isColorCandidate(index)) count++
+        return count
+    }
+
+    fun isBorrowStale(source: CharRow) = source.hasEmojiSprites && source.sprites !== sprites && hasSameChars(source)
+
+    private fun hasSameChars(other: CharRow): Boolean {
+        if (other.columns != columns || other.cellCount != cellCount) return false
+        for (index in 0 until cellCount) if (other.chars[index] != chars[index]) return false
+        return true
+    }
+
+    private fun borrowSprites(source: CharRow): Boolean {
+        val strip = source.sprites ?: return false
+        if (!EmojiGlyphs.pin(strip)) return false
+        dropSprites()
+        copySpriteState(source)
+        sprites = strip
+        spritesBorrowed = true
+        spriteGeneration++
+        return true
+    }
+
+    private fun takeSprites(source: CharRow) {
+        dropSprites()
+        copySpriteState(source)
+        sprites = source.sprites
+        spritesBorrowed = false
+        spriteGeneration++
+        source.sprites = null
+        source.spriteTextSize = 0f
+        source.spriteGeneration++
+    }
+
+    private fun copySpriteState(source: CharRow) {
+        source.spriteInk.copyInto(spriteInk, 0, 0, cellCount * 4)
+        source.isSprite.copyInto(isSprite, 0, 0, cellCount)
+        spriteTextSize = source.spriteTextSize
+        isSpritePreview = source.isSpritePreview
+        for (index in 0 until cellCount) {
+            if (isSprite[index]) source.inkBoxes.copyInto(inkBoxes, index * 4, index * 4, index * 4 + 4)
+        }
+    }
+
+    private fun dropSprites() {
+        val strip = sprites ?: return
+        if (!spritesBorrowed) EmojiGlyphs.releaseStrip(strip, isSpritePreview)
+        sprites = null
+        spritesBorrowed = false
+    }
+
     fun sharpenEmoji(textSize: Float, sharpener: EmojiSharpener, onDone: Runnable) {
         val generation = spriteGeneration
-        val chars = arrayOfNulls<String>(count)
-        val storage = codePoints.storage
-        for (index in storage.indices) {
-            if (isSprite[index]) chars[index] = labels[index]
+        val deferred = spritesDeferred
+        var hasChars = false
+        sharpenChars.fill(null)
+        for (index in 0 until cellCount) {
+            val wanted = if (deferred) isColorCandidate(index) else isSprite[index]
+            if (!wanted) continue
+            sharpenChars[index] = labels[index]
+            hasChars = true
         }
-        sharpener.render(chars, textSize) { strip, ink ->
+        if (!hasChars) {
+            spritesDeferred = false
+            onDone.run()
+            return
+        }
+        sharpener.render(sharpenChars, columns, textSize) { strip, ink, colored ->
             if (generation == spriteGeneration) {
-                sprites?.let(EmojiGlyphs::releaseStrip)
-                sprites = strip
-                ink.copyInto(spriteInk)
-                spriteTextSize = textSize
-                isSpritePreview = false
-                invalidate()
+                if (!deferred || resolveSprites(ink, colored)) {
+                    dropSprites()
+                    sprites = strip
+                    ink.copyInto(spriteInk)
+                    spriteTextSize = textSize
+                    isSpritePreview = false
+                    invalidate()
+                }
+                spritesDeferred = false
             }
             onDone.run()
         }
+    }
+
+    private fun resolveSprites(ink: IntArray, colored: BooleanArray): Boolean {
+        var any = false
+        for (index in 0 until cellCount) {
+            val offset = index * 4
+            val drawn = ink[offset + 2] > ink[offset] && ink[offset + 3] > ink[offset + 1]
+            isSprite[index] = drawn && EmojiGlyphs.resolveColored(chars[index], colored[index])
+            if (!isSprite[index]) continue
+            GlyphInk.load(CodePoint(chars[index]), inkBoxes, offset)
+            any = true
+        }
+        return any
     }
 
     override fun onAttachedToWindow() {
@@ -218,8 +376,14 @@ class CharRow(
     fun releaseSprites() {
         spriteGeneration++
         spriteTextSize = 0f
-        sprites?.let(EmojiGlyphs::releaseStrip)
-        sprites = null
+        dropSprites()
+    }
+
+    fun recycle() {
+        releaseSprites()
+        hasEmojiChars = false
+        spritesDeferred = false
+        cellCount = 0
     }
 
     fun restoreSprites() {
@@ -233,17 +397,16 @@ class CharRow(
         spriteGeneration++
         spriteTextSize = 0f
         var strip: Bitmap? = null
-        val storage = codePoints.storage
-        for (index in storage.indices) {
+        for (index in 0 until cellCount) {
             isSprite[index] = false
-            val codePoint = CodePoint(storage[index])
-            if (!EmojiGlyphs.mayBeColored(codePoint.value) || isAbbreviation[index] || isSequence[index]) continue
+            if (!isColorCandidate(index)) continue
+            val codePoint = chars[index]
             val target = strip ?: obtainSprites(EmojiGlyphs.cellSize(textSize)).also {
                 EmojiGlyphs.painter.begin(it, textSize)
                 strip = it
             }
-            if (EmojiGlyphs.draw(target, codePoint.value, codePoint.char, index, spriteInk)) {
-                GlyphInk.load(codePoint, inkBoxes, index * 4)
+            if (EmojiGlyphs.draw(target, codePoint, labels[index]!!, index, spriteInk)) {
+                GlyphInk.load(CodePoint(codePoint), inkBoxes, index * 4)
                 isSprite[index] = true
                 spriteTextSize = textSize
                 isSpritePreview = true
@@ -255,9 +418,10 @@ class CharRow(
 
     private fun obtainSprites(cell: Int): Bitmap {
         val current = sprites
-        if (current != null && current.height == cell) return current
-        current?.let(EmojiGlyphs::releaseStrip)
-        return EmojiGlyphs.obtainStrip(cell * count, cell).also { sprites = it }
+        val width = cell * columns
+        if (current != null && !spritesBorrowed && current.height == cell && current.width == width) return current
+        dropSprites()
+        return EmojiGlyphs.obtainStrip(width, cell).also { sprites = it }
     }
 
     private fun drawSprite(canvas: Canvas, index: Int, bitmap: Bitmap): Boolean {
@@ -283,6 +447,7 @@ class CharRow(
     }
 
     fun highlightChar(index: Int) {
+        if (index !in 0 until cellCount) return
         clearHighlight()
         charRipples[index] = true
         highlightIndex = index
@@ -291,7 +456,7 @@ class CharRow(
     }
 
     fun flashRing(index: Int) {
-        if (index !in codePoints.indices) return
+        if (index !in 0 until cellCount) return
         flashIndex = index
         flashStart = SystemClock.uptimeMillis()
         flashFades = animatorsEnabled
@@ -320,10 +485,11 @@ class CharRow(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (isInert) return false
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 val index = indexAt(event.x)
-                if (index !in codePoints.indices) return false
+                if (index !in 0 until cellCount) return false
                 isHolding = false
                 if (typing && !delegate.canPress(this)) {
                     activePointer = MotionEvent.INVALID_POINTER_ID
@@ -339,7 +505,7 @@ class CharRow(
                 val pointer = event.actionIndex
                 val x = event.getX(pointer)
                 val index = indexAt(x)
-                if (index in codePoints.indices) {
+                if (index in 0 until cellCount) {
                     activePointer = event.getPointerId(pointer)
                     beginPress(index, x, event.getY(pointer))
                 } else {
@@ -373,7 +539,7 @@ class CharRow(
                 if (actionDownIndex >= 0) {
                     delegate.onPressEnd(this, committed = false)
                     releaseClick(actionDownIndex)
-                    ripple.jumpToCurrentState()
+                    ripple?.jumpToCurrentState()
                 }
             }
 
@@ -392,7 +558,7 @@ class CharRow(
                         releaseClick(actionDownIndex)
                         return false
                     }
-                    ripple.setHotspot(x, y)
+                    ripple?.setHotspot(x, y)
                 }
             }
         }
@@ -400,7 +566,7 @@ class CharRow(
     }
 
     private fun isInCell(index: Int, x: Float, y: Float): Boolean =
-        x >= width * index / count - touchSlop && x < width * (index + 1) / count + touchSlop &&
+        x >= width * index / columns - touchSlop && x < width * (index + 1) / columns + touchSlop &&
             y >= -touchSlop && y < height + touchSlop
 
     private fun slide(x: Float, y: Float): Boolean {
@@ -411,7 +577,7 @@ class CharRow(
             return false
         }
         if (isNearCell(index, x, y)) return true
-        val next = indexAt(x).coerceIn(0, codePoints.size - 1)
+        val next = indexAt(x).coerceIn(0, cellCount - 1)
         if (next == index) return true
         actionDownIndex = next
         restartTimers()
@@ -449,6 +615,13 @@ class CharRow(
         if (!isHolding && actionDownIndex >= 0) commit()
     }
 
+    fun cancelPress() {
+        if (isHolding) endHold(canceled = true)
+        if (actionDownIndex < 0) return
+        delegate.onPressEnd(this, committed = false)
+        clearRipple()
+    }
+
     internal fun setMark(index: Int, ring: Boolean) {
         if (markIndex == index && isMarkRing == ring) return
         markIndex = index
@@ -459,11 +632,11 @@ class CharRow(
     internal fun clearMark() = setMark(-1, ring = false)
 
     internal fun isNearCell(index: Int, x: Float, y: Float): Boolean =
-        x >= width * index / count - cellHysteresis && x < width * (index + 1) / count + cellHysteresis &&
+        x >= width * index / columns - cellHysteresis && x < width * (index + 1) / columns + cellHysteresis &&
             y >= -cellHysteresis && y < height + cellHysteresis
 
     internal fun previewCell(index: Int, owner: View) {
-        if (index !in codePoints.indices) return
+        if (index !in 0 until cellCount) return
         delegate.onPreview(this, owner, labels[index]!!, isAbbreviation[index], charCoordsX[index], charSize, inkScales[index])
     }
 
@@ -474,37 +647,36 @@ class CharRow(
         releaseClick(index)
     }
 
-    internal fun indexAt(x: Float): Int = floor(x / width * count).toInt()
-
-    internal val cellCount: Int
-        get() = codePoints.size
+    internal fun indexAt(x: Float): Int = floor(x / width * columns).toInt()
 
     internal val hasHoldAction: Boolean
         get() = !typing
 
-    internal fun codePointAt(index: Int): CodePoint = codePoints[index]
+    internal fun codePointAt(index: Int): CodePoint = CodePoint(chars[index])
 
     internal fun sequenceAt(index: Int): String? = if (isSequence[index]) labels[index] else null
 
-    internal fun indexOf(codePoint: CodePoint): Int = codePoints.storage.indexOf(codePoint.value)
+    internal fun indexOf(codePoint: CodePoint): Int {
+        for (index in 0 until cellCount) if (chars[index] == codePoint.value) return index
+        return -1
+    }
 
     internal fun cellBounds(index: Int, out: Rect) {
-        out.set(width * index / count, 0, width * (index + 1) / count, height)
+        out.set(width * index / columns, 0, width * (index + 1) / columns, height)
     }
 
     internal fun clickCell(index: Int) {
-        val codePoint = codePoints[index]
         val scale = inkScales[index]
         val centerX = inkPivotsX[index] + (charCoordsX[index] - inkPivotsX[index]) * scale
         val centerY = inkPivotsY[index] + (charPivotY - inkPivotsY[index]) * scale
-        delegate.onClick(codePoint, this, centerX, centerY, charSize * scale)
+        delegate.onClick(codePointAt(index), this, centerX, centerY, charSize * scale)
     }
 
-    internal fun longClickCell(index: Int) = delegate.onLongClick(codePoints[index])
+    internal fun longClickCell(index: Int) = delegate.onLongClick(codePointAt(index))
 
-    internal fun favoriteState(index: Int): FavoriteState = delegate.favoriteState(codePoints[index], this)
+    internal fun favoriteState(index: Int): FavoriteState = delegate.favoriteState(codePointAt(index), this)
 
-    internal fun toggleFavorite(index: Int): FavoriteToggle = delegate.onToggleFavorite(codePoints[index], this)
+    internal fun toggleFavorite(index: Int): FavoriteToggle = delegate.onToggleFavorite(codePointAt(index), this)
 
     fun focusCell(index: Int) {
         if (index in 0 until cellCount) accessibilityProvider().focus(index)
@@ -516,9 +688,11 @@ class CharRow(
 
     private fun accessibilityProvider(): CharRowAccessibility = accessibility ?: CharRowAccessibility(this).also { accessibility = it }
 
-    override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider = accessibilityProvider()
+    override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider? =
+        if (isInert) super.getAccessibilityNodeProvider() else accessibilityProvider()
 
-    override fun dispatchHoverEvent(event: MotionEvent): Boolean = accessibilityProvider().onHover(event) || super.dispatchHoverEvent(event)
+    override fun dispatchHoverEvent(event: MotionEvent): Boolean =
+        !isInert && accessibilityProvider().onHover(event) || super.dispatchHoverEvent(event)
 
     private fun releaseClick(index: Int) {
         if (actionDownIndex != index) return
@@ -526,7 +700,7 @@ class CharRow(
         removeCallbacks(longClickRunnable)
         removeCallbacks(prefetchRunnable)
         roll?.release(this)
-        if (typing) invalidate() else ripple.state = EMPTY_STATE
+        if (typing) invalidate() else ripple?.state = EMPTY_STATE
     }
 
     private fun startRipple(index: Int, x: Float, y: Float) {
@@ -537,6 +711,7 @@ class CharRow(
             invalidate()
             return
         }
+        val ripple = ripple ?: return
         clearRipple()
         actionDownIndex = index
         val centerX = charCoordsX[index]
@@ -551,11 +726,9 @@ class CharRow(
     }
 
     private fun clearRipple() {
-        if (typing) {
-            invalidate()
-        } else {
-            ripple.state = EMPTY_STATE
-            ripple.jumpToCurrentState()
+        if (!typing) {
+            ripple?.state = EMPTY_STATE
+            ripple?.jumpToCurrentState()
         }
         actionDownIndex = -1
         removeCallbacks(longClickRunnable)
@@ -570,7 +743,7 @@ class CharRow(
 
     override fun jumpDrawablesToCurrentState() {
         super.jumpDrawablesToCurrentState()
-        ripple.jumpToCurrentState()
+        ripple?.jumpToCurrentState()
     }
 
     override fun onDetachedFromWindow() {
@@ -583,16 +756,24 @@ class CharRow(
         super.onDetachedFromWindow()
     }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        val singleCharWidth = w / count
-        val centerOffsetX = singleCharWidth / 2f
-        repeat(count) { index ->
-            charCoordsX[index] = singleCharWidth * index + centerOffsetX
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = updateGeometry(w, h)
+
+    private fun updateGeometry(w: Int, h: Int) {
+        abbreviationPaint.textSize = abbreviationSize
+        val cell = w.toFloat() / columns
+        for (index in 0 until columns) {
+            charCoordsX[index] = (index + 0.5f) * cell
         }
         updateBaselines(h)
         charPivotY = h / 2f
-        rippleRadius = minOf(maxRippleRadius, minOf(singleCharWidth, h) / 2f - rippleInset)
+        rippleRadius = minOf(maxRippleRadius * columnScale, minOf(cell, h.toFloat()) / 2f - rippleInset)
         updateInkTransforms()
+    }
+
+    private fun updateTextSizes() {
+        charPaint.textSize = charSize
+        abbreviationPaint.textSize = abbreviationSize
+        updateBaselines(height)
     }
 
     private fun updateBaselines(height: Int) {
@@ -602,15 +783,15 @@ class CharRow(
 
     override fun onMeasure(width: Int, height: Int) {
         val widthSize = MeasureSpec.getSize(width)
-        val heightSpec = MeasureSpec.makeMeasureSpec(widthSize / count, MeasureSpec.EXACTLY)
+        val heightSpec = MeasureSpec.makeMeasureSpec(widthSize / columns, MeasureSpec.EXACTLY)
         super.onMeasure(width, heightSpec)
     }
 
     @SuppressLint("MissingSuperCall")
     override fun draw(canvas: Canvas) {
-        if (!typing) ripple.draw(canvas) else ripplePaint.color = KeyboardSurfaces.keyPress
+        if (!typing) ripple?.draw(canvas) else ripplePaint.color = KeyboardSurfaces.keyPress
         val fillIndex = if (typing) actionDownIndex else -1
-        for (index in 0 until codePoints.storage.size) {
+        for (index in 0 until cellCount) {
             val charCoordX = charCoordsX[index]
             val isMarked = index == markIndex
             if (charRipples[index] || index == fillIndex || (isMarked && !isMarkRing)) {
@@ -636,11 +817,11 @@ class CharRow(
     }
 
     private fun loadInk() {
-        for (index in 0 until codePoints.size) {
+        for (index in 0 until cellCount) {
             if (isAbbreviation[index] || isSequence[index]) {
                 inkBoxes.fill(0f, index * 4, index * 4 + 4)
             } else {
-                GlyphInk.load(codePoints[index], inkBoxes, index * 4)
+                GlyphInk.load(codePointAt(index), inkBoxes, index * 4)
             }
         }
     }
@@ -648,15 +829,15 @@ class CharRow(
     private fun updateInkTransforms() {
         inkScales.fill(1f)
         if (!enlargeSmallChars || width == 0) return
-        val cellWidth = width.toFloat() / count
+        val cellWidth = width.toFloat() / columns
         val halfCell = cellWidth / 2f
-        for (index in 0 until codePoints.size) {
+        for (index in 0 until cellCount) {
             val offset = index * 4
             val inkWidth = inkBoxes[offset + 2] - inkBoxes[offset]
             val inkHeight = inkBoxes[offset + 3] - inkBoxes[offset + 1]
             val extent = maxOf(inkWidth, inkHeight)
             if (extent <= 0f || extent >= SMALL_EXTENT) continue
-            val scale = minOf(MAX_BOOST, SMALL_EXTENT / extent, cellWidth / (inkWidth * charSize), height / (inkHeight * charSize))
+            val scale = minOf(minOf(MAX_BOOST, SMALL_EXTENT / extent), minOf(cellWidth / (inkWidth * charSize), height / (inkHeight * charSize)))
             if (scale <= 1f) continue
             val centerX = charCoordsX[index]
             inkScales[index] = scale
@@ -709,12 +890,19 @@ class CharRow(
 
     enum class FavoriteState { NONE, OFF, ON, ON_QUIET }
 
+    private object InertDelegate : Delegate {
+        override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) = Unit
+        override fun onLongClick(codePoint: CodePoint) = Unit
+    }
+
     private companion object {
         val PRESSED_STATE = intArrayOf(android.R.attr.state_enabled, android.R.attr.state_pressed)
         val EMPTY_STATE = intArrayOf()
         const val SMALL_EXTENT = 0.6f
         const val MAX_BOOST = 2f
         const val PREVIEW_SCALE = 0.5f
+        const val SPRITE_MIN_SIZE = 12f
+        const val ABBREVIATION_FILL = 0.9f
         const val CELL_HYSTERESIS = 4f
         const val RING_WIDTH = 1.5f
         const val FLASH_DURATION = 600L

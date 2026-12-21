@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
@@ -320,6 +321,8 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
             states?.getOrNull(index)?.let { nav.current()?.restoreScreenState(it) }
         }
     }
+
+    fun onUnhandledKey(event: KeyEvent) = !isBackEnabled.value && tableScreen.onZoomKey(event)
 
     private fun showSettings(animate: Boolean = true) {
         if (nav.current() is SettingsScreen) return

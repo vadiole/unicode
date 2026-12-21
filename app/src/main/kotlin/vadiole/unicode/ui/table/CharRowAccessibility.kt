@@ -70,6 +70,7 @@ class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider
         if (favorite != FavoriteState.NONE) {
             info.addAction(AccessibilityAction(R.id.action_toggle_favorite, if (favorite == FavoriteState.OFF) addLabel else removeLabel))
         }
+        addRowActions(info)
         if (focused == virtualViewId) {
             info.isAccessibilityFocused = true
             info.addAction(AccessibilityAction.ACTION_CLEAR_ACCESSIBILITY_FOCUS)
@@ -126,9 +127,19 @@ class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider
                 true
             }
 
-            else -> false
+            else -> isRowAction(action) && row.performAccessibilityAction(action, arguments)
         }
     }
+
+    @Suppress("DEPRECATION")
+    private fun addRowActions(info: AccessibilityNodeInfo) {
+        val host = AccessibilityNodeInfo.obtain(row)
+        row.onInitializeAccessibilityNodeInfo(host)
+        for (action in host.actionList) if (isRowAction(action.id)) info.addAction(action)
+        host.recycle()
+    }
+
+    private fun isRowAction(id: Int) = id ushr 24 == APP_PACKAGE_ID && id != R.id.action_toggle_favorite
 
     fun focus(index: Int) {
         performAction(index, AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
@@ -199,6 +210,7 @@ class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider
 
     private companion object {
         const val INVALID = Int.MIN_VALUE
+        const val APP_PACKAGE_ID = 0x7f
         const val NAME_SLOT = "\u0000"
     }
 }

@@ -5,4 +5,6 @@
     <item name="action_move_down" type="id" />
     <item name="action_previous_block" type="id" />
     <item name="action_next_block" type="id" />
+    <item name="action_table_zoom_in" type="id" />
+    <item name="action_table_zoom_out" type="id" />
 </resources>

@@ -194,8 +194,6 @@ class SearchBar(
         surfaceView.invalidate()
     }
 
-    private fun exactly(size: Int) = MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY)
-
     private fun animateProgress(target: Float) {
         if (!animatorsEnabled) {
             progressSpring.cancel()

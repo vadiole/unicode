@@ -14,6 +14,11 @@
     <string name="search_recents">最近使用</string>
     <string name="search_title">搜索</string>
     <string name="table_choose_block">选择 Unicode 区块</string>
+    <string name="table_zoom_in">每行显示更少字符</string>
+    <string name="table_zoom_out">每行显示更多字符</string>
+    <plurals name="table_columns">
+        <item quantity="other">每行 %d 个字符</item>
+    </plurals>
 
     <!-- Dock -->
     <string name="dock_tip_collect">点按字符即可收集</string>

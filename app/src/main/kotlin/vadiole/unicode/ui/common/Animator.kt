@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.view.animation.PathInterpolator
 
 @Volatile
 private var settingsScale = 1f
@@ -32,3 +33,5 @@ val animatorDurationScale: Float
         Build.VERSION.SDK_INT >= 26 && !ValueAnimator.areAnimatorsEnabled() -> 0f
         else -> settingsScale
     }
+
+val strongEaseOut = PathInterpolator(0.23f, 1f, 0.32f, 1f)
