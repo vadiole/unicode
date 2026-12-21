@@ -99,6 +99,7 @@ class KeyboardView(
     private val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     private val estimatedRowHeight = KeyboardRows.rowHeight(minOf(resources.displayMetrics.widthPixels, maxWidth), 2 * TABLE_PADDING.dp(context), spanCount)
     private var measuredRowHeight = 0
+    private val remeasureWindow = Runnable { requestLayout() }
     private val panelRowHeight = KeyboardLetters.rowHeight(context)
     private var visibleRows = heightRows().rows(storedRows)
     private var maxRecentRows = KeyboardRows.maxRecentRows(visibleRows)
@@ -795,7 +796,10 @@ class KeyboardView(
         ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
             val bars = insets.systemBarsAndCutout
             val side = maxOf(bars.left, bars.right)
-            updatePadding(left = side, right = side, bottom = bars.bottom)
+            if (paddingLeft != side || paddingRight != side || paddingBottom != bars.bottom) {
+                updatePadding(left = side, right = side, bottom = bars.bottom)
+                post(remeasureWindow)
+            }
             insets
         }
         ensureTable()
@@ -2338,6 +2342,7 @@ class KeyboardView(
         if (stylesController.listener === stylesListener) stylesController.listener = null
         accessibility.removeTouchExplorationStateChangeListener(touchExplorationListener)
         keyPreview.dismiss()
+        removeCallbacks(remeasureWindow)
         reset()
         super.onDetachedFromWindow()
         setPanel(null, animate = false)
