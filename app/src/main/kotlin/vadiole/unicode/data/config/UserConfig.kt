@@ -1,6 +1,7 @@
 package vadiole.unicode.data.config
 
 import android.content.Context
+import java.io.File
 
 class UserConfig(context: Context) {
     companion object {
@@ -81,17 +82,28 @@ class UserConfig(context: Context) {
             editor.putBoolean(key_showUnsupportedChars, value).apply()
         }
 
+    private val crashFlags = File(context.filesDir, "crash")
+
     var firstCrashReport: Boolean
-        get() = sharedPreferences.getBoolean(key_firstCrashReport, true)
-        set(value) {
-            editor.putBoolean(key_firstCrashReport, value).commit()
-        }
+        get() = readCrashFlag(key_firstCrashReport, true)
+        set(value) = writeCrashFlag(key_firstCrashReport, value)
 
     var crashReportDisabled: Boolean
-        get() = sharedPreferences.getBoolean(key_crashReportDisabled, false)
-        set(value) {
-            editor.putBoolean(key_crashReportDisabled, value).commit()
+        get() = readCrashFlag(key_crashReportDisabled, false)
+        set(value) = writeCrashFlag(key_crashReportDisabled, value)
+
+    private fun readCrashFlag(key: String, default: Boolean): Boolean {
+        val file = File(crashFlags, key)
+        if (!file.exists()) return sharedPreferences.getBoolean(key, default)
+        return runCatching { file.readText() == "1" }.getOrDefault(default)
+    }
+
+    private fun writeCrashFlag(key: String, value: Boolean) {
+        runCatching {
+            crashFlags.mkdirs()
+            File(crashFlags, key).writeText(if (value) "1" else "0")
         }
+    }
 
     var usedPinchToZoom: Boolean
         get() = sharedPreferences.getBoolean(key_usedPinchToZoom, false)
