@@ -10,7 +10,7 @@ import kotlin.math.abs
 internal class ResizeController(private val view: View, private val touchSlop: Int, private val host: Host) {
     interface Host {
         fun onLiveRowsChanged()
-        fun onShownRowsChanged(rows: Int)
+        fun onShownRowsChanged()
         fun onCommittedRowsChanged()
         fun storeRows(rows: Int)
         fun onDraggingChanged(dragging: Boolean)
@@ -206,7 +206,7 @@ internal class ResizeController(private val view: View, private val touchSlop: I
 
     private fun show(rows: Int) {
         shownRows = rows
-        host.onShownRowsChanged(rows)
+        host.onShownRowsChanged()
     }
 
     private fun moveTo(rows: Float) {

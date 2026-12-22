@@ -2,7 +2,6 @@ package vadiole.unicode.ui.keyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.drawable.InsetDrawable
 import android.os.SystemClock
@@ -35,7 +34,6 @@ import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.DotsLoader
 import vadiole.unicode.ui.common.FloatingSurfaceDrawable
 import vadiole.unicode.ui.common.IconButton
-import vadiole.unicode.ui.common.ScrollEdgeDecoration
 import vadiole.unicode.ui.common.SearchShadowDrawable
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_BODY
@@ -190,19 +188,9 @@ class KeyboardSearchView(
         visibility = INVISIBLE
         setOnClickListener { setQuery("") }
     }
-    private val resultsEdge = ScrollEdgeDecoration(
-        horizontal = true,
-        startRamp = RESULTS_EDGE.dp(context).toFloat(),
-        endRamp = RESULTS_EDGE.dp(context).toFloat(),
-        blurSigma = KeyboardSurfaces.EDGE_BLUR_SIGMA.dp(context).toFloat(),
-    )
     private val resultsLayout = GridLayoutManager(context, KeyboardSearchSizing.SEARCH_ROWS, RecyclerView.HORIZONTAL, false)
-    private val resultsView = object : CollectionView(context) {
-        private val drawChildren: (Canvas) -> Unit = { super.dispatchDraw(it) }
-
+    private val resultsView = object : KeyboardStrip(context) {
         private var touchShift = 0f
-
-        override fun shouldDelayChildPressedState() = false
 
         override fun dispatchTouchEvent(event: MotionEvent): Boolean {
             if (event.actionMasked == MotionEvent.ACTION_DOWN) touchShift = edgeShift(event.x, event.y)
@@ -220,34 +208,22 @@ class KeyboardSearchView(
             return if (cellX != x && findChildViewUnder(cellX, y) != null) cellX - x else 0f
         }
 
-        override fun dispatchDraw(canvas: Canvas) = resultsEdge.drawChildren(canvas, this, drawChildren)
-
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
             super.onLayout(changed, l, t, r, b)
-            resultsGestures.update()
             scheduleRefineEmoji(SHARPEN_DELAY)
         }
 
         override fun onScrollStateChanged(state: Int) {
             if (state == SCROLL_STATE_IDLE) scheduleRefineEmoji(SHARPEN_DELAY)
         }
-
-        override fun addChildrenForAccessibility(outChildren: ArrayList<View>) {
-            val start = outChildren.size
-            super.addChildrenForAccessibility(outChildren)
-            outChildren.subList(start, outChildren.size).sortBy { getChildAdapterPosition(it) }
-        }
     }.apply {
         layoutManager = resultsLayout
         recycledViewPool.setMaxRecycledViews(0, KeyboardSearchSizing.SEARCH_MAX_ROWS * (spanCount + 2))
         setItemViewCacheSize(KeyboardSearchSizing.SEARCH_MAX_ROWS * 2)
-        clipToPadding = false
         val padding = KeyboardView.TABLE_PADDING.dp(context)
         setPadding(padding, 0, padding, 0)
         adapter = this@KeyboardSearchView.adapter
-        addItemDecoration(resultsEdge)
     }
-    private val resultsGestures: EdgeGestureExclusion = EdgeGestureExclusion(resultsView)
     private val resultsSpring = SpringAnimator(RESULTS_STIFFNESS, minVisibleChange = 0.002f, value = 1f, onUpdate = { applyResults(it) })
     private val messageView = TextView(context).apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_BODY)
@@ -293,23 +269,12 @@ class KeyboardSearchView(
         trailingInset = KeyboardView.STAR_WIDTH.dp(context).toFloat()
         visibility = INVISIBLE
     }
-    private val starButton = IconButton(
-        context,
-        icon = context.getDrawable(R.drawable.ic_star)!!,
-        size = KeyboardView.STAR_WIDTH.dp(context),
-        floating = false,
-        pressScale = false,
-        altIcon = context.getDrawable(R.drawable.ic_star_filled)!!,
-    ).apply {
-        checkable = true
-        showsTooltip = false
-        contentDescription = context.getString(R.string.favorite)
+    private val starButton = heldStarButton(context) { toggleHeldFavorite() }.apply {
         visibility = INVISIBLE
         alpha = 0f
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        setOnClickListener { toggleHeldFavorite() }
     }
-    private val starSpring = SpringAnimator(KeyboardView.SLOT_IN_STIFFNESS, minVisibleChange = 0.002f, onUpdate = { applyStar(it) })
+    private val starSpring = SpringAnimator(KeyboardView.SLOT_IN_STIFFNESS, minVisibleChange = 0.002f, onUpdate = { starButton.applyStarProgress(it) })
     private val topRow = FrameLayout(context)
     private var isTouching = false
     private var isEmptyStale = false
@@ -406,8 +371,7 @@ class KeyboardSearchView(
     fun refreshSurfaces() {
         pill.setFill(KeyboardSurfaces.floating)
         pill.setBorder(KeyboardSurfaces.border)
-        resultsEdge.setColor(KeyboardSurfaces.surface)
-        resultsView.invalidate()
+        resultsView.setEdgeColor(KeyboardSurfaces.surface)
     }
 
     override val bottomStart: View
@@ -566,13 +530,6 @@ class KeyboardSearchView(
         starButton.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         starSpring.snapTo(0f)
         starButton.visibility = INVISIBLE
-    }
-
-    private fun applyStar(progress: Float) {
-        val scale = KeyboardView.SLOT_MIN_SCALE + (1f - KeyboardView.SLOT_MIN_SCALE) * progress
-        starButton.alpha = progress
-        starButton.scaleX = scale
-        starButton.scaleY = scale
     }
 
     private fun syncStar(animate: Boolean) {
@@ -769,11 +726,7 @@ class KeyboardSearchView(
         }
         adapter.notifyDataSetChanged()
         val count = adapter.itemCount
-        val first = when {
-            isShowingRecents -> if (count > 0) codePointAt(0) else null
-            searchController.resultCount > 0 -> searchController.result(0).codePoint
-            else -> null
-        }
+        val first = if (count > 0 && !showsFallback) codePointAt(0) else null
         revealChanges = revealChanges || count != shownCount || first != shownFirst || loader.visibility == VISIBLE
         shownCount = count
         shownFirst = first
@@ -851,7 +804,6 @@ class KeyboardSearchView(
         const val RESULTS_STIFFNESS = 900f
         const val RESULTS_DIP = 0.8f
         const val RESULTS_SHIFT = 4
-        const val RESULTS_EDGE = 16
         const val SHARPEN_DELAY = 67L
         val SWALLOWED_KEYS = intArrayOf(
             KeyEvent.KEYCODE_TAB,

@@ -27,7 +27,6 @@ class StyleChipCell(context: Context) : View(context) {
     private val paint = TextPaint(Paint.ANTI_ALIAS_FLAG)
     private val surface = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle { KeyboardSurfaces.CHIP_RADIUS.dp(context) })
     private var surfaceVersion = -1
-    private var maskRadius = -1f
     private val source = StringBuilder(MAX_SOURCE)
     private var map = LetterStyle.PLAIN.base
     private var text: CharSequence = ""
@@ -54,22 +53,18 @@ class StyleChipCell(context: Context) : View(context) {
     init {
         isClickable = true
         isFocusable = true
+        foreground = context.rippleDrawable(mask = InsetDrawable(SquircleDrawable(KeyboardSurfaces.CHIP_RADIUS.dp(context).toInt()), inset))
         applySurface()
     }
 
     fun refreshSurface() {
         applySurface()
-        surface.rebuildPath()
         invalidate()
     }
 
     private fun applySurface() {
         surfaceVersion = KeyboardSurfaces.version
         surface.paintAsKey(context)
-        val radius = KeyboardSurfaces.CHIP_RADIUS
-        if (radius == maskRadius) return
-        maskRadius = radius
-        foreground = context.rippleDrawable(mask = InsetDrawable(SquircleDrawable(radius.dp(context).toInt()), inset))
     }
 
     override fun onAttachedToWindow() {

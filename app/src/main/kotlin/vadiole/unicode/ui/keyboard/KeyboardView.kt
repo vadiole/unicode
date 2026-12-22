@@ -262,19 +262,7 @@ class KeyboardView(
             if (!isPeeking) setBlocksOpen(!isBlocksOpen)
         }
     }
-    private val starButton = IconButton(
-        context,
-        icon = context.getDrawable(R.drawable.ic_star)!!,
-        size = STAR_WIDTH.dp(context),
-        floating = false,
-        pressScale = false,
-        altIcon = context.getDrawable(R.drawable.ic_star_filled)!!,
-    ).apply {
-        checkable = true
-        showsTooltip = false
-        contentDescription = context.getString(R.string.favorite)
-        setOnClickListener { toggleHeldFavorite() }
-    }
+    private val starButton = heldStarButton(context) { toggleHeldFavorite() }
     private val starSlot = object : FrameLayout(context) {
         override fun dispatchTouchEvent(event: MotionEvent) =
             (event.actionMasked != MotionEvent.ACTION_DOWN || isHoldPeek) && super.dispatchTouchEvent(event)
@@ -315,9 +303,6 @@ class KeyboardView(
     )
     private var isMenuOpen = false
     private var isConsumingDismiss = false
-    private val favoritesLabel = context.getString(R.string.favorites_title)
-    private val settingsLabel = context.getString(R.string.settings_title)
-    private val resizeLabel = context.getString(R.string.keyboard_resize)
     private val headerFrame = FrameLayout(context).apply {
         clipChildren = false
         clipToPadding = false
@@ -328,7 +313,7 @@ class KeyboardView(
     private val slotSpring = SpringAnimator(
         SLOT_IN_STIFFNESS,
         minVisibleChange = 0.002f,
-        onUpdate = { applySlot(it) },
+        onUpdate = { starSlot.applyStarProgress(it) },
         onEnd = { canceled -> if (!canceled) settleSlot() },
     )
     private var peek = Peek.IDLE
@@ -691,7 +676,7 @@ class KeyboardView(
     private val resize: ResizeController = ResizeController(this, touchSlop, object : ResizeController.Host {
         override fun onLiveRowsChanged() = applyResizeFrame()
 
-        override fun onShownRowsChanged(rows: Int) {
+        override fun onShownRowsChanged() {
             resizeBar?.showRows()
         }
 
@@ -1076,9 +1061,9 @@ class KeyboardView(
         val rows = heightRows()
         menu.setItems(
             listOfNotNull(
-                if (rows.canResize) KeyboardMenu.Item(R.drawable.ic_resize, resizeLabel, isEnabled = true) { enterResize(rows) } else null,
-                KeyboardMenu.Item(R.drawable.ic_star, favoritesLabel, isUnlocked) { openApp(AppDestination.FAVORITES) },
-                KeyboardMenu.Item(R.drawable.ic_settings, settingsLabel, isUnlocked) { openApp(AppDestination.KEYBOARD_SETTINGS) },
+                if (rows.canResize) KeyboardMenu.Item(R.drawable.ic_resize, context.getString(R.string.keyboard_resize), isEnabled = true) { enterResize(rows) } else null,
+                KeyboardMenu.Item(R.drawable.ic_star, favoritesTitle, isUnlocked) { openApp(AppDestination.FAVORITES) },
+                KeyboardMenu.Item(R.drawable.ic_settings, context.getString(R.string.settings_title), isUnlocked) { openApp(AppDestination.KEYBOARD_SETTINGS) },
             ),
         )
         menu.refreshSurface()
@@ -1450,13 +1435,6 @@ class KeyboardView(
         menuButtonFade.show(animate = animateMenu)
     }
 
-    private fun applySlot(progress: Float) {
-        val scale = SLOT_MIN_SCALE + (1f - SLOT_MIN_SCALE) * progress
-        starSlot.alpha = progress
-        starSlot.scaleX = scale
-        starSlot.scaleY = scale
-    }
-
     private fun settleSlot() {
         if (starSlot.alpha == 0f) starSlot.visibility = INVISIBLE
     }
@@ -1566,7 +1544,7 @@ class KeyboardView(
         rolledIndex = if (position < 0) -1 else leadingSections() + position
     }
 
-    private fun shownTable(isLoading: Boolean = loadJob?.isActive == true): IntArray? =
+    private fun shownTable(isLoading: Boolean): IntArray? =
         if (isLoading || userConfig.showUnsupportedChars || !tableController.isCurrent()) null else tableController.tableChars.storage
 
     private fun updateTopRows(notify: Boolean) {
@@ -1619,11 +1597,6 @@ class KeyboardView(
         heldColumn = if (cell < 0) -1 else cell % spanCount
     }
 
-    private fun requestHint() {
-        isHintRequested = true
-        updateTopRows(notify = true)
-    }
-
     private fun maybeRefreshRecents() {
         if (!recentsStale) return
         if (!KeyboardTopRows.shouldRefreshRecents(recentsStale, areTopRowsShown(), isTouching, tableView.scrollState == RecyclerView.SCROLL_STATE_IDLE)) return
@@ -1670,12 +1643,10 @@ class KeyboardView(
 
     private fun followFocus(codePoint: CodePoint, source: CharRow) {
         tableView.doOnPreDraw {
-            val favorite = topFavorites.indexOf(codePoint.value)
-            val index = if (favorite >= 0) favorite else topRecents.indexOf(codePoint.value)
-            if (index < 0) return@doOnPreDraw
-            val row = if (favorite >= 0) index / spanCount else favoriteRows + index / spanCount
-            val column = index % spanCount
-            val target = tableView.findViewHolderForLayoutPosition(row)?.itemView as? CharRow ?: return@doOnPreDraw
+            val cell = KeyboardTopRows.locate(codePoint.value, topFavorites, topRecents, favoriteRows, spanCount)
+            if (cell < 0) return@doOnPreDraw
+            val column = cell % spanCount
+            val target = tableView.findViewHolderForLayoutPosition(cell / spanCount)?.itemView as? CharRow ?: return@doOnPreDraw
             if (target.indexOf(codePoint) != column) return@doOnPreDraw
             if (target !== source) source.clearCellFocus()
             target.focusCell(column)
@@ -1693,12 +1664,10 @@ class KeyboardView(
     private fun updateTitle() {
         val row = tableView.firstVisibleRow
         if (row < 0) return
-        val title = titleOf(row) ?: currentBlock()?.name ?: return
+        val title = titleOf(row) ?: blockAt(row)?.name ?: return
         if (title != header.title) rolledIndex = -1
         header.title = title
     }
-
-    private fun currentBlock(): Block? = blockAt(tableView.firstVisibleRow)
 
     private fun blockAt(row: Int): Block? {
         if (row < topRows) return null
@@ -1713,7 +1682,7 @@ class KeyboardView(
             row < favoriteRows -> 0
             row < topRows -> leading - 1
             else -> {
-                val block = currentBlock() ?: return leading
+                val block = blockAt(row) ?: return leading
                 val index = blocks.indexOf(block)
                 if (index < 0) -1 else leading + index
             }
@@ -1768,12 +1737,8 @@ class KeyboardView(
     private fun landOn(section: Int) {
         header.title = sectionName(section)
         if (section == 0 && favoriteRows == 0) {
-            if (isTouching) {
-                isHintRequested = true
-                topRowsDirty = true
-            } else {
-                requestHint()
-            }
+            isHintRequested = true
+            if (isTouching) topRowsDirty = true else updateTopRows(notify = true)
         }
         rolledIndex = section
         rollBlocks.getOrNull(section - rollLeading)?.let { markLanding(it) }
@@ -2370,7 +2335,6 @@ class KeyboardView(
         private const val FROST_RAMP = 8
         const val SLOT_IN_STIFFNESS = 900f
         const val SLOT_OUT_STIFFNESS = 1500f
-        const val SLOT_MIN_SCALE = 0.8f
         private const val MENU_SLOT_WIDTH = 52
         private const val MENU_BUTTON_START = 8
         const val HEADER_END = 8

@@ -29,7 +29,7 @@ class KeyPreview(private val anchor: View) {
     private val gap = 6.dp(context)
     private val gutter = 4.dp(context)
     private val spec = PreviewGeometry.SPEC
-    private val extra = (minOf(spec.maxHeight, CEILING) * density).toInt() + gap
+    private val extra = (spec.maxHeight * density).toInt() + gap
     private val padding = spec.padding * density
     private val minWidth = spec.minWidth * density
     private val maxWidth = spec.maxWidth * density
@@ -198,8 +198,6 @@ class KeyPreview(private val anchor: View) {
 
     fun refreshSurface() {
         surface.setFill(KeyboardSurfaces.floating)
-        surface.rebuildPath()
-        surface.copySurfacePath(shadowPath)
         abbreviationColor = KeyboardSurfaces.floatingTextSecondary
     }
 
@@ -318,6 +316,5 @@ class KeyPreview(private val anchor: View) {
         const val SHADOW_KEY_DY = 1f
         const val SHADOW_AMBIENT_RADIUS = 10f
         const val SHADOW_AMBIENT_DY = 4f
-        const val CEILING = 80f
     }
 }

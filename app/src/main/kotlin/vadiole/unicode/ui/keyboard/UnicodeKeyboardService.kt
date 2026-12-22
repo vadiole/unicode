@@ -474,19 +474,12 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         }
     }
 
-    private fun switchToPrevious(): Boolean {
-        if (Build.VERSION.SDK_INT >= 28) return switchToPreviousInputMethod()
-        val token = window.window?.attributes?.token ?: return false
-        @Suppress("DEPRECATION")
-        return getSystemService(InputMethodManager::class.java).switchToLastInputMethod(token)
-    }
-
     private fun switchAway(): Boolean {
-        if (switchToPrevious()) return true
-        if (Build.VERSION.SDK_INT >= 28) return switchToNextInputMethod(false)
+        if (Build.VERSION.SDK_INT >= 28) return switchToPreviousInputMethod() || switchToNextInputMethod(false)
         val token = window.window?.attributes?.token ?: return false
+        val manager = getSystemService(InputMethodManager::class.java)
         @Suppress("DEPRECATION")
-        return getSystemService(InputMethodManager::class.java).switchToNextInputMethod(token, false)
+        return manager.switchToLastInputMethod(token) || manager.switchToNextInputMethod(token, false)
     }
 
     private fun typingLocale(info: EditorInfo): Locale {

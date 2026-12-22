@@ -13,7 +13,6 @@ import android.text.TextPaint
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.view.accessibility.AccessibilityEvent
 import android.widget.Button
 import android.widget.ScrollView
 import androidx.annotation.DrawableRes
@@ -38,7 +37,6 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
 
     private val grid = TileGrid(context, spanCount)
     private val tiles = ArrayList<TileView>(3)
-    private var focusedTile: TileView? = null
 
     var isInteractive = false
         set(value) {
@@ -48,7 +46,7 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
         }
 
     val hasAccessibilityFocus: Boolean
-        get() = focusedTile != null
+        get() = tiles.any { it.isAccessibilityFocused }
 
     val firstItem: TileView?
         get() = tiles.firstOrNull { it.visibility == VISIBLE }
@@ -63,9 +61,7 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
 
     fun setItems(items: List<Item>) {
         while (tiles.size < items.size) {
-            val tile = TileView(context) { view, focused ->
-                if (focused) focusedTile = view else if (focusedTile === view) focusedTile = null
-            }
+            val tile = TileView(context)
             tiles += tile
             grid.addView(tile)
         }
@@ -75,7 +71,6 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
             tile.visibility = if (item == null) GONE else VISIBLE
             if (item != null) tile.bind(item)
         }
-        focusedTile = null
         scrollTo(0, 0)
     }
 
@@ -138,7 +133,7 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
         }
     }
 
-    class TileView(context: Context, private val onAccessibilityFocus: (TileView, Boolean) -> Unit) : View(context) {
+    class TileView(context: Context) : View(context) {
         private val inset = BottomRow.HALF.dp(context).toFloat()
         private val iconSize = ICON_SIZE.dp(context)
         private val iconTop = ICON_TOP.dp(context)
@@ -247,14 +242,6 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
         override fun hasOverlappingRendering(): Boolean = false
 
         override fun getAccessibilityClassName(): CharSequence = Button::class.java.name
-
-        override fun onInitializeAccessibilityEvent(event: AccessibilityEvent) {
-            super.onInitializeAccessibilityEvent(event)
-            val type = event.eventType
-            if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED || type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED) {
-                onAccessibilityFocus(this, type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED)
-            }
-        }
     }
 
     private companion object {

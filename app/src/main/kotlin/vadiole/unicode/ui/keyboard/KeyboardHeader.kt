@@ -81,7 +81,6 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     private val sidePadding = 16f.dp(context)
     private val glyphWidth = 28f.dp(context)
     private val gap = 12f.dp(context)
-    private val contentGap = 8f.dp(context)
     private var fittedTitle: CharSequence = ""
     private var fittedName: CharSequence = ""
     private var wrappedName: StaticLayout? = null
@@ -155,9 +154,6 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     private var peekBottom = 0f
     val contentBottom: Float
         get() = if (isPeeking) peekBottom else titleBottom
-    val contentEnd: Float
-        get() = if (isPeeking || showsTicker) width.toFloat() else titleStart + titleWidth + chevronSize + contentGap
-    private var notifiedContentEnd = 0f
     var nameOverride: String? = null
         set(value) {
             if (field == value) return
@@ -313,11 +309,8 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         contentDescription = peekDescription()
     }
 
-    private fun peekDescription(): CharSequence {
-        val override = nameOverride
-        val shown = if (override == null) inEnglish(name) else override
-        return SpannableStringBuilder(shown).append(", ").append(spokenCode)
-    }
+    private fun peekDescription(): CharSequence =
+        SpannableStringBuilder(nameOverride ?: inEnglish(name)).append(", ").append(spokenCode)
 
     fun endPeek() {
         if (!isPeeking) return
@@ -385,14 +378,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
                 mask.invalidateSelf()
             }
         }
-        notifyContentEnd()
         invalidate()
-    }
-
-    private fun notifyContentEnd() {
-        if (contentEnd == notifiedContentEnd) return
-        notifiedContentEnd = contentEnd
-        onContentChanged?.invoke()
     }
 
     fun refreshSurface() {
@@ -528,7 +514,6 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         clearUnits()
         rollState = ROLL_ACTIVE
         setRollPosition(roll.drawPosition)
-        notifyContentEnd()
         return true
     }
 
@@ -618,7 +603,6 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
 
     private fun endTicker() {
         isSettling = false
-        notifyContentEnd()
         invalidate()
     }
 
