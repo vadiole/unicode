@@ -78,8 +78,6 @@
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Limpar pesquisa</string>
     <string name="keyboard_header">%1$s. Escolher bloco Unicode</string>
-    <string name="keyboard_header_expanded">Expandido</string>
-    <string name="keyboard_header_collapsed">Reduzido</string>
     <string name="keyboard_search_empty">Pesquise por nome ou código</string>
     <string name="keyboard_suggested">Sugeridos</string>
     <string name="keyboard_favorites_empty">Toque sem soltar num caráter e, em seguida, toque na estrela para o adicionar aqui.</string>

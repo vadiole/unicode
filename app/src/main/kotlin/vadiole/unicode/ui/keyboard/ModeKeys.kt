@@ -2,12 +2,14 @@ package vadiole.unicode.ui.keyboard
 
 import android.content.Context
 import android.graphics.Rect
+import android.view.MotionEvent
 import android.view.View
 import android.widget.LinearLayout
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.SpringAnimator
+import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.linearParams
 
@@ -22,6 +24,12 @@ internal class ModeKeys(context: Context, private val onTap: (Panel) -> Unit) : 
     private val stylesSpring = selectionSpring(stylesKey)
     private var traversalTarget: View? = null
     private val spacers = ArrayList<View>(3)
+
+    var isInteractive = true
+        set(value) {
+            if (field && !value) cancelTouches()
+            field = value
+        }
 
     val clusterWidth: Int
         get() = searchWidth + if (isStylesAvailable) stylesWidth else 0
@@ -41,6 +49,9 @@ internal class ModeKeys(context: Context, private val onTap: (Panel) -> Unit) : 
         addView(searchKey, linearParams(searchWidth, height))
         addView(stylesKey, linearParams(stylesWidth, height))
     }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean =
+        (isInteractive || event.actionMasked == MotionEvent.ACTION_CANCEL) && super.dispatchTouchEvent(event)
 
     fun spacer(): View = object : View(context) {
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =

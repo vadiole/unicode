@@ -82,9 +82,6 @@
     <string name="keyboard_clear">Clear search</string>
     <!-- Spoken by TalkBack on the keyboard's title, which opens the block list. %1$s is the current block name -->
     <string name="keyboard_header">%1$s. Choose Unicode block</string>
-    <!-- Spoken by TalkBack after the keyboard's title while the block list is open or closed -->
-    <string name="keyboard_header_expanded">Expanded</string>
-    <string name="keyboard_header_collapsed">Collapsed</string>
     <string name="keyboard_search_empty">Search by name or code</string>
     <string name="keyboard_suggested">Suggested</string>
     <!-- First row of the keyboard's Favorites section while it has no favorites, next to a star icon. The keyboard title above it says Favorites. "The star" is the star-shaped icon that appears in the keyboard header while a character is held. Translate it as the shape, not as "favorite". Use the same words as the keyboard sentence of favorites_empty_body, and as "Touch &amp; hold a character, then tap" in favorites_empty_body_hold. -->
@@ -146,7 +143,7 @@
     <string name="keyboard_lesson_try_action">Try it</string>
     <!-- Spoken only, by TalkBack: the state of a row in Things to try once the person has done that gesture. Never shown. -->
     <string name="keyboard_lesson_done">Done</string>
-    <!-- TalkBack name and tooltip of the button at the start of the keyboard's title row. It opens a short menu: Resize, Edit favorites, Keyboard settings. Use the platform's usual words for an overflow menu button. Also the TalkBack title of that menu. -->
+    <!-- TalkBack name of the button at the start of the keyboard's title row, drawn as four small squares, and the title shown at the top of the panel it opens: Resize, Favorites, Settings. Use the platform's usual words for an overflow menu. -->
     <string name="keyboard_more_options">More options</string>
     <!-- Keyboard menu item. Opens the app's screen titled settings_keyboard ("Unicode keyboard"). A shorter form such as "Settings" is fine when the menu makes the keyboard clear. It may wrap. -->
     <!-- Keyboard menu item. A short verb: starts a mode where dragging makes the keyboard taller or shorter. It may wrap. -->

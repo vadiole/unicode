@@ -78,8 +78,6 @@
     <string name="keyboard_enter">Invio</string>
     <string name="keyboard_clear">Cancella ricerca</string>
     <string name="keyboard_header">%1$s. Scegli blocco Unicode</string>
-    <string name="keyboard_header_expanded">Espanso</string>
-    <string name="keyboard_header_collapsed">Compresso</string>
     <string name="keyboard_search_empty">Cerca per nome o codice</string>
     <string name="keyboard_suggested">Suggeriti</string>
     <string name="keyboard_favorites_empty">Tieni premuto un carattere, poi tocca la stella per aggiungerlo qui.</string>

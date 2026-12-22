@@ -77,8 +77,6 @@
     <string name="keyboard_enter">Retur</string>
     <string name="keyboard_clear">Rensa sökning</string>
     <string name="keyboard_header">%1$s. Välj Unicode-block</string>
-    <string name="keyboard_header_expanded">Utökad</string>
-    <string name="keyboard_header_collapsed">Komprimerad</string>
     <string name="keyboard_search_empty">Sök på namn eller kod</string>
     <string name="keyboard_suggested">Förslag</string>
     <string name="keyboard_favorites_empty">Tryck länge på ett tecken och sedan på stjärnan för att lägga till det här.</string>

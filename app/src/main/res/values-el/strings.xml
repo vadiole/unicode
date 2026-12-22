@@ -77,8 +77,6 @@
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Απαλοιφή αναζήτησης</string>
     <string name="keyboard_header">%1$s. Επιλογή μπλοκ Unicode</string>
-    <string name="keyboard_header_expanded">Αναπτυγμένο</string>
-    <string name="keyboard_header_collapsed">Συμπτυγμένο</string>
     <string name="keyboard_search_empty">Αναζήτηση με όνομα ή κωδικό</string>
     <string name="keyboard_suggested">Προτεινόμενα</string>
     <string name="keyboard_favorites_empty">Πατήστε παρατεταμένα έναν χαρακτήρα και, στη συνέχεια, πατήστε το αστέρι για να τον προσθέσετε εδώ.</string>

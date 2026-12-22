@@ -77,8 +77,6 @@
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Aramayı temizle</string>
     <string name="keyboard_header">%1$s. Unicode bloğu seç</string>
-    <string name="keyboard_header_expanded">Genişletildi</string>
-    <string name="keyboard_header_collapsed">Daraltıldı</string>
     <string name="keyboard_search_empty">Ada veya koda göre ara</string>
     <string name="keyboard_suggested">Önerilenler</string>
     <string name="keyboard_favorites_empty">Bir karaktere dokunup basılı tutun, ardından buraya eklemek için yıldıza dokunun.</string>

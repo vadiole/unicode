@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
-import android.os.Build
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -24,8 +23,6 @@ import vadiole.unicode.R
 import vadiole.unicode.data.CharObj
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.CollectionView
-import vadiole.unicode.ui.common.DISABLED_ALPHA
-import vadiole.unicode.ui.common.IconButton
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_TITLE
 import vadiole.unicode.ui.common.cancelTouches
@@ -63,7 +60,6 @@ class KeyboardStylesView(
     private val labelSets = arrayOfNulls<LabelSet>(styles.size * 2)
     private var isChoosing = false
     private var offered = styles.asList()
-    private var table: IntArray? = null
     private val roll = KeyRoll { endPeek() }
     private var peekKey: KeyView? = null
     private var isTouchPeek = false
@@ -76,23 +72,6 @@ class KeyboardStylesView(
     private val holeKeys = BooleanArray(KeyboardLetters.CHARS.length)
 
     private val header = KeyboardHeader(context, chevron = false)
-    private val findButton = IconButton(
-        context,
-        icon = context.getDrawable(R.drawable.ic_find_in_table)!!,
-        size = 44.dp(context),
-        floating = false,
-        pressScale = false,
-    ).apply {
-        setPadding(0, 0, KeyboardView.HEADER_END.dp(context), 0)
-        contentDescription = context.getString(R.string.details_find_in_table)
-        setOnClickListener { findInTable() }
-    }
-    private val headerRow = LinearLayout(context).apply {
-        orientation = HORIZONTAL
-        addView(header, linearParams(0, matchParent, weight = 1f))
-        addView(findButton, linearParams(wrapContent, matchParent))
-    }
-
     private val chipClick = OnClickListener { cell -> select(cell as StyleChipCell) }
     private val chipsAdapter = object : CollectionView.Adapter() {
         override fun getItemCount() = offered.size
@@ -217,7 +196,7 @@ class KeyboardStylesView(
     init {
         orientation = VERTICAL
         ViewCompat.setAccessibilityPaneTitle(this, context.getString(R.string.keyboard_styles))
-        addView(headerRow, linearParams(matchParent, KeyboardLetters.FIELD_HEIGHT.dp(context)))
+        addView(header, linearParams(matchParent, KeyboardLetters.FIELD_HEIGHT.dp(context)))
         addView(strip, linearParams(matchParent, rowHeight))
         addView(letters, linearParams(matchParent, wrapContent))
         addBottomRow()
@@ -351,13 +330,7 @@ class KeyboardStylesView(
         delegate.onOpenPopup(periodKey, POPUP, labels, textSize, letters.keyHeight)
     }
 
-    fun setTable(shown: IntArray?, table: IntArray?) {
-        this.table = table
-        setShown(shown)
-        refreshFind()
-    }
-
-    private fun setShown(shown: IntArray?) {
+    fun setShown(shown: IntArray?) {
         if (!isInteractive) {
             pendingShown = shown
             hasPendingShown = true
@@ -420,20 +393,6 @@ class KeyboardStylesView(
         controller.close()
     }
 
-    private fun findInTable() {
-        val codePoint = findTarget(controller.style)
-        roll.flush()
-        controller.finishRun()
-        delegate.onFindInTable(codePoint)
-    }
-
-    private fun refreshFind() {
-        val table = table
-        val enabled = table != null && table.binarySearch(findTarget(controller.style)) >= 0
-        findButton.isEnabled = enabled
-        findButton.alpha = if (enabled) 1f else DISABLED_ALPHA
-    }
-
     private fun startPeek(key: KeyView, char: Char, isTouch: Boolean) {
         val isScrub = isTouch && isTouchPeek && peekKey != null
         if (isScrub) KeyFeedback.tick(key) else endPeek()
@@ -489,7 +448,6 @@ class KeyboardStylesView(
 
     private fun refresh(relabelsPrevious: Boolean = true) {
         header.title = context.getString(controller.style.title)
-        refreshFind()
         updateShift(relabelsPrevious)
     }
 
@@ -761,7 +719,6 @@ class KeyboardStylesView(
         get() = commaKey
 
     interface Delegate {
-        fun onFindInTable(codePoint: Int)
         fun onMoveCursor(steps: Int): Int
         fun onCursorMode()
         fun onPeek(codePoint: Int, key: KeyView)
@@ -787,8 +744,5 @@ class KeyboardStylesView(
         private val PERIOD = KeyboardLetters.CHARS.length + 1
         private val PAYLOAD_SELECTION = Any()
         private val PAYLOAD_SPECIMEN = Any()
-
-        fun findTarget(style: LetterStyle): Int =
-            style.base[(if (style == LetterStyle.SMALL_CAPS) 'a' else style.sample).code]
     }
 }

@@ -76,8 +76,6 @@
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">検索をクリア</string>
     <string name="keyboard_header">%1$s。Unicode ブロックを選択</string>
-    <string name="keyboard_header_expanded">展開</string>
-    <string name="keyboard_header_collapsed">折りたたみ</string>
     <string name="keyboard_search_empty">名前またはコードで検索</string>
     <string name="keyboard_suggested">おすすめ</string>
     <string name="keyboard_favorites_empty">文字を長押ししてから星をタップすると、ここに追加されます。</string>

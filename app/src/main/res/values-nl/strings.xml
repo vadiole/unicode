@@ -77,8 +77,6 @@
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Zoekopdracht wissen</string>
     <string name="keyboard_header">%1$s. Unicode-blok kiezen</string>
-    <string name="keyboard_header_expanded">Uitgevouwen</string>
-    <string name="keyboard_header_collapsed">Samengevouwen</string>
     <string name="keyboard_search_empty">Zoek op naam of code</string>
     <string name="keyboard_suggested">Suggesties</string>
     <string name="keyboard_favorites_empty">Houd een teken ingedrukt en tik dan op de ster om het hier toe te voegen.</string>

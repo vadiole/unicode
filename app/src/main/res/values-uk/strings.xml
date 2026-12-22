@@ -79,8 +79,6 @@
     <string name="keyboard_enter">Ввід</string>
     <string name="keyboard_clear">Очистити пошук</string>
     <string name="keyboard_header">%1$s. Вибрати блок Unicode</string>
-    <string name="keyboard_header_expanded">Розгорнуто</string>
-    <string name="keyboard_header_collapsed">Згорнуто</string>
     <string name="keyboard_search_empty">Пошук за назвою або кодом</string>
     <string name="keyboard_suggested">Рекомендовані</string>
     <string name="keyboard_favorites_empty">Торкніться й утримуйте символ, потім торкніться зірочки, щоб додати його сюди.</string>

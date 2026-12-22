@@ -79,8 +79,6 @@
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Vymazat hledání</string>
     <string name="keyboard_header">%1$s. Vybrat blok Unicode</string>
-    <string name="keyboard_header_expanded">Rozbaleno</string>
-    <string name="keyboard_header_collapsed">Sbaleno</string>
     <string name="keyboard_search_empty">Hledej podle názvu nebo kódu</string>
     <string name="keyboard_suggested">Navrhované</string>
     <string name="keyboard_favorites_empty">Podrž znak a klepnutím na hvězdičku ho přidej sem.</string>

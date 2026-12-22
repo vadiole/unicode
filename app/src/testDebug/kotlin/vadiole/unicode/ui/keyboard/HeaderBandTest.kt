@@ -27,12 +27,4 @@ class HeaderBandTest {
         assertEquals(HORIZONTAL, HeaderBandRouter.direction(17f, 3f, slop))
         assertEquals(HORIZONTAL, HeaderBandRouter.direction(-12f, 12f, slop))
     }
-
-    @Test
-    fun `opaque end follows the header content inside its clamps`() {
-        assertEquals(34f, GlassBands.opaqueEnd(34f, 28f, 40f))
-        assertEquals(28f, GlassBands.opaqueEnd(20f, 28f, 40f))
-        assertEquals(40f, GlassBands.opaqueEnd(43f, 28f, 40f))
-        assertEquals(35f, GlassBands.opaqueEnd(34.2f, 28f, 40f))
-    }
 }

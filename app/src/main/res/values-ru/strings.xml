@@ -79,8 +79,6 @@
     <string name="keyboard_enter">Ввод</string>
     <string name="keyboard_clear">Очистить поиск</string>
     <string name="keyboard_header">%1$s. Выбрать блок Unicode</string>
-    <string name="keyboard_header_expanded">Развернуто</string>
-    <string name="keyboard_header_collapsed">Свернуто</string>
     <string name="keyboard_search_empty">Поиск по названию или коду</string>
     <string name="keyboard_suggested">Рекомендуемые</string>
     <string name="keyboard_favorites_empty">Нажмите и удерживайте символ, затем нажмите на звёздочку, чтобы добавить его сюда.</string>

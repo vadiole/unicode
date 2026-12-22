@@ -77,8 +77,6 @@
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">ძიების გასუფთავება</string>
     <string name="keyboard_header">%1$s. Unicode-ის ბლოკის არჩევა</string>
-    <string name="keyboard_header_expanded">გაშლილი</string>
-    <string name="keyboard_header_collapsed">ჩაკეცილი</string>
     <string name="keyboard_search_empty">მოძებნეთ სახელით ან კოდით</string>
     <string name="keyboard_suggested">შემოთავაზებული</string>
     <string name="keyboard_favorites_empty">ხანგრძლივად შეეხეთ სიმბოლოს, შემდეგ კი ვარსკვლავს, რომ აქ დაამატოთ.</string>

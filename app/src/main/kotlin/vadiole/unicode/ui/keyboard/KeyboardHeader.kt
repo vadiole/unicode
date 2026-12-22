@@ -18,7 +18,6 @@ import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
-import android.view.accessibility.AccessibilityNodeInfo
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
@@ -45,7 +44,7 @@ import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.sin
 
-class KeyboardHeader(context: Context, private val chevron: Boolean = true) : View(context) {
+class KeyboardHeader(context: Context, private val chevron: Boolean = true, private val ripple: Boolean = chevron) : View(context) {
     private val titleSize = TEXT_TITLE.sp(context)
     private val nameSize = TEXT_BODY.sp(context)
     private val codeSize = TEXT_SECONDARY.sp(context)
@@ -109,7 +108,6 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
             field = value
             fit()
         }
-    var onContentChanged: (() -> Unit)? = null
     var rollDelegate: RollDelegate? = null
     private val roll = BlockRoll()
     private var rollState = ROLL_NONE
@@ -128,7 +126,6 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     private val tickerEnd = KeyboardView.HEADER_END.dp(context)
     private val unitIndex = intArrayOf(-1, -1)
     private val unitText = arrayOfNulls<CharSequence>(UNIT_SLOTS)
-    private val unitWidth = FloatArray(UNIT_SLOTS)
     private var unitBase = Int.MIN_VALUE
     private val settleSpring by lazy(LazyThreadSafetyMode.NONE) {
         SpringAnimator(
@@ -150,10 +147,6 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         get() = rollState == ROLL_ACTIVE
     private val showsTicker: Boolean
         get() = rollState == ROLL_ACTIVE || isSettling
-    private var titleBottom = 0f
-    private var peekBottom = 0f
-    val contentBottom: Float
-        get() = if (isPeeking) peekBottom else titleBottom
     var nameOverride: String? = null
         set(value) {
             if (field == value) return
@@ -166,10 +159,20 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     private val chevronDrawable = context.getDrawable(R.drawable.ic_chevron_down)!!.mutate().apply {
         setTint(context.getColor(R.color.windowTextSecondary))
     }
+    private var chevronAlpha = 1f
+    private val chevronSpring by lazy(LazyThreadSafetyMode.NONE) {
+        SpringAnimator(
+            KeyboardView.SLOT_IN_STIFFNESS,
+            minVisibleChange = CHEVRON_VISIBLE_CHANGE,
+            value = 1f,
+            onUpdate = {
+                chevronAlpha = it
+                invalidate()
+            },
+        )
+    }
     private var titleWidth = 0f
     private val chooseBlock = context.getString(R.string.table_choose_block)
-    private val expandedState = context.getString(R.string.keyboard_header_expanded)
-    private val collapsedState = context.getString(R.string.keyboard_header_collapsed)
     private val maskInsetX = 8f.dp(context)
     private val maskInsetY = 4f.dp(context)
     private val titleStart: Float
@@ -186,22 +189,6 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
     }
 
-    var openProgress = 0f
-        set(value) {
-            if (field == value) return
-            field = value
-            invalidate()
-        }
-
-    var isExpanded = false
-        set(value) {
-            if (field == value) return
-            field = value
-            if (value) cancelRoll()
-            endStepAnnouncement()
-            updateDescription()
-        }
-
     var title: String = ""
         set(value) {
             if (field == value) return
@@ -211,17 +198,16 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         }
 
     init {
+        if (ripple) background = context.rippleDrawable(mask = mask)
         if (chevron) initChevron() else ViewCompat.setAccessibilityHeading(this, true)
         updateDescription()
     }
 
     private fun initChevron() {
-        background = context.rippleDrawable(mask = mask)
         ViewCompat.setAccessibilityDelegate(this, object : AccessibilityDelegateCompat() {
             override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
                 super.onInitializeAccessibilityNodeInfo(host, info)
                 if (announcesPeek) return
-                info.addAction(if (isExpanded) AccessibilityActionCompat.ACTION_COLLAPSE else AccessibilityActionCompat.ACTION_EXPAND)
                 val delegate = rollDelegate ?: return
                 if (!stepsByAccessibility(delegate)) return
                 val index = delegate.startIndex()
@@ -230,9 +216,6 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
             }
 
             override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
-                val toggles = (action == AccessibilityNodeInfo.ACTION_EXPAND && !isExpanded) ||
-                    (action == AccessibilityNodeInfo.ACTION_COLLAPSE && isExpanded)
-                if (toggles && !announcesPeek) return performClick()
                 when (action) {
                     R.id.action_previous_block -> return stepBlock(-1)
                     R.id.action_next_block -> return stepBlock(1)
@@ -243,7 +226,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     }
 
     private fun stepsByAccessibility(delegate: RollDelegate): Boolean =
-        isClickable && !announcesPeek && !isExpanded && delegate.canRoll(byTouch = false) &&
+        isClickable && !announcesPeek && delegate.canRoll(byTouch = false) &&
             delegate.sectionCount() > 1
 
     private fun stepBlock(direction: Int): Boolean {
@@ -295,10 +278,8 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         this.spokenCode = spokenCode
         peekedCodePoint = cell
         nameOverride = null
-        val wasPeeking = isPeeking
         isPeeking = true
         fit()
-        if (!wasPeeking) onContentChanged?.invoke()
         if (!announce) {
             accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_NONE
             updateDescription()
@@ -322,7 +303,6 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_NONE
         updateDescription()
         invalidate()
-        onContentChanged?.invoke()
     }
 
     private fun updateDescription() {
@@ -337,7 +317,6 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
             return
         }
         contentDescription = if (title.isEmpty()) chooseBlock else context.getString(R.string.keyboard_header, title)
-        ViewCompat.setStateDescription(this, if (isExpanded) expandedState else collapsedState)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -347,22 +326,10 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         codeFitSize = minOf(codeSize, maxText)
         codePaint.textSize = codeFitSize
         wrapPaint.textSize = minOf(codeSize, h * MAX_WRAP_SHARE)
-        measureContentBottom(h)
         clearUnits()
         fit()
         if (showsTicker) refreshUnits()
     }
-
-    private fun measureContentBottom(h: Int) {
-        val center = h / 2f
-        titleBottom = maxOf(textBottom(titlePaint, h), center + chevronSize / 2f)
-        val glyphBottom = center + (glyphPaint.descent() - glyphPaint.ascent()) * glyphSize / glyphPaint.textSize / 2f
-        val wrapBottom = center + wrapPaint.descent() - wrapPaint.ascent()
-        peekBottom = maxOf(glyphBottom, wrapBottom, textBottom(namePaint, h), textBottom(codePaint, h))
-        onContentChanged?.invoke()
-    }
-
-    private fun textBottom(paint: Paint, h: Int) = h / 2f + (paint.descent() - paint.ascent()) / 2f
 
     private fun fit() {
         val content = width - sidePadding * 2
@@ -370,7 +337,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
             fittedTitle = TextUtils.ellipsize(title, titlePaint, content - leadingInset - chevronSize, TextUtils.TruncateAt.END)
             titleWidth = titlePaint.measureText(fittedTitle, 0, fittedTitle.length)
             if (isPeeking) fitName(content)
-            if (chevron) {
+            if (ripple) {
                 val maskLeft = if (leadingInset > 0f) titleStart - maskInsetX / 2f else sidePadding - maskInsetX
                 maskRect.set(maskLeft, maskInsetY, titleStart + titleWidth + chevronSize + maskInsetX / 2f, height - maskInsetY)
                 maskPath.rewind()
@@ -382,7 +349,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     }
 
     fun refreshSurface() {
-        if (chevron) fit()
+        if (ripple) fit()
     }
 
     private fun fitName(content: Float) {
@@ -422,10 +389,8 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
             val left = (titleStart + titleWidth).toInt()
             val top = (height - chevronSize) / 2
             chevronDrawable.setBounds(left, top, left + chevronSize, top + chevronSize)
-            val save = canvas.save()
-            canvas.rotate(180f * openProgress, left + chevronSize / 2f, height / 2f)
+            chevronDrawable.alpha = (chevronAlpha * 255).toInt()
             chevronDrawable.draw(canvas)
-            canvas.restoreToCount(save)
             return
         }
         canvas.drawText(glyph, sidePadding + glyphWidth / 2f, baseline(glyphPaint), glyphPaint)
@@ -465,7 +430,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         rollState = ROLL_NONE
         val delegate = rollDelegate ?: return
         if (!chevron || !isEnabled || !isClickable) return
-        if (isPeeking || isExpanded || event.x < leadingInset || event.x > width - trailingInset) return
+        if (isPeeking || event.x < leadingInset || event.x > width - trailingInset) return
         if (!delegate.canRoll(byTouch = true)) return
         activeId = event.getPointerId(0)
         downX = event.x
@@ -501,6 +466,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         if (isPeeking || !delegate.canRoll(byTouch = true)) return false
         val count = delegate.onRollStart()
         if (count < 2) return false
+        chevronSpring.snapTo(0f)
         cancelPress(event)
         jumpDrawablesToCurrentState()
         parent?.requestDisallowInterceptTouchEvent(true)
@@ -604,6 +570,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
 
     private fun endTicker() {
         isSettling = false
+        if (chevronAlpha != 1f) chevronSpring.animateTo(1f)
         invalidate()
     }
 
@@ -636,7 +603,6 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         val text = TextUtils.ellipsize(name, titlePaint, content.coerceAtLeast(0f), TextUtils.TruncateAt.END)
         unitIndex[slot] = index
         unitText[slot] = text
-        unitWidth[slot] = titlePaint.measureText(text, 0, text.length)
     }
 
     private fun clearUnits() {
@@ -657,7 +623,6 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         drawUnit(canvas, base + 1)
         canvas.restoreToCount(save)
         titlePaint.alpha = 255
-        chevronDrawable.alpha = 255
     }
 
     private fun drawUnit(canvas: Canvas, index: Int) {
@@ -675,11 +640,6 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         canvas.translate(0f, -radius)
         titlePaint.alpha = shown
         canvas.drawText(text, 0, text.length, titleStart, baseline(titlePaint), titlePaint)
-        val chevronLeft = (titleStart + unitWidth[slot]).toInt()
-        val top = (height - chevronSize) / 2
-        chevronDrawable.alpha = shown
-        chevronDrawable.setBounds(chevronLeft, top, chevronLeft + chevronSize, top + chevronSize)
-        chevronDrawable.draw(canvas)
         canvas.restoreToCount(save)
     }
 
@@ -697,6 +657,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         cancelRoll()
+        if (chevronAlpha != 1f) chevronSpring.snapTo(1f)
         rollState = ROLL_NONE
         velocityTracker?.recycle()
         velocityTracker = null
@@ -723,6 +684,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         const val UNIT_SLOTS = 2
         const val TICKER_INSET = 4f
         const val SETTLE_VISIBLE_CHANGE = 0.005f
+        const val CHEVRON_VISIBLE_CHANGE = 0.002f
         const val DEBUG_COLOR = 0x80FF0080.toInt()
     }
 }

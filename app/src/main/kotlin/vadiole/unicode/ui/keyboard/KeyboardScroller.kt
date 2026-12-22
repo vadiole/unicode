@@ -36,6 +36,7 @@ class KeyboardScroller(private val list: TableView, private val host: Host) : Re
     private val thumb = RectF()
     private val exclusion = Rect()
     private val exclusions = listOf(exclusion)
+    private var isExcluding = false
     private var progress = 0f
     private var shown = 0f
     private var grip = 0f
@@ -61,9 +62,12 @@ class KeyboardScroller(private val list: TableView, private val host: Host) : Re
         list.addOnItemTouchListener(this)
         list.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if (dy == 0 || isDragging || recyclerView.scrollState == RecyclerView.SCROLL_STATE_IDLE || !host.canScrub()) return
+                if (isDragging || !host.canScrub()) return
+                val isMoving = dy != 0 && recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE
+                if (!isMoving && shown == 0f) return
                 progress = host.toThumb(list.getScrollProgress())
-                show()
+                if (isMoving) show()
+                updateExclusion()
                 list.invalidate()
             }
 
@@ -106,7 +110,8 @@ class KeyboardScroller(private val list: TableView, private val host: Host) : Re
 
     private fun show() {
         list.removeCallbacks(hide)
-        fade(shownAnimator, shown, 1f, SHOW_MS)
+        shownAnimator.cancel()
+        shown = 1f
     }
 
     private fun hideLater() {
@@ -133,12 +138,18 @@ class KeyboardScroller(private val list: TableView, private val host: Host) : Re
     private fun updateExclusion() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
         val isGrabbable = shown >= GRABBABLE && placeThumb()
-        if (!isGrabbable && list.systemGestureExclusionRects.isEmpty()) return
-        if (isGrabbable) {
-            val center = thumb.centerY().toInt()
-            exclusion.set(list.width - grabWidth, center - grabHeight / 2, list.width, center + grabHeight / 2)
+        if (!isGrabbable) {
+            if (!isExcluding) return
+            isExcluding = false
+            list.systemGestureExclusionRects = emptyList()
+            return
         }
-        list.systemGestureExclusionRects = if (isGrabbable) exclusions else emptyList()
+        val top = thumb.centerY().toInt() - grabHeight / 2
+        val left = list.width - grabWidth
+        if (isExcluding && exclusion.top == top && exclusion.left == left) return
+        exclusion.set(left, top, list.width, top + grabHeight)
+        isExcluding = true
+        list.systemGestureExclusionRects = exclusions
     }
 
     override fun onDrawOver(canvas: Canvas, parent: RecyclerView, state: RecyclerView.State) {
@@ -221,7 +232,6 @@ class KeyboardScroller(private val list: TableView, private val host: Host) : Re
         const val IDLE_ALPHA = 0.3f
         const val ACTIVE_ALPHA = 0.55f
         const val GRABBABLE = 0.5f
-        const val SHOW_MS = 120L
         const val GRIP_MS = 120L
         const val HIDE_MS = 250L
         const val HIDE_DELAY_MS = 1500L

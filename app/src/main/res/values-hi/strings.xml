@@ -77,8 +77,6 @@
     <string name="keyboard_enter">एंटर</string>
     <string name="keyboard_clear">खोज साफ़ करें</string>
     <string name="keyboard_header">%1$s. Unicode ब्लॉक चुनें</string>
-    <string name="keyboard_header_expanded">विस्तृत</string>
-    <string name="keyboard_header_collapsed">संक्षिप्त</string>
     <string name="keyboard_search_empty">नाम या कोड से खोजें</string>
     <string name="keyboard_suggested">सुझाए गए</string>
     <string name="keyboard_favorites_empty">किसी वर्ण को दबाकर रखें, फिर उसे यहाँ जोड़ने के लिए तारे पर टैप करें।</string>

@@ -82,7 +82,7 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
     private val starSize = STAR_SIZE.dp(context)
     private val star = icon(R.drawable.ic_star, primaryText)
     private val starFilled = icon(R.drawable.ic_star_filled, primaryText)
-    private val menu = icon(R.drawable.ic_more_horiz, primaryText)
+    private val menu = icon(R.drawable.ic_grid, primaryText)
     private val menuSpring = SpringAnimator(MENU_STIFFNESS, minVisibleChange = 0.002f, value = 1f, onUpdate = { invalidate() })
     private val rect = RectF()
     private var appliedBeat = NONE

@@ -10,7 +10,6 @@ import android.graphics.drawable.Drawable
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -22,7 +21,6 @@ import vadiole.unicode.R
 import vadiole.unicode.ui.common.DISABLED_ALPHA
 import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.addSquircle
-import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.frameParams
@@ -37,16 +35,6 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
 
     private val grid = TileGrid(context, spanCount)
     private val tiles = ArrayList<TileView>(3)
-
-    var isInteractive = false
-        set(value) {
-            if (field == value) return
-            field = value
-            if (!value) cancelTouches()
-        }
-
-    val hasAccessibilityFocus: Boolean
-        get() = tiles.any { it.isAccessibilityFocused }
 
     val firstItem: TileView?
         get() = tiles.firstOrNull { it.visibility == VISIBLE }
@@ -79,9 +67,6 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
     }
 
     override fun shouldDelayChildPressedState(): Boolean = false
-
-    override fun dispatchTouchEvent(event: MotionEvent): Boolean =
-        (isInteractive || event.actionMasked != MotionEvent.ACTION_DOWN) && super.dispatchTouchEvent(event)
 
     private class TileGrid(context: Context, private val spanCount: Int) : ViewGroup(context) {
         private val padding = KeyboardView.TABLE_PADDING.dp(context) - BottomRow.HALF.dp(context)

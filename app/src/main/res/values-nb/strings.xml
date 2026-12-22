@@ -77,8 +77,6 @@
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Tøm søk</string>
     <string name="keyboard_header">%1$s. Velg Unicode-blokk</string>
-    <string name="keyboard_header_expanded">Utvidet</string>
-    <string name="keyboard_header_collapsed">Skjult</string>
     <string name="keyboard_search_empty">Søk etter navn eller kode</string>
     <string name="keyboard_suggested">Forslag</string>
     <string name="keyboard_favorites_empty">Trykk og hold på et tegn, og trykk deretter på stjernen for å legge det til her.</string>

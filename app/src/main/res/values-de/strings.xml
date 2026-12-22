@@ -77,8 +77,6 @@
     <string name="keyboard_enter">Eingabe</string>
     <string name="keyboard_clear">Suche leeren</string>
     <string name="keyboard_header">%1$s. Unicode-Block auswählen</string>
-    <string name="keyboard_header_expanded">Erweitert</string>
-    <string name="keyboard_header_collapsed">Minimiert</string>
     <string name="keyboard_search_empty">Nach Name oder Code suchen</string>
     <string name="keyboard_suggested">Vorschläge</string>
     <string name="keyboard_favorites_empty">Halte ein Zeichen gedrückt und tippe dann auf den Stern, um es hier hinzuzufügen.</string>

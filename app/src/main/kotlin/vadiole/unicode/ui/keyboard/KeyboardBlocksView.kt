@@ -1,7 +1,6 @@
 package vadiole.unicode.ui.keyboard
 
 import android.content.Context
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.ViewCompat
@@ -10,7 +9,6 @@ import vadiole.unicode.R
 import vadiole.unicode.data.BlockList
 import vadiole.unicode.ui.common.CollectionItemDecoration
 import vadiole.unicode.ui.common.CollectionView
-import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.table.selector.BlockSelectorCell
 import vadiole.unicode.ui.table.selector.CurrentBlockRipple
@@ -23,24 +21,13 @@ class KeyboardBlocksView(
 ) : CollectionView(context) {
     private var list = BlockList.EMPTY
     private val rowHeight = 48.dp(context)
-    private val blocksLayoutManager = object : LinearLayoutManager(context) {
-        override fun calculateExtraLayoutSpace(state: State, extraLayoutSpace: IntArray) {
-            super.calculateExtraLayoutSpace(state, extraLayoutSpace)
-            if (!keepsRowsUnderPadding) return
-            extraLayoutSpace[0] = maxOf(extraLayoutSpace[0], paddingTop)
-            extraLayoutSpace[1] = maxOf(extraLayoutSpace[1], paddingBottom)
-        }
-    }
+    private val blocksLayoutManager = LinearLayoutManager(context)
+    private var current = -1
     private val clickListener = OnClickListener { cell ->
         val position = getChildAdapterPosition(cell)
         if (position in list.blocks.indices) onSelected(position)
     }
 
-    var isInteractive = false
-        set(value) {
-            if (field && !value) cancelTouches()
-            field = value
-        }
     private val currentRipple = CurrentBlockRipple(this)
 
     private val blocksAdapter = object : Adapter() {
@@ -66,15 +53,15 @@ class KeyboardBlocksView(
         list = blockList.withLeading(leading)
         blocksAdapter.notifyDataSetChanged()
         val index = if (current in list.blocks.indices) current else -1
+        this.current = index
         if (index >= 0) blocksLayoutManager.scrollToPositionWithOffset(index, maxOf(0, (viewportHeight - rowHeight) / 2))
         currentRipple.cancel()
         if (index >= 0) currentRipple.schedule(index)
     }
 
-    override fun shouldDelayChildPressedState() = false
+    fun currentCell(): View? = blocksLayoutManager.findViewByPosition(current)
 
-    override fun dispatchTouchEvent(event: MotionEvent): Boolean =
-        (isInteractive || event.actionMasked == MotionEvent.ACTION_CANCEL) && super.dispatchTouchEvent(event)
+    override fun shouldDelayChildPressedState() = false
 
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
         super.onVisibilityChanged(changedView, visibility)
