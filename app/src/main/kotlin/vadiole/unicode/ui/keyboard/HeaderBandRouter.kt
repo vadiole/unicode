@@ -31,16 +31,12 @@ internal class HeaderBandRouter(private val root: View, private val touchSlop: I
         val handled = when (route) {
             WATCH -> watch(event)
             HELD -> hold(event)
-            HEADER -> toHeader(event)
             LIST -> forward(event)
             else -> host.dispatchNormally(event)
         }
         if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) end()
         return handled
     }
-
-    val isCatchingMotion: Boolean
-        get() = route == HEADER
 
     val holdsGesture: Boolean
         get() = route == HELD || route == LIST
@@ -83,11 +79,14 @@ internal class HeaderBandRouter(private val root: View, private val touchSlop: I
         when (event.actionMasked) {
             MotionEvent.ACTION_POINTER_DOWN -> route = NONE
             MotionEvent.ACTION_MOVE -> when (direction(event)) {
-                VERTICAL -> if (!host.isTitleClaimed()) {
+                VERTICAL -> {
+                    val handled = host.dispatchNormally(event)
+                    if (host.isTitleClaimed()) {
+                        route = NONE
+                        return handled
+                    }
                     cancelHeader(event)
                     return toList(event)
-                } else {
-                    route = NONE
                 }
                 HORIZONTAL -> route = NONE
             }
@@ -96,23 +95,7 @@ internal class HeaderBandRouter(private val root: View, private val touchSlop: I
     }
 
     private fun hold(event: MotionEvent): Boolean {
-        if (event.actionMasked != MotionEvent.ACTION_MOVE) return true
-        when (direction(event)) {
-            VERTICAL -> return toList(event)
-            HORIZONTAL -> {
-                route = HEADER
-                val down = obtainDown(0f, 0f)
-                host.dispatchNormally(down)
-                down.recycle()
-                host.dispatchNormally(event)
-            }
-        }
-        return true
-    }
-
-    private fun toHeader(event: MotionEvent): Boolean {
-        if (event.actionMasked != MotionEvent.ACTION_UP || host.isTitleClaimed()) return host.dispatchNormally(event)
-        cancelHeader(event)
+        if (event.actionMasked == MotionEvent.ACTION_MOVE && direction(event) == VERTICAL) return toList(event)
         return true
     }
 
@@ -163,8 +146,7 @@ internal class HeaderBandRouter(private val root: View, private val touchSlop: I
         private const val NONE = 0
         private const val WATCH = 1
         private const val HELD = 2
-        private const val HEADER = 3
-        private const val LIST = 4
+        private const val LIST = 3
 
         const val STILL = 0
         const val VERTICAL = 1

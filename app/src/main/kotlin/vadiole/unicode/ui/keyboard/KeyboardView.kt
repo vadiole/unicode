@@ -242,7 +242,7 @@ class KeyboardView(
     private val tableDelegate = object : TableView.Delegate {
         override fun onBlockChanged(name: String?) = Unit
         override fun onScrollProgressChanged(progress: Float) {
-            if (tableView.scrollState != RecyclerView.SCROLL_STATE_IDLE) {
+            if (tableView.scrollState != RecyclerView.SCROLL_STATE_IDLE || scroller.isDragging) {
                 rolledIndex = -1
                 header.endStepAnnouncement()
                 updateTitle()
@@ -589,6 +589,13 @@ class KeyboardView(
             }
         }
     }
+    private val scroller = KeyboardScroller(tableView, object : KeyboardScroller.Host {
+        override fun canScrub(): Boolean = !isTableLoading && !resize.isActive && peek == Peek.IDLE
+
+        override fun toThumb(listProgress: Float): Float = tableController.scrollScale?.toThumb(listProgress) ?: listProgress
+
+        override fun toList(thumbProgress: Float): Float = tableController.scrollScale?.toLinear(thumbProgress) ?: thumbProgress
+    })
 
     private val spaceKey = KeyView(
         context,
@@ -738,8 +745,6 @@ class KeyboardView(
         }
 
         override fun onRollLand(index: Int) = landOn(index)
-
-        override fun allowsTap(): Boolean = !bandRouter.isCatchingMotion
     }
 
     init {
@@ -1042,6 +1047,7 @@ class KeyboardView(
         isConsumingDismiss = false
         typedStatus.clear()
         bandRouter.cancel()
+        scroller.reset()
         resizeGesture = RESIZE_NONE
         setMenuOpen(false, animate = false)
         finishResize(animate = false)
@@ -2184,7 +2190,7 @@ class KeyboardView(
 
     private fun handOffToRoll(event: MotionEvent): Boolean {
         if (event.pointerCount != 1 || event.getPointerId(0) != downPointer) return false
-        if (abs(event.x - downX) <= abs(event.y - downY) || !isInRollZone(downX, downY) || !canRollBlocks(ignoringPeek = true)) return false
+        if (abs(event.y - downY) <= abs(event.x - downX) || !isInRollZone(downX, downY) || !canRollBlocks(ignoringPeek = true)) return false
         endPeek(snap = true, animateMenu = true)
         isConsumingHeader = false
         headerDownIsFirst = true

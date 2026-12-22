@@ -140,8 +140,8 @@
     <string name="keyboard_lesson_styles">Tap Aa for letter styles</string>
     <!-- Replaces keyboard_lesson_styles while TalkBack is on, no period. TalkBack users hear the Aa button by its name, so this names it. "Letter styles" must match keyboard_styles exactly; put it in your language's quotation marks, as in favorites_empty_body_talkback. The button sits at the start of the keyboard's bottom row, next to the space bar. -->
     <string name="keyboard_lesson_styles_talkback">Use the Letter styles button next to the space bar</string>
-    <!-- Row in Things to try: one short line, about 30 characters, no period. The block name at the top of the keyboard can be dragged sideways to move to the next or previous Unicode block. "Block" is the same word as in table_choose_block. -->
-    <string name="keyboard_lesson_roll">Drag the block name sideways</string>
+    <!-- Row in Things to try: one short line, about 30 characters, no period. The block name at the top of the keyboard can be dragged up or down, like a small drum, to move to the next or previous Unicode block. "Block" is the same word as in table_choose_block. -->
+    <string name="keyboard_lesson_roll">Drag the block name up or down</string>
     <!-- Spoken only, by TalkBack, as the action of a row in Things to try: "double-tap to try it". It focuses the text field and opens the keyboard. -->
     <string name="keyboard_lesson_try_action">Try it</string>
     <!-- Spoken only, by TalkBack: the state of a row in Things to try once the person has done that gesture. Never shown. -->

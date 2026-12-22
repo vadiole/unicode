@@ -111,7 +111,7 @@
     <string name="keyboard_lesson_space">გადაათრიეთ ჰარის კლავიში, რომ კურსორი გადაადგილოთ</string>
     <string name="keyboard_lesson_styles">შეეხეთ Aa-ს, რომ ასოების სტილებით აკრიფოთ</string>
     <string name="keyboard_lesson_styles_talkback">გამოიყენეთ ღილაკი „ასოების სტილები“ ჰარის ღილაკის გვერდით</string>
-    <string name="keyboard_lesson_roll">გადაათრიეთ ბლოკის სახელი გვერდზე, რომ ბლოკი შეცვალოთ</string>
+    <string name="keyboard_lesson_roll">გადაათრიეთ ბლოკის სახელი ზემოთ ან ქვემოთ, რომ ბლოკი შეცვალოთ</string>
     <string name="keyboard_lesson_try_action">ცდა</string>
     <string name="keyboard_lesson_done">შესრულებულია</string>
     <string name="keyboard_more_options">მეტი ვარიანტი</string>

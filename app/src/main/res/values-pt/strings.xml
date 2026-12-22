@@ -112,7 +112,7 @@
     <string name="keyboard_lesson_space">Arraste a barra de espaço para mover o cursor</string>
     <string name="keyboard_lesson_styles">Toque em Aa para escrever com estilos de letra</string>
     <string name="keyboard_lesson_styles_talkback">Utilize o botão «Estilos de letra» ao lado da barra de espaços</string>
-    <string name="keyboard_lesson_roll">Arraste o nome do bloco para o lado para mudar de bloco</string>
+    <string name="keyboard_lesson_roll">Arraste o nome do bloco para cima ou para baixo para mudar de bloco</string>
     <string name="keyboard_lesson_try_action">Experimentar</string>
     <string name="keyboard_lesson_done">Concluído</string>
     <string name="keyboard_more_options">Mais opções</string>

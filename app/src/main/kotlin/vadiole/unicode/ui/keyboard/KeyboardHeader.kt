@@ -41,7 +41,9 @@ import androidx.core.os.ConfigurationCompat
 import vadiole.unicode.ui.table.inEnglish
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.floor
+import kotlin.math.sin
 
 class KeyboardHeader(context: Context, private val chevron: Boolean = true) : View(context) {
     private val titleSize = TEXT_TITLE.sp(context)
@@ -114,22 +116,20 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     private var activeId = MotionEvent.INVALID_POINTER_ID
     private var downX = 0f
     private var downY = 0f
-    private var lastX = 0f
-    private var claimX = 0f
+    private var lastY = 0f
     private var rollStart = 0
     private var shownPosition = 0f
     private var isSettling = false
     private var velocityTracker: VelocityTracker? = null
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val density = context.resources.displayMetrics.density
-    private val stepWidth = BlockRoll.STEP_DP.dp(context)
+    private val stepHeight = BlockRoll.STEP_DP.dp(context)
     private val tickerInset = TICKER_INSET.dp(context)
     private val tickerEnd = KeyboardView.HEADER_END.dp(context)
-    private val unitIndex = intArrayOf(-1, -1, -1)
+    private val unitIndex = intArrayOf(-1, -1)
     private val unitText = arrayOfNulls<CharSequence>(UNIT_SLOTS)
     private val unitWidth = FloatArray(UNIT_SLOTS)
     private var unitBase = Int.MIN_VALUE
-    private var unitCommitted = -1
     private val settleSpring by lazy(LazyThreadSafetyMode.NONE) {
         SpringAnimator(
             BlockRoll.SETTLE_STIFFNESS,
@@ -486,8 +486,10 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
                 val dx = event.getX(index) - downX
                 val dy = event.getY(index) - downY
                 if (dx * dx + dy * dy > touchSlop.toFloat() * touchSlop) {
-                    if (abs(dx) > abs(dy) && claim(event, index)) return true
-                    rollState = ROLL_NONE
+                    if (abs(dy) > abs(dx) && claim(event, index)) return true
+                    cancelPress(event)
+                    rollState = ROLL_IGNORED
+                    return true
                 }
             }
         }
@@ -509,8 +511,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         rollStart = delegate.startIndex().coerceIn(0, count - 1)
         if (isSettling && count == roll.count && rollStart == roll.index) roll.start(count, rollStart, shownPosition) else roll.start(count, rollStart)
         isSettling = false
-        lastX = event.getX(index)
-        claimX = lastX
+        lastY = event.getY(index)
         clearUnits()
         rollState = ROLL_ACTIVE
         setRollPosition(roll.drawPosition)
@@ -536,10 +537,10 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         if (index < 0) return
         val tracker = velocityTracker ?: return
         tracker.addMovement(event)
-        val x = event.getX(index)
-        val dx = x - lastX
-        lastX = x
-        if (roll.drag(BlockRoll.steps(dx, stepWidth))) {
+        val y = event.getY(index)
+        val dy = y - lastY
+        lastY = y
+        if (roll.drag(BlockRoll.steps(dy, stepHeight))) {
             rollDelegate?.onRollCommit(roll.index)
             KeyFeedback.tick(this)
         }
@@ -550,7 +551,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         val tracker = velocityTracker
         tracker?.addMovement(event)
         tracker?.computeCurrentVelocity(1000)
-        val velocity = -(tracker?.getXVelocity(activeId) ?: 0f) / stepWidth
+        val velocity = -(tracker?.getYVelocity(activeId) ?: 0f) / stepHeight
         val x = event.getX(index)
         val y = event.getY(index)
         val isTap = roll.isTap() && x >= 0f && x <= width && y >= 0f && y <= height
@@ -561,7 +562,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         rollState = if (event.actionMasked == MotionEvent.ACTION_UP) ROLL_NONE else ROLL_IGNORED
         if (roll.committedThisGesture) rollDelegate?.onRollLand(roll.index)
         settle(from, settleVelocity)
-        if (isTap && rollDelegate?.allowsTap() != false) performClick()
+        if (isTap) performClick()
     }
 
     private fun settle(from: Float, velocity: Float) {
@@ -621,23 +622,15 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
 
     private fun refreshUnits() {
         val base = floor(shownPosition).toInt()
-        val committed = roll.index
-        if (base == unitBase && committed == unitCommitted) return
+        if (base == unitBase) return
         unitBase = base
-        unitCommitted = committed
-        fillUnit(base, base, committed)
-        fillUnit(base + 1, base, committed)
-        fillUnit(committed, base, committed)
+        fillUnit(base, base)
+        fillUnit(base + 1, base)
     }
 
-    private fun fillUnit(index: Int, base: Int, committed: Int) {
+    private fun fillUnit(index: Int, base: Int) {
         if (index !in 0 until roll.count || slotOf(index) >= 0) return
-        var slot = 0
-        while (slot < UNIT_SLOTS - 1) {
-            val held = unitIndex[slot]
-            if (held != base && held != base + 1 && held != committed) break
-            slot++
-        }
+        val slot = if (unitIndex[0] == base || unitIndex[0] == base + 1) 1 else 0
         val content = width - sidePadding * 2 - leadingInset - chevronSize
         val name = if (index == rollStart) title else rollDelegate?.nameAt(index).orEmpty()
         val text = TextUtils.ellipsize(name, titlePaint, content.coerceAtLeast(0f), TextUtils.TruncateAt.END)
@@ -659,29 +652,35 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
     private fun drawTicker(canvas: Canvas) {
         val save = canvas.save()
         canvas.clipRect(titleStart - tickerInset, 0f, (width - tickerEnd).toFloat(), height.toFloat())
-        val committed = roll.index
-        val distance = abs(shownPosition - committed)
-        drawUnit(canvas, committed, BlockRoll.unitAlpha(distance, committed = true))
-        val neighbour = BlockRoll.neighbourOf(shownPosition, committed, roll.count)
-        if (neighbour >= 0) drawUnit(canvas, neighbour, BlockRoll.unitAlpha(distance, committed = false))
+        val base = floor(shownPosition).toInt()
+        drawUnit(canvas, base)
+        drawUnit(canvas, base + 1)
         canvas.restoreToCount(save)
         titlePaint.alpha = 255
         chevronDrawable.alpha = 255
     }
 
-    private fun drawUnit(canvas: Canvas, index: Int, alpha: Float) {
-        val slot = slotOf(index)
-        if (slot < 0 || alpha <= 0f) return
+    private fun drawUnit(canvas: Canvas, index: Int) {
+        val slot = if (index in 0 until roll.count) slotOf(index) else -1
+        if (slot < 0) return
         val text = unitText[slot] ?: return
-        val left = titleStart + (index - shownPosition) * stepWidth
-        val shown = (alpha * 255).toInt()
+        val radius = height / 2f
+        val angle = BlockRoll.drumAngle(index - shownPosition, stepHeight, radius)
+        val facing = cos(angle)
+        val shown = (facing * facing * 255).toInt()
+        if (shown <= 0) return
+        val save = canvas.save()
+        canvas.translate(0f, radius + radius * sin(angle))
+        canvas.scale(1f, facing)
+        canvas.translate(0f, -radius)
         titlePaint.alpha = shown
-        canvas.drawText(text, 0, text.length, left, baseline(titlePaint), titlePaint)
-        val chevronLeft = (left + unitWidth[slot]).toInt()
+        canvas.drawText(text, 0, text.length, titleStart, baseline(titlePaint), titlePaint)
+        val chevronLeft = (titleStart + unitWidth[slot]).toInt()
         val top = (height - chevronSize) / 2
         chevronDrawable.alpha = shown
         chevronDrawable.setBounds(chevronLeft, top, chevronLeft + chevronSize, top + chevronSize)
         chevronDrawable.draw(canvas)
+        canvas.restoreToCount(save)
     }
 
     private fun drawRollDebug(canvas: Canvas) {
@@ -693,19 +692,6 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         canvas.drawRect(zoneLeft, height - line, zoneRight, height.toFloat(), paint)
         canvas.drawRect(zoneLeft, 0f, zoneLeft + line, height.toFloat(), paint)
         canvas.drawRect(zoneRight - line, 0f, zoneRight, height.toFloat(), paint)
-        if (rollState != ROLL_ACTIVE) return
-        var tick = claimX - floor(claimX / stepWidth) * stepWidth
-        while (tick < width) {
-            canvas.drawRect(tick - line / 2f, height - DEBUG_TICK * line, tick + line / 2f, height.toFloat(), paint)
-            tick += stepWidth
-        }
-        val rest = lastX + (roll.position - roll.index) * stepWidth
-        for (edge in DEBUG_EDGES) {
-            val offset = edge * stepWidth
-            canvas.drawRect(rest - offset - line / 2f, 0f, rest - offset + line / 2f, DEBUG_TICK * line, paint)
-            canvas.drawRect(rest + offset - line / 2f, 0f, rest + offset + line / 2f, DEBUG_TICK * line, paint)
-        }
-        canvas.drawCircle(lastX, height / 2f, DEBUG_TICK * line / 2f, paint)
     }
 
     override fun onDetachedFromWindow() {
@@ -724,7 +710,6 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         fun onRollStart(): Int
         fun onRollCommit(index: Int)
         fun onRollLand(index: Int)
-        fun allowsTap(): Boolean
     }
 
     private companion object {
@@ -735,11 +720,9 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         const val ROLL_WATCH = 1
         const val ROLL_ACTIVE = 2
         const val ROLL_IGNORED = 3
-        const val UNIT_SLOTS = 3
+        const val UNIT_SLOTS = 2
         const val TICKER_INSET = 4f
         const val SETTLE_VISIBLE_CHANGE = 0.005f
         const val DEBUG_COLOR = 0x80FF0080.toInt()
-        const val DEBUG_TICK = 6f
-        val DEBUG_EDGES = floatArrayOf(BlockRoll.FADE_START, BlockRoll.COMMIT_AT)
     }
 }

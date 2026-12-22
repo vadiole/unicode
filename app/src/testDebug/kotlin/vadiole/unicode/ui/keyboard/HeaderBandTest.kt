@@ -17,13 +17,13 @@ class HeaderBandTest {
     }
 
     @Test
-    fun `steeper than diagonal past slop belongs to the grid`() {
+    fun `steeper than diagonal past slop rolls the title or scrolls the grid`() {
         assertEquals(VERTICAL, HeaderBandRouter.direction(3f, 17f, slop))
         assertEquals(VERTICAL, HeaderBandRouter.direction(-12f, -13f, slop))
     }
 
     @Test
-    fun `sideways and exact diagonal stay with the title`() {
+    fun `sideways and exact diagonal move nothing`() {
         assertEquals(HORIZONTAL, HeaderBandRouter.direction(17f, 3f, slop))
         assertEquals(HORIZONTAL, HeaderBandRouter.direction(-12f, 12f, slop))
     }

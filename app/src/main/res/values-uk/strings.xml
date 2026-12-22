@@ -113,7 +113,7 @@
     <string name="keyboard_lesson_space">Проведіть по пробілу, щоб перемістити курсор</string>
     <string name="keyboard_lesson_styles">Торкніться Aa, щоб друкувати стилями літер</string>
     <string name="keyboard_lesson_styles_talkback">Скористайтеся кнопкою «Стилі літер» поруч із пробілом</string>
-    <string name="keyboard_lesson_roll">Проведіть по назві блоку вбік, щоб змінити блок</string>
+    <string name="keyboard_lesson_roll">Проведіть по назві блоку вгору або вниз, щоб змінити блок</string>
     <string name="keyboard_lesson_try_action">Спробувати</string>
     <string name="keyboard_lesson_done">Готово</string>
     <string name="keyboard_more_options">Інші параметри</string>

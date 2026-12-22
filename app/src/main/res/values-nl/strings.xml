@@ -111,7 +111,7 @@
     <string name="keyboard_lesson_space">Sleep de spatiebalk om de cursor te verplaatsen</string>
     <string name="keyboard_lesson_styles">Tik op Aa om in letterstijlen te typen</string>
     <string name="keyboard_lesson_styles_talkback">Gebruik de knop ‘Letterstijlen’ naast de spatiebalk</string>
-    <string name="keyboard_lesson_roll">Sleep de bloknaam opzij om van blok te wisselen</string>
+    <string name="keyboard_lesson_roll">Sleep de bloknaam omhoog of omlaag om van blok te wisselen</string>
     <string name="keyboard_lesson_try_action">Proberen</string>
     <string name="keyboard_lesson_done">Klaar</string>
     <string name="keyboard_more_options">Meer opties</string>

@@ -111,7 +111,7 @@
     <string name="keyboard_lesson_space">Dra mellomromstasten for å flytte markøren</string>
     <string name="keyboard_lesson_styles">Trykk på Aa for å skrive med bokstavstiler</string>
     <string name="keyboard_lesson_styles_talkback">Bruk knappen «Bokstavstiler» ved siden av mellomromstasten</string>
-    <string name="keyboard_lesson_roll">Dra blokknavnet til siden for å bytte blokk</string>
+    <string name="keyboard_lesson_roll">Dra blokknavnet opp eller ned for å bytte blokk</string>
     <string name="keyboard_lesson_try_action">Prøv</string>
     <string name="keyboard_lesson_done">Ferdig</string>
     <string name="keyboard_more_options">Flere alternativer</string>
