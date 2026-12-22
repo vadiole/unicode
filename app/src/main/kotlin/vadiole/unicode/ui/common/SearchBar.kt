@@ -214,7 +214,7 @@ class SearchBar(
         val actionScale = 1f - ACTION_PULSE * sin(PI.toFloat() * p)
         actionContainer.scaleX = actionScale
         actionContainer.scaleY = actionScale
-        actionButton.iconProgress = p
+        actionButton.snapIconProgress(p)
 
         val fieldProgress = (p / 0.6f).coerceIn(0f, 1f)
         val fieldScale = 1.08f - 0.08f * p

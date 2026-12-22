@@ -125,6 +125,10 @@ class SwapIconDrawable(context: Context, off: Drawable, on: Drawable) : Drawable
 
     fun stop() {
         progressSpring?.let { if (it.isRunning) snapProgress(it.target) }
+        stopImpulses()
+    }
+
+    fun stopImpulses() {
         scaleSpring?.cancel()
         offsetSpring?.cancel()
         scale = 1f
