@@ -115,7 +115,10 @@ class TableScreen(
         override fun onBlockSelected(block: Block) {
             popup?.dismiss()
             zoom.finishNow()
-            tableView.scrollToPositionTop((tableController.getPosition(block) / spanCount) + 1)
+            val start = tableController.getPosition(block)
+            val end = tableController.tableChars.storage.lowerBound(block.end + 1)
+            val firstFullRow = (start + spanCount - 1) / spanCount
+            tableView.scrollToPositionTop(if (firstFullRow * spanCount < end) firstFullRow else start / spanCount)
         }
     }
     private val charCellDelegate = object : CharRow.Delegate {
