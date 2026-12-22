@@ -51,8 +51,12 @@
     <string name="advanced_wide_size">आकार की ज़्यादा रेंज</string>
     <string name="advanced_wide_size_note">सेटिंग में वर्णों का आकार %1$s से %2$s तक रहता है</string>
     <string name="advanced_touch">टच</string>
+    <string name="advanced_tap_to_copy">टैप करके कॉपी करें</string>
+    <string name="advanced_tap_to_copy_note">दबाकर रखने पर विवरण खुलता है</string>
+    <string name="advanced_tap_to_copy_blocked">इसे इस्तेमाल करने के लिए सेटिंग में “टैप करके इकट्ठा करें” बंद करें</string>
     <string name="advanced_details_zoom">विवरण में ज़ूम</string>
     <string name="advanced_details_zoom_note">वर्ण को बड़ा करने के लिए उसे पिंच करें</string>
+    <string name="advanced_vibration_note">ऐप में। Unicode कीबोर्ड की अपनी सेटिंग है।</string>
     <string name="advanced_reset">डिफ़ॉल्ट पर रीसेट करें</string>
     <string name="advanced_reset_done">डिफ़ॉल्ट सेटिंग बहाल हो गईं</string>
     <string name="about_title">ऐप के बारे में</string>

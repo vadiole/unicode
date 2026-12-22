@@ -30,6 +30,7 @@ import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
+import vadiole.unicode.ui.common.playHaptic
 import vadiole.unicode.ui.common.toClipboard
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.common.onClick
@@ -126,7 +127,7 @@ class AboutScreen(context: Context, onBack: () -> Unit) : Screen(context) {
         }
         private val complete = Runnable {
             if (holding && fireworks.isReady) {
-                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                playHaptic(HapticFeedbackConstants.LONG_PRESS)
                 fireworks.start()
             }
             stopHold()

@@ -52,8 +52,12 @@
     <string name="advanced_wide_size">Intervalo de tamanhos maior</string>
     <string name="advanced_wide_size_note">O tamanho dos carateres nas Definições vai de %1$s a %2$s</string>
     <string name="advanced_touch">Toque</string>
+    <string name="advanced_tap_to_copy">Toque para copiar</string>
+    <string name="advanced_tap_to_copy_note">Toque sem soltar para abrir os detalhes</string>
+    <string name="advanced_tap_to_copy_blocked">Para utilizar, desative «Toque para juntar» nas Definições</string>
     <string name="advanced_details_zoom">Zoom nos detalhes</string>
     <string name="advanced_details_zoom_note">Junte ou afaste os dedos num caráter para o ampliar</string>
+    <string name="advanced_vibration_note">Na app. O teclado Unicode tem a sua própria definição.</string>
     <string name="advanced_reset">Repor predefinições</string>
     <string name="advanced_reset_done">Predefinições repostas</string>
     <string name="about_title">Acerca de</string>

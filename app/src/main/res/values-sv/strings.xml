@@ -51,8 +51,12 @@
     <string name="advanced_wide_size">Större storleksintervall</string>
     <string name="advanced_wide_size_note">Teckenstorlek i Inställningar går från %1$s till %2$s</string>
     <string name="advanced_touch">Tryck</string>
+    <string name="advanced_tap_to_copy">Tryck för att kopiera</string>
+    <string name="advanced_tap_to_copy_note">Tryck länge för att öppna detaljer</string>
+    <string name="advanced_tap_to_copy_blocked">Stäng av ”Tryck för att samla” i Inställningar för att använda detta</string>
     <string name="advanced_details_zoom">Zooma i detaljer</string>
     <string name="advanced_details_zoom_note">Nyp ett tecken för att förstora det</string>
+    <string name="advanced_vibration_note">I appen. Unicode-tangentbordet har en egen inställning.</string>
     <string name="advanced_reset">Återställ till standard</string>
     <string name="advanced_reset_done">Standardinställningarna har återställts</string>
     <string name="about_title">Om</string>

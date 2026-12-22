@@ -52,8 +52,12 @@
     <string name="advanced_wide_size">Intervallo di dimensioni più ampio</string>
     <string name="advanced_wide_size_note">La dimensione dei caratteri in Impostazioni va da %1$s a %2$s</string>
     <string name="advanced_touch">Tocco</string>
+    <string name="advanced_tap_to_copy">Tocca per copiare</string>
+    <string name="advanced_tap_to_copy_note">Tieni premuto per aprire i dettagli</string>
+    <string name="advanced_tap_to_copy_blocked">Per usarla, disattiva «Tocca per raccogliere» in Impostazioni</string>
     <string name="advanced_details_zoom">Zoom nei dettagli</string>
     <string name="advanced_details_zoom_note">Pizzica un carattere per ingrandirlo</string>
+    <string name="advanced_vibration_note">Nell\'app. La tastiera Unicode ha la sua impostazione.</string>
     <string name="advanced_reset">Ripristina valori predefiniti</string>
     <string name="advanced_reset_done">Valori predefiniti ripristinati</string>
     <string name="about_title">Informazioni</string>

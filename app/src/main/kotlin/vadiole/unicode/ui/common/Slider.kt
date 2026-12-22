@@ -458,6 +458,7 @@ class Slider(context: Context, range: ClosedFloatingPointRange<Float>) : View(co
     private fun humStepOf(value: Float) = (value * 100).roundToInt()
 
     private fun humTick(new: Float, now: Long) {
+        if (!AppHaptics.isOn) return
         val vibrator = vibrator
         val attributes = touchAttributes
         val usePrimitive = vibrator != null && attributes != null

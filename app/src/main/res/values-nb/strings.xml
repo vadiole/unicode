@@ -51,8 +51,12 @@
     <string name="advanced_wide_size">Større størrelsesområde</string>
     <string name="advanced_wide_size_note">Tegnstørrelse i Innstillinger går fra %1$s til %2$s</string>
     <string name="advanced_touch">Berøring</string>
+    <string name="advanced_tap_to_copy">Trykk for å kopiere</string>
+    <string name="advanced_tap_to_copy_note">Trykk og hold for å åpne detaljer</string>
+    <string name="advanced_tap_to_copy_blocked">Slå av «Trykk for å samle» i Innstillinger for å bruke dette</string>
     <string name="advanced_details_zoom">Zoom i detaljer</string>
     <string name="advanced_details_zoom_note">Knip et tegn for å forstørre det</string>
+    <string name="advanced_vibration_note">I appen. Unicode-tastaturet har sin egen innstilling.</string>
     <string name="advanced_reset">Tilbakestill til standard</string>
     <string name="advanced_reset_done">Standardinnstillingene er gjenopprettet</string>
     <string name="about_title">Om</string>

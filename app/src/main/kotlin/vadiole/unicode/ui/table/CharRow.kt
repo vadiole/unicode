@@ -23,6 +23,7 @@ import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.config.FavoriteToggle
 import vadiole.unicode.ui.common.animatorsEnabled
+import vadiole.unicode.ui.common.playHaptic
 import vadiole.unicode.ui.common.showsLayoutBounds
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.rippleDrawable
@@ -74,7 +75,7 @@ class CharRow(
                 this@CharRow.delegate.onHoldStart(this@CharRow, index)
                 return
             }
-            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            playHaptic(HapticFeedbackConstants.LONG_PRESS)
             this@CharRow.delegate.onPressEnd(this@CharRow, committed = false)
             this@CharRow.delegate.onLongClick(CodePoint(chars[index]))
             releaseClick(index)

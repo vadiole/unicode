@@ -40,6 +40,7 @@ import vadiole.unicode.ui.common.rippleDrawable
 import vadiole.unicode.ui.common.strongEaseOut
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.common.onClick
+import vadiole.unicode.ui.common.gateSystemHaptics
 import vadiole.unicode.ui.common.onLongClick
 
 class DockView(context: Context, private val delegate: Delegate) : LinearLayout(context) {
@@ -178,7 +179,10 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
         isClickable = true
         contentDescription = context.getString(R.string.dock_copy_all)
         onClick = { if (hasContent) delegate.onCopyAll() }
-        setOnLongClickListener { onLongPress() }
+        setOnLongClickListener {
+            gateSystemHaptics()
+            onLongPress()
+        }
         addView(tipView, linearParams(matchParent, tipHeight))
         addView(row, linearParams(matchParent, contentHeight))
     }

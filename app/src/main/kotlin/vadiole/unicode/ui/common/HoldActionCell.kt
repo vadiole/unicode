@@ -48,6 +48,7 @@ class HoldActionCell(context: Context, label: String, private val action: () -> 
     init {
         setOnClickListener { releaseHold(nudge = true) }
         setOnLongClickListener {
+            gateSystemHaptics()
             if (isEnabled) action()
             true
         }
@@ -110,7 +111,7 @@ class HoldActionCell(context: Context, label: String, private val action: () -> 
         stopHold()
         progress = 1f
         invalidate()
-        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        playHaptic(HapticFeedbackConstants.LONG_PRESS)
         action()
         if (!animatorsEnabled) {
             resetHold()

@@ -9,6 +9,7 @@ import kotlin.math.roundToInt
 import kotlin.reflect.KMutableProperty0
 import vadiole.unicode.R
 import vadiole.unicode.data.config.UserConfig
+import vadiole.unicode.ui.common.AppHaptics
 import vadiole.unicode.ui.common.HoldActionCell
 import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SettingsGroup
@@ -66,6 +67,10 @@ class AdvancedScreen(
     }
     private val toggles = ArrayList<Toggle>()
     private val resetCell = HoldActionCell(context, context.getString(R.string.advanced_reset)) { reset() }
+    private val copyCell = toggle(
+        R.string.advanced_tap_to_copy, userConfig::tapCopies,
+        context.getString(if (userConfig.dockEnabled) R.string.advanced_tap_to_copy_blocked else R.string.advanced_tap_to_copy_note),
+    ).apply { setCellEnabled(!userConfig.dockEnabled) }
     private val list = SettingsList(context).apply {
         addGroup(
             R.string.advanced_features, 16,
@@ -81,7 +86,9 @@ class AdvancedScreen(
         )
         addGroup(
             R.string.advanced_touch, 24,
+            copyCell,
             toggle(R.string.advanced_details_zoom, userConfig::detailsZoomEnabled, context.getString(R.string.advanced_details_zoom_note)),
+            toggle(R.string.keyboard_vibration, userConfig::hapticsEnabled, context.getString(R.string.advanced_vibration_note)) { AppHaptics.isOn = userConfig.hapticsEnabled },
         )
         add(SettingsGroup(context, listOf(resetCell)), marginTop = 24.dp(context))
     }

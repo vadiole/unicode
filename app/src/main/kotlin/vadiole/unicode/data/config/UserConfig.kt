@@ -38,7 +38,9 @@ class UserConfig(context: Context) {
         private const val key_fastScrollEnabled = "fastScrollEnabled"
         private const val key_tableZoomEnabled = "tableZoomEnabled"
         private const val key_wideCharacterScale = "wideCharacterScale"
+        private const val key_tapCopies = "tapCopies"
         private const val key_detailsZoomEnabled = "detailsZoomEnabled"
+        private const val key_hapticsEnabled = "hapticsEnabled"
 
         val characterScales = 0.75f..2f
         val wideCharacterScales = 0.5f..2.5f
@@ -212,9 +214,17 @@ class UserConfig(context: Context) {
         get() = sharedPreferences.getBoolean(key_wideCharacterScale, false)
         set(value) = editor.putBoolean(key_wideCharacterScale, value).apply()
 
+    var tapCopies: Boolean
+        get() = sharedPreferences.getBoolean(key_tapCopies, false)
+        set(value) = editor.putBoolean(key_tapCopies, value).apply()
+
     var detailsZoomEnabled: Boolean
         get() = sharedPreferences.getBoolean(key_detailsZoomEnabled, true)
         set(value) = editor.putBoolean(key_detailsZoomEnabled, value).apply()
+
+    var hapticsEnabled: Boolean
+        get() = sharedPreferences.getBoolean(key_hapticsEnabled, true)
+        set(value) = editor.putBoolean(key_hapticsEnabled, value).apply()
 
     val characterScaleRange: ClosedFloatingPointRange<Float>
         get() = if (wideCharacterScale) wideCharacterScales else characterScales
@@ -228,7 +238,9 @@ class UserConfig(context: Context) {
         !fastScrollEnabled,
         !tableZoomEnabled,
         wideCharacterScale,
+        tapCopies,
         !detailsZoomEnabled,
+        !hapticsEnabled,
         tableZoomStep != 0,
     )
 
@@ -238,7 +250,9 @@ class UserConfig(context: Context) {
         .remove(key_fastScrollEnabled)
         .remove(key_tableZoomEnabled)
         .remove(key_wideCharacterScale)
+        .remove(key_tapCopies)
         .remove(key_detailsZoomEnabled)
+        .remove(key_hapticsEnabled)
         .remove(key_tableZoomStep)
         .apply()
 }

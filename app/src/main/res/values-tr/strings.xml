@@ -51,8 +51,12 @@
     <string name="advanced_wide_size">Daha geniş boyut aralığı</string>
     <string name="advanced_wide_size_note">Ayarlar’daki karakter boyutu %1$s ile %2$s arasında değişir</string>
     <string name="advanced_touch">Dokunma</string>
+    <string name="advanced_tap_to_copy">Kopyalamak için dokunun</string>
+    <string name="advanced_tap_to_copy_note">Dokunup basılı tutmak ayrıntıları açar</string>
+    <string name="advanced_tap_to_copy_blocked">Kullanmak için Ayarlar’da “Toplamak için dokunun” seçeneğini kapatın</string>
     <string name="advanced_details_zoom">Ayrıntılarda yakınlaştırma</string>
     <string name="advanced_details_zoom_note">Büyütmek için karakteri iki parmakla açın</string>
+    <string name="advanced_vibration_note">Uygulamada. Unicode klavyesinin kendi ayarı var.</string>
     <string name="advanced_reset">Varsayılanlara sıfırla</string>
     <string name="advanced_reset_done">Varsayılanlar geri yüklendi</string>
     <string name="about_title">Hakkında</string>

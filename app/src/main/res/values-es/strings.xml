@@ -52,8 +52,12 @@
     <string name="advanced_wide_size">Rango de tamaños más amplio</string>
     <string name="advanced_wide_size_note">El tamaño de caracteres en Ajustes va de %1$s a %2$s</string>
     <string name="advanced_touch">Toque</string>
+    <string name="advanced_tap_to_copy">Toca para copiar</string>
+    <string name="advanced_tap_to_copy_note">Mantén pulsado para abrir los detalles</string>
+    <string name="advanced_tap_to_copy_blocked">Para usarlo, desactiva «Toca para reunir» en Ajustes</string>
     <string name="advanced_details_zoom">Zoom en los detalles</string>
     <string name="advanced_details_zoom_note">Pellizca un carácter para ampliarlo</string>
+    <string name="advanced_vibration_note">En la app. El teclado Unicode tiene su propio ajuste.</string>
     <string name="advanced_reset">Restablecer valores predeterminados</string>
     <string name="advanced_reset_done">Valores predeterminados restablecidos</string>
     <string name="about_title">Acerca de</string>

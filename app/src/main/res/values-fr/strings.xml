@@ -52,8 +52,12 @@
     <string name="advanced_wide_size">Plage de tailles étendue</string>
     <string name="advanced_wide_size_note">La taille des caractères dans Paramètres va de %1$s à %2$s</string>
     <string name="advanced_touch">Toucher</string>
+    <string name="advanced_tap_to_copy">Touchez pour copier</string>
+    <string name="advanced_tap_to_copy_note">Appuyez de manière prolongée pour ouvrir les détails</string>
+    <string name="advanced_tap_to_copy_blocked">Pour l\'utiliser, désactivez «\u00A0Touchez pour collecter\u00A0» dans Paramètres</string>
     <string name="advanced_details_zoom">Zoom dans les détails</string>
     <string name="advanced_details_zoom_note">Pincez un caractère pour l\'agrandir</string>
+    <string name="advanced_vibration_note">Dans l\'application. Le clavier Unicode a son propre réglage.</string>
     <string name="advanced_reset">Rétablir les valeurs par défaut</string>
     <string name="advanced_reset_done">Valeurs par défaut rétablies</string>
     <string name="about_title">À propos</string>

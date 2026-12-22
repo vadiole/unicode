@@ -67,6 +67,7 @@ import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.navigationBars
+import vadiole.unicode.ui.common.playHaptic
 import vadiole.unicode.ui.common.systemBarsAndCutout
 import vadiole.unicode.ui.common.statusBars
 import vadiole.unicode.ui.common.toClipboard
@@ -118,11 +119,15 @@ class TableScreen(
     }
     private val charCellDelegate = object : CharRow.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
-            if (isDockEnabled) flyToDock(codePoint, source, centerX, centerY, glyphSize) else delegate.onShowDetails(codePoint)
+            when {
+                isDockEnabled -> flyToDock(codePoint, source, centerX, centerY, glyphSize)
+                userConfig.tapCopies -> copyItem(codePoint)
+                else -> delegate.onShowDetails(codePoint)
+            }
         }
 
         override fun onLongClick(codePoint: CodePoint) {
-            if (isDockEnabled) delegate.onShowDetails(codePoint) else copyText(codePoint.char)
+            if (isDockEnabled || userConfig.tapCopies) delegate.onShowDetails(codePoint) else copyText(codePoint.char)
         }
 
         override fun favoriteState(codePoint: CodePoint, source: View) = when {
@@ -168,16 +173,18 @@ class TableScreen(
     }
     private val searchResultCellDelegate = object : SearchResultCell.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
-            if (isDockEnabled) {
-                flyToDock(codePoint, source, centerX, centerY, glyphSize)
-            } else {
-                hideKeyboard()
-                delegate.onShowDetails(codePoint)
+            when {
+                isDockEnabled -> flyToDock(codePoint, source, centerX, centerY, glyphSize)
+                userConfig.tapCopies -> copyItem(codePoint)
+                else -> {
+                    hideKeyboard()
+                    delegate.onShowDetails(codePoint)
+                }
             }
         }
 
         override fun onLongClick(codePoint: CodePoint) {
-            if (isDockEnabled) {
+            if (isDockEnabled || userConfig.tapCopies) {
                 hideKeyboard()
                 delegate.onShowDetails(codePoint)
             } else {
@@ -556,7 +563,7 @@ class TableScreen(
             val now = SystemClock.uptimeMillis()
             if (now - lastLandingHaptic >= frequentTickInterval) {
                 lastLandingHaptic = now
-                performHapticFeedback(frequentTick)
+                playHaptic(frequentTick)
             }
         }
     }
@@ -911,12 +918,12 @@ class TableScreen(
     fun onFavoriteLanded(center: IntArray): Boolean {
         if (!topBar.favoritesCenterInWindow(center)) return false
         topBar.popFavorites()
-        performHapticFeedback(frequentTick)
+        playHaptic(frequentTick)
         return true
     }
 
     fun favoriteTick() {
-        performHapticFeedback(frequentTick)
+        playHaptic(frequentTick)
     }
 
     fun setDockEnabled(enabled: Boolean) {
@@ -935,6 +942,11 @@ class TableScreen(
             userConfig.tableScrollOffset = tableView.firstVisibleRowOffset
         }
         userConfig.dockScroll = dockView.scrollPosition
+    }
+
+    private fun copyItem(codePoint: CodePoint) {
+        copyText(codePoint.char)
+        delegate.onItemAdded(codePoint)
     }
 
     private fun copyText(text: String) {
@@ -1164,7 +1176,7 @@ class TableScreen(
         dockController.add(codePoint)
         dockView.setText(dockController.text, popFrom = start)
         updateDockTip(animate = true)
-        performHapticFeedback(frequentTick)
+        playHaptic(frequentTick)
         delegate.onItemAdded(codePoint)
     }
 
@@ -1211,7 +1223,7 @@ class TableScreen(
             key = codePoint.char,
         )
         updateDockTip(animate = true)
-        if (overlay === flyOverlay) performHapticFeedback(frequentTick)
+        if (overlay === flyOverlay) playHaptic(frequentTick)
         delegate.onItemAdded(codePoint)
     }
 

@@ -53,8 +53,12 @@
     <string name="advanced_wide_size">Širši razpon velikosti</string>
     <string name="advanced_wide_size_note">Velikost znakov v Nastavitvah je od %1$s do %2$s</string>
     <string name="advanced_touch">Dotik</string>
+    <string name="advanced_tap_to_copy">Tapnite za kopiranje</string>
+    <string name="advanced_tap_to_copy_note">Pridržanje odpre podrobnosti</string>
+    <string name="advanced_tap_to_copy_blocked">Za uporabo v Nastavitvah izklopite »Tapnite za zbiranje«</string>
     <string name="advanced_details_zoom">Povečava v podrobnostih</string>
     <string name="advanced_details_zoom_note">Z razmikom dveh prstov povečate znak</string>
+    <string name="advanced_vibration_note">V aplikaciji. Tipkovnica Unicode ima svojo nastavitev.</string>
     <string name="advanced_reset">Ponastavi na privzeto</string>
     <string name="advanced_reset_done">Privzete nastavitve so obnovljene</string>
     <string name="about_title">O aplikaciji</string>

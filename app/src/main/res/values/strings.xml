@@ -65,10 +65,18 @@
     <string name="advanced_wide_size_note">Character size in Settings goes from %1$s to %2$s</string>
     <!-- Header on the Advanced screen above switches about tapping, pinching and vibration in the app. -->
     <string name="advanced_touch">Touch</string>
+    <!-- Switch on the Advanced screen. A tap on a character copies it, instead of opening its details. Same form as settings_dock (Tap to collect). -->
+    <string name="advanced_tap_to_copy">Tap to copy</string>
+    <!-- Small text under Tap to copy: with it on, touching and holding a character opens its details. "Touch &amp; hold" is the gesture name, as in favorites_empty_body_hold. -->
+    <string name="advanced_tap_to_copy_note">Touch &amp; hold opens details</string>
+    <!-- Replaces advanced_tap_to_copy_note while the row is off limits because Tap to collect is on. "Tap to collect" must match settings_dock, in your language's quotation marks, and "Settings" must match settings_title. -->
+    <string name="advanced_tap_to_copy_blocked">To use this, turn off Tap to collect in Settings</string>
     <!-- Switch on the Advanced screen. Details is the sheet that opens for one character, with its name and codes. Same word for details as in advanced_tap_to_copy_note. -->
     <string name="advanced_details_zoom">Zoom in details</string>
     <!-- Small text under Zoom in details. The gesture is a pinch with two fingers on the big character. -->
     <string name="advanced_details_zoom_note">Pinch a character to enlarge it</string>
+    <!-- Small text under the Vibration switch (keyboard_vibration) on the Advanced screen. It covers the app; the keyboard has a Vibration switch on its own settings screen. "Unicode keyboard" must match settings_keyboard. -->
+    <string name="advanced_vibration_note">In the app. The Unicode keyboard has its own setting.</string>
     <!-- Last row on the Advanced screen, held for a second like settings_clear_recents. Puts every setting on that screen back to how the app came. It deletes nothing. -->
     <string name="advanced_reset">Reset to defaults</string>
     <!-- Spoken only, by TalkBack, after advanced_reset has run. Never shown. -->

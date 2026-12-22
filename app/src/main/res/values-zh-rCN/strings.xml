@@ -50,8 +50,12 @@
     <string name="advanced_wide_size">更大的大小范围</string>
     <string name="advanced_wide_size_note">设置中的字符大小范围为 %1$s 至 %2$s</string>
     <string name="advanced_touch">触摸</string>
+    <string name="advanced_tap_to_copy">点按复制</string>
+    <string name="advanced_tap_to_copy_note">长按可打开详情</string>
+    <string name="advanced_tap_to_copy_blocked">如需使用，请在设置中关闭“点按收集”</string>
     <string name="advanced_details_zoom">在详情中缩放</string>
     <string name="advanced_details_zoom_note">双指捏合或张开可放大字符</string>
+    <string name="advanced_vibration_note">仅限应用内。Unicode 键盘有单独的设置。</string>
     <string name="advanced_reset">恢复默认设置</string>
     <string name="advanced_reset_done">已恢复默认设置</string>
     <string name="about_title">关于</string>

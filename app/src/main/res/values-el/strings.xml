@@ -51,8 +51,12 @@
     <string name="advanced_wide_size">Μεγαλύτερο εύρος μεγέθους</string>
     <string name="advanced_wide_size_note">Το μέγεθος χαρακτήρων στις Ρυθμίσεις κυμαίνεται από %1$s έως %2$s</string>
     <string name="advanced_touch">Αφή</string>
+    <string name="advanced_tap_to_copy">Αντιγραφή με πάτημα</string>
+    <string name="advanced_tap_to_copy_note">Το παρατεταμένο πάτημα ανοίγει τις λεπτομέρειες</string>
+    <string name="advanced_tap_to_copy_blocked">Για να το χρησιμοποιήσετε, απενεργοποιήστε τη «Συλλογή με πάτημα» στις Ρυθμίσεις</string>
     <string name="advanced_details_zoom">Ζουμ στις λεπτομέρειες</string>
     <string name="advanced_details_zoom_note">Τσιμπήστε έναν χαρακτήρα για μεγέθυνση</string>
+    <string name="advanced_vibration_note">Στην εφαρμογή. Το πληκτρολόγιο Unicode έχει δική του ρύθμιση.</string>
     <string name="advanced_reset">Επαναφορά προεπιλογών</string>
     <string name="advanced_reset_done">Οι προεπιλογές αποκαταστάθηκαν</string>
     <string name="about_title">Σχετικά</string>

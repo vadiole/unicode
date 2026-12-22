@@ -53,8 +53,12 @@
     <string name="advanced_wide_size">Расширенный диапазон размера</string>
     <string name="advanced_wide_size_note">Размер символов в Настройках — от %1$s до %2$s</string>
     <string name="advanced_touch">Касания</string>
+    <string name="advanced_tap_to_copy">Копировать нажатием</string>
+    <string name="advanced_tap_to_copy_note">Нажатие с удержанием открывает подробности</string>
+    <string name="advanced_tap_to_copy_blocked">Чтобы использовать, выключите «Собирать нажатием» в Настройках</string>
     <string name="advanced_details_zoom">Масштаб в подробностях</string>
     <string name="advanced_details_zoom_note">Разведите два пальца на символе, чтобы увеличить его</string>
+    <string name="advanced_vibration_note">В приложении. У клавиатуры Unicode своя настройка.</string>
     <string name="advanced_reset">Восстановить по умолчанию</string>
     <string name="advanced_reset_done">Настройки по умолчанию восстановлены</string>
     <string name="about_title">О приложении</string>

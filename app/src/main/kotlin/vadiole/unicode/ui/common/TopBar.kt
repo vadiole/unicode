@@ -116,6 +116,11 @@ class TopBar(
         }
     }
 
+    override fun performLongClick(): Boolean {
+        gateSystemHaptics()
+        return super.performLongClick()
+    }
+
     fun setFavoritesShown(shown: Boolean) {
         if (areFavoritesShown == shown) return
         areFavoritesShown = shown

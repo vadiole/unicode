@@ -84,6 +84,11 @@ class IconButton(
         if (showsTooltip && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) tooltipText = contentDescription
     }
 
+    override fun performLongClick(): Boolean {
+        gateSystemHaptics()
+        return super.performLongClick()
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val desiredWidth = size + paddingLeft + paddingRight
         val desiredHeight = size + paddingTop + paddingBottom

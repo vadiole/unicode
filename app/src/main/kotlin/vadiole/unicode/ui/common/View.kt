@@ -36,6 +36,7 @@ var <T : View> T.onLongClick: T.() -> Unit
     @Deprecated("There is no getter for onLongClick")
     get() = throw Exception()
     set(action) = setOnLongClickListener { view ->
+        view.gateSystemHaptics()
         @Suppress("UNCHECKED_CAST")
         action.invoke(view as T)
         true

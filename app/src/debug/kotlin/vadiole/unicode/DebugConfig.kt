@@ -149,6 +149,7 @@ class DebugConfig : ContentProvider() {
                     "fastScrollEnabled" to false,
                     "tableZoomEnabled" to false,
                     "detailsZoomEnabled" to false,
+                    "hapticsEnabled" to false,
                     "dockEnabled" to false,
                     "recentsEnabled" to false,
                 ),

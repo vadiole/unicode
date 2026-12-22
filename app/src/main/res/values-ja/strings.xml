@@ -50,8 +50,12 @@
     <string name="advanced_wide_size">文字サイズの範囲を広げる</string>
     <string name="advanced_wide_size_note">設定の文字サイズを %1$s～%2$s の範囲で調整できます</string>
     <string name="advanced_touch">タッチ操作</string>
+    <string name="advanced_tap_to_copy">タップでコピー</string>
+    <string name="advanced_tap_to_copy_note">長押しで詳細を開きます</string>
+    <string name="advanced_tap_to_copy_blocked">使用するには、設定で「タップで集める」をオフにします</string>
     <string name="advanced_details_zoom">詳細でズーム</string>
     <string name="advanced_details_zoom_note">文字をピンチ操作で拡大します</string>
+    <string name="advanced_vibration_note">アプリ内の振動です。Unicode キーボードには専用の設定があります。</string>
     <string name="advanced_reset">デフォルトに戻す</string>
     <string name="advanced_reset_done">デフォルトに戻しました</string>
     <string name="about_title">このアプリについて</string>
