@@ -165,7 +165,7 @@ class CharRow(
     private val previewTintPaint = Paint().apply { color = PREVIEW_TINT }
     private val stretchedTintPaint = Paint().apply { color = STRETCHED_TINT }
     val hasEmojiSprites: Boolean
-        get() = spriteTextSize > 0f
+        get() = spriteTextSize > 0f || spritesDeferred
     private val charCoordsX: FloatArray = FloatArray(maxColumns)
     private var charCoordY: Float = 0f
     private var abbreviationCoordY: Float = 0f
@@ -253,7 +253,7 @@ class CharRow(
                 releaseSprites()
                 spritesDeferred = true
             }
-            else -> loadSprites(charSize * PREVIEW_SCALE)
+            else -> prepareSprites()
         }
         if (!isInert) {
             removeCallbacks(clearHighlightRunnable)
@@ -276,7 +276,7 @@ class CharRow(
         return count
     }
 
-    fun isBorrowStale(source: CharRow) = source.hasEmojiSprites && source.sprites !== sprites && hasSameChars(source)
+    fun isBorrowStale(source: CharRow) = source.spriteTextSize > 0f && source.sprites !== sprites && hasSameChars(source)
 
     private fun hasSameChars(other: CharRow): Boolean {
         if (other.columns != columns || other.cellCount != cellCount) return false
@@ -376,26 +376,40 @@ class CharRow(
     fun releaseSprites() {
         spriteGeneration++
         spriteTextSize = 0f
+        spritesDeferred = false
         dropSprites()
     }
 
     fun recycle() {
         releaseSprites()
         hasEmojiChars = false
-        spritesDeferred = false
         cellCount = 0
     }
 
     fun restoreSprites() {
         if (hasEmojiCandidates && spriteTextSize == 0f) {
-            loadSprites(charSize * PREVIEW_SCALE)
+            prepareSprites()
             invalidate()
+        }
+    }
+
+    private fun prepareSprites() {
+        if (colorCandidates() == 0) {
+            releaseSprites()
+        } else if (EmojiGlyphs.budget.isSpent) {
+            releaseSprites()
+            spritesDeferred = true
+        } else {
+            val startedAt = System.nanoTime()
+            loadSprites(charSize * PREVIEW_SCALE)
+            EmojiGlyphs.budget.spend(startedAt)
         }
     }
 
     private fun loadSprites(textSize: Float) {
         spriteGeneration++
         spriteTextSize = 0f
+        spritesDeferred = false
         var strip: Bitmap? = null
         for (index in 0 until cellCount) {
             isSprite[index] = false

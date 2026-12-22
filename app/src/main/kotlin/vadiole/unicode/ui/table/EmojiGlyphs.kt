@@ -48,6 +48,8 @@ object EmojiGlyphs {
     private const val CELL_RATIO = 1.4f
     private const val MAX_FREE = 16
     private const val MAX_PINNED = 128
+    private const val BUDGET_NANOS = 3_000_000L
+    val budget = FrameBudget(BUDGET_NANOS)
     val painter = EmojiPainter()
     private val colored = SparseBooleanArray()
     private var pixels = IntArray(0)
