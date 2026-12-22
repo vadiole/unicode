@@ -114,7 +114,7 @@ class ZoomOverlay(
         return (bandHeight + rowHeight - 1) / rowHeight + 2
     }
 
-    fun rowHeight(index: Int) = ladder.rowHeight(index, rowWidth)
+    fun rowHeight(index: Int) = rowWidth / ladder.steps[index]
 
     fun rowCount(index: Int): Int {
         val count = ladder.steps[index]
@@ -152,7 +152,6 @@ class ZoomOverlay(
         if (higher in 0..ladder.lastIndex) assign(slots[2], higher)
         lastVisible = startIndex
         lastPartner = -1
-        windowCount = 0
         addWindow(startIndex, index / ladder.steps[startIndex], identityTop(startIndex), rowHeight(startIndex).toDouble())
         addSwapWindow(lower, startIndex)
         addSwapWindow(higher, startIndex)
@@ -479,12 +478,8 @@ class ZoomOverlay(
     }
 
     private fun applySlot(slot: ZoomGridLayer) {
-        if (slot.boundCount == 0) {
-            if (slot.visibility != INVISIBLE) slot.visibility = INVISIBLE
-            return
-        }
         if (slot.layerType != LAYER_TYPE_HARDWARE) slot.setLayerType(LAYER_TYPE_HARDWARE, null)
-        if (slot.visibility != VISIBLE) slot.visibility = VISIBLE
+        slot.visibility = VISIBLE
         slot.alpha = if (isRendering && slot.index == shownIndex) shownAlpha else WARM_ALPHA
     }
 

@@ -27,7 +27,6 @@ class TableController(
 ) : CharLabels {
     enum class LoadResult { CHANGED, UNCHANGED, ABORTED }
 
-    var totalChars = 0
     var tableChars: CodePointArray = CodePointArray(0)
     var abbreviations: Map<CodePoint, String> = emptyMap()
         set(value) {
@@ -84,7 +83,6 @@ class TableController(
         } ?: return false
         if (cache.abbreviations.isEmpty()) return false
         tableChars = CodePointArray(cache.chars)
-        totalChars = cache.chars.size
         abbreviations = cache.abbreviations
         synchronized(blocksLock) {
             blockList = cache.blockList
@@ -111,7 +109,6 @@ class TableController(
         previewShowAll = showAll
         loadedShowAll = null
         tableChars = CodePointArray(codePoints)
-        totalChars = codePoints.size
     }
 
     suspend fun loadChars(background: Boolean = false): LoadResult {
@@ -127,7 +124,6 @@ class TableController(
         val isChanged = !codePoints.storage.contentEquals(tableChars.storage)
         if (!isChanged) isRevalidated = true
         tableChars = codePoints
-        totalChars = codePoints.size
         updateShown()
         return if (isChanged) LoadResult.CHANGED else LoadResult.UNCHANGED
     }

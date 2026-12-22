@@ -18,6 +18,7 @@ import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.animatorDurationScale
 import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.frequentTickInterval
 
 class TableZoom(
     private val list: TableView,
@@ -47,7 +48,6 @@ class TableZoom(
     private var fingerX = 0f
     private var aimX = 0f
     private var q = 0f
-    private var lastQ = 0f
     private var qRaw = 0f
     private var qStartRaw = 0f
     private var target = 0
@@ -55,15 +55,12 @@ class TableZoom(
     private var partner = -1
     private var rowV = 0
     private var rowP = 0
-    private var previousRow = 0
     private var segment = 0
     private var latchedSegment = -1
     private var inBand = false
     private var bandFx = 0f
     private var pivotJ = 0
     private var pivotX = 0f
-    private var glideFrom = 0
-    private var glideFx = 0f
     private var txV = 0f
     private var txP = 0f
     private var columns = 1.0
@@ -82,7 +79,6 @@ class TableZoom(
     private var span0 = 0f
     private var focal0X = 0f
     private var focal0Y = 0f
-    private var lastEventTime = 0L
     private var lastHaptic = 0L
     private val sampleTime = LongArray(SAMPLES)
     private val sampleQ = FloatArray(SAMPLES)
@@ -90,13 +86,12 @@ class TableZoom(
     private var sampleCount = 0
     private val touchSlop = ViewConfiguration.get(list.context).scaledTouchSlop.toFloat()
     private val minSpan = 48f.dp(list.context)
-    private val hapticInterval = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) 17L else 30L
     private val tickHaptic = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
         HapticFeedbackConstants.SEGMENT_TICK
     } else {
         HapticFeedbackConstants.CLOCK_TICK
     }
-    private val spring = SpringAnimator(SETTLE_STIFFNESS, 1f, SETTLE_MIN_CHANGE, onUpdate = ::onSpringUpdate, onEnd = ::onSpringEnd)
+    private val spring = SpringAnimator(SETTLE_STIFFNESS, 1f, SETTLE_MIN_CHANGE, onUpdate = { onSpringUpdate(it) }, onEnd = { onSpringEnd(it) })
     private val swap = ZoomSwap(overlay, this)
     private var revealDeferred = false
     private val revealFallback = object : Runnable {
@@ -202,9 +197,7 @@ class TableZoom(
         pointer1 = ev.getPointerId(1)
         if (!measure(ev) || !pickAnchor(focalX, focalY)) return
         if (!overlay.beginPrepare(current, anchorIndex, anchorV, anchoredY())) return
-        span0 = span
-        focal0X = focalX
-        focal0Y = focalY
+        rebaseArmed()
         cancelRowPresses()
         state = ARMED
     }
@@ -283,7 +276,6 @@ class TableZoom(
         clearSamples()
         pushHistory(ev, ev.findPointerIndex(pointer0), ev.findPointerIndex(pointer1))
         pushSample(ev.eventTime, qStartRaw)
-        lastEventTime = ev.eventTime
         list.suppressLayout(true)
         list.alpha = 0f
         state = PINCHING
@@ -293,7 +285,6 @@ class TableZoom(
 
     private fun begin(current: Int, next: Int) {
         q = ladder.logSteps[current]
-        lastQ = q
         visible = current
         partner = -1
         rowV = anchorRow
@@ -320,7 +311,6 @@ class TableZoom(
         announcePending = false
         clearSamples()
         pushSample(ev.eventTime, qStartRaw)
-        lastEventTime = ev.eventTime
         list.parent?.requestDisallowInterceptTouchEvent(true)
         state = PINCHING
     }
@@ -342,7 +332,6 @@ class TableZoom(
                 targetY = focalY + offset
                 fingerX = focalX - list.paddingLeft
                 aimX = fingerX
-                lastEventTime = ev.eventTime
                 pushSample(ev.eventTime, qRaw)
                 render()
             }
@@ -483,7 +472,7 @@ class TableZoom(
 
     private fun haptic() {
         val now = SystemClock.uptimeMillis()
-        if (now - lastHaptic < hapticInterval) return
+        if (now - lastHaptic < frequentTickInterval) return
         list.performHapticFeedback(tickHaptic)
         lastHaptic = now
     }
@@ -607,7 +596,6 @@ class TableZoom(
         val wanted = latchTarget()
         if (wanted != visible) trySwap(wanted, force = false)
         layout()
-        lastQ = q
     }
 
     private fun updateSegment() {
@@ -630,12 +618,9 @@ class TableZoom(
     private fun latch(s: Int) {
         val width = overlay.rowWidth.toFloat()
         val delta = ladder.steps[s + 1] - ladder.steps[s]
-        val fx = aimX.coerceIn(0f, width)
         latchedSegment = s
-        pivotJ = (fx * delta / width).roundToInt().coerceIn(0, delta)
+        pivotJ = (aimX.coerceIn(0f, width) * delta / width).roundToInt().coerceIn(0, delta)
         pivotX = pivotJ * width / delta
-        glideFrom = if (lastQ <= ladder.logSteps[s]) s else s + 1
-        glideFx = fx
     }
 
     private fun latchTarget(): Int {
@@ -653,8 +638,7 @@ class TableZoom(
 
     private fun trySwap(index: Int, force: Boolean) {
         computeLayout()
-        val tx = translation(index)
-        val row = if (swap.isFadingOut && index == swap.shown) previousRow else partnerRow(index, tx)
+        val row = partnerRow(index, translation(index))
         val backstop = if (index > visible) {
             q >= ladder.thresholds[visible] + 2f * SWAP_HYSTERESIS
         } else {
@@ -667,11 +651,10 @@ class TableZoom(
             offset += absorbed
             targetY += absorbed
         }
-        previousRow = rowV
         rowV = row
         visible = index
         overlay.ensureNeighbours(index)
-        swap.start(index, if (ZoomSwap.variant != ZoomSwap.DIP) 0f else if (state == PINCHING) velocity(lastEventTime) else spring.velocity)
+        swap.start(index)
     }
 
     private fun layout() {
@@ -704,22 +687,13 @@ class TableZoom(
         }
         if (partner < 0) return
         txP = translation(partner)
-        rowP = if (swap.isFadingOut && partner == swap.shown) previousRow else partnerRow(partner, txP)
+        rowP = partnerRow(partner, txP)
     }
 
     private fun translation(index: Int): Float {
         val count = ladder.steps[index]
         if (inBand) return (bandFx * (1.0 - count / columns)).toFloat()
-        val lo = segment
-        if (ZoomSwap.variant != ZoomSwap.GLIDE || glideFx == pivotX) return (pivotX * (1.0 - count / columns)).toFloat()
-        val from = glideFrom
-        val to = if (from == lo) lo + 1 else lo
-        val countFrom = ladder.steps[from].toDouble()
-        val u = ((q - ladder.logSteps[from]) / (ladder.logSteps[to] - ladder.logSteps[from])).toDouble().coerceIn(0.0, 1.0)
-        val fromX = glideFx * (1.0 - countFrom / columns) + (pivotX - glideFx) * (1.0 - countFrom / ladder.steps[to]) * u * u
-        val shift = pivotJ * overlay.rowWidth / columns
-        val loX = if (from == lo) fromX else fromX + shift
-        return (if (index == lo) loX else loX - shift).toFloat()
+        return (pivotX * (1.0 - count / columns)).toFloat()
     }
 
     private fun partnerRow(index: Int, tx: Float): Int {
@@ -742,7 +716,7 @@ class TableZoom(
 
     fun appendReadout(out: StringBuilder, line: Int) {
         if (line == 0) {
-            out.append(STATE_NAMES[state]).append(' ').append(ZoomSwap.NAMES[ZoomSwap.variant])
+            out.append(STATE_NAMES[state]).append(" rise")
                 .append("  vq ").appendFixed(lastVelocity, 2)
                 .append("  c ").appendFixed(columns.toFloat(), 2)
             return

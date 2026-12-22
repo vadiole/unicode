@@ -9,7 +9,7 @@ import kotlin.math.abs
 import vadiole.unicode.ui.common.dp
 
 class DebugReadout(context: Context) {
-    val rect = RectF()
+    private val rect = RectF()
     val margin = 8f.dp(context)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFFFFFFFF.toInt()
@@ -46,7 +46,6 @@ fun StringBuilder.appendFixed(value: Float, digits: Int): StringBuilder {
     val scaled = (abs(value) * scale + 0.5f).toInt()
     if (value < 0f && scaled != 0) append('-')
     append(scaled / scale)
-    if (digits == 0) return this
     append('.')
     var divisor = scale / 10
     while (divisor > 0) {

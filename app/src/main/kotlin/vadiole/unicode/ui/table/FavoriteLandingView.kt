@@ -39,8 +39,6 @@ class FavoriteLandingView(context: Context, private val dimFraction: () -> Float
     )
 
     init {
-        isClickable = false
-        isFocusable = false
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 

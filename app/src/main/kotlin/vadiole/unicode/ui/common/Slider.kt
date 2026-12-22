@@ -100,7 +100,6 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
     private var springTarget = 0f
 
     private val click = TickHaptic(this, 0.8f)
-    private val clickIntervalMs = if (Build.VERSION.SDK_INT >= 34) 17L else 30L
     private var lastClickTime = 0L
     private var lastHumTime = 0L
     private var lastHumStep = 0
@@ -443,7 +442,7 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
         val now = SystemClock.uptimeMillis()
         val enteredEnd = new == range.start && old != range.start || new == range.endInclusive && old != range.endInclusive
         if (enteredEnd || new == detent) {
-            if (now - lastClickTime >= clickIntervalMs) {
+            if (now - lastClickTime >= frequentTickInterval) {
                 lastClickTime = now
                 click.perform()
             }

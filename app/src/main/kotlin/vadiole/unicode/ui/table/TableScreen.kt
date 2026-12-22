@@ -13,7 +13,6 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.Gravity.LEFT
 import android.view.Gravity.TOP
-import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -62,6 +61,8 @@ import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fadeOutLoader
 import vadiole.unicode.ui.common.isLandscape
 import vadiole.unicode.ui.common.frameParams
+import vadiole.unicode.ui.common.frequentTick
+import vadiole.unicode.ui.common.frequentTickInterval
 import vadiole.unicode.ui.common.ime
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
@@ -106,11 +107,6 @@ class TableScreen(
     private val statusBarPaint = Paint().apply {
         style = Paint.Style.FILL
     }
-    private val addHaptic = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-        HapticFeedbackConstants.SEGMENT_FREQUENT_TICK
-    } else {
-        HapticFeedbackConstants.CLOCK_TICK
-    }
     private val blockSelectorDelegate = object : BlockSelectorView.Delegate {
         override fun onBlockSelected(block: Block) {
             popup?.dismiss()
@@ -147,7 +143,7 @@ class TableScreen(
             performZoomAction(action) || super.performAccessibilityAction(host, action, args)
     }
     private val tableAdapter: TableAdapter = object : TableAdapter() {
-        override fun getItemCount(): Int = (tableController.totalChars + spanCount - 1) / spanCount
+        override fun getItemCount(): Int = (tableController.tableChars.size + spanCount - 1) / spanCount
         override fun getBlock(position: Int) = tableController.getBlock(position)
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
             val charCell = CharRow(context, ladder.defaultColumns, charCellDelegate, maxColumns = ladder.maxColumns)
@@ -556,14 +552,13 @@ class TableScreen(
         override fun onLanded(end: Int, key: String) {
             dockView.reveal(end)
             val now = SystemClock.uptimeMillis()
-            if (now - lastLandingHaptic >= landingHapticInterval) {
+            if (now - lastLandingHaptic >= frequentTickInterval) {
                 lastLandingHaptic = now
-                performHapticFeedback(addHaptic)
+                performHapticFeedback(frequentTick)
             }
         }
     }
     private val flyOverlay = FlyOverlay(context, flyOverlayDelegate, endGlyphSize = DockView.glyphSize(context), fadeOutFrom = 1f)
-    private val landingHapticInterval = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) 17L else 30L
     private var lastLandingHaptic = 0L
     private var keyboardLiftIme = 0
     private val bottomContainer = LinearLayout(context).apply {
@@ -596,7 +591,7 @@ class TableScreen(
     }
     private val zoomHost = object : TableZoom.Host {
         override val totalChars: Int
-            get() = tableController.totalChars
+            get() = tableController.tableChars.size
 
         override val characterScale: Float
             get() = this@TableScreen.characterScale
@@ -605,7 +600,7 @@ class TableScreen(
             get() = this@TableScreen.enlargeSmallChars
 
         override fun canZoom(): Boolean {
-            return tableController.totalChars > 0 &&
+            return tableController.tableChars.size > 0 &&
                 loader.visibility != VISIBLE &&
                 !searchBar.isExpanded() &&
                 searchProgress == 0f &&
@@ -639,8 +634,6 @@ class TableScreen(
             tableView.scrollToProgress(linearProgress(progress), precisionLevel)
         }
 
-        override fun onFastScrollEnd() = Unit
-
         override fun getBlockName(progress: Float): String? {
             val itemCount = tableAdapter.itemCount
             if (itemCount <= 0) return null
@@ -667,10 +660,6 @@ class TableScreen(
         override fun onFastScroll(progress: Float, precisionLevel: Int) {
             searchResultView.scrollToProgress(progress)
         }
-
-        override fun onFastScrollEnd() = Unit
-
-        override fun getBlockName(progress: Float): String? = null
     }
     private val searchResultViewDelegate: SearchResultView.Delegate = object : SearchResultView.Delegate {
         override fun onStartScrolling() {
@@ -849,12 +838,12 @@ class TableScreen(
     fun onFavoriteLanded(center: IntArray): Boolean {
         if (!topBar.favoritesCenterInWindow(center)) return false
         topBar.popFavorites()
-        performHapticFeedback(addHaptic)
+        performHapticFeedback(frequentTick)
         return true
     }
 
     fun favoriteTick() {
-        performHapticFeedback(addHaptic)
+        performHapticFeedback(frequentTick)
     }
 
     fun setDockEnabled(enabled: Boolean) {
@@ -1080,7 +1069,7 @@ class TableScreen(
         dockController.add(codePoint)
         dockView.setText(dockController.text, popFrom = start)
         updateDockTip(animate = true)
-        performHapticFeedback(addHaptic)
+        performHapticFeedback(frequentTick)
         delegate.onItemAdded(codePoint)
     }
 
@@ -1108,7 +1097,7 @@ class TableScreen(
             key = codePoint.char,
         )
         updateDockTip(animate = true)
-        performHapticFeedback(addHaptic)
+        performHapticFeedback(frequentTick)
         delegate.onItemAdded(codePoint)
     }
 

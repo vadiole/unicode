@@ -112,11 +112,7 @@ object EmojiGlyphs {
 
     fun isCandidate(codePoint: Int) = codePoint in 0x1F000..0x1FAFF || codePoint in 0x2190..0x2BFF
 
-    fun mayBeColored(codePoint: Int): Boolean {
-        if (!isCandidate(codePoint)) return false
-        val known = colored.indexOfKey(codePoint)
-        return known < 0 || colored.valueAt(known)
-    }
+    fun mayBeColored(codePoint: Int): Boolean = isCandidate(codePoint) && colored.get(codePoint, true)
 
     fun cellSize(textSize: Float) = ceil(textSize * CELL_RATIO).toInt() + 2
 

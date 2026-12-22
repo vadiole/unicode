@@ -200,8 +200,6 @@ class FlyOverlay(
         }
 
         private fun land() {
-            val end = end
-            val key = key
             release(this)
             invalidate()
             delegate.onLanded(end, key)

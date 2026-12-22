@@ -6,10 +6,10 @@ import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.View
 import vadiole.unicode.data.config.UserConfig
+import vadiole.unicode.ui.common.frequentTick
+import vadiole.unicode.ui.common.frequentTickInterval
 
 internal object KeyFeedback {
-    private val tickConstant = if (Build.VERSION.SDK_INT >= 34) HapticFeedbackConstants.SEGMENT_FREQUENT_TICK else HapticFeedbackConstants.CLOCK_TICK
-    private val tickInterval = if (Build.VERSION.SDK_INT >= 34) 17L else 30L
     private val stepConstant = if (Build.VERSION.SDK_INT >= 34) HapticFeedbackConstants.SEGMENT_TICK else HapticFeedbackConstants.CLOCK_TICK
     private var lastTick = 0L
     private var isOn = true
@@ -49,9 +49,9 @@ internal object KeyFeedback {
     fun tick(view: View) {
         if (!isOn) return
         val now = SystemClock.uptimeMillis()
-        if (now - lastTick < tickInterval) return
+        if (now - lastTick < frequentTickInterval) return
         lastTick = now
-        if (scaled?.tick() != true) perform(view, tickConstant)
+        if (scaled?.tick() != true) perform(view, frequentTick)
     }
 
     fun step(view: View) {

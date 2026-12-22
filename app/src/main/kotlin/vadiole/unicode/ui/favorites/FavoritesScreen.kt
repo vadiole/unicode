@@ -55,6 +55,7 @@ import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.fontSemibold
 import vadiole.unicode.ui.common.formatNumber
 import vadiole.unicode.ui.common.frameParams
+import vadiole.unicode.ui.common.frequentTickInterval
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.maxContentWidth
@@ -86,7 +87,6 @@ class FavoritesScreen(
     private val maxContentWidth = maxContentWidth(context)
     private val maxSettleExtra = MAX_SETTLE_EXTRA.dp(context)
     private val settleOmega = sqrt(FavoriteCell.SETTLE_STIFFNESS)
-    private val tickInterval = if (Build.VERSION.SDK_INT >= 34) 17L else 30L
     private val bottomPadding = 24.dp(context)
     private val exclusionLimit = MAX_GESTURE_EXCLUSION.dp(context).toInt()
     private val exclusionRects = ArrayList<Rect>()
@@ -254,7 +254,7 @@ class FavoritesScreen(
         ) {
             super.onMoved(recyclerView, viewHolder, fromPos, target, toPos, x, y)
             val now = SystemClock.uptimeMillis()
-            if (now - lastTickTime >= tickInterval) {
+            if (now - lastTickTime >= frequentTickInterval) {
                 lastTickTime = now
                 tick.perform()
             }

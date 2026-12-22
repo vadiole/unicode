@@ -39,7 +39,6 @@ class SearchResultCell(context: Context, private val delegate: Delegate) : Frame
 
     private val highlightColor = context.getColor(R.color.searchMatchHighlight)
     private val highlighter = SearchHighlighter(highlightColor)
-    private var codePoint: CodePoint? = null
     var result: SearchResult? = null
         private set
     private val glyphSize = 24f.dp(context)
@@ -81,15 +80,13 @@ class SearchResultCell(context: Context, private val delegate: Delegate) : Frame
         isFocusable = true
         clipChildren = false
         onClick = {
-            val codePoint = codePoint
-            if (codePoint != null) {
-                delegate.onClick(codePoint, charView, charView.width / 2f, charView.height / 2f, glyphSize)
+            result?.let {
+                delegate.onClick(it.codePoint, charView, charView.width / 2f, charView.height / 2f, glyphSize)
             }
         }
         onLongClick = {
-            val codePoint = codePoint
-            if (codePoint != null) {
-                delegate.onLongClick(codePoint)
+            result?.let {
+                delegate.onLongClick(it.codePoint)
             }
         }
     }
@@ -104,7 +101,6 @@ class SearchResultCell(context: Context, private val delegate: Delegate) : Frame
         }
         charView.text = data.codePoint.char
         charView.abbreviation = abbreviations[data.codePoint]
-        codePoint = data.codePoint
         result = data
         bindMatch(null)
     }

@@ -13,6 +13,7 @@ import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.table.selector.BlockSelectorCell
+import vadiole.unicode.ui.table.selector.CurrentBlockRipple
 import vadiole.unicode.ui.table.selector.LeadingBlock
 import vadiole.unicode.ui.table.selector.withLeading
 
@@ -40,17 +41,7 @@ class KeyboardBlocksView(
             if (field && !value) cancelTouches()
             field = value
         }
-    private var currentPosition = -1
-    private var pressedCell: BlockSelectorCell? = null
-    private val pressCurrent = Runnable {
-        releasePressed()
-        val cell = blocksLayoutManager.findViewByPosition(currentPosition) as? BlockSelectorCell ?: return@Runnable
-        cell.background.setHotspot(cell.iconCenterX, cell.height / 2f)
-        cell.isPressed = true
-        pressedCell = cell
-        post(releaseCurrent)
-    }
-    private val releaseCurrent = Runnable { releasePressed() }
+    private val currentRipple = CurrentBlockRipple(this)
 
     private val blocksAdapter = object : Adapter() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Cell {
@@ -76,9 +67,8 @@ class KeyboardBlocksView(
         blocksAdapter.notifyDataSetChanged()
         val index = if (current in list.blocks.indices) current else -1
         if (index >= 0) blocksLayoutManager.scrollToPositionWithOffset(index, maxOf(0, (viewportHeight - rowHeight) / 2))
-        cancelCurrent()
-        currentPosition = index
-        if (index >= 0) postDelayed(pressCurrent, CURRENT_RIPPLE_DELAY)
+        currentRipple.cancel()
+        if (index >= 0) currentRipple.schedule(index)
     }
 
     override fun shouldDelayChildPressedState() = false
@@ -86,33 +76,18 @@ class KeyboardBlocksView(
     override fun dispatchTouchEvent(event: MotionEvent): Boolean =
         (isInteractive || event.actionMasked == MotionEvent.ACTION_CANCEL) && super.dispatchTouchEvent(event)
 
-    private fun releasePressed() {
-        pressedCell?.isPressed = false
-        pressedCell = null
-    }
-
-    private fun cancelCurrent() {
-        removeCallbacks(pressCurrent)
-        removeCallbacks(releaseCurrent)
-        releasePressed()
-    }
-
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
         super.onVisibilityChanged(changedView, visibility)
-        if (visibility != VISIBLE) cancelCurrent()
+        if (visibility != VISIBLE) currentRipple.cancel()
     }
 
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
-        if (visibility != VISIBLE) cancelCurrent()
+        if (visibility != VISIBLE) currentRipple.cancel()
     }
 
     override fun onDetachedFromWindow() {
-        cancelCurrent()
+        currentRipple.cancel()
         super.onDetachedFromWindow()
-    }
-
-    private companion object {
-        const val CURRENT_RIPPLE_DELAY = 200L
     }
 }
