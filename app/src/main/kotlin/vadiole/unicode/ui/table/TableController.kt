@@ -25,6 +25,8 @@ class TableController(
     private val unicodeStorage: UnicodeStorage,
     private val userConfig: UserConfig,
 ) : CharLabels {
+    enum class LoadResult { CHANGED, UNCHANGED, ABORTED }
+
     var totalChars = 0
     var tableChars: CodePointArray = CodePointArray(0)
     var abbreviations: Map<CodePoint, String> = emptyMap()
@@ -60,7 +62,6 @@ class TableController(
     private val glyphPaint = Paint()
     private var previewEnd = 0
     private var previewShowAll = false
-    private var lastBlock: Block? = null
     private var lastBlockIndex = -1
     @Volatile
     private var loadedShowAll: Boolean? = null
@@ -108,11 +109,12 @@ class TableController(
         abbreviations = unicodeStorage.getAbbreviations()
         previewEnd = end
         previewShowAll = showAll
+        loadedShowAll = null
         tableChars = CodePointArray(codePoints)
         totalChars = codePoints.size
     }
 
-    suspend fun loadChars(background: Boolean = false): Boolean {
+    suspend fun loadChars(background: Boolean = false): LoadResult {
         val showAll = userConfig.showUnsupportedChars
         if (abbreviations.isEmpty()) abbreviations = unicodeStorage.getAbbreviations()
         val paint = if (background) Paint() else glyphPaint
@@ -120,25 +122,23 @@ class TableController(
         val from = if (prefix != null) previewEnd else 0
         previewEnd = 0
         val rest = unicodeStorage.getCodePoints(from, -1, background) { showAll || paint.hasGlyph(it) }
-        if (showAll != userConfig.showUnsupportedChars) return false
+        if (showAll != userConfig.showUnsupportedChars) return LoadResult.ABORTED
         val codePoints = if (prefix != null) CodePointArray(prefix.storage + rest.storage) else rest
         val isChanged = !codePoints.storage.contentEquals(tableChars.storage)
         if (!isChanged) isRevalidated = true
         tableChars = codePoints
         totalChars = codePoints.size
         updateShown()
-        return isChanged
+        return if (isChanged) LoadResult.CHANGED else LoadResult.UNCHANGED
     }
 
     private fun updateShown() {
         unicodeStorage.search.setShown(if (userConfig.showUnsupportedChars) null else tableChars.storage)
     }
 
-    suspend fun loadBlocks() = worker {
-        val generation = blocksGeneration.incrementAndGet()
-        val localGeneration = loadGeneration.incrementAndGet()
-        val chars = tableChars
-        val showAll = userConfig.showUnsupportedChars
+    suspend fun loadBlocks() = buildBlocks(tableChars, userConfig.showUnsupportedChars, blocksGeneration.incrementAndGet(), loadGeneration.incrementAndGet())
+
+    private suspend fun buildBlocks(chars: CodePointArray, showAll: Boolean, generation: Int, localGeneration: Int) = worker {
         val allBlocks = unicodeStorage.getBlocks()
         val filteredBlocks = allBlocks.filter { block ->
             getPosition(block, chars) != 0 || block.start == 0
@@ -161,8 +161,6 @@ class TableController(
         val cache = TableCache(chars.storage, abbreviations.ifEmpty { unicodeStorage.getAbbreviations() }, list, scale)
         synchronized(blocksLock) {
             if (localGeneration != loadGeneration.get()) return@worker
-            lastBlock = null
-            lastBlockIndex = -1
             blockList = list
             scrollScale = scale
             loadedShowAll = showAll
@@ -231,7 +229,7 @@ class TableController(
         if (blocks.isEmpty()) return null
         if (position >= tableChars.size) return null
         val codePoint = tableChars[position]
-        val last = lastBlock?.takeIf { lastBlockIndex < blocks.size && blocks[lastBlockIndex] === it }
+        val last = blocks.getOrNull(lastBlockIndex)
         val index = when {
             last == null -> blocks.binarySearch { block -> block.contains(codePoint) }
             codePoint.value < last.start -> blocks.binarySearch(toIndex = lastBlockIndex) { block -> block.contains(codePoint) }
@@ -242,10 +240,8 @@ class TableController(
             if (last == null) Log.e("TableController", "Code point $codePoint with index $index was not found in blocks (size: ${blocks.size})")
             return null
         }
-        val block = blocks[index]
         lastBlockIndex = index
-        lastBlock = block
-        return block
+        return blocks[index]
     }
 
     fun getPosition(block: Block, tableChars: CodePointArray = this.tableChars): Int {

@@ -115,7 +115,10 @@ class TableScreen(
         override fun onBlockSelected(block: Block) {
             popup?.dismiss()
             zoom.finishNow()
-            tableView.scrollToPositionTop((tableController.getPosition(block) / spanCount) + 1)
+            val start = tableController.getPosition(block)
+            val end = tableController.tableChars.storage.lowerBound(block.end + 1)
+            val firstFullRow = (start + spanCount - 1) / spanCount
+            tableView.scrollToPositionTop(if (firstFullRow * spanCount < end) firstFullRow else start / spanCount)
         }
     }
     private val charCellDelegate = object : CharRow.Delegate {
@@ -779,7 +782,6 @@ class TableScreen(
         } else {
             launch {
                 val scrollCodePoint = userConfig.tableScrollCodePoint
-                val showAll = userConfig.showUnsupportedChars
                 loader.visibility = VISIBLE
                 val loaderShownAt = SystemClock.uptimeMillis()
                 tableController.loadPreview(scrollCodePoint)
@@ -787,8 +789,7 @@ class TableScreen(
                 zoomOverlay.scheduleRows()
                 scrollToCodePoint(scrollCodePoint, userConfig.tableScrollOffset)
                 hideLoader(loaderShownAt)
-                tableController.loadChars()
-                if (showAll != userConfig.showUnsupportedChars) return@launch
+                if (tableController.loadChars() == TableController.LoadResult.ABORTED) return@launch
                 zoom.finishNow()
                 tableAdapter.notifyDataSetChanged()
                 loadBlocks()
@@ -821,6 +822,7 @@ class TableScreen(
         hideSearch()
         (searchBar.parent as ViewGroup).removeView(searchBar)
         searchAtTop = atTop
+        searchAdapter.notifyDataSetChanged()
         searchBar = SearchBar(context, searchDelegate, atTop = atTop)
         attachSearchBar()
         applySearchProgress(0f)
@@ -1114,7 +1116,7 @@ class TableScreen(
         launch {
             if (background) tableController.awaitSearch()
             val chars = tableController.tableChars
-            if (!tableController.loadChars(background)) return@launch
+            if (tableController.loadChars(background) != TableController.LoadResult.CHANGED) return@launch
             zoom.finishNow()
             val topCodePoint = firstVisibleCodePoint(chars)
             val topOffset = tableView.firstVisibleRowOffset
@@ -1204,7 +1206,7 @@ class TableScreen(
     fun refreshRecents() = reloadRecentsInPlace()
 
     private fun reloadRecentsInPlace() {
-        if (!searchBar.isExpanded() || !isShowingRecents || searchBar.query.isNotEmpty()) return
+        if (!searchBar.isExpanded() || !isShowingRecents && !pendingRecentsScroll || searchBar.query.isNotEmpty()) return
         searchJob?.cancel()
         searchJob = launch {
             searchController.loadRecents()
@@ -1213,6 +1215,7 @@ class TableScreen(
     }
 
     private fun showRecents() {
+        isShowingRecents = true
         if (pendingRecentsScroll) {
             pendingRecentsScroll = false
             searchResultView.scrollToPosition(0)
@@ -1226,8 +1229,6 @@ class TableScreen(
         if (query.isEmpty()) {
             searchController.cancel()
             searchJob = launch {
-                isShowingRecents = true
-                noResultsView.visibility = GONE
                 searchResultView.stopScroll()
                 pendingRecentsScroll = true
                 searchController.loadRecents()
