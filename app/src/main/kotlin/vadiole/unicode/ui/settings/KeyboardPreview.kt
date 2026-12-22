@@ -28,12 +28,11 @@ import android.widget.ImageView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import kotlin.math.ceil
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp
 import vadiole.unicode.data.CodePoint
+import vadiole.unicode.data.Tasks
+import vadiole.unicode.data.Threads
 import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.dp
@@ -43,7 +42,7 @@ import vadiole.unicode.ui.settings.PreviewScript.NOT_EQUAL
 import vadiole.unicode.ui.settings.PreviewScript.STILL_T
 
 @SuppressLint("ViewConstructor")
-class KeyboardPreview(context: Context, private val scope: CoroutineScope) : FrameLayout(context) {
+class KeyboardPreview(context: Context, private val tasks: Tasks) : FrameLayout(context) {
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
     private val screen = PreviewScreen(context.createConfigurationContext(Configuration(context.resources.configuration).apply { fontScale = 1f }))
     private val bezel = BEZEL.dp(context)
@@ -69,7 +68,7 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
     private var isImeVisible = false
     private val hasNames: Boolean
         get() = screen.names[NOT_EQUAL] != null && screen.names[ALMOST_EQUAL] != null
-    private var namesJob: Job? = null
+    private var namesTask: Tasks.Task? = null
     private var passFrom = 0f
     private var passStart = 0L
     private var isCanceling = false
@@ -160,7 +159,7 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
         accessibility.addTouchExplorationStateChangeListener(touchExplorationListener)
         viewTreeObserver.addOnScrollChangedListener(scrollListener)
         viewTreeObserver.addOnGlobalLayoutListener(layoutListener)
-        if (!hasNames && namesJob == null) loadNames()
+        if (!hasNames) loadNames()
         if (isStillForced) finish() else updatePlayback()
     }
 
@@ -168,8 +167,7 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
         accessibility.removeTouchExplorationStateChangeListener(touchExplorationListener)
         viewTreeObserver.removeOnScrollChangedListener(scrollListener)
         viewTreeObserver.removeOnGlobalLayoutListener(layoutListener)
-        namesJob?.cancel()
-        namesJob = null
+        namesTask?.cancel()
         stop()
         setLayerType(LAYER_TYPE_NONE, null)
         super.onDetachedFromWindow()
@@ -235,10 +233,12 @@ class KeyboardPreview(context: Context, private val scope: CoroutineScope) : Fra
 
     private fun loadNames() {
         val storage = UnicodeApp.unicodeStorage
-        namesJob = scope.launch {
-            for (target in intArrayOf(NOT_EQUAL, ALMOST_EQUAL)) screen.names[target] = storage.getCharObj(CodePoint(PreviewScript.CODE_POINTS[target]))
-            namesJob = null
-            if (!hasNames) return@launch
+        val targets = intArrayOf(NOT_EQUAL, ALMOST_EQUAL)
+        namesTask = tasks.start(Threads.storage, {
+            Array(targets.size) { storage.getCharObj(CodePoint(PreviewScript.CODE_POINTS[targets[it]])) }
+        }) { names ->
+            for (index in targets.indices) screen.names[targets[index]] = names[index]
+            if (!hasNames) return@start
             screen.resetBeat()
             render(t, isLast || isFinished)
             updatePlayback()

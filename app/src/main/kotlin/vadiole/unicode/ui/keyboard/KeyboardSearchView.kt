@@ -27,6 +27,8 @@ import vadiole.unicode.R
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CharObj
 import vadiole.unicode.data.CodePointArray
+import vadiole.unicode.data.Tasks
+import vadiole.unicode.data.Threads
 import vadiole.unicode.data.UnicodeStorage
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.FavoriteToggle
@@ -56,6 +58,7 @@ class KeyboardSearchView(
     private val favoriteRepository: FavoriteRepository,
     private val labels: () -> Map<CodePoint, String>,
     private val scope: CoroutineScope,
+    private val tasks: Tasks,
     private val preview: KeyPreview,
     private val spanCount: Int,
     private val resultRows: () -> IntRange,
@@ -95,7 +98,7 @@ class KeyboardSearchView(
     private var heldCode = -1
     private var lookupCode = -1
     private var lookupChar: CharObj? = null
-    private var lookupJob: Job? = null
+    private var lookupTask: Tasks.Task? = null
     private val hitRect = Rect()
     private var sharpener: EmojiSharpener? = null
     private var isSharpening = false
@@ -480,19 +483,17 @@ class KeyboardSearchView(
 
     private fun lookup(codePoint: Int) {
         if (codePoint == lookupCode) return
-        lookupJob?.cancel()
-        lookupJob = null
+        lookupTask?.cancel()
+        lookupTask = null
         lookupCode = codePoint
         if (unicodeStorage.loadedData != null) {
             lookupChar = unicodeStorage.loadedCharObj(CodePoint(codePoint))
             return
         }
         lookupChar = null
-        lookupJob = scope.launch {
-            val char = unicodeStorage.getCharObj(CodePoint(codePoint))
-            if (lookupCode != codePoint) return@launch
+        lookupTask = tasks.start(Threads.storage, { unicodeStorage.getCharObj(CodePoint(codePoint)) }) { char ->
             lookupChar = char
-            if (peek == Peek.IDLE || heldCode != codePoint) return@launch
+            if (peek == Peek.IDLE || heldCode != codePoint) return@start
             when {
                 char != null -> showPeek(char)
                 peek != Peek.HOLDING -> endPeek()
@@ -500,7 +501,7 @@ class KeyboardSearchView(
         }
     }
 
-    private fun isLookingUp(codePoint: Int): Boolean = lookupCode == codePoint && lookupJob?.isActive == true
+    private fun isLookingUp(codePoint: Int): Boolean = lookupCode == codePoint && lookupTask?.isActive == true
 
     private fun showPeek(char: CharObj) {
         peekHeader.peek(char, labels()[CodePoint(char.codePointRaw)])
@@ -616,7 +617,7 @@ class KeyboardSearchView(
     override fun onDetachedFromWindow() {
         favoriteRepository.removeListener(favoritesListener)
         endPeek()
-        lookupJob?.cancel()
+        lookupTask?.cancel()
         starSpring.cancel()
         removeCallbacks(refineEmoji)
         sharpener?.release()

@@ -23,13 +23,13 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.updatePadding
 import kotlin.math.atan2
 import kotlin.math.sqrt
-import kotlinx.coroutines.launch
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp.Companion.favoriteRepository
 import vadiole.unicode.UnicodeApp.Companion.unicodeStorage
 import vadiole.unicode.UnicodeApp.Companion.userConfig
 import vadiole.unicode.data.CharObj
 import vadiole.unicode.data.CodePoint
+import vadiole.unicode.data.Threads
 import vadiole.unicode.data.config.FavoriteList
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.ui.common.ActionCell
@@ -499,15 +499,14 @@ class DetailsSheet(
         boundCodePoint = codePoint.value
         boundAbbreviation = abbreviations[codePoint]
         syncFavorite(animate = false)
-        launch { bindInfo(codePoint, abbreviations) }
+        tasks.start(Threads.storage, { unicodeStorage.getCharObj(codePoint) }) { obj -> if (obj != null) bindInfo(obj, abbreviations[codePoint]) }
     }
 
-    private suspend fun bindInfo(codePoint: CodePoint, abbreviations: Map<CodePoint, String>) {
-        val obj: CharObj = unicodeStorage.getCharObj(codePoint) ?: return
+    private fun bindInfo(obj: CharObj, abbreviation: String?) {
         title.text = obj.name
         subtitle.text = if (obj.subhead == null) obj.blockName else obj.blockName + SEPARATOR + obj.subhead
         charView.text = obj.char
-        charView.abbreviation = abbreviations[codePoint]
+        charView.abbreviation = abbreviation
         infoViews.forEachIndexed { index, infoView ->
             infoView.name = infoNames[index]
             infoView.value = obj.infoValues[index]

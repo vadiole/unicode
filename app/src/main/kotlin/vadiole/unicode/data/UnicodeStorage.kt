@@ -175,7 +175,7 @@ class UnicodeStorage(private val context: Context) {
         return@withContext result
     }
 
-    suspend fun getCharObj(codePoint: CodePoint): CharObj? = withContext(dispatcher) { charObj(data(), codePoint) }
+    fun getCharObj(codePoint: CodePoint): CharObj? = charObj(data(), codePoint)
 
     fun loadedCharObj(codePoint: CodePoint): CharObj? = loadedData?.let { charObj(it, codePoint) }
 

@@ -46,6 +46,7 @@ import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.gridRow
 import vadiole.unicode.data.CharObj
 import vadiole.unicode.data.Tasks
+import vadiole.unicode.data.Threads
 import vadiole.unicode.data.UnicodeStorage
 import vadiole.unicode.data.lowerBound
 import vadiole.unicode.data.config.FavoriteText
@@ -158,7 +159,7 @@ class KeyboardView(
     private var heldCode = -1
     private var lookupCode = -1
     private var lookupChar: CharObj? = null
-    private var lookupJob: Job? = null
+    private var lookupTask: Tasks.Task? = null
 
     private val rowDelegate = object : CharRow.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
@@ -502,16 +503,15 @@ class KeyboardView(
         override fun onCursorMode() = lessons.done(KeyboardLessons.SPACE)
 
         override fun onPeek(codePoint: Int, key: KeyView) {
-            stylesPeekJob?.cancel()
-            stylesPeekJob = launch {
-                val char = unicodeStorage.getCharObj(CodePoint(codePoint)) ?: return@launch
-                stylesView?.showPeek(char, key)
+            stylesPeekTask?.cancel()
+            stylesPeekTask = tasks.start(Threads.storage, { unicodeStorage.getCharObj(CodePoint(codePoint)) }) { char ->
+                if (char != null) stylesView?.showPeek(char, key)
             }
         }
 
         override fun onPeekEnd() {
-            stylesPeekJob?.cancel()
-            stylesPeekJob = null
+            stylesPeekTask?.cancel()
+            stylesPeekTask = null
         }
 
         override fun onOpenPopup(key: KeyView, sources: String, labels: Array<String>, textSize: Float, cellHeight: Int) {
@@ -520,7 +520,7 @@ class KeyboardView(
         }
     }
     private val keyPopup = KeyPopup(this) { char -> stylesController.key(char) }
-    private var stylesPeekJob: Job? = null
+    private var stylesPeekTask: Tasks.Task? = null
     private val stylesListener = object : LetterStylesController.Listener {
         override fun onRunChanged() {
             stylesView?.onRunChanged()
@@ -1303,24 +1303,22 @@ class KeyboardView(
 
     private fun lookup(codePoint: Int) {
         if (codePoint == lookupCode || SequenceCells.isSequence(codePoint)) return
-        lookupJob?.cancel()
-        lookupJob = null
+        lookupTask?.cancel()
+        lookupTask = null
         lookupCode = codePoint
         if (unicodeStorage.loadedData != null) {
             lookupChar = unicodeStorage.loadedCharObj(CodePoint(codePoint))
             return
         }
         lookupChar = null
-        lookupJob = launch {
-            val char = unicodeStorage.getCharObj(CodePoint(codePoint))
-            if (lookupCode != codePoint) return@launch
+        lookupTask = tasks.start(Threads.storage, { unicodeStorage.getCharObj(CodePoint(codePoint)) }) { char ->
             lookupChar = char
             if (typedEcho.isAwaiting(codePoint)) {
                 val isInTime = typedEcho.take(codePoint, SystemClock.uptimeMillis())
                 if (char != null && isInTime && !isHoldPeek) showEcho(char) else endEcho()
-                return@launch
+                return@start
             }
-            if (peek == Peek.IDLE || heldCode != codePoint) return@launch
+            if (peek == Peek.IDLE || heldCode != codePoint) return@start
             when {
                 char != null -> showPeek(char)
                 peek != Peek.HOLDING -> endPeek()
@@ -1328,11 +1326,11 @@ class KeyboardView(
         }
     }
 
-    private fun isLookingUp(codePoint: Int): Boolean = lookupCode == codePoint && lookupJob?.isActive == true
+    private fun isLookingUp(codePoint: Int): Boolean = lookupCode == codePoint && lookupTask?.isActive == true
 
     private fun cancelLookup() {
-        lookupJob?.cancel()
-        lookupJob = null
+        lookupTask?.cancel()
+        lookupTask = null
         lookupCode = -1
         lookupChar = null
     }
@@ -1407,7 +1405,9 @@ class KeyboardView(
             typedStatus.say(typedAnnouncement(context, spokenName(unicodeStorage.loadedCharObj(codePoint)?.name, label)))
             return
         }
-        launch { typedStatus.say(typedAnnouncement(context, spokenName(unicodeStorage.getCharObj(codePoint)?.name, label))) }
+        tasks.start(Threads.storage, { unicodeStorage.getCharObj(codePoint)?.name }) { name ->
+            typedStatus.say(typedAnnouncement(context, spokenName(name, label)))
+        }
     }
 
     private val isHoldPeek: Boolean
@@ -1827,6 +1827,7 @@ class KeyboardView(
             favoriteRepository,
             { labels },
             this,
+            tasks,
             keyPreview,
             spanCount,
             ::searchRows,

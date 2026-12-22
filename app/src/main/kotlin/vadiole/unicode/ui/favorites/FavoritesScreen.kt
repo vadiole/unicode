@@ -34,16 +34,15 @@ import kotlin.math.E
 import kotlin.math.abs
 import kotlin.math.sign
 import kotlin.math.sqrt
-import kotlinx.coroutines.launch
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp.Companion.unicodeStorage
 import vadiole.unicode.data.CodePoint
+import vadiole.unicode.data.Threads
 import vadiole.unicode.data.config.FavoriteList
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.FavoriteText
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.data.singleCodePoint
-import vadiole.unicode.data.worker
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SettingsTopBar
@@ -431,8 +430,7 @@ class FavoritesScreen(
         accessibility.addTouchExplorationStateChangeListener(touchExplorationListener)
         rebuild()
         if (unicodeStorage.loadedData == null) {
-            launch {
-                worker { unicodeStorage.data() }
+            tasks.start(Threads.workers, { unicodeStorage.data() }) {
                 if (rows.isNotEmpty()) adapter.notifyItemRangeChanged(1, rows.size, NAME_LOADED)
             }
         }

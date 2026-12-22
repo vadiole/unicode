@@ -6,6 +6,7 @@ import android.database.ContentObserver
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.MotionEvent
 import android.view.View
@@ -18,10 +19,6 @@ import androidx.core.view.doOnPreDraw
 import vadiole.unicode.ui.common.DISABLED_ALPHA
 import java.text.NumberFormat
 import kotlin.math.roundToInt
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp
 import vadiole.unicode.ui.UnicodeActivity
@@ -57,7 +54,8 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     private val userConfig = UnicodeApp.userConfig
     private val inputMethodManager = context.getSystemService(InputMethodManager::class.java)
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
-    private var enableWatch: Job? = null
+    private var enableDeadline = 0L
+    private val enableWatch = Runnable { watchEnabled() }
     private var shown: SetupState? = null
     private var isPickerArmed = false
     private var isTryPending = false
@@ -115,7 +113,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
     private val vibrationGroup = SettingsGroup(context, listOfNotNull(vibrationCell, strengthCell.takeIf { KeyFeedback.canScale(context) }))
     private val vibrationNote = list.makeFootnote(context.getString(R.string.keyboard_vibration_note))
-    private val preview = KeyboardPreview(context, this)
+    private val preview = KeyboardPreview(context, tasks)
     private val previewBox = FoldBox(context, 16.dp(context)).apply {
         addView(preview, frameParams(matchParent, wrapContent))
     }
@@ -230,6 +228,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
 
     override fun onDetachedFromWindow() {
         cancelPicker()
+        removeCallbacks(enableWatch)
         if (isFolding) settleFold(ready = true)
         presentLessons()
         context.contentResolver.unregisterContentObserver(selectionObserver)
@@ -244,7 +243,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
             cancelPicker()
             return
         }
-        enableWatch?.cancel()
+        removeCallbacks(enableWatch)
         if (!accessibility.isTouchExplorationEnabled) presentLessons()
         updateState()
         if (isPickerArmed) {
@@ -410,18 +409,21 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
 
     private fun returnWhenEnabled() {
-        enableWatch?.cancel()
-        enableWatch = launch {
-            val enabled = withTimeoutOrNull(ENABLE_WATCH_TIMEOUT) {
-                while (!KeyboardStatus.isEnabled(context)) delay(ENABLE_POLL_INTERVAL)
-            }
-            if (enabled == null) isPickerArmed = false
-            if (enabled == null || hasWindowFocus()) return@launch
-            updateState()
-            val intent = Intent(context, UnicodeActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            context.startActivity(intent)
+        removeCallbacks(enableWatch)
+        enableDeadline = SystemClock.uptimeMillis() + ENABLE_WATCH_TIMEOUT
+        watchEnabled()
+    }
+
+    private fun watchEnabled() {
+        if (!KeyboardStatus.isEnabled(context)) {
+            if (SystemClock.uptimeMillis() < enableDeadline) postDelayed(enableWatch, ENABLE_POLL_INTERVAL) else isPickerArmed = false
+            return
         }
+        if (hasWindowFocus()) return
+        updateState()
+        val intent = Intent(context, UnicodeActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        context.startActivity(intent)
     }
 
     private fun showKeyboard() = tryField.windowInsetsController().show(WindowInsetsCompat.Type.ime())
