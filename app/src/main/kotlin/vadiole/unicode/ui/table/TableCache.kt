@@ -16,6 +16,8 @@ class TableCache(
     val blockList: BlockList,
     val scrollScale: ScrollScale?,
 ) {
+    val blockTitles = BlockTitles.measure(blockList.blocks)
+
     fun write(file: File, key: String) {
         val temp = File(file.parentFile, "${file.name}.tmp")
         try {

@@ -141,11 +141,12 @@ class TableScreen(
         override fun performAccessibilityAction(host: View, action: Int, args: Bundle?) =
             performZoomAction(action) || super.performAccessibilityAction(host, action, args)
     }
+    private val blockDividers = BlockDividers(context)
     private val tableAdapter: TableAdapter = object : TableAdapter() {
         override fun getItemCount(): Int = (tableController.tableChars.size + spanCount - 1) / spanCount
         override fun getBlock(position: Int) = tableController.getBlock(position)
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
-            val charCell = CharRow(context, ladder.defaultColumns, charCellDelegate, maxColumns = ladder.maxColumns)
+            val charCell = CharRow(context, ladder.defaultColumns, charCellDelegate, maxColumns = ladder.maxColumns, dividers = blockDividers)
             ViewCompat.setAccessibilityDelegate(charCell, rowAccessibility)
             return CollectionView.Cell(charCell)
         }
@@ -157,6 +158,11 @@ class TableScreen(
             cell.setColumns(spanCount)
             val size = tableController.fillChars(position, spanCount, cell.chars)
             cell.bind(size, tableController, adoptFrom = if (zoom.isRevealPending) zoomOverlay.adoptRowFor(position, spanCount) else null)
+            cell.bindDividers(tableController, position)
+        }
+
+        override fun onBindViewHolder(holder: CollectionView.Cell, position: Int, payloads: List<Any>) {
+            if (payloads.isEmpty()) onBindViewHolder(holder, position) else (holder.itemView as CharRow).bindDividers(tableController, position)
         }
 
         override fun onViewRecycled(holder: CollectionView.Cell) {
@@ -628,7 +634,7 @@ class TableScreen(
             if (announce) tableView.announceStatus(resources.getQuantityString(R.plurals.table_columns, spanCount, spanCount))
         }
     }
-    private val zoomOverlay = ZoomOverlay(context, ladder, tableController, tableView, zoomHost)
+    private val zoomOverlay = ZoomOverlay(context, ladder, tableController, tableView, zoomHost, blockDividers)
     private val zoom: TableZoom = TableZoom(tableView, zoomOverlay, ladder, zoomHost)
     private var searchProgress = 0f
     private val fastScrollDelegate = object : FastScrollView.Delegate {
@@ -654,6 +660,12 @@ class TableScreen(
         tableViewDelegate.onScrollProgressChanged(tableView.getScrollProgress())
         fastScrollView.visibility = VISIBLE
         popup = null
+        refreshDividers()
+    }
+
+    private fun refreshDividers() {
+        tableAdapter.notifyItemRangeChanged(0, tableAdapter.itemCount, blockDividers)
+        zoomOverlay.refreshDividers()
     }
 
     private val searchFastScrollDelegate = object : FastScrollView.Delegate {

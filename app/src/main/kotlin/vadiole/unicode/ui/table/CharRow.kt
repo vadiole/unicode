@@ -45,10 +45,12 @@ class CharRow(
     private val longClickDuration: Long = ViewConfiguration.getLongPressTimeout().toLong(),
     private val roll: KeyRoll? = null,
     private val maxColumns: Int = defaultColumns,
+    private val dividers: BlockDividers? = null,
 ) : View(context), Rollable {
     private val isInert = delegate == null
     private val delegate: Delegate = delegate ?: InertDelegate
     val chars = IntArray(maxColumns)
+    private val blockEdges = if (dividers != null) BlockEdges() else null
     var cellCount = 0
         private set
     var columns = defaultColumns
@@ -266,6 +268,18 @@ class CharRow(
         accessibility?.onContentChanged()
     }
 
+    fun bindDividers(source: TableController, position: Int) {
+        val edges = blockEdges ?: return
+        val wasEmpty = edges.isEmpty
+        if (dividers?.isEnabled == true) source.findBlockEdges(position, columns, edges) else edges.clear()
+        if (wasEmpty && edges.isEmpty) return
+        invalidate()
+        accessibility?.onContentChanged()
+    }
+
+    internal fun startedBlockName(index: Int): String? =
+        blockEdges?.let { if (it.isStart(index)) it.titles.names[it.titles.lastStartedAt(chars[index])] else null }
+
     private fun isColorCandidate(index: Int) = !isAbbreviation[index] && !isSequence[index] && EmojiGlyphs.mayBeColored(chars[index])
 
     fun colorCandidates(): Int {
@@ -383,6 +397,7 @@ class CharRow(
         releaseSprites()
         hasEmojiChars = false
         cellCount = 0
+        blockEdges?.clear()
     }
 
     fun restoreSprites() {
@@ -796,6 +811,7 @@ class CharRow(
     @SuppressLint("MissingSuperCall")
     override fun draw(canvas: Canvas) {
         if (!typing) ripple?.draw(canvas) else ripplePaint.color = KeyboardSurfaces.keyPress
+        if (blockEdges != null) dividers?.draw(canvas, blockEdges, chars, width, height, columns)
         val fillIndex = if (typing) actionDownIndex else -1
         for (index in 0 until cellCount) {
             val charCoordX = charCoordsX[index]

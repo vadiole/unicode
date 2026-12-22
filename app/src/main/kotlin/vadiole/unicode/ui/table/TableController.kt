@@ -56,6 +56,8 @@ class TableController(
     @Volatile
     var scrollScale: ScrollScale? = null
         private set
+    @Volatile
+    private var blockTitles = BlockTitles.EMPTY
     private val blocksLock = Any()
     private val loadGeneration = AtomicInteger()
     private val glyphPaint = Paint()
@@ -87,6 +89,7 @@ class TableController(
         abbreviations = cache.abbreviations
         synchronized(blocksLock) {
             blockList = cache.blockList
+            blockTitles = cache.blockTitles
             scrollScale = cache.scrollScale
         }
         loadedShowAll = showAll
@@ -179,6 +182,7 @@ class TableController(
         synchronized(blocksLock) {
             if (localGeneration != loadGeneration.get()) return
             blockList = list
+            blockTitles = cache.blockTitles
             scrollScale = scale
             loadedShowAll = showAll
         }
@@ -274,6 +278,8 @@ class TableController(
         System.arraycopy(storage, from.coerceAtMost(storage.size), out, 0, size)
         return size
     }
+
+    fun findBlockEdges(row: Int, columns: Int, out: BlockEdges) = out.update(blockTitles, tableChars.storage, row, columns)
 
     override fun isAbbreviation(codePoint: Int) = Arrays.binarySearch(abbreviationCodes, codePoint) >= 0
 
