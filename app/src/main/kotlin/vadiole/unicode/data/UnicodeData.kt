@@ -200,13 +200,6 @@ class UnicodeData(
         return Array(secondNames.count(codePoint, first)) { SecondName(secondNames.tags[first + it].toInt(), secondNames.texts[first + it]) }
     }
 
-    fun displayKeywords(codePoint: Int): Array<String> {
-        val first = keywords.first(codePoint)
-        var count = 0
-        while (first + count < keywords.size && keywords.codePoints[first + count] == codePoint && keywords.tags[first + count].toInt() == KEYWORD_DISPLAY) count++
-        return Array(count) { keywords.texts[first + it] }
-    }
-
     private fun findStart(starts: IntArray, count: Int, value: Int): Int {
         var low = 0
         var high = count - 1
@@ -343,7 +336,6 @@ class UnicodeDataReader(stream: InputStream) {
     private val input = DataInputStream(stream)
     private val header = UnicodeData.readHeader(input)
     private var position = 0
-    val checksum: Int get() = header[header.size - 1]
 
     fun data(): UnicodeData {
         check(position == 0)

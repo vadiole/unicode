@@ -16,22 +16,6 @@ class Annotations(val key: String, val codePoints: IntArray, private val starts:
 
     fun text(from: Int, to: Int) = String(bytes, from, to - from, Charsets.UTF_8)
 
-    fun name(codePoint: Int): String? {
-        val index = codePoints.binarySearch(codePoint)
-        if (index < 0) return null
-        val start = starts[index]
-        val end = end(start)
-        return if (end > start) text(start, end) else null
-    }
-
-    fun displayKeywords(codePoint: Int): List<String> {
-        val index = codePoints.binarySearch(codePoint)
-        if (index < 0) return emptyList()
-        val start = end(starts[index]) + 1
-        val end = end(start)
-        return if (end > start) text(start, end).split(SEPARATOR) else emptyList()
-    }
-
     companion object {
         const val FORMAT = 1
         const val NONE = "none"
