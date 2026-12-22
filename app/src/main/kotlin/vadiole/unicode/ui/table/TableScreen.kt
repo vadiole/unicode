@@ -644,6 +644,7 @@ class TableScreen(
     private fun loadBlocks() = tableController.loadBlocks(tasks) {
         tableViewDelegate.onBlockChanged(tableView.currentBlock()?.name)
         tableViewDelegate.onScrollProgressChanged(tableView.getScrollProgress())
+        fastScrollView.visibility = VISIBLE
         popup = null
     }
 
@@ -767,6 +768,7 @@ class TableScreen(
         } else {
             val scrollCodePoint = userConfig.tableScrollCodePoint
             loader.visibility = VISIBLE
+            fastScrollView.visibility = INVISIBLE
             val loaderShownAt = SystemClock.uptimeMillis()
             tableController.loadPreview(tasks, scrollCodePoint) {
                 tableAdapter.notifyDataSetChanged()
