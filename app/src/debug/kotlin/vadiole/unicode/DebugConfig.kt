@@ -142,6 +142,14 @@ class DebugConfig : ContentProvider() {
                 ),
             ),
             Preset(
+                "bare", "every optional feature off",
+                mapOf(
+                    "searchEnabled" to false,
+                    "dockEnabled" to false,
+                    "recentsEnabled" to false,
+                ),
+            ),
+            Preset(
                 "tips", "first-use tips shown again",
                 mapOf(
                     "usedCollect" to false,

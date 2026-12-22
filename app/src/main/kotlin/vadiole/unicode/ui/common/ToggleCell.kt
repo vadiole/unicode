@@ -42,6 +42,13 @@ class ToggleCell(
         if (description != null) setDescription(description)
     }
 
+    fun setCellEnabled(enabled: Boolean) {
+        cell.isEnabled = enabled
+        cell.setTextColor(context.getColor(if (enabled) R.color.windowTextPrimary else R.color.windowTextSecondary))
+        switch.isEnabled = enabled
+        switch.alpha = if (enabled) 1f else DISABLED_ALPHA
+    }
+
     fun setDescription(description: String) {
         cell.setLineSpacing(2f.dp(context), 1f)
         cell.text = SpannableStringBuilder(label).append('\n').append(description).apply {

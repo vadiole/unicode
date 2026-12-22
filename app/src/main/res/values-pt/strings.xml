@@ -42,6 +42,8 @@
     <string name="settings_clear_recents">Limpar carateres recentes</string>
     <string name="toast_recents_cleared">Carateres recentes limpos</string>
     <string name="advanced_title">Avançadas</string>
+    <string name="advanced_features">Funcionalidades</string>
+    <string name="advanced_search_note">Na app. O teclado Unicode mantém a sua pesquisa.</string>
     <string name="advanced_table">Tabela</string>
     <string name="advanced_columns">Carateres por linha</string>
     <string name="advanced_wide_size">Intervalo de tamanhos maior</string>

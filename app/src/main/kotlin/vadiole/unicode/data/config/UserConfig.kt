@@ -33,6 +33,7 @@ class UserConfig(context: Context) {
         private const val key_keyboardVibration = "keyboardVibration"
         private const val key_keyboardVibrationStrength = "keyboardVibrationStrength"
         private const val key_tableZoomStep = "tableZoomStep"
+        private const val key_searchEnabled = "searchEnabled"
         private const val key_wideCharacterScale = "wideCharacterScale"
 
         val characterScales = 0.75f..2f
@@ -187,6 +188,10 @@ class UserConfig(context: Context) {
         get() = sharedPreferences.getInt(key_dockScroll, -1)
         set(value) = editor.putInt(key_dockScroll, value).apply()
 
+    var searchEnabled: Boolean
+        get() = sharedPreferences.getBoolean(key_searchEnabled, true)
+        set(value) = editor.putBoolean(key_searchEnabled, value).apply()
+
     var wideCharacterScale: Boolean
         get() = sharedPreferences.getBoolean(key_wideCharacterScale, false)
         set(value) = editor.putBoolean(key_wideCharacterScale, value).apply()
@@ -198,11 +203,13 @@ class UserConfig(context: Context) {
         get() = advancedChanges().none { it }
 
     fun advancedChanges(): BooleanArray = booleanArrayOf(
+        !searchEnabled,
         wideCharacterScale,
         tableZoomStep != 0,
     )
 
     fun resetAdvanced() = editor
+        .remove(key_searchEnabled)
         .remove(key_wideCharacterScale)
         .remove(key_tableZoomStep)
         .apply()

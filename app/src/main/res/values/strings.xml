@@ -45,6 +45,10 @@
     <string name="toast_recents_cleared">Recent characters cleared</string>
     <!-- Row in Settings, right above About, and the title of the screen it opens: switches for people who want to change how the app and its keyboard behave. Use the word Android uses for advanced settings. -->
     <string name="advanced_title">Advanced</string>
+    <!-- Header on the Advanced screen above switches that turn whole parts of the app off, such as Search and Favorites. -->
+    <string name="advanced_features">Features</string>
+    <!-- Small text under the Search switch (search_title) on the Advanced screen. Turning it off hides search in the app only. "Unicode keyboard" must match settings_keyboard. -->
+    <string name="advanced_search_note">In the app. The Unicode keyboard keeps its search.</string>
     <!-- Header on the Advanced screen above settings of the characters table, the main screen. Same word as in details_find_in_table. -->
     <string name="advanced_table">Table</string>
     <!-- Slider label on the Advanced screen, shown with a number such as 8: how many characters each row of the table holds. Same words as in table_columns. -->

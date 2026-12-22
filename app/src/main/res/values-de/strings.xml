@@ -41,6 +41,8 @@
     <string name="settings_clear_recents">Zuletzt verwendete Zeichen löschen</string>
     <string name="toast_recents_cleared">Zuletzt verwendete Zeichen gelöscht</string>
     <string name="advanced_title">Erweitert</string>
+    <string name="advanced_features">Funktionen</string>
+    <string name="advanced_search_note">In der App. Die Unicode-Tastatur behält ihre Suche.</string>
     <string name="advanced_table">Tabelle</string>
     <string name="advanced_columns">Zeichen pro Zeile</string>
     <string name="advanced_wide_size">Größerer Größenbereich</string>

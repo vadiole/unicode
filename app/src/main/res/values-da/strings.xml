@@ -41,6 +41,8 @@
     <string name="settings_clear_recents">Ryd seneste tegn</string>
     <string name="toast_recents_cleared">Seneste tegn er ryddet</string>
     <string name="advanced_title">Avanceret</string>
+    <string name="advanced_features">Funktioner</string>
+    <string name="advanced_search_note">I appen. Unicode-tastaturet beholder sin søgning.</string>
     <string name="advanced_table">Tabel</string>
     <string name="advanced_columns">Tegn per række</string>
     <string name="advanced_wide_size">Større størrelsesinterval</string>

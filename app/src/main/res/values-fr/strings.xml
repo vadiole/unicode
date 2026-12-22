@@ -42,6 +42,8 @@
     <string name="settings_clear_recents">Effacer les caractères récents</string>
     <string name="toast_recents_cleared">Caractères récents effacés</string>
     <string name="advanced_title">Paramètres avancés</string>
+    <string name="advanced_features">Fonctionnalités</string>
+    <string name="advanced_search_note">Dans l\'application. Le clavier Unicode garde sa recherche.</string>
     <string name="advanced_table">Tableau</string>
     <string name="advanced_columns">Caractères par ligne</string>
     <string name="advanced_wide_size">Plage de tailles étendue</string>

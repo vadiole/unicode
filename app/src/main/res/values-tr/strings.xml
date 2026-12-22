@@ -41,6 +41,8 @@
     <string name="settings_clear_recents">Son karakterleri temizle</string>
     <string name="toast_recents_cleared">Son karakterler temizlendi</string>
     <string name="advanced_title">Gelişmiş</string>
+    <string name="advanced_features">Özellikler</string>
+    <string name="advanced_search_note">Uygulamada. Unicode klavyesindeki arama kalır.</string>
     <string name="advanced_table">Tablo</string>
     <string name="advanced_columns">Satır başına karakter</string>
     <string name="advanced_wide_size">Daha geniş boyut aralığı</string>

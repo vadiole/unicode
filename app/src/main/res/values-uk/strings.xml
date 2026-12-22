@@ -43,6 +43,8 @@
     <string name="settings_clear_recents">Очистити останні символи</string>
     <string name="toast_recents_cleared">Останні символи очищено</string>
     <string name="advanced_title">Розширені налаштування</string>
+    <string name="advanced_features">Функції</string>
+    <string name="advanced_search_note">У додатку. На клавіатурі Unicode пошук залишиться.</string>
     <string name="advanced_table">Таблиця</string>
     <string name="advanced_columns">Символів у рядку</string>
     <string name="advanced_wide_size">Ширший діапазон розміру</string>

@@ -41,6 +41,8 @@
     <string name="settings_clear_recents">Recente tekens wissen</string>
     <string name="toast_recents_cleared">Recente tekens gewist</string>
     <string name="advanced_title">Geavanceerd</string>
+    <string name="advanced_features">Functies</string>
+    <string name="advanced_search_note">In de app. Het Unicode-toetsenbord houdt zijn zoekfunctie.</string>
     <string name="advanced_table">Tabel</string>
     <string name="advanced_columns">Tekens per rij</string>
     <string name="advanced_wide_size">Groter bereik voor grootte</string>

@@ -495,6 +495,7 @@ class TableScreen(
     private val topBarHeight = 48.dp(context)
     private val searchBarHeight = SearchBar.barHeight(context)
     private var searchAtTop = userConfig.searchAtTop
+    private var isSearchEnabled = userConfig.searchEnabled
     private var searchBar = SearchBar(context, searchDelegate, atTop = searchAtTop)
     private val dockDelegate: DockView.Delegate = object : DockView.Delegate {
         override fun onBackspace() {
@@ -829,7 +830,16 @@ class TableScreen(
         updateContentInsets()
     }
 
+    fun setSearchEnabled(enabled: Boolean) {
+        if (isSearchEnabled == enabled) return
+        hideSearch()
+        isSearchEnabled = enabled
+        searchBar.visibility = if (enabled) VISIBLE else GONE
+        updateContentInsets()
+    }
+
     private fun attachSearchBar() {
+        searchBar.visibility = if (isSearchEnabled) VISIBLE else GONE
         if (searchAtTop) {
             contentContainer.addView(searchBar, frameParams(matchParent, searchBarHeight, gravity = TOP))
         } else {
@@ -889,9 +899,10 @@ class TableScreen(
         val bottomPadding = if (isDockEnabled) 0 else navigationInset
         if (bottomContainer.paddingBottom != bottomPadding) bottomContainer.setPadding(0, 0, 0, bottomPadding)
         val dockHeight = dockChrome + navigationInset
-        val chromeBottom = dockHeight + if (searchAtTop) 0 else searchBarHeight
+        val searchHeight = if (isSearchEnabled) searchBarHeight else 0
+        val chromeBottom = dockHeight + if (searchAtTop) 0 else searchHeight
         val tableBottom = chromeBottom + if (searchAtTop) topBarHeight else 0
-        val contentTop = if (searchAtTop) searchBarHeight else 0
+        val contentTop = if (searchAtTop) searchHeight else 0
         val keyboardLift = (imeInset - navigationInset).coerceAtLeast(0)
         dockView.setInsets(leftInset, rightInset, navigationInset)
         val searchParams = searchBar.layoutParams as MarginLayoutParams

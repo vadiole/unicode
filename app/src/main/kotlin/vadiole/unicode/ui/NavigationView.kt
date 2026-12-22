@@ -133,6 +133,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     }
     private val advancedDelegate = object : AdvancedScreen.Delegate, TableReveal.Delegate by revealDelegate {
         override fun onBack() = hideSettings()
+        override fun onSearchEnabledChanged() = tableScreen.setSearchEnabled(userConfig.searchEnabled)
         override fun onZoomStepChanged(step: Int) = tableScreen.setZoomStep(step)
         override fun onWideCharacterScaleChanged() = tableScreen.setCharacterScale(userConfig.tableCharacterScale)
     }

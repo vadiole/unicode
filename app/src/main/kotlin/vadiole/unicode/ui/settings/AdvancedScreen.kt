@@ -35,6 +35,7 @@ class AdvancedScreen(
 ) : Screen(context) {
     interface Delegate : TableReveal.Delegate {
         fun onBack()
+        fun onSearchEnabledChanged()
         fun onZoomStepChanged(step: Int)
         fun onWideCharacterScaleChanged()
     }
@@ -64,7 +65,11 @@ class AdvancedScreen(
     private val resetCell = HoldActionCell(context, context.getString(R.string.advanced_reset)) { reset() }
     private val list = SettingsList(context).apply {
         addGroup(
-            R.string.advanced_table, 16,
+            R.string.advanced_features, 16,
+            toggle(R.string.search_title, userConfig::searchEnabled, context.getString(R.string.advanced_search_note)) { delegate.onSearchEnabledChanged() },
+        )
+        addGroup(
+            R.string.advanced_table, 24,
             columnsCell,
             toggle(R.string.advanced_wide_size, userConfig::wideCharacterScale, wideSizeNote()) { delegate.onWideCharacterScaleChanged() },
         )

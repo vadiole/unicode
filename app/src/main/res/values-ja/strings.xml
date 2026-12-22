@@ -40,6 +40,8 @@
     <string name="settings_clear_recents">文字の履歴を消去</string>
     <string name="toast_recents_cleared">文字の履歴を消去しました</string>
     <string name="advanced_title">詳細設定</string>
+    <string name="advanced_features">機能</string>
+    <string name="advanced_search_note">アプリ内の検索です。Unicode キーボードの検索はそのまま使えます。</string>
     <string name="advanced_table">テーブル</string>
     <string name="advanced_columns">1行の文字数</string>
     <string name="advanced_wide_size">文字サイズの範囲を広げる</string>

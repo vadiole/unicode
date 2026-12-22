@@ -87,6 +87,14 @@ class SettingsScreen(
         }
     }
 
+    private val searchAtTopCell = if (userConfig.topSearchEligible) {
+        ToggleCell(context, context.getString(R.string.settings_search_at_top), userConfig.searchAtTop) { checked ->
+            userConfig.searchAtTop = checked
+        }
+    } else {
+        null
+    }
+
     private val clearRecentsCell = HoldActionCell(context, context.getString(R.string.settings_clear_recents)) {
         recentRepository.clear()
         Toast.makeText(context, R.string.toast_recents_cleared, Toast.LENGTH_SHORT).show()
@@ -106,11 +114,7 @@ class SettingsScreen(
                 userConfig.dockEnabled = checked
                 delegate.onDockEnabledChanged()
             })
-            if (userConfig.topSearchEligible) {
-                add(ToggleCell(context, context.getString(R.string.settings_search_at_top), userConfig.searchAtTop) { checked ->
-                    userConfig.searchAtTop = checked
-                })
-            }
+            searchAtTopCell?.let(::add)
             add(ToggleCell(context, context.getString(R.string.settings_show_unsupported), userConfig.showUnsupportedChars) { checked ->
                 userConfig.showUnsupportedChars = checked
                 delegate.onShowUnsupportedCharsChanged()
@@ -161,6 +165,7 @@ class SettingsScreen(
 
     private fun refresh() {
         updateKeyboardState()
+        searchAtTopCell?.setCellEnabled(userConfig.searchEnabled)
         if (!adjustingSize) characterSizeCell.setRange(userConfig.characterScaleRange, userConfig.tableCharacterScale)
     }
 
