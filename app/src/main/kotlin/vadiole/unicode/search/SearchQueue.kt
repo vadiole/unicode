@@ -15,7 +15,7 @@ class SearchQueue {
         internal val generation = session.generation
     }
 
-    private val pending = ArrayDeque<Request>()
+    private val pending = ArrayList<Request>()
     private val active = ArrayList<Session>()
 
     val hasPending: Boolean
@@ -49,6 +49,6 @@ class SearchQueue {
 
     private fun enqueue(request: Request) {
         pending.removeAll { it.session === request.session }
-        pending.addLast(request)
+        pending.add(request)
     }
 }
