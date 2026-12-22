@@ -56,16 +56,8 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
     private val placeholderColor = context.getColor(R.color.windowDivider)
     private val accentColor = context.getColor(R.color.colorPrimary)
     private val handleColor = context.getColor(R.color.windowTextSecondary)
-    private val fieldPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = TEXT_BODY.dp(context)
-        typeface = fontRegular
-        color = primaryText
-    }
-    private val bubblePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = TEXT_BODY.dp(context)
-        typeface = fontRegular
-        color = BUBBLE_TEXT
-    }
+    private val fieldPaint = textPaint(primaryText)
+    private val bubblePaint = textPaint(BUBBLE_TEXT)
     private val cursorPaint = Paint().apply { color = context.getColor(R.color.searchFieldCursor) }
     private val fieldWidths = FloatArray(PreviewScript.FIELD_TEXTS.size) { fieldPaint.measureText(PreviewScript.FIELD_TEXTS[it]) }
     private val sent = PreviewScript.FIELD_TEXTS.last()
@@ -106,6 +98,12 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
         addView(header)
         for (row in rows) addView(row)
         refreshSurfaces()
+    }
+
+    private fun textPaint(textColor: Int) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = TEXT_BODY.dp(context)
+        typeface = fontRegular
+        color = textColor
     }
 
     fun refreshSurfaces() {
@@ -323,23 +321,17 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
             appliedPeek = peek
             if (char == null) {
                 header.endPeek()
-                if (animateMenu) menuSpring.animateTo(1f) else snapMenu(1f)
+                if (animateMenu) menuSpring.animateTo(1f) else menuSpring.snapTo(1f)
             } else {
                 header.peek(char, null)
                 header.accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_NONE
-                snapMenu(0f)
+                menuSpring.snapTo(0f)
             }
         }
         if (beat.starFilled != isStarFilled) {
             isStarFilled = beat.starFilled
             invalidate()
         }
-    }
-
-    private fun snapMenu(alpha: Float) {
-        menuSpring.cancel()
-        menuSpring.value = alpha
-        invalidate()
     }
 
     private fun placeTarget(target: Int, row: Int) {

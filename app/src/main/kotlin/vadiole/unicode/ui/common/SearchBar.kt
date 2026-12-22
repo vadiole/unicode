@@ -1,15 +1,12 @@
 package vadiole.unicode.ui.common
 
-import android.app.Activity
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.ShapeDrawable
 import android.graphics.drawable.shapes.RoundRectShape
 import android.view.View
-import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import vadiole.unicode.R
 import kotlin.math.PI
@@ -195,13 +192,7 @@ class SearchBar(
     }
 
     private fun animateProgress(target: Float) {
-        if (!animatorsEnabled) {
-            progressSpring.cancel()
-            progressSpring.value = target
-            applyProgress(target)
-            return
-        }
-        progressSpring.animateTo(target)
+        if (animatorsEnabled) progressSpring.animateTo(target) else progressSpring.snapTo(target)
     }
 
     private fun applyProgress(p: Float, notify: Boolean = true) {
@@ -223,7 +214,7 @@ class SearchBar(
         val actionScale = 1f - ACTION_PULSE * sin(PI.toFloat() * p)
         actionContainer.scaleX = actionScale
         actionContainer.scaleY = actionScale
-        actionButton.iconProgress = p
+        actionButton.snapIconProgress(p)
 
         val fieldProgress = (p / 0.6f).coerceIn(0f, 1f)
         val fieldScale = 1.08f - 0.08f * p
@@ -254,25 +245,9 @@ class SearchBar(
         }
     }
 
-    private fun showKeyboard() {
-        val activity = context as? Activity
-        if (activity != null) {
-            WindowCompat.getInsetsController(activity.window, searchField).show(WindowInsetsCompat.Type.ime())
-        } else {
-            val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            imm.showSoftInput(searchField, 0)
-        }
-    }
+    private fun showKeyboard() = searchField.windowInsetsController().show(WindowInsetsCompat.Type.ime())
 
-    private fun hideKeyboard() {
-        val activity = context as? Activity
-        if (activity != null) {
-            WindowCompat.getInsetsController(activity.window, searchField).hide(WindowInsetsCompat.Type.ime())
-        } else {
-            val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            imm.hideSoftInputFromWindow(windowToken, 0)
-        }
-    }
+    private fun hideKeyboard() = searchField.windowInsetsController().hide(WindowInsetsCompat.Type.ime())
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()

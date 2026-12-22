@@ -1,12 +1,17 @@
 package vadiole.unicode.ui.common
 
+import android.app.Activity
 import android.content.Context
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import android.view.MotionEvent
+import android.view.VelocityTracker
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.InputMethodManager
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 
 private var enabled: Boolean = true
 private val ENABLE_AGAIN = object : Runnable {
@@ -48,8 +53,32 @@ fun View.hideKeyboard() {
     }
 }
 
+fun View.windowInsetsController(): WindowInsetsControllerCompat =
+    WindowCompat.getInsetsController((context as Activity).window, this)
+
 val View.showsLayoutBounds: Boolean
     get() = Build.VERSION.SDK_INT >= 30 && isShowingLayoutBounds
+
+fun AccessibilityNodeInfo.setToggleState(checked: Boolean) {
+    isCheckable = true
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+        setChecked(if (checked) AccessibilityNodeInfo.CHECKED_STATE_TRUE else AccessibilityNodeInfo.CHECKED_STATE_FALSE)
+    } else {
+        @Suppress("DEPRECATION")
+        isChecked = checked
+    }
+}
+
+fun VelocityTracker.addRawMovement(event: MotionEvent) {
+    val offsetX = event.rawX - event.x
+    val offsetY = event.rawY - event.y
+    event.offsetLocation(offsetX, offsetY)
+    try {
+        addMovement(event)
+    } finally {
+        event.offsetLocation(-offsetX, -offsetY)
+    }
+}
 
 fun View.cancelTouches() {
     val now = SystemClock.uptimeMillis()

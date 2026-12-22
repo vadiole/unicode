@@ -155,9 +155,9 @@ class FloatingSurfaceDrawable(
             cornerRadius: Int,
             arrowWidth: Float,
             arrowHeight: Float,
-            arrowOverlap: Float = 0f,
-            arrowTipRadius: Float = 0f,
-            arrowCenterX: () -> Float = { Float.NaN },
+            arrowOverlap: Float,
+            arrowTipRadius: Float,
+            arrowCenterX: () -> Float,
         ): PathProvider {
             val rect = RectF()
             val arrow = Path()
@@ -175,16 +175,12 @@ class FloatingSurfaceDrawable(
 
                 arrow.rewind()
                 arrow.moveTo(cx - halfArrow, baseY)
-                if (tipRadius > 0f) {
-                    arrow.lineTo(cx - tipRadius, tipY + tipRadius)
-                    arrow.cubicTo(
-                        cx - tipRadius * 0.5f, tipY,
-                        cx + tipRadius * 0.5f, tipY,
-                        cx + tipRadius, tipY + tipRadius
-                    )
-                } else {
-                    arrow.lineTo(cx, tipY)
-                }
+                arrow.lineTo(cx - tipRadius, tipY + tipRadius)
+                arrow.cubicTo(
+                    cx - tipRadius * 0.5f, tipY,
+                    cx + tipRadius * 0.5f, tipY,
+                    cx + tipRadius, tipY + tipRadius
+                )
                 arrow.lineTo(cx + halfArrow, baseY)
                 arrow.close()
 

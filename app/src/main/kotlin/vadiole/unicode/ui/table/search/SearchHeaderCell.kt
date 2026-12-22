@@ -1,7 +1,6 @@
 package vadiole.unicode.ui.table.search
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.InsetDrawable
 import android.text.TextUtils
@@ -46,7 +45,7 @@ class SearchHeaderCell(context: Context) : LinearLayout(context) {
         maxLines = 1
         setTextColor(context.getColor(R.color.windowTextPrimary))
         val inset = 4.dp(context)
-        val mask = SquircleDrawable(10.dp(context)).apply { colors = ColorStateList.valueOf(Color.WHITE) }
+        val mask = SquircleDrawable(10.dp(context), color = Color.WHITE)
         background = InsetDrawable(context.rippleDrawable(mask = mask), 0, inset, 0, inset)
         setPadding(12.dp(context), 0, 12.dp(context), 0)
         isClickable = true

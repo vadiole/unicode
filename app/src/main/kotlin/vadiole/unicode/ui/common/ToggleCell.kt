@@ -3,6 +3,7 @@ package vadiole.unicode.ui.common
 import android.content.Context
 import android.view.Gravity
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 
 class ToggleCell(context: Context, label: String, checked: Boolean, onChanged: (Boolean) -> Unit) : FrameLayout(context) {
@@ -14,17 +15,10 @@ class ToggleCell(context: Context, label: String, checked: Boolean, onChanged: (
     val cell = ActionCell(context, label).apply {
         setPadding(paddingLeft, paddingTop, 84.dp(context), paddingBottom)
         accessibilityDelegate = object : AccessibilityDelegate() {
-            override fun onInitializeAccessibilityNodeInfo(host: View, info: android.view.accessibility.AccessibilityNodeInfo) {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
                 super.onInitializeAccessibilityNodeInfo(host, info)
                 info.className = android.widget.Switch::class.java.name
-                info.isCheckable = true
-                if (android.os.Build.VERSION.SDK_INT >= 36) {
-                    info.checked = if (switch.isChecked) android.view.accessibility.AccessibilityNodeInfo.CHECKED_STATE_TRUE
-                    else android.view.accessibility.AccessibilityNodeInfo.CHECKED_STATE_FALSE
-                } else {
-                    @Suppress("DEPRECATION")
-                    info.isChecked = switch.isChecked
-                }
+                info.setToggleState(switch.isChecked)
             }
         }
         onClick = { switch.toggle() }

@@ -17,10 +17,10 @@ import vadiole.unicode.R
 class TopBar(
     context: Context,
     title: String,
-    val centerTitle: Boolean = false,
-    onTitleClick: () -> Unit = {},
-    onSettingsClick: () -> Unit = {},
-    onFavoritesClick: (() -> Unit)? = null,
+    val centerTitle: Boolean,
+    onTitleClick: () -> Unit,
+    onSettingsClick: () -> Unit,
+    onFavoritesClick: () -> Unit,
 ) : FrameLayout(context) {
     private val settingsMargin = 4.dp(context)
     private val settingsSize = 48.dp(context)
@@ -52,23 +52,17 @@ class TopBar(
         contentDescription = context.getString(R.string.settings_title)
         onClick = { onSettingsClick() }
     }
-    private val favoritesButton = onFavoritesClick?.let { onFavorites ->
-        IconButton(
-            context = context,
-            icon = starIcon(),
-            size = settingsSize,
-            floating = false,
-        ).apply {
-            contentDescription = context.getString(R.string.favorites_title)
-            onClick = { onFavorites() }
-        }
+    private val favoritesButton = IconButton(
+        context = context,
+        icon = favoritesIcon(),
+        size = settingsSize,
+        floating = false,
+    ).apply {
+        contentDescription = context.getString(R.string.favorites_title)
+        onClick = { onFavoritesClick() }
     }
     private val reservedWidth: Int
-        get() = when {
-            centerTitle -> slotWidth * 2
-            favoritesButton != null -> slotWidth + settingsSize
-            else -> slotWidth
-        }
+        get() = if (centerTitle) slotWidth * 2 else slotWidth + settingsSize
 
     private val titlePaint = Paint(titleView.paint)
     private val borderHeight = borderWidth(context).toInt().toFloat()
@@ -95,20 +89,18 @@ class TopBar(
         get() = (titleView.layoutParams as LayoutParams).leftMargin + titleView.paddingLeft
 
     private fun placeFavorites() {
-        val button = favoritesButton ?: return
         if (centerTitle) {
-            button.setPadding(settingsMargin, 0, 0, 0)
-            addView(button, 0, frameParams(slotWidth, matchParent, Gravity.LEFT))
+            favoritesButton.setPadding(settingsMargin, 0, 0, 0)
+            addView(favoritesButton, 0, frameParams(slotWidth, matchParent, Gravity.LEFT))
         } else {
-            button.setPadding(0, 0, 0, 0)
-            addView(button, indexOfChild(settingsButton), frameParams(settingsSize, matchParent, Gravity.RIGHT))
+            favoritesButton.setPadding(0, 0, 0, 0)
+            addView(favoritesButton, indexOfChild(settingsButton), frameParams(settingsSize, matchParent, Gravity.RIGHT))
         }
         updateFavoritesMargins()
     }
 
     private fun updateFavoritesMargins() {
-        val button = favoritesButton ?: return
-        button.updateLayoutParams<LayoutParams> {
+        favoritesButton.updateLayoutParams<LayoutParams> {
             if (centerTitle) {
                 leftMargin = leftInset
                 rightMargin = 0
@@ -120,15 +112,14 @@ class TopBar(
     }
 
     fun popFavorites() {
-        favoritesButton?.pop()
+        favoritesButton.pop()
     }
 
     fun favoritesCenterInWindow(out: IntArray): Boolean {
-        val button = favoritesButton ?: return false
-        if (!isFavoritesVisible(button)) return false
-        button.getLocationInWindow(out)
-        out[0] += button.pivotX.toInt()
-        out[1] += button.pivotY.toInt()
+        if (!isFavoritesVisible()) return false
+        favoritesButton.getLocationInWindow(out)
+        out[0] += favoritesButton.pivotX.toInt()
+        out[1] += favoritesButton.pivotY.toInt()
         return true
     }
 
@@ -139,14 +130,12 @@ class TopBar(
         return true
     }
 
-    fun favoritesIcon(): Drawable? = favoritesButton?.let { starIcon() }
-
-    private fun starIcon(): Drawable = context.getDrawable(R.drawable.ic_star)!!.mutate().apply {
+    fun favoritesIcon(): Drawable = context.getDrawable(R.drawable.ic_star)!!.mutate().apply {
         setTint(context.getColor(R.color.windowTextPrimary))
     }
 
-    private fun isFavoritesVisible(button: IconButton): Boolean =
-        button.isEnabled && button.alpha >= 1f && translationY == 0f && alpha >= 1f && button.isShown
+    private fun isFavoritesVisible(): Boolean =
+        favoritesButton.isEnabled && favoritesButton.alpha >= 1f && translationY == 0f && alpha >= 1f && favoritesButton.isShown
 
     override fun onDraw(canvas: Canvas) {
         canvas.drawRect(0f, height - borderHeight, width.toFloat(), height.toFloat(), borderPaint)
@@ -177,7 +166,6 @@ class TopBar(
         }
         val accessibility = if (shown) IMPORTANT_FOR_ACCESSIBILITY_NO else IMPORTANT_FOR_ACCESSIBILITY_AUTO
         for (button in arrayOf(settingsButton, favoritesButton)) {
-            if (button == null) continue
             button.isEnabled = !shown
             button.importantForAccessibility = accessibility
         }
@@ -192,7 +180,7 @@ class TopBar(
         val titleAlpha = if (isSearchShown) 0f else alpha
         titleView.alpha = titleAlpha
         settingsButton.alpha = titleAlpha
-        favoritesButton?.alpha = titleAlpha
+        favoritesButton.alpha = titleAlpha
         searchTitle.alpha = if (isSearchShown) alpha else 0f
     }
 

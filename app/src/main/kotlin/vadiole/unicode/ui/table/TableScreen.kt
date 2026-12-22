@@ -833,7 +833,7 @@ class TableScreen(
 
     fun favoritesRect(out: Rect): Boolean = topBar.favoritesRectInWindow(out)
 
-    fun favoritesIcon(): Drawable? = topBar.favoritesIcon()
+    fun favoritesIcon(): Drawable = topBar.favoritesIcon()
 
     fun onFavoriteLanded(center: IntArray): Boolean {
         if (!topBar.favoritesCenterInWindow(center)) return false

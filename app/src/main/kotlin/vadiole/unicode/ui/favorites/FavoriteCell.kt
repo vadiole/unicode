@@ -1,7 +1,6 @@
 package vadiole.unicode.ui.favorites
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Outline
@@ -146,7 +145,7 @@ class FavoriteCell(context: Context, private val delegate: Delegate) : LinearLay
         setPadding(inset * 2, 0, inset, 0)
         setWillNotDraw(false)
         isHapticFeedbackEnabled = false
-        val mask = SquircleDrawable(radius.toInt()).apply { colors = ColorStateList.valueOf(Color.WHITE) }
+        val mask = SquircleDrawable(radius.toInt(), color = Color.WHITE)
         foreground = InsetDrawable(context.rippleDrawable(mask = mask), inset, 0, inset, 0)
         isFocusable = true
         setOnClickListener { delegate.onCopy(this) }

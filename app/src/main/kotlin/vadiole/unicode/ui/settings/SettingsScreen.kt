@@ -116,7 +116,7 @@ class SettingsScreen(
 
     private val list = SettingsList(context).apply {
         add(SettingsGroup(context, listOf(keyboardCell)))
-        add(SettingsGroup(context, buildList {
+        add(SettingsGroup(context, ArrayList<View>().apply {
             add(ToggleCell(context, context.getString(R.string.settings_dock), userConfig.dockEnabled) { checked ->
                 userConfig.dockEnabled = checked
                 delegate.onDockEnabledChanged()

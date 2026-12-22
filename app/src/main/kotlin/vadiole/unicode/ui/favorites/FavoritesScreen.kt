@@ -41,6 +41,7 @@ import vadiole.unicode.data.config.FavoriteList
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.FavoriteText
 import vadiole.unicode.data.config.UserConfig
+import vadiole.unicode.data.singleCodePoint
 import vadiole.unicode.data.worker
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.Screen
@@ -49,6 +50,7 @@ import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.TEXT_TITLE
 import vadiole.unicode.ui.common.TickHaptic
+import vadiole.unicode.ui.common.addRawMovement
 import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
@@ -397,11 +399,7 @@ class FavoritesScreen(
 
     private fun track(event: MotionEvent): VelocityTracker {
         val tracker = velocityTracker ?: VelocityTracker.obtain().also { velocityTracker = it }
-        val offsetX = event.rawX - event.x
-        val offsetY = event.rawY - event.y
-        event.offsetLocation(offsetX, offsetY)
-        tracker.addMovement(event)
-        event.offsetLocation(-offsetX, -offsetY)
+        tracker.addRawMovement(event)
         return tracker
     }
 
@@ -645,11 +643,5 @@ class FavoritesScreen(
         const val KEY_FIRST = "first"
         const val KEY_OFFSET = "offset"
         val NAME_LOADED = Any()
-
-        fun singleCodePoint(text: String): Int {
-            if (text.isEmpty()) return -1
-            val codePoint = text.codePointAt(0)
-            return if (Character.charCount(codePoint) == text.length) codePoint else -1
-        }
     }
 }

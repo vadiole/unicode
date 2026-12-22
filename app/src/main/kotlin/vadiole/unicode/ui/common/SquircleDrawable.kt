@@ -1,11 +1,14 @@
 package vadiole.unicode.ui.common
 
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.ColorFilter
+import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.drawable.Drawable
 
 class SquircleDrawable(
     cornerRadius: Int,
@@ -13,8 +16,9 @@ class SquircleDrawable(
     topRightRadius: Int = cornerRadius,
     bottomRightRadius: Int = cornerRadius,
     bottomLeftRadius: Int = cornerRadius,
-) : StateColorDrawable() {
-
+    color: Int = Color.BLACK,
+) : Drawable() {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
     private val radii = floatArrayOf(
         topLeftRadius.toFloat(),
         topRightRadius.toFloat(),
@@ -23,8 +27,6 @@ class SquircleDrawable(
     )
     private val rect = RectF()
     private val path = Path()
-
-    override fun isStateful(): Boolean = true
 
     override fun setAlpha(alpha: Int) = Unit
 

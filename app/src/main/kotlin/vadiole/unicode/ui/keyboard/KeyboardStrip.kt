@@ -10,9 +10,7 @@ import vadiole.unicode.ui.common.dp
 
 open class KeyboardStrip(context: Context) : CollectionView(context) {
     private val edge = ScrollEdgeDecoration(
-        horizontal = true,
-        startRamp = EDGE.dp(context).toFloat(),
-        endRamp = EDGE.dp(context).toFloat(),
+        ramp = EDGE.dp(context).toFloat(),
         blurSigma = KeyboardSurfaces.EDGE_BLUR_SIGMA.dp(context).toFloat(),
     )
     private val gestures = EdgeGestureExclusion(this)

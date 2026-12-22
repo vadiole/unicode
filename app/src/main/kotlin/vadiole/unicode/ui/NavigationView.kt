@@ -20,7 +20,6 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan
 import kotlin.math.hypot
-import kotlinx.coroutines.flow.MutableStateFlow
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp.Companion.favoriteRepository
 import vadiole.unicode.UnicodeApp.Companion.recentRepository
@@ -48,7 +47,7 @@ import vadiole.unicode.ui.table.dock.DockController
 import vadiole.unicode.ui.table.dock.FlyOverlay
 import vadiole.unicode.ui.table.search.SearchController
 
-class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, StatusHost {
+class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     private val scaledTouchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val scaledMinimumFlingVelocity = ViewConfiguration.get(context).scaledMinimumFlingVelocity
     private val openAnimation = SpringAnimator(
@@ -94,7 +93,6 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
     private var touchDownTranslationY = -1f
     private var velocityTracker: VelocityTracker = VelocityTracker.obtain()
     private val maxOverdragY = 80f.dp(context)
-    private val canDismissWithTouchOutside = true
     private var pendingCodePoint = CodePoint(-1)
     private var pendingCharSkipAnimation = false
     private val tableController = TableController(unicodeStorage, userConfig)
@@ -106,25 +104,11 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
             showDetailsBottomSheet(codePoint)
         }
 
-        override fun onItemAdded(codePoint: CodePoint) {
-            recentRepository.record(codePoint)
-        }
-
-        override fun onSearchShown() {
-            updateBackEnabled()
-        }
-
-        override fun onSearchHidden() {
-            updateBackEnabled()
-        }
-
-        override fun onSettingsClick() {
-            showSettings()
-        }
-
-        override fun onShowFavorites() {
-            showFavorites()
-        }
+        override fun onItemAdded(codePoint: CodePoint) = recentRepository.record(codePoint)
+        override fun onSearchShown() = updateBackEnabled()
+        override fun onSearchHidden() = updateBackEnabled()
+        override fun onSettingsClick() = showSettings()
+        override fun onShowFavorites() = showFavorites()
     }
     private val tableScreen = TableScreen(context, tableController, searchController, dockController, tableDelegate)
     private val screenContainer = FrameLayout(context)
@@ -322,7 +306,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
         }
     }
 
-    fun onUnhandledKey(event: KeyEvent) = !isBackEnabled.value && tableScreen.onZoomKey(event)
+    fun onUnhandledKey(event: KeyEvent) = !isBackEnabled && tableScreen.onZoomKey(event)
 
     private fun showSettings(animate: Boolean = true) {
         if (nav.current() is SettingsScreen) return
@@ -368,7 +352,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
     private fun onFavoriteLanded(key: String) {
         if (favoriteRepository.indexOf(key) < 0 || nav.current() !== tableScreen) return
         if (!tableScreen.onFavoriteLanded(favoriteLocation)) return
-        if (favoriteLandingView.icon == null) favoriteLandingView.icon = tableScreen.favoritesIcon() ?: return
+        if (favoriteLandingView.icon == null) favoriteLandingView.icon = tableScreen.favoritesIcon()
         favoriteLandingView.pop(favoriteLocation[0], favoriteLocation[1])
     }
 
@@ -458,14 +442,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 val isTouchOutside = event.rawY < content.top + content.translationY
-                if (isTouchOutside) {
-                    if (canDismissWithTouchOutside) {
-                        hideDetailsBottomSheet()
-                        return true
-                    }
-                    touchDownTranslationY = content.translationY
-                    velocityTracker.addMovement(event)
-                }
+                if (isTouchOutside) hideDetailsBottomSheet()
             }
 
             MotionEvent.ACTION_MOVE -> {
@@ -492,11 +469,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
                             hideDetailsBottomSheet(withVelocity = velocity)
                         } else {
                             val isOverdrag = content.translationY < 0
-                            if (isOverdrag) {
-                                showDetailsBottomSheet(withVelocity = 0f)
-                            } else {
-                                showDetailsBottomSheet(withVelocity = velocity)
-                            }
+                            showDetailsBottomSheet(withVelocity = if (isOverdrag) 0f else velocity)
                         }
                     } else {
                         if (content.translationY > content.measuredHeight * 0.5f) {
@@ -528,10 +501,12 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
         return super.onApplyWindowInsets(insets)
     }
 
-    override val isBackEnabled = MutableStateFlow(false)
+    var isBackEnabled = false
+        private set
+    var onBackEnabledChanged: ((Boolean) -> Unit)? = null
 
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    override fun onBackStarted(backEvent: BackEvent) {
+    fun onBackStarted(backEvent: BackEvent) {
         if (!isDetailsOpenOrOpening) {
             if (nav.canPop()) {
                 isNavBackInProgress = true
@@ -554,7 +529,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
     }
 
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    override fun onBackProgressed(backEvent: BackEvent) {
+    fun onBackProgressed(backEvent: BackEvent) {
         if (isNavBackInProgress) {
             nav.progressBack(backEvent.progress, backEvent.touchY)
             return
@@ -576,7 +551,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
         updateDimBackground(sheet.translationY, sheet.measuredHeight)
     }
 
-    override fun onBackCancelled() {
+    fun onBackCancelled() {
         if (isNavBackInProgress) {
             isNavBackInProgress = false
             nav.cancelBack()
@@ -594,7 +569,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
         startSpringAnimation(sheet, toPosition = 0, startVelocity = 0f)
     }
 
-    override fun onBackInvoked() {
+    fun onBackInvoked() {
         when {
             isDetailsOpenOrOpening -> {
                 isBackGestureInProgress = false
@@ -627,6 +602,9 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
     }
 
     private fun updateBackEnabled() {
-        isBackEnabled.value = isDetailsOpenOrOpening || nav.canPop() || tableScreen.isSearchVisible()
+        val enabled = isDetailsOpenOrOpening || nav.canPop() || tableScreen.isSearchVisible()
+        if (isBackEnabled == enabled) return
+        isBackEnabled = enabled
+        onBackEnabledChanged?.invoke(enabled)
     }
 }

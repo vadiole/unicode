@@ -1,6 +1,5 @@
 package vadiole.unicode.ui.settings
 
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.database.ContentObserver
@@ -14,7 +13,6 @@ import android.view.ViewTreeObserver
 import android.view.accessibility.AccessibilityManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnPreDraw
 import vadiole.unicode.ui.common.DISABLED_ALPHA
@@ -33,6 +31,7 @@ import vadiole.unicode.ui.common.SettingsGroup
 import vadiole.unicode.ui.common.SettingsList
 import vadiole.unicode.ui.common.SettingsTopBar
 import vadiole.unicode.ui.common.SliderCell
+import vadiole.unicode.ui.common.Spring
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.StepMark
 import vadiole.unicode.ui.common.ToggleCell
@@ -48,6 +47,7 @@ import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.maxContentWidth
 import vadiole.unicode.ui.common.onClick
 import vadiole.unicode.ui.common.wrapContent
+import vadiole.unicode.ui.common.windowInsetsController
 import vadiole.unicode.ui.keyboard.KeyFeedback
 import vadiole.unicode.ui.keyboard.KeyboardLessons
 import vadiole.unicode.ui.keyboard.KeyboardVibration
@@ -162,24 +162,9 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     private val lessonsSection = FoldBox(context, 0).apply {
         addView(readyBox, frameParams(matchParent, wrapContent))
     }
-    private val foldSpring = SpringAnimator(
-        FOLD_STIFFNESS,
-        minVisibleChange = FOLD_MIN_VISIBLE_CHANGE,
-        onUpdate = { applyFold(it) },
-        onEnd = { canceled -> if (!canceled) endFold() },
-    )
-    private val rowFoldSpring = SpringAnimator(
-        FOLD_STIFFNESS,
-        minVisibleChange = FOLD_MIN_VISIBLE_CHANGE,
-        onUpdate = { applyRowFold(it) },
-        onEnd = { canceled -> if (!canceled) endRowFold() },
-    )
-    private val sectionFoldSpring = SpringAnimator(
-        FOLD_STIFFNESS,
-        minVisibleChange = FOLD_MIN_VISIBLE_CHANGE,
-        onUpdate = { applySectionFold(it) },
-        onEnd = { canceled -> if (!canceled) endSectionFold() },
-    )
+    private val foldSpring = foldAnimator({ applyFold(it) }) { endFold() }
+    private val rowFoldSpring = foldAnimator({ applyRowFold(it) }) { endRowFold() }
+    private val sectionFoldSpring = foldAnimator({ applySectionFold(it) }) { endSectionFold() }
     private val isFolding: Boolean
         get() = foldSpring.isRunning
     private val isLessonMoving: Boolean
@@ -439,14 +424,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         }
     }
 
-    private fun showKeyboard() {
-        val activity = context as? Activity
-        if (activity != null) {
-            WindowCompat.getInsetsController(activity.window, tryField).show(WindowInsetsCompat.Type.ime())
-        } else {
-            inputMethodManager.showSoftInput(tryField, 0)
-        }
-    }
+    private fun showKeyboard() = tryField.windowInsetsController().show(WindowInsetsCompat.Type.ime())
 
     private fun updateState() {
         val enabled = KeyboardStatus.isEnabled(context)
@@ -507,16 +485,19 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
 
     private fun applySections(state: SetupState, fold: Boolean) {
         val ready = state == SetupState.Ready
-        if (state == SetupState.Off && tryField.hasFocus()) {
-            tryField.hideKeyboard()
-            tryField.clearFocus()
-        }
         val tries = state != SetupState.Off
         attach(vibrationGroup, tries, 24.dp(context))
         attach(tryField, tries, 16.dp(context), before = vibrationGroup)
         attach(lessonsSection, ready && activeSlots.isNotEmpty(), 0, before = tryField)
         if (fold) startFold() else settleFold(ready)
     }
+
+    private fun foldAnimator(onUpdate: Spring.UpdateListener, onEnd: () -> Unit) = SpringAnimator(
+        FOLD_STIFFNESS,
+        minVisibleChange = FOLD_MIN_VISIBLE_CHANGE,
+        onUpdate = onUpdate,
+        onEnd = { canceled -> if (!canceled) onEnd() },
+    )
 
     private fun startFold() {
         list.suppressReveal = true

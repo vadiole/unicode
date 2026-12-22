@@ -8,11 +8,8 @@ import vadiole.unicode.ui.common.ActionCell
 import vadiole.unicode.ui.common.SwapIconDrawable
 import vadiole.unicode.ui.common.announceStatus
 
-class FavoriteActionCell(
-    context: Context,
-    bottomItem: Boolean,
-    middleItem: Boolean,
-) : ActionCell(context, context.getString(R.string.favorites_add), bottomItem = bottomItem, middleItem = middleItem) {
+class FavoriteActionCell(context: Context, bottom: Boolean) :
+    ActionCell(context, context.getString(R.string.favorites_add), top = false, bottom = bottom) {
     private val addLabel = context.getString(R.string.favorites_add)
     private val removeLabel = context.getString(R.string.favorites_remove)
     private val primary = context.getColor(R.color.windowTextPrimary)

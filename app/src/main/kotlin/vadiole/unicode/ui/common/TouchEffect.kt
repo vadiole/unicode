@@ -62,13 +62,13 @@ class TouchEffect(
 
         velocityTracker?.recycle()
         velocityTracker = VelocityTracker.obtain()
-        addRawMovement(event)
+        velocityTracker?.addRawMovement(event)
 
         springScale?.animate(view.scaleX, pressedScale)
     }
 
     private fun onMove(view: View, event: MotionEvent) {
-        addRawMovement(event)
+        velocityTracker?.addRawMovement(event)
 
         val dx = event.rawX - initialX
         val dy = event.rawY - initialY
@@ -84,7 +84,7 @@ class TouchEffect(
     }
 
     private fun onUp(view: View, event: MotionEvent) {
-        addRawMovement(event)
+        velocityTracker?.addRawMovement(event)
         velocityTracker?.computeCurrentVelocity(1000)
 
         val dx = event.rawX - initialX
@@ -125,18 +125,6 @@ class TouchEffect(
     private fun SpringAnimator.animate(from: Float, target: Float) {
         if (!isRunning) value = from
         animateTo(target)
-    }
-
-    private fun addRawMovement(event: MotionEvent) {
-        val tracker = velocityTracker ?: return
-        val offsetX = event.rawX - event.x
-        val offsetY = event.rawY - event.y
-        event.offsetLocation(offsetX, offsetY)
-        try {
-            tracker.addMovement(event)
-        } finally {
-            event.offsetLocation(-offsetX, -offsetY)
-        }
     }
 
     private fun releaseVelocityTracker() {

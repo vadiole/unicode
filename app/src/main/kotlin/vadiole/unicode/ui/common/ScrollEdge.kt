@@ -5,7 +5,6 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
 import android.os.Build
-import android.view.View
 import androidx.annotation.ColorInt
 import androidx.recyclerview.widget.RecyclerView
 import kotlin.math.roundToInt
@@ -50,15 +49,10 @@ class ScrollEdge(private val stops: FloatArray, private val alphas: FloatArray, 
     }
 }
 
-class ScrollEdgeDecoration(
-    private val horizontal: Boolean,
-    private val startRamp: Float,
-    private val endRamp: Float,
-    private val blurSigma: Float = 0f,
-) : RecyclerView.ItemDecoration() {
-    private val startEdge = ScrollEdge(EDGE_STOPS, EDGE_ALPHAS, horizontal)
-    private val endEdge = ScrollEdge(mirroredStops(EDGE_STOPS), EDGE_ALPHAS.reversedArray(), horizontal)
-    private val blur = if (blurSigma > 0f && Build.VERSION.SDK_INT >= 33) EdgeBlur(horizontal) else null
+class ScrollEdgeDecoration(private val ramp: Float, private val blurSigma: Float) : RecyclerView.ItemDecoration() {
+    private val startEdge = ScrollEdge(EDGE_STOPS, EDGE_ALPHAS, horizontal = true)
+    private val endEdge = ScrollEdge(mirroredStops(EDGE_STOPS), EDGE_ALPHAS.reversedArray(), horizontal = true)
+    private val blur = if (Build.VERSION.SDK_INT >= 33) EdgeBlur(horizontal = true) else null
 
     fun setColor(@ColorInt color: Int) {
         startEdge.setColor(color)
@@ -72,63 +66,30 @@ class ScrollEdgeDecoration(
             drawChildren(canvas)
             return
         }
-        val cross = if (horizontal) parent.height else parent.width
-        val clipStart = clipStart(parent)
-        val clipEnd = clipEnd(parent)
-        blur.start.set(clipStart, startRamp * BLUR_REACH, cross, blurSigma)
+        blur.start.set(0f, ramp * BLUR_REACH, parent.height, blurSigma)
         blur.start.strength = startAlpha(parent)
-        blur.end.set(clipEnd, -endRamp * BLUR_REACH, cross, blurSigma)
-        blur.end.strength = endAlpha(parent, clipEnd)
+        blur.end.set(parent.width.toFloat(), -ramp * BLUR_REACH, parent.height, blurSigma)
+        blur.end.strength = endAlpha(parent)
         blur.draw(canvas, parent.width, parent.height, drawChildren)
     }
 
     override fun onDrawOver(canvas: Canvas, parent: RecyclerView, state: RecyclerView.State) {
         if (parent.childCount == 0) return
-        val clipStart = clipStart(parent)
-        val clipEnd = clipEnd(parent)
-        draw(canvas, parent, startEdge, clipStart, clipStart + startRamp, startAlpha(parent))
-        draw(canvas, parent, endEdge, clipEnd - endRamp, clipEnd, endAlpha(parent, clipEnd))
-    }
-
-    private fun clipStart(parent: RecyclerView): Float =
-        if (parent.clipToPadding) (if (horizontal) parent.paddingLeft else parent.paddingTop).toFloat() else 0f
-
-    private fun clipEnd(parent: RecyclerView): Float {
-        val size = if (horizontal) parent.width else parent.height
-        val padEnd = if (horizontal) parent.paddingRight else parent.paddingBottom
-        return (size - if (parent.clipToPadding) padEnd else 0).toFloat()
+        val width = parent.width.toFloat()
+        val height = parent.height.toFloat()
+        startEdge.drawRamp(canvas, 0f, 0f, ramp, height, startAlpha(parent))
+        endEdge.drawRamp(canvas, width - ramp, 0f, width, height, endAlpha(parent))
     }
 
     private fun startAlpha(parent: RecyclerView): Float {
-        val padStart = (if (horizontal) parent.paddingLeft else parent.paddingTop).toFloat()
-        val first = parent.layoutManager?.findViewByPosition(0)
-        return if (first == null) 1f else underlapAlpha(padStart, axisStart(first), startRamp)
+        val first = parent.layoutManager?.findViewByPosition(0) ?: return 1f
+        return underlapAlpha(parent.paddingLeft.toFloat(), first.left + first.translationX, ramp)
     }
 
-    private fun endAlpha(parent: RecyclerView, clipEnd: Float): Float {
-        if (horizontal) {
-            val last = parent.adapter?.let { parent.layoutManager?.findViewByPosition(it.itemCount - 1) }
-            return if (last == null) 1f else underlapAlpha(axisEnd(last), clipEnd, endRamp)
-        }
-        var alpha = 0f
-        for (i in 0 until parent.childCount) {
-            val child = parent.getChildAt(i)
-            alpha = maxOf(alpha, straddleAlpha(axisStart(child), axisEnd(child), clipEnd, endRamp))
-        }
-        return alpha
+    private fun endAlpha(parent: RecyclerView): Float {
+        val last = parent.adapter?.let { parent.layoutManager?.findViewByPosition(it.itemCount - 1) } ?: return 1f
+        return underlapAlpha(last.right + last.translationX, parent.width.toFloat(), ramp)
     }
-
-    private fun draw(canvas: Canvas, parent: RecyclerView, edge: ScrollEdge, from: Float, to: Float, alpha: Float) {
-        if (horizontal) {
-            edge.drawRamp(canvas, from, 0f, to, parent.height.toFloat(), alpha)
-        } else {
-            edge.drawRamp(canvas, 0f, from, parent.width.toFloat(), to, alpha)
-        }
-    }
-
-    private fun axisStart(child: View): Float = if (horizontal) child.left + child.translationX else child.top + child.translationY
-
-    private fun axisEnd(child: View): Float = if (horizontal) child.right + child.translationX else child.bottom + child.translationY
 
     private companion object {
         const val BLUR_REACH = 2f

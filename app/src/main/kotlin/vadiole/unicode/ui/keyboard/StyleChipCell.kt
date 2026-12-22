@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.drawable.InsetDrawable
-import android.os.Build
 import android.text.TextPaint
 import android.text.TextUtils
 import android.view.View
@@ -16,6 +15,7 @@ import vadiole.unicode.ui.common.SquircleDrawable
 import vadiole.unicode.ui.common.TEXT_TITLE
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.rippleDrawable
+import vadiole.unicode.ui.common.setToggleState
 import vadiole.unicode.ui.common.sp
 
 class StyleChipCell(context: Context) : View(context) {
@@ -182,13 +182,7 @@ class StyleChipCell(context: Context) : View(context) {
 
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
-        info.isCheckable = true
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-            info.setChecked(if (isChecked) AccessibilityNodeInfo.CHECKED_STATE_TRUE else AccessibilityNodeInfo.CHECKED_STATE_FALSE)
-        } else {
-            @Suppress("DEPRECATION")
-            info.isChecked = isChecked
-        }
+        info.setToggleState(isChecked)
     }
 
     override fun onInitializeAccessibilityEvent(event: AccessibilityEvent) {

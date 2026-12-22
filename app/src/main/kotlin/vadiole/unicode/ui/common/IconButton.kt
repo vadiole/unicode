@@ -22,45 +22,17 @@ class IconButton(
     private val floating: Boolean = true,
     altIcon: Drawable? = null,
     surfaceShadow: Drawable? = null,
-    altIconColor: Int = iconColor,
     pressScale: Boolean = true,
 ) : View(context) {
 
-    private val currentIcon: Drawable = icon.mutate().apply {
-        setTint(iconColor)
-    }
-    private val altIcon: Drawable? = altIcon?.mutate()?.apply {
-        setTint(altIconColor)
+    private val swapIcon = SwapIconDrawable(context, icon, altIcon ?: icon).apply {
+        setColors(iconColor, iconColor)
+        callback = this@IconButton
     }
     private val surfaceDrawable = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.circle(), surfaceShadow)
     private val rippleMask = ShapeDrawable(OvalShape())
     private var ripple: Drawable? = null
-    private var progressSpring: SpringAnimator? = null
-    private var scaleSpring: SpringAnimator? = null
-    private var offsetSpring: SpringAnimator? = null
-    private val shakeVelocity = SwapIcon.SHAKE_VELOCITY.dp(context)
     private val insets = Rect(-1, -1, -1, -1)
-
-    var iconProgress = 0f
-        set(value) {
-            if (field == value) return
-            field = value
-            invalidate()
-        }
-
-    var iconScale = 1f
-        set(value) {
-            if (field == value) return
-            field = value
-            invalidate()
-        }
-
-    var iconOffsetX = 0f
-        set(value) {
-            if (field == value) return
-            field = value
-            invalidate()
-        }
 
     var checkable = false
     var isChecked = false
@@ -79,42 +51,18 @@ class IconButton(
         if (pressScale) setOnTouchListener(TouchEffect(maxDragPx = 8f.dp(context)))
     }
 
-    fun setAltIconColor(color: Int) {
-        altIcon?.setTint(color)
-        invalidate()
-    }
+    fun animateIconProgress(target: Float) = swapIcon.animateProgress(target)
 
-    fun animateIconProgress(target: Float) {
-        val spring = progressSpring ?: SpringAnimator(
-            SwapIcon.PROGRESS_STIFFNESS, minVisibleChange = SwapIcon.MIN_VISIBLE_CHANGE, onUpdate = { iconProgress = it },
-        ).also { progressSpring = it }
-        if (!spring.isRunning) spring.value = iconProgress
-        spring.animateTo(target)
-    }
+    fun snapIconProgress(value: Float) = swapIcon.snapProgress(value)
 
-    fun snapIconProgress(value: Float) {
-        progressSpring?.cancel()
-        iconProgress = value
-    }
+    fun pop() = swapIcon.pop()
 
-    fun pop() {
-        val spring = scaleSpring ?: SpringAnimator(
-            SwapIcon.POP_STIFFNESS, SwapIcon.POP_DAMPING, minVisibleChange = SwapIcon.MIN_VISIBLE_CHANGE, onUpdate = { iconScale = it },
-        ).also { scaleSpring = it }
-        SwapIcon.impulse(spring, iconScale, SwapIcon.POP_VELOCITY, 1f)
-    }
+    fun shake() = swapIcon.shake()
 
-    fun shake() {
-        val spring = offsetSpring ?: SpringAnimator(SwapIcon.SHAKE_STIFFNESS, SwapIcon.SHAKE_DAMPING, onUpdate = { iconOffsetX = it })
-            .also { offsetSpring = it }
-        SwapIcon.impulse(spring, iconOffsetX, shakeVelocity, 0f)
-    }
+    fun stopImpulses() = swapIcon.stopImpulses()
 
-    fun stopImpulses() {
-        scaleSpring?.cancel()
-        offsetSpring?.cancel()
-        iconScale = 1f
-        iconOffsetX = 0f
+    override fun invalidateDrawable(drawable: Drawable) {
+        if (drawable === swapIcon) invalidate() else super.invalidateDrawable(drawable)
     }
 
     override fun getAccessibilityClassName(): CharSequence =
@@ -123,13 +71,7 @@ class IconButton(
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
         if (!checkable) return
-        info.isCheckable = true
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-            info.setChecked(if (isChecked) AccessibilityNodeInfo.CHECKED_STATE_TRUE else AccessibilityNodeInfo.CHECKED_STATE_FALSE)
-        } else {
-            @Suppress("DEPRECATION")
-            info.isChecked = isChecked
-        }
+        info.setToggleState(isChecked)
     }
 
     override fun onInitializeAccessibilityEvent(event: AccessibilityEvent) {
@@ -196,38 +138,16 @@ class IconButton(
         if (width <= 0 || height <= 0) return
         val left = paddingLeft + (width - paddingLeft - paddingRight - iconSize) / 2
         val top = (paddingTop + (height - paddingTop - paddingBottom - iconSize) / 2f).toInt()
-        currentIcon.setBounds(left, top, left + iconSize, top + iconSize)
-        altIcon?.setBounds(left, top, left + iconSize, top + iconSize)
+        swapIcon.setBounds(left, top, left + iconSize, top + iconSize)
         pivotX = left + iconSize / 2f
         pivotY = top + iconSize / 2f
     }
 
-    override fun onDraw(canvas: Canvas) {
-        if (iconScale == 1f && iconOffsetX == 0f) {
-            drawIcon(canvas)
-            return
-        }
-        val count = canvas.save()
-        canvas.translate(iconOffsetX, 0f)
-        canvas.scale(iconScale, iconScale, pivotX, pivotY)
-        drawIcon(canvas)
-        canvas.restoreToCount(count)
-    }
+    override fun onDraw(canvas: Canvas) = swapIcon.draw(canvas)
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
-        progressSpring?.let { if (it.isRunning) snapIconProgress(it.target) }
-        stopImpulses()
-    }
-
-    private fun drawIcon(canvas: Canvas) {
-        val alt = altIcon
-        if (alt == null) {
-            currentIcon.alpha = 255
-            currentIcon.draw(canvas)
-            return
-        }
-        SwapIcon.draw(canvas, currentIcon, alt, iconProgress, pivotX, pivotY)
+        swapIcon.stop()
     }
 
     companion object {

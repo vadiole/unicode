@@ -1,28 +1,16 @@
 package vadiole.unicode.ui.common
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.view.View
 import kotlin.math.ceil
 import vadiole.unicode.R
 
 class CharInfoView(context: Context) : View(context) {
-    private val valuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textAlign = Paint.Align.CENTER
-        textSize = TEXT_SECONDARY.sp(context)
-        typeface = fontRegular
-        style = Paint.Style.FILL
-        isSubpixelText = true
-    }
-    private val namePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textAlign = Paint.Align.CENTER
-        textSize = TEXT_CAPTION.sp(context)
-        typeface = fontRegular
-        style = Paint.Style.FILL
-        isSubpixelText = true
-    }
+    private val valuePaint = textPaint(TEXT_SECONDARY.sp(context), context.getColor(R.color.windowTextPrimary))
+    private val namePaint = textPaint(TEXT_CAPTION.sp(context), context.getColor(R.color.windowTextSecondary))
     private val valueTextSize = valuePaint.textSize
     private val valueMetrics = valuePaint.fontMetrics
     private val nameMetrics = namePaint.fontMetrics
@@ -46,18 +34,21 @@ class CharInfoView(context: Context) : View(context) {
         }
 
     init {
-        valuePaint.color = this.context.getColor(R.color.windowTextPrimary)
-        namePaint.color = this.context.getColor(R.color.windowTextSecondary)
         isClickable = true
         isFocusable = true
         background = context.rippleDrawable(
-            SquircleDrawable(12.dp(context)).apply {
-                colors = ColorStateList.valueOf(context.getColor(R.color.layer1))
-            },
-            SquircleDrawable(12.dp(context)).apply {
-                colors = ColorStateList.valueOf(android.graphics.Color.WHITE)
-            },
+            SquircleDrawable(12.dp(context), color = context.getColor(R.color.layer1)),
+            SquircleDrawable(12.dp(context), color = Color.WHITE),
         )
+    }
+
+    private fun textPaint(size: Float, color: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        textSize = size
+        typeface = fontRegular
+        style = Paint.Style.FILL
+        isSubpixelText = true
+        this.color = color
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

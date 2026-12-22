@@ -94,22 +94,20 @@ class AboutScreen(context: Context, onBack: () -> Unit) : Screen(context) {
         addView(fireworks, frameParams(matchParent, matchParent))
     }
 
-    private fun openLink(url: String) {
-        try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-        } catch (_: ActivityNotFoundException) {
-            Toast.makeText(context, R.string.about_no_browser, Toast.LENGTH_SHORT).show()
-        }
-    }
+    private fun openLink(url: String) = open(Intent(Intent.ACTION_VIEW, Uri.parse(url)), R.string.about_no_browser)
 
     private fun sendFeedback() {
         val subject = Uri.encode(context.getString(R.string.about_feedback_subject))
         val body = Uri.encode("$DIVIDER\n$appInfo\n$DIVIDER\n\n")
         val uri = Uri.parse("mailto:unicode@vadiole.me?subject=$subject&body=$body")
+        open(Intent(Intent.ACTION_SENDTO, uri), R.string.crash_no_email_clients)
+    }
+
+    private fun open(intent: Intent, errorId: Int) {
         try {
-            context.startActivity(Intent(Intent.ACTION_SENDTO, uri))
+            context.startActivity(intent)
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(context, R.string.crash_no_email_clients, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, errorId, Toast.LENGTH_SHORT).show()
         }
     }
 
