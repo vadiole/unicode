@@ -22,6 +22,7 @@ open class TableView(
 ) : CollectionView(context) {
     var spanCount = defaultColumns
     var zoom: TableZoom? = null
+    private val cachedRows = defaultColumns * 2
     private var pendingRow = -1
     private var pendingRowOffset = 0
     private var wheelZoom = 0f
@@ -37,7 +38,7 @@ open class TableView(
     init {
         recycledViewPool.setMaxRecycledViews(0, defaultColumns * 6)
         layoutManager = tableLayoutManager
-        setItemViewCacheSize(defaultColumns * 2)
+        setItemViewCacheSize(cachedRows)
         setAdapter(adapter)
     }
 
@@ -103,6 +104,7 @@ open class TableView(
 
     override fun onDetachedFromWindow() {
         zoom?.finishNow(forceReveal = true)
+        releaseRowSprites()
         super.onDetachedFromWindow()
         removeCallbacks(refineEmoji)
         sharpener?.release()
@@ -126,9 +128,19 @@ open class TableView(
             scheduleRefineEmoji(SHARPEN_DELAY)
         } else {
             removeCallbacks(refineEmoji)
-            for (index in 0 until childCount) (getChildAt(index) as? CharRow)?.releaseSprites()
+            releaseRowSprites()
             EmojiGlyphs.clearFree()
         }
+    }
+
+    override fun onChildAttachedToWindow(child: View) {
+        (child as? CharRow)?.keepsSpritesDetached = true
+    }
+
+    private fun releaseRowSprites() {
+        for (index in 0 until childCount) (getChildAt(index) as? CharRow)?.releaseSprites()
+        setItemViewCacheSize(0)
+        setItemViewCacheSize(cachedRows)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {

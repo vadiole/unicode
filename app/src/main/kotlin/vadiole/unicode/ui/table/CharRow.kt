@@ -164,6 +164,7 @@ class CharRow(
         private set
     private val previewTintPaint = Paint().apply { color = PREVIEW_TINT }
     private val stretchedTintPaint = Paint().apply { color = STRETCHED_TINT }
+    var keepsSpritesDetached = false
     val hasEmojiSprites: Boolean
         get() = spriteTextSize > 0f || spritesDeferred
     private val charCoordsX: FloatArray = FloatArray(maxColumns)
@@ -762,7 +763,7 @@ class CharRow(
 
     override fun onDetachedFromWindow() {
         isHolding = false
-        releaseSprites()
+        if (!keepsSpritesDetached) releaseSprites()
         clearRipple()
         removeCallbacks(clearHighlightRunnable)
         clearHighlight()
