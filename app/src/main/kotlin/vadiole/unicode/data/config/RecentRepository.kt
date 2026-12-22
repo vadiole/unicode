@@ -32,7 +32,7 @@ class RecentRepository(private val context: Context, private val userConfig: Use
         val raw = prefs.getString(KEY_RECENTS, null)
         if (!raw.isNullOrEmpty()) {
             try {
-                raw.split(",").mapTo(recents) { it.toInt() }
+                raw.split(',').mapTo(recents) { it.toInt() }
             } catch (_: NumberFormatException) {
                 // corrupted data, start fresh
             }

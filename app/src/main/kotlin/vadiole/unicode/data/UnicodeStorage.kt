@@ -138,25 +138,15 @@ class UnicodeStorage(private val context: Context) {
         return@withContext result
     }
 
-    private fun abbreviation(data: UnicodeData, codePoint: Int): String? {
-        val names = data.secondNames
-        var index = names.first(codePoint)
-        while (index < names.size && names.codePoints[index] == codePoint) {
-            if (names.tags[index].toInt() == UnicodeData.SECOND_ABBREVIATION) return names.texts[index]
-            index++
-        }
-        return null
-    }
+    private fun abbreviation(data: UnicodeData, codePoint: Int): String? =
+        data.secondNames(codePoint).find { it.kind == UnicodeData.SECOND_ABBREVIATION }?.text
 
     private fun deriveAbbreviation(name: String): String {
         val clean = name.substringBefore(" (")
         return buildString {
             var prev = ' '
             for (ch in clean) {
-                when {
-                    ch.isDigit() -> append(ch)
-                    ch.isLetter() && !prev.isLetter() -> append(ch)
-                }
+                if (ch.isDigit() || ch.isLetter() && !prev.isLetter()) append(ch)
                 prev = ch
             }
         }.ifEmpty { "?" }
@@ -202,7 +192,6 @@ class UnicodeStorage(private val context: Context) {
     private fun charObj(data: UnicodeData, codePoint: CodePoint): CharObj? {
         val name = data.name(codePoint.value) ?: return null
         return CharObj(
-            id = data.indexOf(codePoint.value),
             codePointRaw = codePoint.value,
             name = name,
             version = data.versionOf(codePoint.value),

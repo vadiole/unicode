@@ -200,13 +200,6 @@ class UnicodeData(
         return Array(secondNames.count(codePoint, first)) { SecondName(secondNames.tags[first + it].toInt(), secondNames.texts[first + it]) }
     }
 
-    fun displayKeywords(codePoint: Int): Array<String> {
-        val first = keywords.first(codePoint)
-        var count = 0
-        while (first + count < keywords.size && keywords.codePoints[first + count] == codePoint && keywords.tags[first + count].toInt() == KEYWORD_DISPLAY) count++
-        return Array(count) { keywords.texts[first + it] }
-    }
-
     private fun findStart(starts: IntArray, count: Int, value: Int): Int {
         var low = 0
         var high = count - 1
@@ -217,15 +210,7 @@ class UnicodeData(
         return high
     }
 
-    private fun findEnd(ends: IntArray, index: Int): Int {
-        var low = 0
-        var high = ends.size - 1
-        while (low < high) {
-            val mid = (low + high) ushr 1
-            if (ends[mid] <= index) low = mid + 1 else high = mid
-        }
-        return low
-    }
+    private fun findEnd(ends: IntArray, index: Int): Int = ends.lowerBound(index + 1)
 
     private fun findSpan(starts: IntArray, ends: IntArray, codePoint: Int): Int {
         val span = findStart(starts, starts.size, codePoint)
@@ -268,18 +253,8 @@ class UnicodeData(
                 runIndex[i + 1] = runIndex[i] + length
                 next = runStart[i] + length
             }
-            val kindEnd: IntArray
-            val kindValue: ByteArray
-            readRuns(sections[1]).let { (ends, values) ->
-                kindEnd = ends
-                kindValue = values
-            }
-            val ageEnd: IntArray
-            val ageValue: ByteArray
-            readRuns(sections[2]).let { (ends, values) ->
-                ageEnd = ends
-                ageValue = values
-            }
+            val (kindEnd, kindValue) = readRuns(sections[1])
+            val (ageEnd, ageValue) = readRuns(sections[2])
             val versions = TextTable(sections[3]).let { table -> Array(table.size) { table[it] } }
             val (blockStart, blockEnd) = readSpans(sections[4])
             val (subheadStart, subheadEnd) = readSpans(sections[6])
@@ -353,7 +328,6 @@ class UnicodeDataReader(stream: InputStream) {
     private val input = DataInputStream(stream)
     private val header = UnicodeData.readHeader(input)
     private var position = 0
-    val checksum: Int get() = header[header.size - 1]
 
     fun data(): UnicodeData {
         check(position == 0)
@@ -363,14 +337,9 @@ class UnicodeDataReader(stream: InputStream) {
 
     fun meanings(): TaggedTexts {
         if (position == 0) {
-            var skip = 0L
+            var skip = 0
             for (i in 0 until header.size - 3) skip += header[i]
-            val buffer = ByteArray(1 shl 14)
-            while (skip > 0) {
-                val read = input.read(buffer, 0, minOf(skip, buffer.size.toLong()).toInt())
-                if (read < 0) throw IOException("Unexpected end of data")
-                skip -= read
-            }
+            if (input.skipBytes(skip) < skip) throw IOException("Unexpected end of data")
         }
         check(position < 2)
         position = 2

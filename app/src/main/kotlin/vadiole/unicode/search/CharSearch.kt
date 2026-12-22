@@ -10,7 +10,6 @@ class SearchResults(
     val codePoints: IntArray,
     val docs: IntArray,
     val total: Int,
-    val meaningsStart: Int,
     val codeCount: Int,
     val codeLength: Int,
     val codeExact: Int,
@@ -21,7 +20,7 @@ class SearchResults(
     fun kind(position: Int): Int = search?.kind(this, position) ?: SearchKind.NAME
 
     companion object {
-        val EMPTY = SearchResults("", emptyArray(), IntArray(0), IntArray(0), 0, 0, 0, 0, -1, null)
+        val EMPTY = SearchResults("", emptyArray(), IntArray(0), IntArray(0), 0, 0, 0, -1, null)
     }
 }
 
@@ -185,10 +184,7 @@ class CharSearch(private val data: UnicodeData, private val index: SearchIndex, 
         return result?.toString() ?: text
     }
 
-    private fun isAscii(text: String): Boolean {
-        for (c in text) if (c.code >= 0x80) return false
-        return true
-    }
+    private fun isAscii(text: String) = text.all { it.code < 0x80 }
 
     private fun takeLiterals(text: String): String {
         val rest = StringBuilder(text.length)
@@ -320,13 +316,11 @@ class CharSearch(private val data: UnicodeData, private val index: SearchIndex, 
         val capacity = if (limit > 0) limit else top.size
         var topSize = 0
         var ranked = 0
-        var meanings = 0
         for (k in 0 until touchedSize) {
             val char = touched[k]
             if (!isShown(char) || isPrefix(char)) continue
             val packed = acc[char]
             ranked++
-            if (packed ushr TIER_SHIFT >= TIER_MEANING) meanings++
             val key = ((packed ushr DOC_BITS).toLong() shl 40) or (char.toLong() shl DOC_BITS) or (packed and DOC_MASK).toLong()
             if (limit <= 0) {
                 top[topSize++] = key
@@ -367,7 +361,7 @@ class CharSearch(private val data: UnicodeData, private val index: SearchIndex, 
         }
         val words = if (names) Array(queryTokens.count) { queryTokens.token(it) } else emptyArray()
         val exact = if (codeExact >= 0) data.codePointAt(codeExact) else -1
-        return SearchResults(query, words, codePoints, docs, total, total - meanings, codeCount, codeLength, exact, this)
+        return SearchResults(query, words, codePoints, docs, total, codeCount, codeLength, exact, this)
     }
 
     private fun put(codePoints: IntArray, docs: IntArray, position: Int, char: Int, doc: Int) {

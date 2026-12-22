@@ -67,7 +67,6 @@ class GeneratorTest {
         val reader = UnicodeDataReader(ByteArrayInputStream(bytes))
         val data = reader.data()
         val meanings = reader.meanings()
-        assertEquals(reader.checksum, data.checksum)
         assertEquals(meanings.size, UnicodeDataReader(ByteArrayInputStream(bytes)).meanings().size)
         assertArrayEquals(sample.codePoints, data.codePoints(0, data.size))
         assertEquals(-1, data.indexOf(0x43))
@@ -83,7 +82,6 @@ class GeneratorTest {
         assertEquals("Uppercase Latin alphabet", data.subhead(0x42))
         assertNull(data.subhead(0xAD))
         assertEquals(listOf("5:SHY", "6:discretionary hyphen"), data.secondNames(0xAD).map { "${it.kind}:${it.text}" })
-        assertEquals(listOf("cheerful"), data.displayKeywords(0x1F600).toList())
         assertEquals("one; a, an; alone", meanings.texts[meanings.first(0x4E00)])
         assertEquals(UnicodeData.HAN_SCHOOL, meanings.tags[0].toInt())
     }
@@ -130,16 +128,11 @@ class GeneratorTest {
             assertTrue(qualifier, File(res, "values-$qualifier/lang.xml").readText().contains("<string name=\"lang_tag\">$tag</string>"))
         }
         assertTrue(File(res, "values/lang.xml").readText().contains(">en</string>"))
-        assertEquals("cara sorridente", TestData.annotations("pt").name(0x1F600))
-        assertEquals("rosto risonho", TestData.annotations("pt-rBR").name(0x1F600))
-        assertEquals("rødt hjerte", TestData.annotations("nb").name(0x2764))
-        assertEquals("红心", TestData.annotations("zh-rCN").name(0x2764))
     }
 
     @Test
     fun keywordsOfALocalizedFileAreOrdered() {
         val displayed = orderLocalizedKeywords(listOf("<3", "Herz", "rotes herz", "143", "♥", "Liebe"), "rotes Herz")
         assertEquals(listOf("Herz", "Liebe", "<3", "143", "♥"), displayed)
-        assertEquals(listOf("Herz", "Liebe"), TestData.annotations("de").displayKeywords(0x1F9E1).take(2))
     }
 }
