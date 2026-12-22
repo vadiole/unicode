@@ -33,7 +33,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
-import kotlinx.coroutines.launch
 import vadiole.unicode.BuildConfig
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp.Companion.favoriteRepository
@@ -642,10 +641,10 @@ class TableScreen(
     }
     private fun linearProgress(progress: Float) = tableController.scrollScale?.toLinear(progress) ?: progress
 
-    private suspend fun loadBlocks() {
-        tableController.loadBlocks()
+    private fun loadBlocks() = tableController.loadBlocks(tasks) {
         tableViewDelegate.onBlockChanged(tableView.currentBlock()?.name)
         tableViewDelegate.onScrollProgressChanged(tableView.getScrollProgress())
+        popup = null
     }
 
     private val searchFastScrollDelegate = object : FastScrollView.Delegate {
@@ -764,21 +763,22 @@ class TableScreen(
             tableAdapter.notifyDataSetChanged()
             zoomOverlay.scheduleRows()
             scrollToCodePoint(userConfig.tableScrollCodePoint, userConfig.tableScrollOffset)
-            if (tableController.needsRevalidation()) reloadChars(background = true)
+            if (tableController.needsRevalidation()) tableController.awaitSearch(tasks) { reloadChars(background = true) }
         } else {
-            launch {
-                val scrollCodePoint = userConfig.tableScrollCodePoint
-                loader.visibility = VISIBLE
-                val loaderShownAt = SystemClock.uptimeMillis()
-                tableController.loadPreview(scrollCodePoint)
+            val scrollCodePoint = userConfig.tableScrollCodePoint
+            loader.visibility = VISIBLE
+            val loaderShownAt = SystemClock.uptimeMillis()
+            tableController.loadPreview(tasks, scrollCodePoint) {
                 tableAdapter.notifyDataSetChanged()
                 zoomOverlay.scheduleRows()
                 scrollToCodePoint(scrollCodePoint, userConfig.tableScrollOffset)
                 hideLoader(loaderShownAt)
-                if (tableController.loadChars() == TableController.LoadResult.ABORTED) return@launch
-                zoom.finishNow()
-                tableAdapter.notifyDataSetChanged()
-                loadBlocks()
+                tableController.loadChars(tasks) { result ->
+                    if (result == TableController.LoadResult.ABORTED) return@loadChars
+                    zoom.finishNow()
+                    tableAdapter.notifyDataSetChanged()
+                    loadBlocks()
+                }
             }
         }
     }
@@ -1099,17 +1099,15 @@ class TableScreen(
     }
 
     fun reloadChars(background: Boolean = false) {
-        launch {
-            if (background) tableController.awaitSearch()
-            val chars = tableController.tableChars
-            if (tableController.loadChars(background) != TableController.LoadResult.CHANGED) return@launch
+        val chars = tableController.tableChars
+        tableController.loadChars(tasks, background) { result ->
+            if (result != TableController.LoadResult.CHANGED) return@loadChars
             zoom.finishNow()
             val topCodePoint = firstVisibleCodePoint(chars)
             val topOffset = tableView.firstVisibleRowOffset
             tableAdapter.notifyDataSetChanged()
             scrollToCodePoint(topCodePoint, topOffset)
             loadBlocks()
-            popup = null
         }
     }
 

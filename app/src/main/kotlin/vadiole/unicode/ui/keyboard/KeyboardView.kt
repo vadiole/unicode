@@ -32,10 +32,8 @@ import java.util.Locale
 import java.util.TimeZone
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelChildren
-import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import vadiole.unicode.BuildConfig
@@ -91,6 +89,7 @@ class KeyboardView(
 ) : FrameLayout(context), CoroutineScope, StatusHost {
     override val coroutineContext = SupervisorJob() + Dispatchers.Main.immediate
     private val tasks = Tasks()
+    private var isTableLoading = false
 
     init {
         KeyboardSurfaces.load(context)
@@ -137,7 +136,6 @@ class KeyboardView(
     }
     private var characterScale = userConfig.tableCharacterScale
     private var enlargeSmallChars = userConfig.enlargeSmallChars
-    private var loadJob: Job? = null
     private val labelCache = BlankLabelCache()
     private val labels: Map<CodePoint, String>
         get() = labelCache.of(tableController.abbreviations)
@@ -1482,23 +1480,30 @@ class KeyboardView(
     }
 
     private fun ensureTable(): Boolean {
-        if (tableController.isCurrent() || loadJob?.isActive == true) return false
+        if (tableController.isCurrent() || isTableLoading) return false
         if (tableController.loadCache()) {
             loader.animate().cancel()
             content.removeView(loader)
             return true
         }
         if (tableController.tableChars.size == 0) showLoader()
-        loadJob = launch {
-            tableController.loadPreview(0)
+        isTableLoading = true
+        tableController.loadPreview(tasks, 0) {
             adapter.notifyDataSetChanged()
             hideLoader()
-            if (tableController.loadChars() == TableController.LoadResult.ABORTED) return@launch
-            adapter.notifyDataSetChanged()
-            tableController.loadBlocks()
-            updateTopRows(notify = true)
-            updateTitle()
-            bindStylesTable(isLoading = false)
+            tableController.loadChars(tasks) { result ->
+                if (result == TableController.LoadResult.ABORTED) {
+                    isTableLoading = false
+                    return@loadChars
+                }
+                adapter.notifyDataSetChanged()
+                tableController.loadBlocks(tasks) {
+                    updateTopRows(notify = true)
+                    updateTitle()
+                    isTableLoading = false
+                    bindStylesTable()
+                }
+            }
         }
         return false
     }
@@ -1528,14 +1533,14 @@ class KeyboardView(
         loader.layout(0, top, content.width, top + freeRows * row)
     }
 
-    private fun bindStylesTable(isLoading: Boolean = loadJob?.isActive == true) {
+    private fun bindStylesTable() {
         val view = stylesView ?: return
-        val isLoaded = !isLoading && tableController.isCurrent()
-        view.setTable(shown = shownTable(isLoading), table = if (isLoaded) tableController.tableChars.storage else null)
+        val isLoaded = !isTableLoading && tableController.isCurrent()
+        view.setTable(shown = if (isTableLoading) null else shownTable(), table = if (isLoaded) tableController.tableChars.storage else null)
     }
 
     private fun findInTable(codePoint: Int) {
-        if (panel != Panel.STYLES || loadJob?.isActive == true || !tableController.isCurrent()) return
+        if (panel != Panel.STYLES || isTableLoading || !tableController.isCurrent()) return
         val index = tableController.tableChars.storage.binarySearch(codePoint)
         if (index < 0) return
         setPanel(null, focus = header)
@@ -1547,8 +1552,8 @@ class KeyboardView(
         rolledIndex = if (position < 0) -1 else leadingSections() + position
     }
 
-    private fun shownTable(isLoading: Boolean): IntArray? =
-        if (isLoading || userConfig.showUnsupportedChars || !tableController.isCurrent()) null else tableController.tableChars.storage
+    private fun shownTable(): IntArray? =
+        if (userConfig.showUnsupportedChars || !tableController.isCurrent()) null else tableController.tableChars.storage
 
     private fun updateTopRows(notify: Boolean) {
         topRowsDirty = false
@@ -1556,7 +1561,7 @@ class KeyboardView(
         val oldRows = topRows
         val oldChars = topRowChars
         val wasAtTop = notify && tableView.firstVisibleRow == 0 && tableView.firstVisibleRowOffset == 0
-        filterTable = shownTable(isLoading = false)
+        filterTable = shownTable()
         filterLabels = labels
         val result = KeyboardTopRows.compose(
             favorites = sequences.cells(favoriteRepository.entries()),
@@ -1728,7 +1733,7 @@ class KeyboardView(
 
     private fun canRollBlocks(ignoringPeek: Boolean = false): Boolean =
         (ignoringPeek || !isHoldPeek) && panel == null && !isBlocksOpen && !isMenuOpen &&
-            !resize.isActive && loadJob?.isActive != true && tableController.blocks.isNotEmpty()
+            !resize.isActive && !isTableLoading && tableController.blocks.isNotEmpty()
 
     private fun jumpTo(section: Int) {
         tableView.scrollToPositionTop(sectionRow(section))
@@ -2312,6 +2317,7 @@ class KeyboardView(
         setPanel(null, animate = false)
         coroutineContext.cancelChildren()
         tasks.cancelAll()
+        isTableLoading = false
     }
 
     interface Delegate {

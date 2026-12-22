@@ -3,18 +3,15 @@ package vadiole.unicode.data
 import android.content.Context
 import android.util.SparseArray
 import java.io.File
-import kotlinx.coroutines.asCoroutineDispatcher
-import kotlinx.coroutines.withContext
 import vadiole.unicode.BuildConfig
 
 class UnicodeStorage(private val context: Context) {
-    private val dispatcher = Threads.storage.asCoroutineDispatcher()
-    private val backgroundDispatcher = Threads.revalidation.asCoroutineDispatcher()
     private val lock = Any()
     @Volatile
     var loadedData: UnicodeData? = null
         private set
     private var loadedMeanings: TaggedTexts? = null
+    @Volatile
     private var blockIcons: SparseArray<BlockIconSource>? = null
     val cacheDir: File get() = File(context.filesDir, cacheDirName)
     val buildKey: String
@@ -44,7 +41,7 @@ class UnicodeStorage(private val context: Context) {
         loadedMeanings = null
     }
 
-    suspend fun previewEnd(codePoint: Int, extra: Int): Int = withContext(dispatcher) {
+    fun previewEnd(codePoint: Int, extra: Int): Int {
         val data = data()
         var index = minOf(data.lowerIndex(codePoint) + extra, data.size)
         while (index < data.size) {
@@ -53,16 +50,16 @@ class UnicodeStorage(private val context: Context) {
             if (range < 0) break
             index += data.rangeLast[range] - codePoint + 1
         }
-        index
+        return index
     }
 
-    suspend fun getCodePoints(from: Int, to: Int, background: Boolean, acceptGlyph: (String) -> Boolean): CodePointArray = withContext(if (background) backgroundDispatcher else dispatcher) {
+    fun getCodePoints(from: Int, to: Int, acceptGlyph: (String) -> Boolean): CodePointArray {
         val data = data()
         val end = if (to < 0) data.size else to
         val all = data.codePoints(from, end)
         val result = IntArray(end - from)
         val size = scan(data, all, from, end, result, acceptGlyph)
-        CodePointArray(result.copyOf(size))
+        return CodePointArray(result.copyOf(size))
     }
 
     private fun scan(data: UnicodeData, all: IntArray, from: Int, to: Int, result: IntArray, acceptGlyph: (String) -> Boolean): Int {
@@ -111,7 +108,7 @@ class UnicodeStorage(private val context: Context) {
         return accepted
     }
 
-    suspend fun getAbbreviations(): Map<CodePoint, String> = withContext(dispatcher) {
+    fun getAbbreviations(): Map<CodePoint, String> {
         val data = data()
         val result = HashMap<CodePoint, String>()
         var index = 0
@@ -125,7 +122,7 @@ class UnicodeStorage(private val context: Context) {
             }
             index = end
         }
-        return@withContext result
+        return result
     }
 
     private fun abbreviation(data: UnicodeData, codePoint: Int): String? =
@@ -142,13 +139,13 @@ class UnicodeStorage(private val context: Context) {
         }.ifEmpty { "?" }
     }
 
-    suspend fun getBlocks(): Array<Block> = withContext(dispatcher) {
+    fun getBlocks(): Array<Block> {
         val data = data()
-        Array(data.blockStart.size) { Block(it, data.blockStart[it], data.blockEnd[it], data.blockNames[it]) }
+        return Array(data.blockStart.size) { Block(it, data.blockStart[it], data.blockEnd[it], data.blockNames[it]) }
     }
 
-    suspend fun getBlockIcons(): SparseArray<BlockIconSource> = withContext(dispatcher) {
-        blockIcons?.let { return@withContext it }
+    fun getBlockIcons(): SparseArray<BlockIconSource> {
+        blockIcons?.let { return it }
         val result = SparseArray<BlockIconSource>(400)
         context.assets.open(blockIconsName).bufferedReader().useLines { lines ->
             lines.forEach { line ->
@@ -172,7 +169,7 @@ class UnicodeStorage(private val context: Context) {
             }
         }
         blockIcons = result
-        return@withContext result
+        return result
     }
 
     fun getCharObj(codePoint: CodePoint): CharObj? = charObj(data(), codePoint)

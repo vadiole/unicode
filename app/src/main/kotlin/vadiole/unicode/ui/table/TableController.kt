@@ -8,19 +8,18 @@ import java.util.Arrays
 import java.util.Collections
 import java.util.concurrent.FutureTask
 import java.util.concurrent.atomic.AtomicInteger
-import kotlin.coroutines.resume
-import kotlinx.coroutines.suspendCancellableCoroutine
 import vadiole.unicode.data.Block
 import vadiole.unicode.data.BlockIconSource
 import vadiole.unicode.data.BlockList
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
+import vadiole.unicode.data.Tasks
+import vadiole.unicode.data.Threads
 import vadiole.unicode.data.UnicodeData
 import vadiole.unicode.data.UnicodeStorage
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.data.binarySearch
 import vadiole.unicode.data.lowerBound
-import vadiole.unicode.data.worker
 
 class TableController(
     private val unicodeStorage: UnicodeStorage,
@@ -66,8 +65,9 @@ class TableController(
     @Volatile
     private var loadedShowAll: Boolean? = null
 
-    suspend fun awaitSearch() = suspendCancellableCoroutine { continuation ->
-        unicodeStorage.search.whenReady { if (continuation.isActive) continuation.resume(Unit) }
+    fun awaitSearch(tasks: Tasks, onReady: () -> Unit) {
+        val wait = tasks.Task()
+        unicodeStorage.search.whenReady { if (wait.isActive) onReady() }
     }
 
     fun needsRevalidation() = !isRevalidated
@@ -94,37 +94,51 @@ class TableController(
         return true
     }
 
-    suspend fun loadPreview(untilCodePoint: Int) {
+    fun loadPreview(tasks: Tasks, untilCodePoint: Int, onLoaded: () -> Unit) {
         val showAll = userConfig.showUnsupportedChars
+        tasks.start(Threads.storage, { readPreview(untilCodePoint, showAll) }) { preview ->
+            abbreviations = preview.abbreviations
+            previewEnd = preview.end
+            previewShowAll = showAll
+            synchronized(blocksLock) {
+                loadGeneration.incrementAndGet()
+                loadedShowAll = null
+            }
+            tableChars = CodePointArray(preview.codePoints)
+            onLoaded()
+        }
+    }
+
+    private fun readPreview(untilCodePoint: Int, showAll: Boolean): Preview {
         val accept = { char: String -> showAll || glyphPaint.hasGlyph(char) }
         var end = unicodeStorage.previewEnd(untilCodePoint, PREVIEW_SIZE)
-        var codePoints = unicodeStorage.getCodePoints(0, end, background = false, accept).storage
+        var codePoints = unicodeStorage.getCodePoints(0, end, accept).storage
         val data = unicodeStorage.data()
         while (end < data.size && codePoints.size - codePoints.lowerBound(untilCodePoint) < PREVIEW_SIZE) {
             val next = unicodeStorage.previewEnd(data.codePointAt(end), PREVIEW_SIZE)
-            codePoints += unicodeStorage.getCodePoints(end, next, background = false, accept).storage
+            codePoints += unicodeStorage.getCodePoints(end, next, accept).storage
             end = next
         }
-        abbreviations = unicodeStorage.getAbbreviations()
-        previewEnd = end
-        previewShowAll = showAll
-        loadedShowAll = null
-        tableChars = CodePointArray(codePoints)
+        return Preview(codePoints, end, unicodeStorage.getAbbreviations())
     }
 
-    suspend fun loadChars(background: Boolean = false): LoadResult {
+    fun loadChars(tasks: Tasks, background: Boolean = false, onLoaded: (LoadResult) -> Unit) {
         val showAll = userConfig.showUnsupportedChars
-        if (abbreviations.isEmpty()) abbreviations = unicodeStorage.getAbbreviations()
         val paint = if (background) Paint() else glyphPaint
-        val prefix = tableChars.takeIf { previewEnd > 0 && previewShowAll == showAll }
+        val prefix = tableChars.storage.takeIf { previewEnd > 0 && previewShowAll == showAll }
         val from = if (prefix != null) previewEnd else 0
         previewEnd = 0
-        val rest = unicodeStorage.getCodePoints(from, -1, background) { showAll || paint.hasGlyph(it) }
+        tasks.start(if (background) Threads.revalidation else Threads.storage, {
+            val rest = unicodeStorage.getCodePoints(from, -1) { showAll || paint.hasGlyph(it) }.storage
+            if (prefix != null) prefix + rest else rest
+        }) { codePoints -> onLoaded(showChars(codePoints, showAll)) }
+    }
+
+    private fun showChars(codePoints: IntArray, showAll: Boolean): LoadResult {
         if (showAll != userConfig.showUnsupportedChars) return LoadResult.ABORTED
-        val codePoints = if (prefix != null) CodePointArray(prefix.storage + rest.storage) else rest
-        val isChanged = !codePoints.storage.contentEquals(tableChars.storage)
+        val isChanged = !codePoints.contentEquals(tableChars.storage)
         if (!isChanged) isRevalidated = true
-        tableChars = codePoints
+        tableChars = CodePointArray(codePoints)
         updateShown()
         return if (isChanged) LoadResult.CHANGED else LoadResult.UNCHANGED
     }
@@ -133,9 +147,15 @@ class TableController(
         unicodeStorage.search.setShown(if (userConfig.showUnsupportedChars) null else tableChars.storage)
     }
 
-    suspend fun loadBlocks() = buildBlocks(tableChars, userConfig.showUnsupportedChars, blocksGeneration.incrementAndGet(), loadGeneration.incrementAndGet())
+    fun loadBlocks(tasks: Tasks, onLoaded: () -> Unit) {
+        val chars = tableChars
+        val showAll = userConfig.showUnsupportedChars
+        val generation = blocksGeneration.incrementAndGet()
+        val localGeneration = loadGeneration.incrementAndGet()
+        tasks.start(Threads.workers, { buildBlocks(chars, showAll, generation, localGeneration) }) { onLoaded() }
+    }
 
-    private suspend fun buildBlocks(chars: CodePointArray, showAll: Boolean, generation: Int, localGeneration: Int) = worker {
+    private fun buildBlocks(chars: CodePointArray, showAll: Boolean, generation: Int, localGeneration: Int) {
         val allBlocks = unicodeStorage.getBlocks()
         val filteredBlocks = allBlocks.filter { block ->
             getPosition(block, chars) != 0 || block.start == 0
@@ -157,7 +177,7 @@ class TableController(
         val list = BlockList(filteredBlocks, icons, iconFlags, types, labels)
         val cache = TableCache(chars.storage, abbreviations.ifEmpty { unicodeStorage.getAbbreviations() }, list, scale)
         synchronized(blocksLock) {
-            if (localGeneration != loadGeneration.get()) return@worker
+            if (localGeneration != loadGeneration.get()) return
             blockList = list
             scrollScale = scale
             loadedShowAll = showAll
@@ -165,7 +185,7 @@ class TableController(
         val isLatest = synchronized(writeLock) {
             (generation == blocksGeneration.get()).also { if (it) snapshot = Snapshot(showAll) { cache } }
         }
-        if (!isLatest) return@worker
+        if (!isLatest) return
         isRevalidated = true
         val file = cacheFile(unicodeStorage)
         file.parentFile?.mkdirs()
@@ -291,6 +311,8 @@ class TableController(
         }
 
         private class Snapshot(val showAll: Boolean, val cache: () -> TableCache?)
+
+        private class Preview(val codePoints: IntArray, val end: Int, val abbreviations: Map<CodePoint, String>)
 
         private fun cacheFile(storage: UnicodeStorage) = File(storage.cacheDir, CACHE_NAME)
 
