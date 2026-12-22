@@ -83,7 +83,7 @@ internal class ResizeBar(context: Context, private val delegate: Delegate) : Vie
         heightNode.setRows(rows, min, max)
         val canReset = rows != auto
         if (resetButton.isEnabled == canReset) return
-        val movesFocus = !canReset && resetButton.hasAccessibilityFocus
+        val movesFocus = !canReset && resetButton.isAccessibilityFocused
         resetButton.isEnabled = canReset
         resetButton.alpha = if (canReset) 1f else DISABLED_ALPHA
         if (movesFocus) focusHeight()
@@ -197,8 +197,6 @@ internal class ResizeBar(context: Context, private val delegate: Delegate) : Vie
         private val maskInsetY = MASK_INSET_Y.dp(context)
         var fittedWidth = 0
             private set
-        var hasAccessibilityFocus = false
-            private set
 
         init {
             isClickable = true
@@ -226,14 +224,6 @@ internal class ResizeBar(context: Context, private val delegate: Delegate) : Vie
         override fun hasOverlappingRendering(): Boolean = false
 
         override fun getAccessibilityClassName(): CharSequence = Button::class.java.name
-
-        override fun onInitializeAccessibilityEvent(event: AccessibilityEvent) {
-            super.onInitializeAccessibilityEvent(event)
-            val type = event.eventType
-            if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED || type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED) {
-                hasAccessibilityFocus = type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED
-            }
-        }
     }
 
     private inner class HeightNode(context: Context) : View(context) {
