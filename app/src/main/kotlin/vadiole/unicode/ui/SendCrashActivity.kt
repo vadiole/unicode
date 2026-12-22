@@ -18,6 +18,9 @@ import vadiole.unicode.BuildConfig
 import vadiole.unicode.R
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.linearParams
+import vadiole.unicode.ui.common.matchParent
+import vadiole.unicode.ui.common.wrapContent
 
 class SendCrashActivity : Activity() {
 
@@ -34,17 +37,9 @@ class SendCrashActivity : Activity() {
             .setTitle(getString(R.string.crash_dialog_title))
             .setView(
                 LinearLayout(this).apply {
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    )
                     orientation = LinearLayout.VERTICAL
                     addView(
                         TextView(context).apply {
-                            layoutParams = LinearLayout.LayoutParams(
-                                LinearLayout.LayoutParams.MATCH_PARENT,
-                                LinearLayout.LayoutParams.WRAP_CONTENT
-                            )
                             setPadding(24.dp(context), 8.dp(context), 24.dp(context), 8.dp(context))
                             text = getString(R.string.crash_dialog_message)
                             textSize = 17f
@@ -55,15 +50,9 @@ class SendCrashActivity : Activity() {
                     } else {
                         addView(
                             CheckBox(context).apply {
-                                layoutParams = LinearLayout.LayoutParams(
-                                    LinearLayout.LayoutParams.MATCH_PARENT,
-                                    LinearLayout.LayoutParams.WRAP_CONTENT
-                                ).apply {
-                                    setMargins(20.dp(context), 0, 20.dp(context), 0)
-                                }
+                                layoutParams = linearParams(matchParent, wrapContent, marginLeft = 20.dp(context), marginRight = 20.dp(context))
                                 setPadding(0, 16.dp(context), 0, 16.dp(context))
                                 text = getString(R.string.crash_dont_ask_again)
-                                isChecked = false
                                 setOnCheckedChangeListener { _, isChecked ->
                                     userConfig.crashReportDisabled = isChecked
                                 }
@@ -101,9 +90,7 @@ class SendCrashActivity : Activity() {
                 exitProcess(0)
             }
             .setOnCancelListener { finishAndRemoveTask() }
-            .create().also {
-                it.show()
-            }
+            .show()
     }
 
     override fun onStop() {
