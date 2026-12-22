@@ -2,7 +2,6 @@ package vadiole.unicode.ui.keyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.os.Build
@@ -27,7 +26,6 @@ import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.DISABLED_ALPHA
 import vadiole.unicode.ui.common.IconButton
-import vadiole.unicode.ui.common.ScrollEdgeDecoration
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_TITLE
 import vadiole.unicode.ui.common.cancelTouches
@@ -159,19 +157,7 @@ class KeyboardStylesView(
         }
     }
     private var isRevealing = false
-    private val stripEdge = ScrollEdgeDecoration(
-        horizontal = true,
-        startRamp = STRIP_EDGE.dp(context).toFloat(),
-        endRamp = STRIP_EDGE.dp(context).toFloat(),
-        blurSigma = KeyboardSurfaces.EDGE_BLUR_SIGMA.dp(context).toFloat(),
-    )
-    private val strip = object : CollectionView(context) {
-        private val drawChildren: (Canvas) -> Unit = { super.dispatchDraw(it) }
-
-        override fun shouldDelayChildPressedState() = false
-
-        override fun dispatchDraw(canvas: Canvas) = stripEdge.drawChildren(canvas, this, drawChildren)
-
+    private val strip = object : KeyboardStrip(context) {
         override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
             if (event.actionMasked == MotionEvent.ACTION_DOWN && isRevealing) stopScroll()
             return super.onInterceptTouchEvent(event)
@@ -181,23 +167,10 @@ class KeyboardStylesView(
             super.onMeasure(widthSpec, heightSpec)
             updateChipWidth(measuredWidth)
         }
-
-        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-            super.onLayout(changed, l, t, r, b)
-            stripGestures.update()
-        }
-
-        override fun addChildrenForAccessibility(outChildren: ArrayList<View>) {
-            val start = outChildren.size
-            super.addChildrenForAccessibility(outChildren)
-            outChildren.subList(start, outChildren.size).sortBy { getChildAdapterPosition(it) }
-        }
     }.apply {
         layoutManager = stripLayout
         adapter = chipsAdapter
-        clipToPadding = false
         setPadding(stripPadding, 0, stripPadding, 0)
-        addItemDecoration(stripEdge)
         addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
             override fun onChildViewAttachedToWindow(view: View) {
                 val position = getChildAdapterPosition(view)
@@ -212,7 +185,6 @@ class KeyboardStylesView(
             }
         })
     }
-    private val stripGestures: EdgeGestureExclusion = EdgeGestureExclusion(strip)
 
     private val shiftOff = context.getDrawable(R.drawable.ic_shift)!!
     private val shiftOn = context.getDrawable(R.drawable.ic_shift_on)!!
@@ -265,8 +237,7 @@ class KeyboardStylesView(
     }
 
     fun refreshSurfaces() {
-        stripEdge.setColor(KeyboardSurfaces.surface)
-        strip.invalidate()
+        strip.setEdgeColor(KeyboardSurfaces.surface)
     }
 
     private fun addAccessibilityPeeks() {
@@ -805,7 +776,6 @@ class KeyboardStylesView(
         private const val STRIP_PADDING = 8
         private const val MIN_CHIP_WIDTH = 64
         private const val HALF_CHIP = 0.5f
-        private const val STRIP_EDGE = 16
         private const val NARROW_KEY = 40
         private const val STYLE_STIFFNESS = 900f
         private const val STYLE_MIN_CHANGE = 0.002f
