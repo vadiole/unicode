@@ -35,7 +35,7 @@ class UnicodeStorage(private val context: Context) {
         loadedData?.let { return it }
         synchronized(lock) {
             loadedData?.let { return it }
-            File(context.filesDir, legacyDatabaseDir).deleteRecursively()
+            File(context.filesDir, legacyDatabaseDir).apply { listFiles()?.forEach { it.delete() } }.delete()
             return context.assets.open(dataName).buffered(1 shl 16).use { stream ->
                 val reader = UnicodeDataReader(stream)
                 val data = reader.data()
