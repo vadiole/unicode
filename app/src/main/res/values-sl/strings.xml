@@ -45,6 +45,7 @@
     <string name="advanced_title">Napredno</string>
     <string name="advanced_features">Funkcije</string>
     <string name="advanced_search_note">V aplikaciji. Na tipkovnici Unicode iskanje ostane.</string>
+    <string name="advanced_favorites_note">V aplikaciji in na tipkovnici Unicode. Ko je izklopljeno, shranjene priljubljene ostanejo.</string>
     <string name="advanced_table">Tabela</string>
     <string name="advanced_columns">Znakov v vrstici</string>
     <string name="advanced_wide_size">Širši razpon velikosti</string>

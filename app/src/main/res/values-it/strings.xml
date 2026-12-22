@@ -44,6 +44,7 @@
     <string name="advanced_title">Avanzate</string>
     <string name="advanced_features">Funzionalità</string>
     <string name="advanced_search_note">Nell\'app. La tastiera Unicode mantiene la sua ricerca.</string>
+    <string name="advanced_favorites_note">Nell\'app e nella tastiera Unicode. I preferiti salvati restano anche quando è disattivato.</string>
     <string name="advanced_table">Tabella</string>
     <string name="advanced_columns">Caratteri per riga</string>
     <string name="advanced_wide_size">Intervallo di dimensioni più ampio</string>

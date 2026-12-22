@@ -44,6 +44,7 @@
     <string name="advanced_title">Avanzado</string>
     <string name="advanced_features">Funciones</string>
     <string name="advanced_search_note">En la app. El teclado Unicode conserva su búsqueda.</string>
+    <string name="advanced_favorites_note">En la app y en el teclado Unicode. Los favoritos guardados se conservan al desactivarlo.</string>
     <string name="advanced_table">Tabla</string>
     <string name="advanced_columns">Caracteres por fila</string>
     <string name="advanced_wide_size">Rango de tamaños más amplio</string>

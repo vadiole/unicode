@@ -125,8 +125,11 @@ class TableScreen(
             if (isDockEnabled) delegate.onShowDetails(codePoint) else copyText(codePoint.char)
         }
 
-        override fun favoriteState(codePoint: CodePoint, source: View) =
-            if (favoriteRepository.contains(codePoint)) CharRow.FavoriteState.ON else CharRow.FavoriteState.OFF
+        override fun favoriteState(codePoint: CodePoint, source: View) = when {
+            !isFavoritesEnabled -> CharRow.FavoriteState.NONE
+            favoriteRepository.contains(codePoint) -> CharRow.FavoriteState.ON
+            else -> CharRow.FavoriteState.OFF
+        }
 
         override fun onToggleFavorite(codePoint: CodePoint, source: View) =
             favoriteRepository.toggle(codePoint.char).also { if (it == FavoriteToggle.ADDED) favoriteRepository.taught = true }
@@ -496,6 +499,7 @@ class TableScreen(
     private val searchBarHeight = SearchBar.barHeight(context)
     private var searchAtTop = userConfig.searchAtTop
     private var isSearchEnabled = userConfig.searchEnabled
+    private var isFavoritesEnabled = userConfig.favoritesEnabled
     private var searchBar = SearchBar(context, searchDelegate, atTop = searchAtTop)
     private val dockDelegate: DockView.Delegate = object : DockView.Delegate {
         override fun onBackspace() {
@@ -703,6 +707,7 @@ class TableScreen(
     init {
         tableView.zoom = zoom
         updateZoomActions()
+        topBar.setFavoritesShown(isFavoritesEnabled)
         fastScrollView = FastScrollView(context, fastScrollDelegate)
         searchFastScrollView = FastScrollView(context, searchFastScrollDelegate).apply {
             visibility = INVISIBLE
@@ -828,6 +833,11 @@ class TableScreen(
         attachSearchBar()
         applySearchProgress(0f)
         updateContentInsets()
+    }
+
+    fun setFavoritesEnabled(enabled: Boolean) {
+        isFavoritesEnabled = enabled
+        topBar.setFavoritesShown(enabled)
     }
 
     fun setSearchEnabled(enabled: Boolean) {

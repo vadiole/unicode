@@ -131,8 +131,11 @@ class KeyboardSearchView(
 
         override fun onHoldEnd(source: CharRow, canceled: Boolean) = if (canceled) endPeek() else liftHold()
 
-        override fun favoriteState(codePoint: CodePoint, source: View): CharRow.FavoriteState =
-            if (favoriteRepository.contains(codePoint)) CharRow.FavoriteState.ON else CharRow.FavoriteState.OFF
+        override fun favoriteState(codePoint: CodePoint, source: View): CharRow.FavoriteState = when {
+            !delegate.showsFavorites -> CharRow.FavoriteState.NONE
+            favoriteRepository.contains(codePoint) -> CharRow.FavoriteState.ON
+            else -> CharRow.FavoriteState.OFF
+        }
 
         override fun onToggleFavorite(codePoint: CodePoint, source: View): FavoriteToggle {
             if (!favoriteRepository.contains(codePoint)) favoriteRepository.taught = true
@@ -266,9 +269,8 @@ class KeyboardSearchView(
     )
     private val pill = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.pill()).apply { drawsBorder = false }
     private val field = LinearLayout(context)
-    private val peekHeader = KeyboardHeader(context, chevron = false).apply {
-        trailingInset = KeyboardView.STAR_WIDTH.dp(context).toFloat()
-    }
+    private val peekHeader = KeyboardHeader(context, chevron = false)
+    private val starInset = KeyboardView.STAR_WIDTH.dp(context).toFloat()
     private val starButton = heldStarButton(context) { toggleHeldFavorite() }.apply {
         visibility = INVISIBLE
         alpha = 0f
@@ -525,12 +527,14 @@ class KeyboardSearchView(
     private fun isLookingUp(codePoint: Int): Boolean = lookupCode == codePoint && lookupTask?.isActive == true
 
     private fun showPeek(char: CharObj) {
+        peekHeader.trailingInset = if (delegate.showsFavorites) starInset else 0f
         peekHeader.peek(char, labels()[CodePoint(char.codePointRaw)])
         syncStar(animate = false)
         if (peekStrip.visibility == VISIBLE) return
         hostStrip()
         peekStrip.visibility = VISIBLE
         if (isInField) field.visibility = INVISIBLE
+        if (!delegate.showsFavorites) return
         starButton.visibility = VISIBLE
         starButton.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_AUTO
         starSpring.animateTo(1f)
@@ -826,6 +830,7 @@ class KeyboardSearchView(
         fun onCloseSearch()
         val characterScale: Float
         val enlargeSmallChars: Boolean
+        val showsFavorites: Boolean
     }
 
     private enum class Peek { IDLE, HOLDING, LINGERING }

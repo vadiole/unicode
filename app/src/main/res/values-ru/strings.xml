@@ -45,6 +45,7 @@
     <string name="advanced_title">Расширенные настройки</string>
     <string name="advanced_features">Функции</string>
     <string name="advanced_search_note">В приложении. На клавиатуре Unicode поиск останется.</string>
+    <string name="advanced_favorites_note">В приложении и на клавиатуре Unicode. При отключении сохранённое избранное останется.</string>
     <string name="advanced_table">Таблица</string>
     <string name="advanced_columns">Символов в строке</string>
     <string name="advanced_wide_size">Расширенный диапазон размера</string>

@@ -36,6 +36,7 @@ class AdvancedScreen(
     interface Delegate : TableReveal.Delegate {
         fun onBack()
         fun onSearchEnabledChanged()
+        fun onFavoritesEnabledChanged()
         fun onZoomStepChanged(step: Int)
         fun onWideCharacterScaleChanged()
     }
@@ -67,6 +68,7 @@ class AdvancedScreen(
         addGroup(
             R.string.advanced_features, 16,
             toggle(R.string.search_title, userConfig::searchEnabled, context.getString(R.string.advanced_search_note)) { delegate.onSearchEnabledChanged() },
+            toggle(R.string.favorites_title, userConfig::favoritesEnabled, context.getString(R.string.advanced_favorites_note)) { delegate.onFavoritesEnabledChanged() },
         )
         addGroup(
             R.string.advanced_table, 24,

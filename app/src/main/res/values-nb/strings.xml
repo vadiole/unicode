@@ -43,6 +43,7 @@
     <string name="advanced_title">Avansert</string>
     <string name="advanced_features">Funksjoner</string>
     <string name="advanced_search_note">I appen. Unicode-tastaturet beholder søket sitt.</string>
+    <string name="advanced_favorites_note">I appen og på Unicode-tastaturet. Lagrede favoritter beholdes når dette er av.</string>
     <string name="advanced_table">Tabell</string>
     <string name="advanced_columns">Tegn per rad</string>
     <string name="advanced_wide_size">Større størrelsesområde</string>

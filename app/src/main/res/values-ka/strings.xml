@@ -43,6 +43,7 @@
     <string name="advanced_title">დამატებითი</string>
     <string name="advanced_features">ფუნქციები</string>
     <string name="advanced_search_note">აპში. Unicode კლავიატურაზე ძიება რჩება.</string>
+    <string name="advanced_favorites_note">აპსა და Unicode კლავიატურაზე. გამორთვისას შენახული რჩეულები რჩება.</string>
     <string name="advanced_table">ცხრილი</string>
     <string name="advanced_columns">სიმბოლოები მწკრივში</string>
     <string name="advanced_wide_size">ზომის უფრო ფართო დიაპაზონი</string>

@@ -43,6 +43,7 @@
     <string name="advanced_title">Erweitert</string>
     <string name="advanced_features">Funktionen</string>
     <string name="advanced_search_note">In der App. Die Unicode-Tastatur behält ihre Suche.</string>
+    <string name="advanced_favorites_note">In der App und der Unicode-Tastatur. Gespeicherte Favoriten bleiben erhalten, wenn dies aus ist.</string>
     <string name="advanced_table">Tabelle</string>
     <string name="advanced_columns">Zeichen pro Zeile</string>
     <string name="advanced_wide_size">Größerer Größenbereich</string>

@@ -99,7 +99,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     private var pendingCodePoint = CodePoint(-1)
     private var pendingCharSkipAnimation = false
     private val tableController = TableController(unicodeStorage, userConfig)
-    private val searchController = SearchController(unicodeStorage, recentRepository, favoriteRepository)
+    private val searchController = SearchController(unicodeStorage, recentRepository, favoriteRepository) { userConfig.favoritesEnabled }
     private val dockController = DockController(userConfig)
     private val tableDelegate = object : TableScreen.Delegate {
         override fun onShowDetails(codePoint: CodePoint) {
@@ -134,6 +134,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     private val advancedDelegate = object : AdvancedScreen.Delegate, TableReveal.Delegate by revealDelegate {
         override fun onBack() = hideSettings()
         override fun onSearchEnabledChanged() = tableScreen.setSearchEnabled(userConfig.searchEnabled)
+        override fun onFavoritesEnabledChanged() = applyFavoritesEnabled()
         override fun onZoomStepChanged(step: Int) = tableScreen.setZoomStep(step)
         override fun onWideCharacterScaleChanged() = tableScreen.setCharacterScale(userConfig.tableCharacterScale)
     }
@@ -238,6 +239,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
                 addView(favoritesOverlay, frameParams(matchParent, matchParent))
                 addView(favoriteLandingView, frameParams(matchParent, matchParent))
                 detailsSheet.setDockEnabled(userConfig.dockEnabled)
+                detailsSheet.setFavoritesEnabled(userConfig.favoritesEnabled)
                 detailsSheet.doOnLayout {
                     if (!isDetailsOpenOrOpening) it.translationY = it.measuredHeight.toFloat()
                 }
@@ -294,6 +296,18 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         tableScreen.setDockEnabled(enabled)
         val sheet = detailsSheet ?: return
         sheet.setDockEnabled(enabled)
+        settleClosedSheet(sheet)
+    }
+
+    private fun applyFavoritesEnabled() {
+        val enabled = userConfig.favoritesEnabled
+        tableScreen.setFavoritesEnabled(enabled)
+        val sheet = detailsSheet ?: return
+        sheet.setFavoritesEnabled(enabled)
+        settleClosedSheet(sheet)
+    }
+
+    private fun settleClosedSheet(sheet: DetailsSheet) {
         if (!isDetailsOpenOrOpening) sheet.doOnLayout { it.translationY = it.measuredHeight.toFloat() }
     }
 
@@ -322,7 +336,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
                 SCREEN_SETTINGS -> showSettings(animate = false)
                 SCREEN_ABOUT -> showAbout(animate = false)
                 SCREEN_KEYBOARD -> showKeyboardSetup(animate = false)
-                SCREEN_FAVORITES -> showFavorites(animate = false)
+                SCREEN_FAVORITES -> if (userConfig.favoritesEnabled) showFavorites(animate = false) else continue
                 SCREEN_ADVANCED -> showAdvanced(animate = false)
                 else -> continue
             }
@@ -352,12 +366,13 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     }
 
     fun showFavorites(animate: Boolean = true) {
-        if (nav.current() is FavoritesScreen) return
+        if (!userConfig.favoritesEnabled || nav.current() is FavoritesScreen) return
         hideDetailsBottomSheet()
         pushScreen(favoritesScreen(), animate)
     }
 
     fun showFromKeyboard(favorites: Boolean) {
+        if (favorites && !userConfig.favoritesEnabled) return
         val open = nav.screens().lastOrNull { if (favorites) it is FavoritesScreen else it is KeyboardSetupScreen }
         if (open != null && open === nav.current()) return
         hideDetailsBottomSheet()

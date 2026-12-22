@@ -45,6 +45,7 @@
     <string name="advanced_title">Zaawansowane</string>
     <string name="advanced_features">Funkcje</string>
     <string name="advanced_search_note">W aplikacji. Na klawiaturze Unicode wyszukiwanie pozostaje.</string>
+    <string name="advanced_favorites_note">W aplikacji i na klawiaturze Unicode. Po wyłączeniu zapisane ulubione pozostają.</string>
     <string name="advanced_table">Tabela</string>
     <string name="advanced_columns">Znaki w wierszu</string>
     <string name="advanced_wide_size">Większy zakres rozmiaru</string>

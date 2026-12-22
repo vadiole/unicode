@@ -43,6 +43,7 @@
     <string name="advanced_title">Geavanceerd</string>
     <string name="advanced_features">Functies</string>
     <string name="advanced_search_note">In de app. Het Unicode-toetsenbord houdt zijn zoekfunctie.</string>
+    <string name="advanced_favorites_note">In de app en op het Unicode-toetsenbord. Opgeslagen favorieten blijven bewaard als dit uitstaat.</string>
     <string name="advanced_table">Tabel</string>
     <string name="advanced_columns">Tekens per rij</string>
     <string name="advanced_wide_size">Groter bereik voor grootte</string>

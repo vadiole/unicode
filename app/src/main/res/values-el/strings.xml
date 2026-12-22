@@ -43,6 +43,7 @@
     <string name="advanced_title">Για προχωρημένους</string>
     <string name="advanced_features">Λειτουργίες</string>
     <string name="advanced_search_note">Στην εφαρμογή. Στο πληκτρολόγιο Unicode η αναζήτηση παραμένει.</string>
+    <string name="advanced_favorites_note">Στην εφαρμογή και στο πληκτρολόγιο Unicode. Τα αποθηκευμένα αγαπημένα διατηρούνται όταν είναι ανενεργό.</string>
     <string name="advanced_table">Πίνακας</string>
     <string name="advanced_columns">Χαρακτήρες ανά γραμμή</string>
     <string name="advanced_wide_size">Μεγαλύτερο εύρος μεγέθους</string>

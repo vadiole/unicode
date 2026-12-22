@@ -87,15 +87,16 @@ class BlockRoll {
             return sign(shown) * min(RUBBER_BAND * o / (RUBBER_BAND - o), MAX_EXCESS)
         }
 
-        fun leadingSections(topRows: Int, favoriteRows: Int): Int = if (topRows > favoriteRows) 2 else 1
+        fun leadingSections(topRows: Int, favoriteRows: Int, hasFavorites: Boolean): Int =
+            (if (hasFavorites) 1 else 0) + (if (topRows > favoriteRows) 1 else 0)
 
         fun shiftedSection(section: Int, oldLeading: Int, newLeading: Int): Int =
             if (section < oldLeading) section else section + newLeading - oldLeading
 
         fun rowOf(section: Int, leading: Int, favoriteRows: Int, topRows: Int, blockStart: Int, spanCount: Int): Int = when {
+            section >= leading -> topRows + blockStart / spanCount
             section <= 0 -> 0
-            section < leading -> favoriteRows
-            else -> topRows + blockStart / spanCount
+            else -> favoriteRows
         }
 
         fun landingColumn(blockStart: Int, blockEnd: Int, spanCount: Int): Int {

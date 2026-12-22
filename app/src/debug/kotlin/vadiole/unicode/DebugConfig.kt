@@ -145,6 +145,7 @@ class DebugConfig : ContentProvider() {
                 "bare", "every optional feature off",
                 mapOf(
                     "searchEnabled" to false,
+                    "favoritesEnabled" to false,
                     "dockEnabled" to false,
                     "recentsEnabled" to false,
                 ),

@@ -35,15 +35,18 @@ import vadiole.unicode.ui.settings.PreviewScript.STAR
 import vadiole.unicode.ui.table.CharRow
 
 @SuppressLint("ViewConstructor")
-internal class PreviewScreen(context: Context) : ViewGroup(context) {
-    val targets = PreviewScript.Targets().apply { density = resources.displayMetrics.density }
+internal class PreviewScreen(context: Context, hasStar: Boolean) : ViewGroup(context) {
+    val targets = PreviewScript.Targets().apply {
+        density = resources.displayMetrics.density
+        this.hasStar = hasStar
+    }
     val names = arrayOfNulls<CharObj>(PreviewScript.CODE_POINTS.size)
     private val gridInset = KeyboardView.TABLE_PADDING.dp(context)
     private val starSlot = KeyboardView.STAR_WIDTH.dp(context)
     private val header = KeyboardHeader(context, chevron = false).apply {
         title = context.getString(R.string.keyboard_suggested)
         leadingInset = MENU_INSET.dp(context).toFloat()
-        trailingInset = starSlot.toFloat()
+        trailingInset = if (hasStar) starSlot.toFloat() else 0f
     }
     private val rowCodes = arrayOf(PreviewScript.ROW_1, PreviewScript.ROW_2)
     private val rows = Array(rowCodes.size) { index ->

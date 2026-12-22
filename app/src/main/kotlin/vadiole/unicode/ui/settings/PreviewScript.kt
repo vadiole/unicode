@@ -27,6 +27,7 @@ internal object PreviewScript {
     val ROW_1 = intArrayOf(0x2014, 0x2013, 0x2026, 0x00AB, 0x00BB, 0x2192, 0x201C, 0x201D)
     val ROW_2 = intArrayOf(0x00D7, 0x00B1, 0x2260, 0x2248, 0x00B0, 0x2022, 0x2713, 0x221E)
     private const val TYPED_AT = 750f
+    private const val STAR_AT = 3900f
     private const val TEXT_OUT = 100f
 
     class Beat(val at: Float, val field: Int, val mark: Int, val ring: Boolean, val peek: Int, val starFilled: Boolean)
@@ -40,7 +41,7 @@ internal object PreviewScript {
         Beat(2000f, field = 1, mark = NOT_EQUAL, ring = false, peek = NOT_EQUAL, starFilled = false),
         Beat(2700f, field = 1, mark = ALMOST_EQUAL, ring = false, peek = ALMOST_EQUAL, starFilled = false),
         Beat(3300f, field = 1, mark = ALMOST_EQUAL, ring = true, peek = ALMOST_EQUAL, starFilled = false),
-        Beat(3900f, field = 1, mark = ALMOST_EQUAL, ring = true, peek = ALMOST_EQUAL, starFilled = true),
+        Beat(STAR_AT, field = 1, mark = ALMOST_EQUAL, ring = true, peek = ALMOST_EQUAL, starFilled = true),
         Beat(4800f, field = 1, mark = NONE, ring = false, peek = NONE, starFilled = true),
         Beat(5300f, field = 1, mark = ALMOST_EQUAL, ring = false, peek = NONE, starFilled = true),
         Beat(5450f, field = 2, mark = ALMOST_EQUAL, ring = false, peek = NONE, starFilled = true),
@@ -49,8 +50,8 @@ internal object PreviewScript {
     )
 
     private val STOPS = intArrayOf(ARROW, NOT_EQUAL, ALMOST_EQUAL, STAR, ALMOST_EQUAL, SEND)
-    private val ARRIVALS = floatArrayOf(480f, 1400f, 2700f, 3900f, 5300f, 6030f)
-    private val PRESSES = floatArrayOf(600f, 900f, 1400f, 3300f, 3900f, 4050f, 5300f, 5550f, 6030f, SEND_AT)
+    private val ARRIVALS = floatArrayOf(480f, 1400f, 2700f, STAR_AT, 5300f, 6030f)
+    private val PRESSES = floatArrayOf(600f, 900f, 1400f, 3300f, STAR_AT, 4050f, 5300f, 5550f, 6030f, SEND_AT)
     private const val DOT_IN = 480f
     private const val DOT_OUT = SEND_AT + 120f
     private const val DOT_FADE = 150f
@@ -60,7 +61,6 @@ internal object PreviewScript {
     private const val STAR_IN = 150f
     private const val STAR_OUT = 120f
     private const val STAR_MIN_SCALE = 0.8f
-    private const val POP_AT = 3900f
     private const val POP = 250f
     private const val POP_SCALE = 0.15f
     private const val SEND_FILL_EMPTY = 0.4f
@@ -74,6 +74,7 @@ internal object PreviewScript {
         val x = FloatArray(TARGETS)
         val y = FloatArray(TARGETS)
         var density = 1f
+        var hasStar = true
     }
 
     class Frame {
@@ -103,10 +104,10 @@ internal object PreviewScript {
     fun frame(t: Float, last: Boolean, targets: Targets, out: Frame) {
         out.beat = beatAt(t)
         dot(t, targets, out)
-        out.pressed = pressed(t)
+        out.pressed = pressed(t, targets.hasStar)
         out.dotAlpha = dotAlpha(t, last)
         val star = when {
-            t < PEEK_IN -> 0f
+            !targets.hasStar || t < PEEK_IN -> 0f
             t < PEEK_IN + STAR_IN -> decelerate((t - PEEK_IN) / STAR_IN)
             t < PEEK_OUT -> 1f
             t < PEEK_OUT + STAR_OUT -> 1f - (t - PEEK_OUT) / STAR_OUT
@@ -114,7 +115,7 @@ internal object PreviewScript {
         }
         out.starAlpha = star
         out.starScale = STAR_MIN_SCALE + (1f - STAR_MIN_SCALE) * star
-        if (t >= POP_AT && t < POP_AT + POP) out.starScale *= 1f + POP_SCALE * sin(PI.toFloat() * (t - POP_AT) / POP)
+        if (t >= STAR_AT && t < STAR_AT + POP) out.starScale *= 1f + POP_SCALE * sin(PI.toFloat() * (t - STAR_AT) / POP)
         out.fieldAlpha = if (t < SEND_AT || t >= SEND_AT + TEXT_OUT) 1f else 1f - (t - SEND_AT) / TEXT_OUT
         out.sendFill = SEND_FILL_EMPTY + (1f - SEND_FILL_EMPTY) * when {
             t < TYPED_AT -> 0f
@@ -133,8 +134,9 @@ internal object PreviewScript {
         var stop = STOPS[0]
         for (k in 1 until STOPS.size) {
             val arrival = ARRIVALS[k]
-            val from = STOPS[k - 1]
+            val from = stop
             val to = STOPS[k]
+            if (to == STAR && !targets.hasStar) continue
             val duration = if (to == ALMOST_EQUAL && from == NOT_EQUAL) {
                 arrival - SLIDE_START
             } else {
@@ -155,9 +157,10 @@ internal object PreviewScript {
         out.dotY = targets.y[stop]
     }
 
-    private fun pressed(t: Float): Float {
+    private fun pressed(t: Float, hasStar: Boolean): Float {
         for (i in PRESSES.indices step 2) {
             val down = PRESSES[i]
+            if (down == STAR_AT && !hasStar) continue
             val up = PRESSES[i + 1]
             when {
                 t < down -> return 0f

@@ -42,6 +42,7 @@
     <string name="advanced_title">高级</string>
     <string name="advanced_features">功能</string>
     <string name="advanced_search_note">仅限应用内。Unicode 键盘仍保留搜索。</string>
+    <string name="advanced_favorites_note">适用于应用和 Unicode 键盘。关闭后，已保存的收藏不会删除。</string>
     <string name="advanced_table">表</string>
     <string name="advanced_columns">每行字符数</string>
     <string name="advanced_wide_size">更大的大小范围</string>
