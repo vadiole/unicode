@@ -46,6 +46,7 @@ import vadiole.unicode.data.binarySearch
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.FavoriteToggle
 import vadiole.unicode.data.lowerBound
+import vadiole.unicode.ui.common.CHAR_LETTER_SPACING
 import vadiole.unicode.ui.common.CollectionItemDecoration
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.Screen
@@ -497,7 +498,7 @@ class TableScreen(
     private var searchBar = SearchBar(context, searchDelegate, atTop = searchAtTop)
     private val dockDelegate: DockView.Delegate = object : DockView.Delegate {
         override fun onBackspace() {
-            flyOverlay.cancelAll()
+            cancelFlights()
             if (dockController.backspace()) {
                 dockView.setText(dockController.text)
                 updateDockTip(animate = true)
@@ -505,7 +506,7 @@ class TableScreen(
         }
 
         override fun onClear() {
-            flyOverlay.cancelAll()
+            cancelFlights()
             if (dockController.clear()) {
                 dockView.setText(dockController.text)
                 updateDockTip(animate = true)
@@ -555,6 +556,13 @@ class TableScreen(
         }
     }
     private val flyOverlay = FlyOverlay(context, flyOverlayDelegate, endGlyphSize = DockView.glyphSize(context), fadeOutFrom = 1f)
+    val sheetFlyOverlay = FlyOverlay(
+        context,
+        flyOverlayDelegate,
+        endGlyphSize = DockView.glyphSize(context),
+        fadeOutFrom = 1f,
+        letterSpacing = CHAR_LETTER_SPACING,
+    )
     private var lastLandingHaptic = 0L
     private var keyboardLiftIme = 0
     private val bottomContainer = LinearLayout(context).apply {
@@ -849,7 +857,7 @@ class TableScreen(
         if (isDockEnabled == enabled) return
         zoom.finishNow()
         isDockEnabled = enabled
-        flyOverlay.cancelAll()
+        cancelFlights()
         dockView.visibility = if (enabled) VISIBLE else GONE
         updateContentInsets()
     }
@@ -1072,7 +1080,26 @@ class TableScreen(
         delegate.onItemAdded(codePoint)
     }
 
-    private fun flyToDock(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
+    fun flyToDockFromSheet(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) =
+        flyToDock(codePoint, source, centerX, centerY, glyphSize, sheetFlyOverlay)
+
+    fun dismissSheetFlight() {
+        if (sheetFlyOverlay.dismiss { true }) dockView.reveal(dockController.length)
+    }
+
+    private fun cancelFlights() {
+        flyOverlay.cancelAll()
+        sheetFlyOverlay.cancelAll()
+    }
+
+    private fun flyToDock(
+        codePoint: CodePoint,
+        source: View,
+        centerX: Float,
+        centerY: Float,
+        glyphSize: Float,
+        overlay: FlyOverlay = flyOverlay,
+    ) {
         if (!animatorsEnabled) {
             addToDock(codePoint)
             return
@@ -1083,7 +1110,7 @@ class TableScreen(
         dockView.setText(dockController.text, hiddenFrom = start)
         val slotRight = dockView.textWidth
         val abbreviation = tableController.abbreviations[codePoint]
-        flyOverlay.launch(
+        overlay.launch(
             label = abbreviation ?: codePoint.char,
             isAbbreviation = abbreviation != null,
             source = source,
@@ -1096,7 +1123,7 @@ class TableScreen(
             key = codePoint.char,
         )
         updateDockTip(animate = true)
-        performHapticFeedback(frequentTick)
+        if (overlay === flyOverlay) performHapticFeedback(frequentTick)
         delegate.onItemAdded(codePoint)
     }
 

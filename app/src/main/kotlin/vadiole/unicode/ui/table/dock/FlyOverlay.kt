@@ -21,6 +21,7 @@ class FlyOverlay(
     private val delegate: Delegate,
     private val endGlyphSize: Float,
     private val fadeOutFrom: Float,
+    letterSpacing: Float = 0f,
 ) : View(context) {
     interface Delegate {
         fun getSlotCenter(slotLeft: Float, slotRight: Float, out: FloatArray)
@@ -33,6 +34,7 @@ class FlyOverlay(
     private val abbreviationColor = context.getColor(R.color.characterAbbreviation)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
+        this.letterSpacing = letterSpacing
         isSubpixelText = true
     }
     private val active = ArrayList<Flyer>()
@@ -86,11 +88,15 @@ class FlyOverlay(
         invalidate()
     }
 
-    fun dismiss(predicate: (key: String) -> Boolean) {
+    fun dismiss(predicate: (key: String) -> Boolean): Boolean {
+        var dismissed = false
         for (i in active.indices.reversed()) {
             val flyer = active[i]
-            if (!flyer.dismissing && predicate(flyer.key)) flyer.dismiss()
+            if (flyer.dismissing || !predicate(flyer.key)) continue
+            flyer.dismiss()
+            dismissed = true
         }
+        return dismissed
     }
 
     fun cancelAll() {

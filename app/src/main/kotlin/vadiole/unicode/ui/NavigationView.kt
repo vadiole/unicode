@@ -137,9 +137,16 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
             updateBackEnabled()
         }
 
-        override fun addToDock(codePoint: CodePoint) {
+        override fun addToDock(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float): Boolean {
+            if (!isDetailsOpenOrOpening) return false
+            val flies = animatorsEnabled && nav.current() === tableScreen
+            if (flies) {
+                tableScreen.flyToDockFromSheet(codePoint, source, centerX, centerY, glyphSize)
+            } else {
+                tableScreen.addToDock(codePoint)
+            }
             hideDetailsBottomSheet()
-            tableScreen.addToDock(codePoint)
+            return flies
         }
 
         override fun onFavoriteAdded(
@@ -215,6 +222,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
             detailsSheet = DetailsSheet(context, detailsDelegate).also { detailsSheet ->
                 addView(dimView)
                 addView(detailsSheet)
+                addView(tableScreen.sheetFlyOverlay, frameParams(matchParent, matchParent))
                 addView(favoritesOverlay, frameParams(matchParent, matchParent))
                 addView(favoriteLandingView, frameParams(matchParent, matchParent))
                 detailsSheet.setDockEnabled(userConfig.dockEnabled)
@@ -234,6 +242,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     fun showDetailsBottomSheet(codePoint: CodePoint = CodePoint(-1), withVelocity: Float = 0f, skipAnimation: Boolean = false) {
         val detailsSheet = detailsSheet
         if (detailsSheet != null) {
+            endSheetFlight()
             resetBackGestureState(detailsSheet)
             if (codePoint.value >= 0) {
                 detailsSheet.bind(codePoint = codePoint, abbreviations = tableController.abbreviations)
@@ -241,6 +250,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
             dimView.visibility = VISIBLE
             isDetailsOpenOrOpening = true
             if (skipAnimation) {
+                openAnimation.cancel()
                 detailsSheet.translationY = 0f
                 doOnLayout {
                     updateDimBackground(0f, detailsSheet.measuredHeight)
@@ -334,7 +344,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         if (open != null && open === nav.current()) return
         hideDetailsBottomSheet()
         if (open != null) {
-            dismissFavoriteOverlays()
+            dismissFlights()
             nav.popTo(open)
             updateBackEnabled()
         } else {
@@ -366,13 +376,19 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         super.onDetachedFromWindow()
     }
 
-    private fun dismissFavoriteOverlays() {
+    private fun endSheetFlight() {
+        tableScreen.dismissSheetFlight()
+        detailsSheet?.showGlyph()
+    }
+
+    private fun dismissFlights() {
+        endSheetFlight()
         favoritesOverlay.dismiss { true }
         favoriteLandingView.fade()
     }
 
     private fun pushScreen(screen: Screen, animate: Boolean, overRoot: Boolean = false) {
-        dismissFavoriteOverlays()
+        dismissFlights()
         nav.push(screen, animate, overRoot)
         screen.requestApplyInsets()
         updateBackEnabled()
@@ -409,6 +425,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
                 } else {
                     if (openAnimation.isRunning) {
                         openAnimation.cancel()
+                        endSheetFlight()
                         isDetailsOpenOrOpening = true
                         return true
                     }

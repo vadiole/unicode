@@ -6,6 +6,8 @@ import android.graphics.Paint
 import android.view.View
 import vadiole.unicode.R
 
+internal const val CHAR_LETTER_SPACING = -0.02f
+
 class CharTextView(context: Context) : View(context) {
     var text: String = ""
         set(value) {
@@ -35,13 +37,13 @@ class CharTextView(context: Context) : View(context) {
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         textSize = 17f.dp(context)
-        letterSpacing = -0.02f
+        letterSpacing = CHAR_LETTER_SPACING
         isSubpixelText = true
     }
     private val abbreviationPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         textSize = 7f.dp(context)
-        letterSpacing = -0.02f
+        letterSpacing = CHAR_LETTER_SPACING
         isSubpixelText = true
     }
     private var textPositionY: Float = 0f

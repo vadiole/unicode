@@ -63,7 +63,7 @@ class DetailsSheet(
 ) : Screen(context) {
     interface Delegate {
         fun findInTable(codePoint: CodePoint)
-        fun addToDock(codePoint: CodePoint)
+        fun addToDock(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float): Boolean
         fun onFavoriteAdded(
             source: View,
             centerX: Float,
@@ -184,7 +184,14 @@ class DetailsSheet(
         setIcon(R.drawable.ic_add)
         onClick = {
             charObj?.let { value ->
-                delegate.addToDock(CodePoint(value.codePointRaw))
+                val flew = delegate.addToDock(
+                    codePoint = CodePoint(value.codePointRaw),
+                    source = charView,
+                    centerX = charView.width / 2f,
+                    centerY = charView.height / 2f,
+                    glyphSize = charView.textSize,
+                )
+                if (flew) charView.alpha = 0f
             }
         }
     }
@@ -225,6 +232,10 @@ class DetailsSheet(
         actionAdd.visibility = dockVisibility
         divider3.visibility = dockVisibility
         if (!mergedActions) actionViewInTable.setCorners(top = !enabled, bottom = true)
+    }
+
+    fun showGlyph() {
+        charView.alpha = 1f
     }
 
     private val actionGroup = LinearLayout(context).apply {
