@@ -112,15 +112,7 @@ class DetailsSheet(
         ellipsize = TextUtils.TruncateAt.END
         typeface = fontSemibold
         isSingleLine = true
-        onLongClick = {
-            charObj?.let { value ->
-                val name = value.name
-                context.toClipboard("Unicode", name)
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                    Toast.makeText(context, context.getString(R.string.toast_copied_to_clipboard, name), LENGTH_SHORT).show()
-                }
-            }
-        }
+        onLongClick = { charObj?.let { copy(it.name) } }
     }
 
     private val subtitle = TextView(context).apply {
@@ -151,15 +143,7 @@ class DetailsSheet(
     private val charView = CharTextView(context).apply {
         layoutParams = if (isWide) linearParams(matchParent, 0, weight = 1f) else linearParams(matchParent, charViewHeight)
         textSize = 100f.dp(context)
-        onLongClick = {
-            charObj?.let { value ->
-                val char = value.char
-                context.toClipboard("Unicode", char)
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                    Toast.makeText(context, context.getString(R.string.toast_copied_to_clipboard, char), LENGTH_SHORT).show()
-                }
-            }
-        }
+        onLongClick = { charObj?.let { copy(it.char) } }
     }
 
     private val zoomMatrix = Matrix()
@@ -184,18 +168,10 @@ class DetailsSheet(
         val PI_F = Math.PI.toFloat()
     }
 
-    private val infoViews = List(4) {
+    private val infoViews = List(4) { index ->
         CharInfoView(context).apply {
             layoutParams = linearParams(matchParent, wrapContent, weight = 1f)
-            onLongClick = {
-                charObj?.let { value ->
-                    val info = value.infoValues[it]
-                    context.toClipboard("Unicode", info)
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                        Toast.makeText(context, context.getString(R.string.toast_copied_to_clipboard, info), LENGTH_SHORT).show()
-                    }
-                }
-            }
+            onLongClick = { charObj?.let { copy(it.infoValues[index]) } }
         }
     }
 
@@ -231,15 +207,7 @@ class DetailsSheet(
     private val actionCopy = ActionCell(context, context.getString(R.string.details_copy_to_clipboard), bottom = false).apply {
         layoutParams = linearParams(matchParent, wrapContent)
         setIcon(R.drawable.ic_copy)
-        onClick = {
-            charObj?.let { value ->
-                val char = value.char
-                context.toClipboard("Unicode", char)
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                    Toast.makeText(context, context.getString(R.string.toast_copied_to_clipboard, char), LENGTH_SHORT).show()
-                }
-            }
-        }
+        onClick = { charObj?.let { copy(it.char) } }
     }
 
     private val actionFavorite = FavoriteActionCell(context, bottom = !mergedActions).apply {
@@ -247,26 +215,8 @@ class DetailsSheet(
         onClick = { toggleFavorite() }
     }
 
-    private val actionFindInTable = ActionCell(context, context.getString(R.string.details_find_in_table)).apply {
-        layoutParams = linearParams(matchParent, wrapContent)
-        setIcon(R.drawable.ic_find_in_table)
-        visibility = GONE
-        onClick = {
-            charObj?.let { value ->
-                delegate.findInTable(CodePoint(value.codePointRaw))
-            }
-        }
-    }
-
-    private val divider2 = View(context).apply {
-        layoutParams = linearParams(matchParent, hairlinePx)
-        setBackgroundColor(context.getColor(R.color.layer0))
-    }
-
-    private val divider3 = View(context).apply {
-        layoutParams = linearParams(matchParent, hairlinePx)
-        setBackgroundColor(context.getColor(R.color.layer0))
-    }
+    private val divider2 = actionDivider()
+    private val divider3 = actionDivider()
 
     private val tableActionGroup = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -275,16 +225,14 @@ class DetailsSheet(
             addView(actionAdd)
             addView(divider3)
             addView(actionViewInTable)
-            addView(actionFindInTable)
         }
     }
 
     fun setDockEnabled(enabled: Boolean) {
         val dockVisibility = if (enabled) VISIBLE else GONE
         actionAdd.visibility = dockVisibility
-        actionViewInTable.visibility = if (mergedActions) VISIBLE else dockVisibility
         divider3.visibility = dockVisibility
-        actionFindInTable.visibility = if (mergedActions || enabled) GONE else VISIBLE
+        if (!mergedActions) actionViewInTable.setCorners(top = !enabled, bottom = true)
     }
 
     private val actionGroup = LinearLayout(context).apply {
@@ -298,9 +246,7 @@ class DetailsSheet(
         }
         addView(actionFavorite)
         if (mergedActions) {
-            addView(View(context).apply {
-                setBackgroundColor(context.getColor(R.color.layer0))
-            }, linearParams(matchParent, hairlinePx))
+            addView(actionDivider())
             addView(actionViewInTable)
         }
     }
@@ -495,6 +441,19 @@ class DetailsSheet(
         context.getString(R.string.details_info_css),
         context.getString(R.string.details_info_version),
     )
+
+    private fun actionDivider() = View(context).apply {
+        layoutParams = linearParams(matchParent, hairlinePx)
+        setBackgroundColor(context.getColor(R.color.layer0))
+    }
+
+    private fun copy(text: String) {
+        context.toClipboard("Unicode", text)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            Toast.makeText(context, context.getString(R.string.toast_copied_to_clipboard, text), LENGTH_SHORT).show()
+        }
+    }
+
     private fun syncFavorite(animate: Boolean) {
         val favorite = boundCodePoint >= 0 && favoriteRepository.contains(boundCodePoint)
         if (actionFavorite.isFavorite == favorite && animate) return
