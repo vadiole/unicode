@@ -66,6 +66,7 @@ android {
     packaging {
         resources {
             excludes += "kotlin/**"
+            excludes += "DebugProbesKt.bin"
             excludes += "META-INF/**"
         }
     }
