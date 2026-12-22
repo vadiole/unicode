@@ -22,7 +22,6 @@ class IconButton(
     private val floating: Boolean = true,
     altIcon: Drawable? = null,
     surfaceShadow: Drawable? = null,
-    altIconColor: Int = iconColor,
     pressScale: Boolean = true,
 ) : View(context) {
 
@@ -30,7 +29,7 @@ class IconButton(
         setTint(iconColor)
     }
     private val altIcon: Drawable? = altIcon?.mutate()?.apply {
-        setTint(altIconColor)
+        setTint(iconColor)
     }
     private val surfaceDrawable = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.circle(), surfaceShadow)
     private val rippleMask = ShapeDrawable(OvalShape())
@@ -77,11 +76,6 @@ class IconButton(
         minimumHeight = size
         updateBackgroundInset()
         if (pressScale) setOnTouchListener(TouchEffect(maxDragPx = 8f.dp(context)))
-    }
-
-    fun setAltIconColor(color: Int) {
-        altIcon?.setTint(color)
-        invalidate()
     }
 
     fun animateIconProgress(target: Float) {

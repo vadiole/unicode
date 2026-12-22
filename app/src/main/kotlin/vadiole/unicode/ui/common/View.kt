@@ -1,5 +1,6 @@
 package vadiole.unicode.ui.common
 
+import android.app.Activity
 import android.content.Context
 import android.os.Build
 import android.os.SystemClock
@@ -7,6 +8,8 @@ import android.util.Log
 import android.view.MotionEvent
 import android.view.View
 import android.view.inputmethod.InputMethodManager
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 
 private var enabled: Boolean = true
 private val ENABLE_AGAIN = object : Runnable {
@@ -47,6 +50,9 @@ fun View.hideKeyboard() {
         Log.e("KEYBOARD", "hideKeyboard failed:", e)
     }
 }
+
+fun View.windowInsetsController(): WindowInsetsControllerCompat =
+    WindowCompat.getInsetsController((context as Activity).window, this)
 
 val View.showsLayoutBounds: Boolean
     get() = Build.VERSION.SDK_INT >= 30 && isShowingLayoutBounds

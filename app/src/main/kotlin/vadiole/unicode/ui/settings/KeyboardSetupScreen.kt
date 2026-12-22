@@ -1,6 +1,5 @@
 package vadiole.unicode.ui.settings
 
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.database.ContentObserver
@@ -14,7 +13,6 @@ import android.view.ViewTreeObserver
 import android.view.accessibility.AccessibilityManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnPreDraw
 import vadiole.unicode.ui.common.DISABLED_ALPHA
@@ -48,6 +46,7 @@ import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.maxContentWidth
 import vadiole.unicode.ui.common.onClick
 import vadiole.unicode.ui.common.wrapContent
+import vadiole.unicode.ui.common.windowInsetsController
 import vadiole.unicode.ui.keyboard.KeyFeedback
 import vadiole.unicode.ui.keyboard.KeyboardLessons
 import vadiole.unicode.ui.keyboard.KeyboardVibration
@@ -439,14 +438,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         }
     }
 
-    private fun showKeyboard() {
-        val activity = context as? Activity
-        if (activity != null) {
-            WindowCompat.getInsetsController(activity.window, tryField).show(WindowInsetsCompat.Type.ime())
-        } else {
-            inputMethodManager.showSoftInput(tryField, 0)
-        }
-    }
+    private fun showKeyboard() = tryField.windowInsetsController().show(WindowInsetsCompat.Type.ime())
 
     private fun updateState() {
         val enabled = KeyboardStatus.isEnabled(context)

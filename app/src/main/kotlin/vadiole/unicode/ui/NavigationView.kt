@@ -368,7 +368,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
     private fun onFavoriteLanded(key: String) {
         if (favoriteRepository.indexOf(key) < 0 || nav.current() !== tableScreen) return
         if (!tableScreen.onFavoriteLanded(favoriteLocation)) return
-        if (favoriteLandingView.icon == null) favoriteLandingView.icon = tableScreen.favoritesIcon() ?: return
+        if (favoriteLandingView.icon == null) favoriteLandingView.icon = tableScreen.favoritesIcon()
         favoriteLandingView.pop(favoriteLocation[0], favoriteLocation[1])
     }
 
