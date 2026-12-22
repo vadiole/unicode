@@ -309,11 +309,8 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true) : Vi
         contentDescription = peekDescription()
     }
 
-    private fun peekDescription(): CharSequence {
-        val override = nameOverride
-        val shown = if (override == null) inEnglish(name) else override
-        return SpannableStringBuilder(shown).append(", ").append(spokenCode)
-    }
+    private fun peekDescription(): CharSequence =
+        SpannableStringBuilder(nameOverride ?: inEnglish(name)).append(", ").append(spokenCode)
 
     fun endPeek() {
         if (!isPeeking) return

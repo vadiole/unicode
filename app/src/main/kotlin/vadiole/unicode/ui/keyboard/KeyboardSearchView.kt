@@ -771,11 +771,7 @@ class KeyboardSearchView(
         }
         adapter.notifyDataSetChanged()
         val count = adapter.itemCount
-        val first = when {
-            isShowingRecents -> if (count > 0) codePointAt(0) else null
-            searchController.resultCount > 0 -> searchController.result(0).codePoint
-            else -> null
-        }
+        val first = if (count > 0 && !showsFallback) codePointAt(0) else null
         revealChanges = revealChanges || count != shownCount || first != shownFirst || loader.visibility == VISIBLE
         shownCount = count
         shownFirst = first

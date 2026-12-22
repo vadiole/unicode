@@ -413,11 +413,6 @@ class KeyboardStylesView(
         return true
     }
 
-    private fun applyStoredStyle() {
-        val style = storedStyle()
-        controller.setStyle(style, mapOf(style))
-    }
-
     private fun storedStyle(): LetterStyle {
         val stored = LetterStyle.of(userConfig.keyboardStyle)
         return when {
@@ -434,8 +429,9 @@ class KeyboardStylesView(
     override fun open() {
         val isReversal = visibility == VISIBLE && alpha > 0f
         if (hasPendingShown) applyShown(pendingShown)
+        val style = storedStyle()
         isChoosing = true
-        applyStoredStyle()
+        controller.setStyle(style, mapOf(style))
         controller.open(keepShift = isReversal)
         isChoosing = false
         if (!isReversal || controller.style != currentStyle) snapStyle()

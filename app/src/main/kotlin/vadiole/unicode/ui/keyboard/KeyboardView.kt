@@ -317,9 +317,6 @@ class KeyboardView(
     )
     private var isMenuOpen = false
     private var isConsumingDismiss = false
-    private val favoritesLabel = context.getString(R.string.favorites_title)
-    private val settingsLabel = context.getString(R.string.settings_title)
-    private val resizeLabel = context.getString(R.string.keyboard_resize)
     private val headerFrame = FrameLayout(context).apply {
         clipChildren = false
         clipToPadding = false
@@ -1078,9 +1075,9 @@ class KeyboardView(
         val rows = heightRows()
         menu.setItems(
             listOfNotNull(
-                if (rows.canResize) KeyboardMenu.Item(R.drawable.ic_resize, resizeLabel, isEnabled = true) { enterResize(rows) } else null,
-                KeyboardMenu.Item(R.drawable.ic_star, favoritesLabel, isUnlocked) { openApp(AppDestination.FAVORITES) },
-                KeyboardMenu.Item(R.drawable.ic_settings, settingsLabel, isUnlocked) { openApp(AppDestination.KEYBOARD_SETTINGS) },
+                if (rows.canResize) KeyboardMenu.Item(R.drawable.ic_resize, context.getString(R.string.keyboard_resize), isEnabled = true) { enterResize(rows) } else null,
+                KeyboardMenu.Item(R.drawable.ic_star, favoritesTitle, isUnlocked) { openApp(AppDestination.FAVORITES) },
+                KeyboardMenu.Item(R.drawable.ic_settings, context.getString(R.string.settings_title), isUnlocked) { openApp(AppDestination.KEYBOARD_SETTINGS) },
             ),
         )
         menu.refreshSurface()
@@ -1621,11 +1618,6 @@ class KeyboardView(
         heldColumn = if (cell < 0) -1 else cell % spanCount
     }
 
-    private fun requestHint() {
-        isHintRequested = true
-        updateTopRows(notify = true)
-    }
-
     private fun maybeRefreshRecents() {
         if (!recentsStale) return
         if (!KeyboardTopRows.shouldRefreshRecents(recentsStale, areTopRowsShown(), isTouching, tableView.scrollState == RecyclerView.SCROLL_STATE_IDLE)) return
@@ -1672,12 +1664,10 @@ class KeyboardView(
 
     private fun followFocus(codePoint: CodePoint, source: CharRow) {
         tableView.doOnPreDraw {
-            val favorite = topFavorites.indexOf(codePoint.value)
-            val index = if (favorite >= 0) favorite else topRecents.indexOf(codePoint.value)
-            if (index < 0) return@doOnPreDraw
-            val row = if (favorite >= 0) index / spanCount else favoriteRows + index / spanCount
-            val column = index % spanCount
-            val target = tableView.findViewHolderForLayoutPosition(row)?.itemView as? CharRow ?: return@doOnPreDraw
+            val cell = KeyboardTopRows.locate(codePoint.value, topFavorites, topRecents, favoriteRows, spanCount)
+            if (cell < 0) return@doOnPreDraw
+            val column = cell % spanCount
+            val target = tableView.findViewHolderForLayoutPosition(cell / spanCount)?.itemView as? CharRow ?: return@doOnPreDraw
             if (target.indexOf(codePoint) != column) return@doOnPreDraw
             if (target !== source) source.clearCellFocus()
             target.focusCell(column)
@@ -1695,12 +1685,10 @@ class KeyboardView(
     private fun updateTitle() {
         val row = tableView.firstVisibleRow
         if (row < 0) return
-        val title = titleOf(row) ?: currentBlock()?.name ?: return
+        val title = titleOf(row) ?: blockAt(row)?.name ?: return
         if (title != header.title) rolledIndex = -1
         header.title = title
     }
-
-    private fun currentBlock(): Block? = blockAt(tableView.firstVisibleRow)
 
     private fun blockAt(row: Int): Block? {
         if (row < topRows) return null
@@ -1715,7 +1703,7 @@ class KeyboardView(
             row < favoriteRows -> 0
             row < topRows -> leading - 1
             else -> {
-                val block = currentBlock() ?: return leading
+                val block = blockAt(row) ?: return leading
                 val index = blocks.indexOf(block)
                 if (index < 0) -1 else leading + index
             }
@@ -1770,12 +1758,8 @@ class KeyboardView(
     private fun landOn(section: Int) {
         header.title = sectionName(section)
         if (section == 0 && favoriteRows == 0) {
-            if (isTouching) {
-                isHintRequested = true
-                topRowsDirty = true
-            } else {
-                requestHint()
-            }
+            isHintRequested = true
+            if (isTouching) topRowsDirty = true else updateTopRows(notify = true)
         }
         rolledIndex = section
         rollBlocks.getOrNull(section - rollLeading)?.let { markLanding(it) }
