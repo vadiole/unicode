@@ -39,7 +39,7 @@ enum class LetterStyle(val id: String, val caseMode: CaseMode, @StringRes val ti
     companion object {
         val DEFAULT = BOLD
 
-        fun of(id: String): LetterStyle? = entries.firstOrNull { it.id == id }
+        fun of(id: String): LetterStyle? = values().firstOrNull { it.id == id }
     }
 }
 

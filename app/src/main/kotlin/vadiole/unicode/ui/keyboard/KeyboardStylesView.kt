@@ -58,10 +58,11 @@ class KeyboardStylesView(
     private var isResolved = false
     private var pendingShown: IntArray? = null
     private var hasPendingShown = false
-    private val maps = arrayOfNulls<IntArray>(LetterStyle.entries.size)
-    private val labelSets = arrayOfNulls<LabelSet>(LetterStyle.entries.size * 2)
+    private val styles = LetterStyle.values()
+    private val maps = arrayOfNulls<IntArray>(styles.size)
+    private val labelSets = arrayOfNulls<LabelSet>(styles.size * 2)
     private var isChoosing = false
-    private var offered = LetterStyle.entries.toList()
+    private var offered = styles.asList()
     private var table: IntArray? = null
     private val roll = KeyRoll { endPeek() }
     private var peekKey: KeyView? = null
@@ -380,7 +381,7 @@ class KeyboardStylesView(
         isResolved = true
         maps.fill(null)
         labelSets.fill(null)
-        offered = LetterStyle.entries.filter { LetterStyles.isOffered(it, shown) }
+        offered = styles.filter { LetterStyles.isOffered(it, shown) }
         return true
     }
 
@@ -560,7 +561,7 @@ class KeyboardStylesView(
         label(key, index, previous, previous.hasCase && (controller.isShiftHeld || controller.shift != Shift.OFF), LABEL_PREVIOUS)
     }
 
-    private fun styleOf(tag: Int): LetterStyle = if (tag < 0) currentStyle else LetterStyle.entries[tag]
+    private fun styleOf(tag: Int): LetterStyle = if (tag < 0) currentStyle else styles[tag]
 
     private fun label(key: KeyView, index: Int, style: LetterStyle, capitals: Boolean, slot: Int) {
         val labels = labelsOf(style, capitals)

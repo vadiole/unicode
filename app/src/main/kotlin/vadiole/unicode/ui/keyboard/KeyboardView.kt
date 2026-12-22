@@ -1957,7 +1957,7 @@ class KeyboardView(
     private fun settlePanel() {
         finishPanelSwap()
         val open = panel
-        for (target in Panel.entries) {
+        for (target in Panel.values()) {
             val view = existingView(target) ?: continue
             view.visibility = if (target == open) VISIBLE else GONE
             setFadeLayer(LAYER_TYPE_NONE, view)
