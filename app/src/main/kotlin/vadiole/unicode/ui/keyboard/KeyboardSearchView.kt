@@ -295,23 +295,12 @@ class KeyboardSearchView(
         trailingInset = KeyboardView.STAR_WIDTH.dp(context).toFloat()
         visibility = INVISIBLE
     }
-    private val starButton = IconButton(
-        context,
-        icon = context.getDrawable(R.drawable.ic_star)!!,
-        size = KeyboardView.STAR_WIDTH.dp(context),
-        floating = false,
-        pressScale = false,
-        altIcon = context.getDrawable(R.drawable.ic_star_filled)!!,
-    ).apply {
-        checkable = true
-        showsTooltip = false
-        contentDescription = context.getString(R.string.favorite)
+    private val starButton = heldStarButton(context) { toggleHeldFavorite() }.apply {
         visibility = INVISIBLE
         alpha = 0f
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        setOnClickListener { toggleHeldFavorite() }
     }
-    private val starSpring = SpringAnimator(KeyboardView.SLOT_IN_STIFFNESS, minVisibleChange = 0.002f, onUpdate = { applyStar(it) })
+    private val starSpring = SpringAnimator(KeyboardView.SLOT_IN_STIFFNESS, minVisibleChange = 0.002f, onUpdate = { starButton.applyStarProgress(it) })
     private val topRow = FrameLayout(context)
     private var isTouching = false
     private var isEmptyStale = false
@@ -568,13 +557,6 @@ class KeyboardSearchView(
         starButton.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         starSpring.snapTo(0f)
         starButton.visibility = INVISIBLE
-    }
-
-    private fun applyStar(progress: Float) {
-        val scale = KeyboardView.SLOT_MIN_SCALE + (1f - KeyboardView.SLOT_MIN_SCALE) * progress
-        starButton.alpha = progress
-        starButton.scaleX = scale
-        starButton.scaleY = scale
     }
 
     private fun syncStar(animate: Boolean) {

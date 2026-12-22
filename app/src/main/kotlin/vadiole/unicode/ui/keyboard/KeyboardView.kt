@@ -264,19 +264,7 @@ class KeyboardView(
             if (!isPeeking) setBlocksOpen(!isBlocksOpen)
         }
     }
-    private val starButton = IconButton(
-        context,
-        icon = context.getDrawable(R.drawable.ic_star)!!,
-        size = STAR_WIDTH.dp(context),
-        floating = false,
-        pressScale = false,
-        altIcon = context.getDrawable(R.drawable.ic_star_filled)!!,
-    ).apply {
-        checkable = true
-        showsTooltip = false
-        contentDescription = context.getString(R.string.favorite)
-        setOnClickListener { toggleHeldFavorite() }
-    }
+    private val starButton = heldStarButton(context) { toggleHeldFavorite() }
     private val starSlot = object : FrameLayout(context) {
         override fun dispatchTouchEvent(event: MotionEvent) =
             (event.actionMasked != MotionEvent.ACTION_DOWN || isHoldPeek) && super.dispatchTouchEvent(event)
@@ -327,7 +315,7 @@ class KeyboardView(
     private val slotSpring = SpringAnimator(
         SLOT_IN_STIFFNESS,
         minVisibleChange = 0.002f,
-        onUpdate = { applySlot(it) },
+        onUpdate = { starSlot.applyStarProgress(it) },
         onEnd = { canceled -> if (!canceled) settleSlot() },
     )
     private var peek = Peek.IDLE
@@ -1449,13 +1437,6 @@ class KeyboardView(
         menuButtonFade.show(animate = animateMenu)
     }
 
-    private fun applySlot(progress: Float) {
-        val scale = SLOT_MIN_SCALE + (1f - SLOT_MIN_SCALE) * progress
-        starSlot.alpha = progress
-        starSlot.scaleX = scale
-        starSlot.scaleY = scale
-    }
-
     private fun settleSlot() {
         if (starSlot.alpha == 0f) starSlot.visibility = INVISIBLE
     }
@@ -2356,7 +2337,6 @@ class KeyboardView(
         private const val FROST_RAMP = 8
         const val SLOT_IN_STIFFNESS = 900f
         const val SLOT_OUT_STIFFNESS = 1500f
-        const val SLOT_MIN_SCALE = 0.8f
         private const val MENU_SLOT_WIDTH = 52
         private const val MENU_BUTTON_START = 8
         const val HEADER_END = 8

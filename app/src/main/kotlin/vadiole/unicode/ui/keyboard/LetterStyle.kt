@@ -1,29 +1,32 @@
 package vadiole.unicode.ui.keyboard
 
+import androidx.annotation.StringRes
+import vadiole.unicode.R
+
 enum class CaseMode { BOTH, UPPER_ONLY, LOWER_ONLY }
 
-enum class LetterStyle(val id: String, val caseMode: CaseMode) {
-    PLAIN("plain", CaseMode.BOTH),
-    BOLD("bold", CaseMode.BOTH),
-    ITALIC("italic", CaseMode.BOTH),
-    BOLD_ITALIC("bold_italic", CaseMode.BOTH),
-    SCRIPT("script", CaseMode.BOTH),
-    BOLD_SCRIPT("bold_script", CaseMode.BOTH),
-    FRAKTUR("fraktur", CaseMode.BOTH),
-    BOLD_FRAKTUR("bold_fraktur", CaseMode.BOTH),
-    DOUBLE_STRUCK("double_struck", CaseMode.BOTH),
-    SMALL_CAPS("small_caps", CaseMode.BOTH),
-    CIRCLED("circled", CaseMode.BOTH),
-    NEGATIVE_CIRCLED("negative_circled", CaseMode.UPPER_ONLY),
-    SQUARED("squared", CaseMode.UPPER_ONLY),
-    FULLWIDTH("fullwidth", CaseMode.BOTH),
-    SUPERSCRIPT("superscript", CaseMode.BOTH),
-    SUBSCRIPT("subscript", CaseMode.LOWER_ONLY),
-    SANS("sans", CaseMode.BOTH),
-    SANS_BOLD("sans_bold", CaseMode.BOTH),
-    SANS_ITALIC("sans_italic", CaseMode.BOTH),
-    SANS_BOLD_ITALIC("sans_bold_italic", CaseMode.BOTH),
-    MONOSPACE("monospace", CaseMode.BOTH);
+enum class LetterStyle(val id: String, val caseMode: CaseMode, @StringRes val title: Int) {
+    PLAIN("plain", CaseMode.BOTH, R.string.letter_style_plain),
+    BOLD("bold", CaseMode.BOTH, R.string.letter_style_bold),
+    ITALIC("italic", CaseMode.BOTH, R.string.letter_style_italic),
+    BOLD_ITALIC("bold_italic", CaseMode.BOTH, R.string.letter_style_bold_italic),
+    SCRIPT("script", CaseMode.BOTH, R.string.letter_style_script),
+    BOLD_SCRIPT("bold_script", CaseMode.BOTH, R.string.letter_style_bold_script),
+    FRAKTUR("fraktur", CaseMode.BOTH, R.string.letter_style_fraktur),
+    BOLD_FRAKTUR("bold_fraktur", CaseMode.BOTH, R.string.letter_style_bold_fraktur),
+    DOUBLE_STRUCK("double_struck", CaseMode.BOTH, R.string.letter_style_double_struck),
+    SMALL_CAPS("small_caps", CaseMode.BOTH, R.string.letter_style_small_caps),
+    CIRCLED("circled", CaseMode.BOTH, R.string.letter_style_circled),
+    NEGATIVE_CIRCLED("negative_circled", CaseMode.UPPER_ONLY, R.string.letter_style_negative_circled),
+    SQUARED("squared", CaseMode.UPPER_ONLY, R.string.letter_style_squared),
+    FULLWIDTH("fullwidth", CaseMode.BOTH, R.string.letter_style_fullwidth),
+    SUPERSCRIPT("superscript", CaseMode.BOTH, R.string.letter_style_superscript),
+    SUBSCRIPT("subscript", CaseMode.LOWER_ONLY, R.string.letter_style_subscript),
+    SANS("sans", CaseMode.BOTH, R.string.letter_style_sans),
+    SANS_BOLD("sans_bold", CaseMode.BOTH, R.string.letter_style_sans_bold),
+    SANS_ITALIC("sans_italic", CaseMode.BOTH, R.string.letter_style_sans_italic),
+    SANS_BOLD_ITALIC("sans_bold_italic", CaseMode.BOTH, R.string.letter_style_sans_bold_italic),
+    MONOSPACE("monospace", CaseMode.BOTH, R.string.letter_style_monospace);
 
     val hasCase: Boolean
         get() = caseMode == CaseMode.BOTH

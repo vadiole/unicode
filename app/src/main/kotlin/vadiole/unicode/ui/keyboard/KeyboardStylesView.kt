@@ -112,7 +112,7 @@ class KeyboardStylesView(
                 params.width = chipWidth
                 cell.layoutParams = params
             }
-            cell.contentDescription = context.getString(titleOf(style))
+            cell.contentDescription = context.getString(style.title)
             bindSpecimen(cell, style)
             bindSelection(cell, style)
         }
@@ -516,7 +516,7 @@ class KeyboardStylesView(
     }
 
     private fun refresh(relabelsPrevious: Boolean = true) {
-        header.title = context.getString(titleOf(controller.style))
+        header.title = context.getString(controller.style.title)
         refreshFind()
         updateShift(relabelsPrevious)
     }
@@ -819,29 +819,5 @@ class KeyboardStylesView(
 
         fun findTarget(style: LetterStyle): Int =
             style.base[(if (style == LetterStyle.SMALL_CAPS) 'a' else style.sample).code]
-
-        fun titleOf(style: LetterStyle): Int = when (style) {
-            LetterStyle.PLAIN -> R.string.letter_style_plain
-            LetterStyle.BOLD -> R.string.letter_style_bold
-            LetterStyle.ITALIC -> R.string.letter_style_italic
-            LetterStyle.BOLD_ITALIC -> R.string.letter_style_bold_italic
-            LetterStyle.SCRIPT -> R.string.letter_style_script
-            LetterStyle.BOLD_SCRIPT -> R.string.letter_style_bold_script
-            LetterStyle.FRAKTUR -> R.string.letter_style_fraktur
-            LetterStyle.BOLD_FRAKTUR -> R.string.letter_style_bold_fraktur
-            LetterStyle.DOUBLE_STRUCK -> R.string.letter_style_double_struck
-            LetterStyle.SMALL_CAPS -> R.string.letter_style_small_caps
-            LetterStyle.CIRCLED -> R.string.letter_style_circled
-            LetterStyle.NEGATIVE_CIRCLED -> R.string.letter_style_negative_circled
-            LetterStyle.SQUARED -> R.string.letter_style_squared
-            LetterStyle.FULLWIDTH -> R.string.letter_style_fullwidth
-            LetterStyle.SUPERSCRIPT -> R.string.letter_style_superscript
-            LetterStyle.SUBSCRIPT -> R.string.letter_style_subscript
-            LetterStyle.SANS -> R.string.letter_style_sans
-            LetterStyle.SANS_BOLD -> R.string.letter_style_sans_bold
-            LetterStyle.SANS_ITALIC -> R.string.letter_style_sans_italic
-            LetterStyle.SANS_BOLD_ITALIC -> R.string.letter_style_sans_bold_italic
-            LetterStyle.MONOSPACE -> R.string.letter_style_monospace
-        }
     }
 }
