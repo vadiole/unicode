@@ -45,6 +45,7 @@ import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.gridRow
 import vadiole.unicode.data.CharObj
+import vadiole.unicode.data.Tasks
 import vadiole.unicode.data.UnicodeStorage
 import vadiole.unicode.data.lowerBound
 import vadiole.unicode.data.config.FavoriteText
@@ -88,6 +89,7 @@ class KeyboardView(
     private val delegate: Delegate,
 ) : FrameLayout(context), CoroutineScope, StatusHost {
     override val coroutineContext = SupervisorJob() + Dispatchers.Main.immediate
+    private val tasks = Tasks()
 
     init {
         KeyboardSurfaces.load(context)
@@ -2309,6 +2311,7 @@ class KeyboardView(
         super.onDetachedFromWindow()
         setPanel(null, animate = false)
         coroutineContext.cancelChildren()
+        tasks.cancelAll()
     }
 
     interface Delegate {

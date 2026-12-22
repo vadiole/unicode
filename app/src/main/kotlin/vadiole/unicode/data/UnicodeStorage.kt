@@ -1,25 +1,15 @@
 package vadiole.unicode.data
 
 import android.content.Context
-import android.os.Process
 import android.util.SparseArray
 import java.io.File
-import java.util.concurrent.Executors
-import java.util.concurrent.LinkedBlockingQueue
-import java.util.concurrent.ThreadPoolExecutor
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.withContext
 import vadiole.unicode.BuildConfig
 
 class UnicodeStorage(private val context: Context) {
-    private val dispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
-    private val backgroundDispatcher = ThreadPoolExecutor(0, 1, 5, TimeUnit.SECONDS, LinkedBlockingQueue()) { task ->
-        Thread({
-            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
-            task.run()
-        }, "revalidate")
-    }.asCoroutineDispatcher()
+    private val dispatcher = Threads.storage.asCoroutineDispatcher()
+    private val backgroundDispatcher = Threads.revalidation.asCoroutineDispatcher()
     private val lock = Any()
     @Volatile
     var loadedData: UnicodeData? = null
