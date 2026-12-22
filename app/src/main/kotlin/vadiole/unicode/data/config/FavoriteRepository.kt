@@ -19,9 +19,7 @@ class FavoriteRepository(context: Context) {
 
     var taught: Boolean
         get() = prefs.getBoolean(KEY_TAUGHT, false)
-        set(value) {
-            prefs.edit().putBoolean(KEY_TAUGHT, value).apply()
-        }
+        set(value) = prefs.edit().putBoolean(KEY_TAUGHT, value).apply()
 
     val hintDays: Int
         get() = prefs.getInt(KEY_HINT_DAYS, 0)

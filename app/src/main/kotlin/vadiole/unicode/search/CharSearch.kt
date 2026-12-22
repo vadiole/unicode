@@ -185,10 +185,7 @@ class CharSearch(private val data: UnicodeData, private val index: SearchIndex, 
         return result?.toString() ?: text
     }
 
-    private fun isAscii(text: String): Boolean {
-        for (c in text) if (c.code >= 0x80) return false
-        return true
-    }
+    private fun isAscii(text: String) = text.all { it.code < 0x80 }
 
     private fun takeLiterals(text: String): String {
         val rest = StringBuilder(text.length)

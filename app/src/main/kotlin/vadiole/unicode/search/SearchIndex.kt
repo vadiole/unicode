@@ -89,10 +89,8 @@ class SearchIndex(
         val TRAILING_WORDS = arrayOf("sign".toByteArray(), "mark".toByteArray(), "symbol".toByteArray(), "suit".toByteArray())
         val DROPPED_WORDS = arrayOf("sign".toByteArray(), "mark".toByteArray(), "arrow".toByteArray())
 
-        fun isClassWord(tokens: SearchTokens, index: Int, words: Array<ByteArray>): Boolean {
-            for (word in words) if (tokens.equals(index, word)) return true
-            return false
-        }
+        fun isClassWord(tokens: SearchTokens, index: Int, words: Array<ByteArray>) = words.any { tokens.equals(index, it) }
+
         private const val INT_ARRAYS = 7
         private const val BLOBS = 4
 

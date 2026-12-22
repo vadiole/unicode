@@ -268,18 +268,8 @@ class UnicodeData(
                 runIndex[i + 1] = runIndex[i] + length
                 next = runStart[i] + length
             }
-            val kindEnd: IntArray
-            val kindValue: ByteArray
-            readRuns(sections[1]).let { (ends, values) ->
-                kindEnd = ends
-                kindValue = values
-            }
-            val ageEnd: IntArray
-            val ageValue: ByteArray
-            readRuns(sections[2]).let { (ends, values) ->
-                ageEnd = ends
-                ageValue = values
-            }
+            val (kindEnd, kindValue) = readRuns(sections[1])
+            val (ageEnd, ageValue) = readRuns(sections[2])
             val versions = TextTable(sections[3]).let { table -> Array(table.size) { table[it] } }
             val (blockStart, blockEnd) = readSpans(sections[4])
             val (subheadStart, subheadEnd) = readSpans(sections[6])

@@ -11,21 +11,11 @@ class CharObj(
     val subhead: String? = null,
 ) {
     val char: String = String(Character.toChars(codePointRaw))
-    val hex = codePointRaw.toString(16).uppercase(Locale.ENGLISH).leftPad(4, '0')
+    val hex = codePointRaw.toString(16).uppercase(Locale.ENGLISH).padStart(4, '0')
     val infoValues: Array<String> = arrayOf(
         "U+$hex",
         "&#$codePointRaw",
         "\\$hex",
         version,
     )
-}
-
-
-fun String.leftPad(size: Int, padChar: Char): String {
-    val pads = size - length
-    if (pads <= 0) {
-        return this
-    }
-    val buf = CharArray(pads) { padChar }
-    return String(buf) + this
 }
