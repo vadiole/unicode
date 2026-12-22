@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 import android.view.MotionEvent
+import android.view.VelocityTracker
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.InputMethodManager
@@ -65,6 +66,17 @@ fun AccessibilityNodeInfo.setToggleState(checked: Boolean) {
     } else {
         @Suppress("DEPRECATION")
         isChecked = checked
+    }
+}
+
+fun VelocityTracker.addRawMovement(event: MotionEvent) {
+    val offsetX = event.rawX - event.x
+    val offsetY = event.rawY - event.y
+    event.offsetLocation(offsetX, offsetY)
+    try {
+        addMovement(event)
+    } finally {
+        event.offsetLocation(-offsetX, -offsetY)
     }
 }
 

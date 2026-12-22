@@ -35,6 +35,9 @@ inline fun CodePointArray(size: Int, init: (Int) -> CodePoint): CodePointArray {
     return CodePointArray(IntArray(size) { index -> (init(index)).value })
 }
 
+fun singleCodePoint(text: String?): Int =
+    if (!text.isNullOrEmpty() && text.codePointCount(0, text.length) == 1) text.codePointAt(0) else -1
+
 fun IntArray.gridRow(row: Int, spanCount: Int): CodePointArray {
     val start = row * spanCount
     return CodePointArray(copyOfRange(start, minOf(size, start + spanCount)))
