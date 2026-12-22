@@ -33,6 +33,7 @@ import java.util.TimeZone
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import vadiole.unicode.BuildConfig
+import vadiole.unicode.KeyboardFailure
 import vadiole.unicode.R
 import vadiole.unicode.data.Block
 import vadiole.unicode.data.CodePoint
@@ -83,7 +84,7 @@ class KeyboardView(
     private val stylesController: LetterStylesController,
     private val delegate: Delegate,
 ) : FrameLayout(context), StatusHost {
-    private val tasks = Tasks()
+    private val tasks = Tasks { throw KeyboardFailure(it) }
     private var isTableLoading = false
 
     init {

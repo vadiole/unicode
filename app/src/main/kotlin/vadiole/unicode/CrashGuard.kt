@@ -2,6 +2,8 @@ package vadiole.unicode
 
 enum class CrashKind { App, Keyboard, Background }
 
+class KeyboardFailure(cause: Throwable) : RuntimeException(cause)
+
 const val FRESH_CRASH_MS = 60_000L
 
 private const val KEYBOARD_PACKAGE = "vadiole.unicode.ui.keyboard."
@@ -13,13 +15,13 @@ fun classifyCrash(isKeyboardAlive: Boolean, isAppVisible: Boolean, isKeyboardCra
 }
 
 fun isKeyboardCrash(isMainThread: Boolean, isKeyboardShowing: Boolean, error: Throwable): Boolean =
-    isMainThread && isKeyboardShowing || hasKeyboardFrames(error)
+    isMainThread && isKeyboardShowing || isFromKeyboard(error)
 
-fun hasKeyboardFrames(error: Throwable): Boolean {
+fun isFromKeyboard(error: Throwable): Boolean {
     val seen = HashSet<Throwable>()
     var cause: Throwable? = error
     while (cause != null && seen.add(cause)) {
-        if (cause.stackTrace.any { it.className.startsWith(KEYBOARD_PACKAGE) }) return true
+        if (cause is KeyboardFailure || cause.stackTrace.any { it.className.startsWith(KEYBOARD_PACKAGE) }) return true
         cause = cause.cause
     }
     return false
