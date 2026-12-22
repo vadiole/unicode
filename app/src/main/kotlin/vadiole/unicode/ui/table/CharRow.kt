@@ -137,7 +137,6 @@ class CharRow(
     private val inkScales = FloatArray(maxColumns) { 1f }
     private val inkPivotsX = FloatArray(maxColumns)
     private val inkPivotsY = FloatArray(maxColumns)
-    private val charRipples: BooleanArray = BooleanArray(maxColumns)
     private val spritePaint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val spriteSource = Rect()
     private val spriteTarget = RectF()
@@ -259,7 +258,6 @@ class CharRow(
         if (!isInert) {
             removeCallbacks(clearHighlightRunnable)
             clearHighlight()
-            charRipples.fill(false)
             markIndex = -1
             flashIndex = -1
             clearRipple()
@@ -464,7 +462,6 @@ class CharRow(
     fun highlightChar(index: Int) {
         if (index !in 0 until cellCount) return
         clearHighlight()
-        charRipples[index] = true
         highlightIndex = index
         invalidate()
         handler.postDelayed(clearHighlightRunnable, 2000)
@@ -493,7 +490,6 @@ class CharRow(
 
     private fun clearHighlight() {
         if (highlightIndex != -1) {
-            charRipples[highlightIndex] = false
             invalidate()
             highlightIndex = -1
         }
@@ -608,13 +604,15 @@ class CharRow(
 
     private fun beginPress(index: Int, x: Float, y: Float) {
         flashIndex = -1
-        if (typing) roll?.press(this)
-        startRipple(index, x, y)
         if (typing) {
+            roll?.press(this)
+            actionDownIndex = index
+            invalidate()
             delegate.onPress(this)
             previewCell(index, owner = this)
             restartTimers()
         } else {
+            startRipple(index, x, y)
             postDelayed(longClickRunnable, longClickDuration)
         }
     }
@@ -719,13 +717,6 @@ class CharRow(
     }
 
     private fun startRipple(index: Int, x: Float, y: Float) {
-        if (typing) {
-            removeCallbacks(longClickRunnable)
-            removeCallbacks(prefetchRunnable)
-            actionDownIndex = index
-            invalidate()
-            return
-        }
         val ripple = ripple ?: return
         clearRipple()
         actionDownIndex = index
@@ -809,7 +800,7 @@ class CharRow(
         for (index in 0 until cellCount) {
             val charCoordX = charCoordsX[index]
             val isMarked = index == markIndex
-            if (charRipples[index] || index == fillIndex || (isMarked && !isMarkRing)) {
+            if (index == highlightIndex || index == fillIndex || (isMarked && !isMarkRing)) {
                 canvas.drawCircle(charCoordX, charPivotY, rippleRadius, ripplePaint)
             }
             if (isMarked && isMarkRing) {
@@ -910,7 +901,7 @@ class CharRow(
 
     interface Delegate {
         fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float)
-        fun onLongClick(codePoint: CodePoint)
+        fun onLongClick(codePoint: CodePoint) = Unit
         fun onPress(source: View) = Unit
         fun onPreview(source: View, owner: View, label: String, isAbbreviation: Boolean, centerX: Float, charSize: Float, inkScale: Float) = Unit
         fun onPressEnd(source: View, committed: Boolean) = Unit
@@ -927,7 +918,6 @@ class CharRow(
 
     private object InertDelegate : Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) = Unit
-        override fun onLongClick(codePoint: CodePoint) = Unit
     }
 
     private companion object {

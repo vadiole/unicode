@@ -81,14 +81,12 @@ open class TableView(
     }
     private fun sharpen(row: CharRow) {
         isSharpening = true
-        sharpeningRow = row
         if (showsLayoutBounds) invalidate()
         row.sharpenEmoji(row.charSize, emojiSharpener, sharpened)
     }
 
     private val sharpened = Runnable {
         isSharpening = false
-        sharpeningRow = null
         if (showsLayoutBounds) invalidate()
         if (zoom?.isSettling == true) refineEmoji.run() else scheduleRefineEmoji(0L)
     }
@@ -97,7 +95,6 @@ open class TableView(
         get() = sharpener ?: EmojiSharpener().also { sharpener = it }
     private var isWindowShown = true
     private var isSharpening = false
-    private var sharpeningRow: CharRow? = null
     private val readoutBox = DebugReadout(context)
     private val readout = StringBuilder()
     private val readoutLineEnds = IntArray(1)
@@ -110,7 +107,6 @@ open class TableView(
         sharpener?.release()
         sharpener = null
         isSharpening = false
-        sharpeningRow = null
     }
 
     private fun canSharpen() = !isAdjustingScale && zoom?.isActive != true && (scrollState == SCROLL_STATE_IDLE || rowsPerSecond <= FAST_ROWS_PER_SECOND)
@@ -206,7 +202,7 @@ open class TableView(
         readout.setLength(0)
         readout.append((rowsPerSecond + 0.5f).toInt()).append(if (canSharpen()) " rows/s on" else " rows/s off")
             .append("  low ").append(preview).append("  sharp ").append(sharp)
-            .append("  scaled ").append(scaled).append("  text ").append(text).append("  wait ").append(if (sharpeningRow != null) 1 else 0)
+            .append("  scaled ").append(scaled).append("  text ").append(text).append("  wait ").append(if (isSharpening) 1 else 0)
         if (zoom != null) readout.append("  zoom ").append(ZoomSwap.NAMES[ZoomSwap.variant])
         readoutLineEnds[0] = readout.length
         readoutBox.draw(canvas, readout, readoutLineEnds, paddingLeft + readoutBox.margin, paddingTop + readoutBox.margin)

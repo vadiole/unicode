@@ -13,7 +13,7 @@ import vadiole.unicode.data.worker
 class SearchController(
     private val unicodeStorage: UnicodeStorage,
     private val recentRepository: RecentRepository,
-    private val favoriteRepository: FavoriteRepository? = null,
+    private val favoriteRepository: FavoriteRepository,
 ) {
     class EmptySearch(val favorites: IntArray, val recents: Array<SearchResult>) {
         companion object {
@@ -35,8 +35,8 @@ class SearchController(
 
     suspend fun loadRecents() {
         val codePoints = recentRepository.getRecents()
-        val favorites = favoriteRepository?.codePoints() ?: EmptySearch.EMPTY.favorites
-        val sortedFavorites = favoriteRepository?.sortedCodePoints() ?: EmptySearch.EMPTY.favorites
+        val favorites = favoriteRepository.codePoints()
+        val sortedFavorites = favoriteRepository.sortedCodePoints()
         emptySearch = worker {
             val data = unicodeStorage.data()
             val shownFavorites = IntArray(favorites.size)

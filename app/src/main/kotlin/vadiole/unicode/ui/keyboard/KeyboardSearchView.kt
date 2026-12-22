@@ -115,8 +115,6 @@ class KeyboardSearchView(
             delegate.onChar(codePoint)
         }
 
-        override fun onLongClick(codePoint: CodePoint) = Unit
-
         override fun onPress(source: View) = KeyFeedback.press(source)
 
         override fun onPreview(source: View, owner: View, label: String, isAbbreviation: Boolean, centerX: Float, charSize: Float, inkScale: Float) =

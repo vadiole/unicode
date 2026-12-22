@@ -143,7 +143,7 @@ class TableScreen(
             performZoomAction(action) || super.performAccessibilityAction(host, action, args)
     }
     private val tableAdapter: TableAdapter = object : TableAdapter() {
-        override fun getItemCount(): Int = (tableController.totalChars + spanCount - 1) / spanCount
+        override fun getItemCount(): Int = (tableController.tableChars.size + spanCount - 1) / spanCount
         override fun getBlock(position: Int) = tableController.getBlock(position)
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
             val charCell = CharRow(context, ladder.defaultColumns, charCellDelegate, maxColumns = ladder.maxColumns)
@@ -591,7 +591,7 @@ class TableScreen(
     }
     private val zoomHost = object : TableZoom.Host {
         override val totalChars: Int
-            get() = tableController.totalChars
+            get() = tableController.tableChars.size
 
         override val characterScale: Float
             get() = this@TableScreen.characterScale
@@ -600,7 +600,7 @@ class TableScreen(
             get() = this@TableScreen.enlargeSmallChars
 
         override fun canZoom(): Boolean {
-            return tableController.totalChars > 0 &&
+            return tableController.tableChars.size > 0 &&
                 loader.visibility != VISIBLE &&
                 !searchBar.isExpanded() &&
                 searchProgress == 0f &&

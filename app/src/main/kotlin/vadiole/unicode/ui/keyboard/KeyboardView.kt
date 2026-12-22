@@ -200,8 +200,6 @@ class KeyboardView(
             if (isTopRow && moved && !topRowsDirty) followFocus(codePoint, source as CharRow)
             return result
         }
-
-        override fun onLongClick(codePoint: CodePoint) = Unit
     }
 
     private val adapter = object : TableAdapter() {
@@ -1509,7 +1507,7 @@ class KeyboardView(
             content.removeView(loader)
             return true
         }
-        if (tableController.totalChars == 0) showLoader()
+        if (tableController.tableChars.size == 0) showLoader()
         loadJob = launch {
             tableController.loadPreview(0)
             adapter.notifyDataSetChanged()

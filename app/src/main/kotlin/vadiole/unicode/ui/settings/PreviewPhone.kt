@@ -373,7 +373,6 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
 
     private object NoRowDelegate : CharRow.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) = Unit
-        override fun onLongClick(codePoint: CodePoint) = Unit
     }
 
     companion object {
