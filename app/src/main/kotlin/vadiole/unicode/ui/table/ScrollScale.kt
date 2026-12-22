@@ -4,6 +4,7 @@ import java.io.DataOutputStream
 import java.nio.ByteBuffer
 import vadiole.unicode.data.Block
 import vadiole.unicode.data.UnicodeData
+import vadiole.unicode.data.lowerBound
 import kotlin.math.abs
 import kotlin.math.sqrt
 
@@ -65,7 +66,7 @@ class ScrollScale private constructor(private val linear: FloatArray, private va
             if (chars.isEmpty() || blocks.isEmpty()) return null
             val first = IntArray(blocks.size + 1)
             for (i in 1 until blocks.size) {
-                first[i] = chars.binarySearch(blocks[i].start).let { if (it < 0) -it - 1 else it }
+                first[i] = chars.lowerBound(blocks[i].start)
             }
             first[blocks.size] = chars.size
             val groups = IntArray(blocks.size) { groupOf(blocks[it], data) }

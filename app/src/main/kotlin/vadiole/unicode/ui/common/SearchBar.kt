@@ -131,6 +131,9 @@ class SearchBar(
 
     fun isExpanded(): Boolean = isExpandedState
 
+    val query: String
+        get() = searchField.text?.toString().orEmpty()
+
     fun startScrub() {
         progressSpring.cancel()
     }
@@ -190,8 +193,6 @@ class SearchBar(
         surfaceDrawable.setBounds(edgePadding, fieldTop, fieldRight, fieldTop + fieldSize)
         surfaceView.invalidate()
     }
-
-    private fun exactly(size: Int) = MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY)
 
     private fun animateProgress(target: Float) {
         if (!animatorsEnabled) {

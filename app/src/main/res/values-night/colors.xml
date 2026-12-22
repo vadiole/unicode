@@ -17,4 +17,16 @@
     <color name="floatingBorder">#26FFFFFF</color>
     <color name="searchFieldCursor">#FF4498F2</color>
     <color name="searchMatchHighlight">#3DFFFFFF</color>
+
+    <color name="keyboardSurface">#FF1C1C1F</color>
+    <color name="keyboardGlass">#4D1C1C1F</color>
+    <color name="keyboardGlassFlat">#B81C1C1F</color>
+    <color name="deviceFrame">#FF48484A</color>
+    <color name="keyboardKey">#FF2C2C31</color>
+    <color name="keyboardKeyShade">#66000000</color>
+    <color name="keyboardKeyPress">#29FFFFFF</color>
+    <color name="keyboardFloating">#FF38383E</color>
+    <color name="keyboardFloatingTextSecondary">#FFA6A6A8</color>
+    <color name="keyboardBubbleShadowKey">#00000000</color>
+    <color name="keyboardBubbleShadowAmbient">#00000000</color>
 </resources>

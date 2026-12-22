@@ -8,6 +8,11 @@ class Block(val id: Int, val start: Int, val end: Int, val name: String) {
     }
 }
 
+fun isMark(codePoint: Int) = when (Character.getType(codePoint).toByte()) {
+    Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK -> true
+    else -> false
+}
+
 class BlockIconSource(val type: Int, val label: String?, val codePoints: IntArray, val flags: ByteArray)
 
 class BlockList(

@@ -22,13 +22,15 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.updatePadding
 import kotlin.math.atan2
 import kotlin.math.sqrt
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import vadiole.unicode.R
+import vadiole.unicode.UnicodeApp.Companion.favoriteRepository
 import vadiole.unicode.UnicodeApp.Companion.unicodeStorage
 import vadiole.unicode.UnicodeApp.Companion.userConfig
 import vadiole.unicode.data.CharObj
 import vadiole.unicode.data.CodePoint
+import vadiole.unicode.data.config.FavoriteList
+import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.ui.common.ActionCell
 import vadiole.unicode.ui.common.CharInfoView
 import vadiole.unicode.ui.common.CharTextView
@@ -47,13 +49,13 @@ import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.fontSemibold
 import vadiole.unicode.ui.common.navigationBars
 import vadiole.unicode.ui.common.maxContentWidth
-import vadiole.unicode.ui.common.share
 import vadiole.unicode.ui.common.systemBarsAndCutout
 import vadiole.unicode.ui.common.statusBars
 import vadiole.unicode.ui.common.toClipboard
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.common.onClick
 import vadiole.unicode.ui.common.onLongClick
+import vadiole.unicode.ui.settings.KeyboardStatus
 
 class DetailsSheet(
     context: Context,
@@ -62,10 +64,23 @@ class DetailsSheet(
     interface Delegate {
         fun findInTable(codePoint: CodePoint)
         fun addToDock(codePoint: CodePoint)
+        fun onFavoriteAdded(
+            source: View,
+            centerX: Float,
+            centerY: Float,
+            glyphSize: Float,
+            label: String,
+            isAbbreviation: Boolean,
+            key: String,
+        ): Boolean
     }
 
     private val mergedActions = userConfig.mergedDetailsActions
     private var charObj: CharObj? = null
+    private var boundCodePoint = -1
+    private var boundAbbreviation: String? = null
+    private var toast: Toast? = null
+    private val favoritesListener = FavoriteRepository.Listener { syncFavorite(animate = true) }
     private val screenPadding = 20.dp(context)
     private val verticalPadding = 10.dp(context)
     private val titleHeight = 21.dp(context)
@@ -123,7 +138,6 @@ class DetailsSheet(
         orientation = LinearLayout.VERTICAL
         layoutParams = linearParams(matchParent, wrapContent)
         setPadding(screenPadding, screenPadding, screenPadding, 0)
-        clipToPadding = false
         addView(title)
         addView(subtitle)
     }
@@ -227,32 +241,9 @@ class DetailsSheet(
         }
     }
 
-    private val actionShare = ActionCell(
-        context, context.getString(R.string.details_share_link), bottomItem = !mergedActions, middleItem = mergedActions,
-    ).apply {
+    private val actionFavorite = FavoriteActionCell(context, bottomItem = !mergedActions, middleItem = mergedActions).apply {
         layoutParams = linearParams(matchParent, wrapContent)
-        setIcon(R.drawable.ic_link)
-        var canClick = true
-        onClick = {
-            if (canClick) {
-                launch {
-                    canClick = false
-                    charObj?.let { value ->
-                        context.share(value.getLink())
-                    }
-                    delay(500)
-                    canClick = true
-                }
-            }
-        }
-        onLongClick = {
-            charObj?.let { value ->
-                context.toClipboard("Unicode", value.getLink())
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                    Toast.makeText(context, context.getString(R.string.toast_link_copied_to_clipboard), LENGTH_SHORT).show()
-                }
-            }
-        }
+        onClick = { toggleFavorite() }
     }
 
     private val actionFindInTable = ActionCell(context, context.getString(R.string.details_find_in_table)).apply {
@@ -304,7 +295,7 @@ class DetailsSheet(
             addView(actionAdd)
             addView(divider3)
         }
-        addView(actionShare)
+        addView(actionFavorite)
         if (mergedActions) {
             addView(View(context).apply {
                 setBackgroundColor(context.getColor(R.color.layer0))
@@ -504,8 +495,64 @@ class DetailsSheet(
         context.getString(R.string.details_info_css),
         context.getString(R.string.details_info_version),
     )
-    fun bind(codePoint: CodePoint, abbreviations: Map<CodePoint, String>) = launch {
-        val obj: CharObj = unicodeStorage.getCharObj(codePoint) ?: return@launch
+    private fun syncFavorite(animate: Boolean) {
+        val favorite = boundCodePoint >= 0 && favoriteRepository.contains(boundCodePoint)
+        if (actionFavorite.isFavorite == favorite && animate) return
+        actionFavorite.setFavorite(favorite, animate)
+    }
+
+    private fun toggleFavorite() {
+        val codePoint = boundCodePoint
+        if (codePoint < 0) return
+        if (favoriteRepository.contains(codePoint)) {
+            if (favoriteRepository.remove(CodePoint(codePoint)) < 0) return
+            syncFavorite(animate = true)
+            actionFavorite.announce(context.getString(R.string.favorites_removed))
+            return
+        }
+        val key = CodePoint(codePoint).char
+        val added = favoriteRepository.add(key)
+        if (added == FavoriteList.FULL) {
+            actionFavorite.shake()
+            showToast(context.getString(R.string.favorites_full_hint))
+            return
+        }
+        if (added < 0) return
+        syncFavorite(animate = true)
+        actionFavorite.pop()
+        actionFavorite.announce(context.getString(R.string.favorites_added))
+        val abbreviation = boundAbbreviation
+        val flew = delegate.onFavoriteAdded(
+            source = charView,
+            centerX = charView.width / 2f,
+            centerY = charView.height / 2f,
+            glyphSize = charView.textSize,
+            label = abbreviation ?: key,
+            isAbbreviation = abbreviation != null,
+            key = key,
+        )
+        if (favoriteRepository.taught) return
+        if (!flew) {
+            val hint = if (KeyboardStatus.isEnabled(context)) R.string.favorites_first_added else R.string.favorites_first_added_search
+            showToast(context.getString(hint))
+        }
+        favoriteRepository.taught = true
+    }
+
+    private fun showToast(text: String) {
+        toast?.cancel()
+        toast = Toast.makeText(context, text, Toast.LENGTH_LONG).also { it.show() }
+    }
+
+    fun bind(codePoint: CodePoint, abbreviations: Map<CodePoint, String>) {
+        boundCodePoint = codePoint.value
+        boundAbbreviation = abbreviations[codePoint]
+        syncFavorite(animate = false)
+        launch { bindInfo(codePoint, abbreviations) }
+    }
+
+    private suspend fun bindInfo(codePoint: CodePoint, abbreviations: Map<CodePoint, String>) {
+        val obj: CharObj = unicodeStorage.getCharObj(codePoint) ?: return
         title.text = obj.name
         subtitle.text = if (obj.subhead == null) obj.blockName else obj.blockName + SEPARATOR + obj.subhead
         charView.text = obj.char
@@ -517,7 +564,14 @@ class DetailsSheet(
         charObj = obj
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        favoriteRepository.addListener(favoritesListener)
+        syncFavorite(animate = false)
+    }
+
     override fun onDetachedFromWindow() {
+        favoriteRepository.removeListener(favoritesListener)
         super.onDetachedFromWindow()
         snapBackAnim?.cancel()
         zoomMatrix.reset()

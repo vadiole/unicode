@@ -49,6 +49,11 @@
 
         </activity>
 
+        <activity-alias
+            android:name=".ui.KeyboardSettingsActivity"
+            android:exported="true"
+            android:targetActivity="vadiole.unicode.ui.UnicodeActivity" />
+
         <activity
             android:name=".ui.SendCrashActivity"
             android:autoRemoveFromRecents="true"
@@ -62,6 +67,23 @@
             android:taskAffinity=":sendcrash"
             android:theme="@style/Theme.Dialog.Transparent"
             android:windowSoftInputMode="stateHidden" />
+
+        <service
+            android:name=".ui.keyboard.UnicodeKeyboardService"
+            android:enabled="false"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/method" />
+
+        </service>
 
         <provider
             android:name="androidx.core.content.FileProvider"

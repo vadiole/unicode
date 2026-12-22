@@ -6,7 +6,6 @@
     <string name="action_cancel">Cancel</string>
     <string name="error_unknown">Unknown error occurred</string>
     <string name="toast_copied_to_clipboard">%s copied to clipboard</string>
-    <string name="toast_link_copied_to_clipboard">Link copied to clipboard</string>
 
     <!-- Search -->
     <string name="search_hint">Search</string>
@@ -15,6 +14,15 @@
     <string name="search_recents">Recents</string>
     <string name="search_title">Search</string>
     <string name="table_choose_block">Choose Unicode block</string>
+    <!-- TalkBack action on the characters table. Makes characters bigger, so fewer fit in each row. Only spoken, never shown. -->
+    <string name="table_zoom_in">Show fewer characters per row</string>
+    <!-- TalkBack action on the characters table. Makes characters smaller, so more fit in each row. Only spoken, never shown. -->
+    <string name="table_zoom_out">Show more characters per row</string>
+    <!-- TalkBack announcement after a zoom action. %d is the new number of characters in each table row, e.g. 8. Only spoken, never shown. -->
+    <plurals name="table_columns">
+        <item quantity="one">%d character per row</item>
+        <item quantity="other">%d characters per row</item>
+    </plurals>
 
     <!-- Dock -->
     <string name="dock_tip_collect">Tap characters to collect</string>
@@ -47,10 +55,9 @@
     <string name="about_no_browser">No browser installed</string>
 
     <!-- Details -->
-    <string name="details_find_in_table">Find in Table</string>
+    <string name="details_find_in_table">Find in table</string>
     <string name="details_add">Add to collection</string>
-    <string name="details_copy_to_clipboard">Copy to Clipboard</string>
-    <string name="details_share_link">Share Link</string>
+    <string name="details_copy_to_clipboard">Copy to clipboard</string>
     <string name="details_info_code">Code</string>
     <string name="details_info_html">HTML</string>
     <string name="details_info_css">CSS</string>
@@ -64,4 +71,210 @@
     <string name="crash_email_subject">Unicode app</string>
     <string name="crash_send_via_email">Send via email</string>
     <string name="crash_no_email_clients">No email clients installed</string>
+
+    <!-- Keyboard -->
+    <string name="settings_keyboard">Unicode keyboard</string>
+    <string name="keyboard_choose">Choose keyboard</string>
+    <string name="keyboard_space">space</string>
+    <string name="keyboard_space_description">Space</string>
+    <string name="keyboard_delete">Delete</string>
+    <string name="keyboard_enter">Enter</string>
+    <string name="keyboard_clear">Clear search</string>
+    <!-- Spoken by TalkBack on the keyboard's title, which opens the block list. %1$s is the current block name -->
+    <string name="keyboard_header">%1$s. Choose Unicode block</string>
+    <!-- Spoken by TalkBack after the keyboard's title while the block list is open or closed -->
+    <string name="keyboard_header_expanded">Expanded</string>
+    <string name="keyboard_header_collapsed">Collapsed</string>
+    <string name="keyboard_search_empty">Search by name or code</string>
+    <string name="keyboard_suggested">Suggested</string>
+    <!-- First row of the keyboard's Favorites section while it has no favorites, next to a star icon. The keyboard title above it says Favorites. "The star" is the star-shaped icon that appears in the keyboard header while a character is held. Translate it as the shape, not as "favorite". Use the same words as the keyboard sentence of favorites_empty_body, and as "Touch &amp; hold a character, then tap" in favorites_empty_body_hold. -->
+    <string name="keyboard_favorites_empty">Touch &amp; hold a character, then tap the star to add it here.</string>
+    <!-- The same row while TalkBack is on. Spoken only. "Add to favorites" must match favorites_add. Put Add to favorites in your language's quotation marks, as in favorites_empty_body_talkback. -->
+    <string name="keyboard_favorites_empty_talkback">Use the Add to favorites action on any character to add it here.</string>
+    <string name="keyboard_setup_enable">Turn on in Android settings</string>
+    <!-- Replaces keyboard_setup_enable once the keyboard is turned on and opens the same Android screen -->
+    <string name="keyboard_setup_manage">Android keyboard settings</string>
+    <string name="keyboard_setup_switch">Switch keyboard</string>
+    <!-- Value next to Switch keyboard when Unicode is the current keyboard -->
+    <string name="keyboard_setup_selected">Selected</string>
+    <!-- Hint in the empty text field on the keyboard setup screen -->
+    <string name="keyboard_setup_try">Type here to try it</string>
+    <!-- Value next to a row when the Unicode keyboard is turned on in Android settings -->
+    <string name="keyboard_setup_on">On</string>
+    <string name="keyboard_action_search">Search</string>
+    <string name="keyboard_action_send">Send</string>
+    <string name="keyboard_action_go">Go</string>
+    <string name="keyboard_action_next">Next</string>
+    <string name="keyboard_action_previous">Previous</string>
+    <string name="keyboard_action_done">Done</string>
+    <!-- Content description of the button next to search at the top of the keyboard. It opens a panel for typing letters in Unicode styles such as bold or script. Also the TalkBack title of that panel. "Styles" as in typeface styles, not languages or alphabets. -->
+    <string name="keyboard_styles">Letter styles</string>
+    <!-- TalkBack name of the bottom-left key in the letter styles panel. It returns to the character table. -->
+    <!-- TalkBack name of the shift key. Use the key's usual name on keyboards in your language. -->
+    <string name="keyboard_shift">Shift</string>
+    <!-- TalkBack state spoken together with the shift key's name (keyboard_shift), for example "Shift, on": the next letter will be a capital, or shift is being held. It must make sense on its own, because TalkBack may say it before or after the name. If your language agrees adjectives, agree with your word in keyboard_shift. Not the same as keyboard_setup_on. -->
+    <string name="keyboard_shift_on">On</string>
+    <!-- TalkBack state spoken together with the shift key's name, for example "Shift, caps lock": every letter will be a capital. It must make sense on its own. Use the usual name of caps lock on keyboards in your language. -->
+    <string name="keyboard_caps_lock">Caps lock</string>
+    <!-- TalkBack action on the shift key (touch and hold) that makes every letter a capital. -->
+    <string name="keyboard_caps_lock_action">Turn on caps lock</string>
+    <!-- TalkBack state of a key whose letter or digit has no form in the chosen style, so it types the ordinary one. Spoken together with the letter, for example "x, not styled", in either order. Use a form that doesn't agree with the letter. -->
+    <string name="keyboard_not_styled">Not styled</string>
+    <!-- Spoken only, by TalkBack, for a setup step row on the keyboard screen. It starts with the row's visible label so voice control can match it. %3$s is the row's label, %1$s the step number, %2$s the number of steps, for example: Turn on in Android settings, step 1 of 2. -->
+    <string name="keyboard_setup_step">%3$s, step %1$s of %2$s</string>
+    <!-- Spoken only, by TalkBack, as the description of the animated keyboard preview at the top of the keyboard setup screen; never shown. The preview shows a text field, a row title and two rows of characters being typed, held to see a name, and starred. -->
+    <string name="keyboard_setup_intro">A keyboard for typing Unicode characters in any app.</string>
+    <!-- Header on the keyboard screen above a list of gestures to try on the Unicode keyboard. Each row gets a check once the person has done that gesture. -->
+    <string name="keyboard_lessons_title">Things to try</string>
+    <!-- Row in Things to try: one short line, about 30 characters, no period. While a character on the keyboard is held, its name and code appear at the top of the keyboard. "Touch & hold" is the gesture name, as in keyboard_favorites_empty. -->
+    <string name="keyboard_lesson_hold">Touch &amp; hold a character</string>
+    <!-- Row in Things to try that follows keyboard_lesson_hold: one short line, about 30 characters, no period. Without lifting the finger, slide to other characters to see their names. -->
+    <string name="keyboard_lesson_slide">Keep holding and slide</string>
+    <!-- Row in Things to try: one short line, about 30 characters, no period. The star appears next to the held character's name (keyboard_lesson_hold); tapping it adds the character to favorites. Translate star as the shape, as in keyboard_favorites_empty. -->
+    <string name="keyboard_lesson_star">Tap the star to add a favorite</string>
+    <!-- Replaces keyboard_lesson_star while TalkBack is on, no period. "Add to favorites" is the name of the accessibility action and must match favorites_add exactly. Put Add to favorites in your language's quotation marks, as in favorites_empty_body_talkback. -->
+    <string name="keyboard_lesson_star_talkback">Use the Add to favorites action on a character</string>
+    <!-- Row in Things to try: one short line, about 30 characters, no period. Drag sideways on the keyboard's space bar to move the text cursor. -->
+    <string name="keyboard_lesson_space">Drag space to move the cursor</string>
+    <!-- Row in Things to try: one short line, about 30 characters, no period. Keep Aa as is: it is the label of the key that opens letter styles. "Letter styles" matches keyboard_styles, lowercase if your language allows. -->
+    <string name="keyboard_lesson_styles">Tap Aa for letter styles</string>
+    <!-- Replaces keyboard_lesson_styles while TalkBack is on, no period. TalkBack users hear the Aa button by its name, so this names it. "Letter styles" must match keyboard_styles exactly; put it in your language's quotation marks, as in favorites_empty_body_talkback. The button sits at the start of the keyboard's bottom row, next to the space bar. -->
+    <string name="keyboard_lesson_styles_talkback">Use the Letter styles button next to the space bar</string>
+    <!-- Row in Things to try: one short line, about 30 characters, no period. The block name at the top of the keyboard can be dragged sideways to move to the next or previous Unicode block. "Block" is the same word as in table_choose_block. -->
+    <string name="keyboard_lesson_roll">Drag the block name sideways</string>
+    <!-- Spoken only, by TalkBack, as the action of a row in Things to try: "double-tap to try it". It focuses the text field and opens the keyboard. -->
+    <string name="keyboard_lesson_try_action">Try it</string>
+    <!-- Spoken only, by TalkBack: the state of a row in Things to try once the person has done that gesture. Never shown. -->
+    <string name="keyboard_lesson_done">Done</string>
+    <!-- TalkBack name and tooltip of the button at the start of the keyboard's title row. It opens a short menu: Resize, Edit favorites, Keyboard settings. Use the platform's usual words for an overflow menu button. Also the TalkBack title of that menu. -->
+    <string name="keyboard_more_options">More options</string>
+    <!-- Keyboard menu item. Opens the app's screen titled settings_keyboard ("Unicode keyboard"). A shorter form such as "Settings" is fine when the menu makes the keyboard clear. It may wrap. -->
+    <!-- Keyboard menu item. A short verb: starts a mode where dragging makes the keyboard taller or shorter. It may wrap. -->
+    <string name="keyboard_resize">Resize</string>
+    <!-- While resizing: the keyboard's height in rows of characters, for example "6 rows". %1$s is the number of rows, 2 to 8. Shown small, centred in the title row between Reset and Done, and spoken by TalkBack as the value of keyboard_height. -->
+    <plurals name="keyboard_rows">
+        <item quantity="one">%1$s row</item>
+        <item quantity="other">%1$s rows</item>
+    </plurals>
+    <!-- TalkBack only: name of the adjustable height control while resizing, spoken with keyboard_rows, for example "Keyboard height, 6 rows". -->
+    <string name="keyboard_height">Keyboard height</string>
+    <!-- Button at the start of the title row while resizing. Returns the keyboard to its automatic height. It shares one row with Done and the row count, so on small phones it has about 100 dp at normal text size. A short word for "default", such as German "Standard", is fine. Not "Back". -->
+    <string name="keyboard_resize_reset">Reset</string>
+    <!-- Button at the end of the title row while resizing. Ends resizing and keeps the new height. A separate key from keyboard_action_done, the Enter key's label. -->
+    <string name="keyboard_resize_done">Done</string>
+    <!-- TalkBack only: accessibility action on the keyboard's title, also listed in TalkBack's Actions menu, Switch Access and Voice Access. Moves the character grid to the previous Unicode block (a named range such as "Arrows"). Use the same word for "block" as in table_choose_block. The first steps can be the keyboard's Favorites and Recents sections, so keep the word as general as table_choose_block allows. Keep it short. -->
+    <string name="keyboard_previous_block">Previous block</string>
+    <!-- TalkBack only: accessibility action on the keyboard's title, also listed in TalkBack's Actions menu, Switch Access and Voice Access. Moves the character grid to the next Unicode block (a named range such as "Arrows"). Use the same word for "block" as in table_choose_block. The first steps can be the keyboard's Favorites and Recents sections, so keep the word as general as table_choose_block allows. Keep it short. -->
+    <string name="keyboard_next_block">Next block</string>
+    <!-- TalkBack only, never shown. Spoken right after the keyboard types a character that has no visible shape, such as a no-break space. %1$s is the character's official Unicode name in lowercase English, for example "no-break space", or, rarely, its abbreviation spelled out letter by letter, for example "Z W J"; keep it in English, TalkBack reads it with an English voice. "Typed" uses the same verb as keyboard_setup_try. A label form with a colon is fine if your language needs it, for example de "Eingegeben: %1$s", ru "Введено: %1$s". -->
+    <string name="keyboard_typed">Typed %1$s</string>
+    <!-- Switch on the Unicode keyboard's settings screen (settings_keyboard). Turns the keyboard's vibration on key and character touches on or off. Use the word Android uses for vibration in its own settings. -->
+    <string name="keyboard_vibration">Vibration</string>
+    <!-- Slider label under keyboard_vibration, shown with a percentage such as "25%". How strongly the keyboard vibrates on each touch; only shown on phones that can vary it. -->
+    <string name="keyboard_vibration_strength">Vibration strength</string>
+    <!-- Note under keyboard_vibration. "Touch feedback" is the Android setting under Sound and vibration, Vibration and haptics ("Touch vibration" on older versions); use the name Android shows in your language. -->
+    <string name="keyboard_vibration_note">When touch feedback is off in Android settings, the keyboard doesn’t vibrate.</string>
+    <!-- Note under keyboard_vibration on Android 15 and later, shown instead of keyboard_vibration_note while Android's own "Keyboard vibration" switch (Sound and vibration, Vibration and haptics) is off; use the name Android shows in your language. -->
+    <string name="keyboard_vibration_note_keyboard">When keyboard vibration is off in Android settings, the keyboard doesn’t vibrate.</string>
+    <!-- Letter style names. Each is shown alone as the title above the keyboard and as the TalkBack name of a radio button. If your language needs an agreeing noun, make every style name agree with your word for style in keyboard_styles, without writing that noun. -->
+    <!-- Ordinary letters without styling. Keep it short. -->
+    <string name="letter_style_plain">Plain</string>
+    <!-- Mathematical Bold. Use the typographic term in your language. -->
+    <string name="letter_style_bold">Bold</string>
+    <!-- Mathematical Italic. -->
+    <string name="letter_style_italic">Italic</string>
+    <!-- Bold and italic together. -->
+    <string name="letter_style_bold_italic">Bold italic</string>
+    <!-- Handwriting-like letters (Mathematical Script). -->
+    <string name="letter_style_script">Script</string>
+    <!-- Bold handwriting-like letters. -->
+    <string name="letter_style_bold_script">Bold script</string>
+    <!-- Blackletter. Keep the usual typographic name in your language. -->
+    <string name="letter_style_fraktur">Fraktur</string>
+    <!-- Bold blackletter. -->
+    <string name="letter_style_bold_fraktur">Bold Fraktur</string>
+    <!-- Letters with doubled strokes, as in ℝ (blackboard bold). -->
+    <string name="letter_style_double_struck">Double-struck</string>
+    <!-- Lowercase drawn as small capital letters. -->
+    <string name="letter_style_small_caps">Small capitals</string>
+    <!-- Letters inside a circle, as in Ⓐ. -->
+    <string name="letter_style_circled">Circled</string>
+    <!-- White letters in a filled black circle, as in 🅐. "Negative" means inverted colours, like a photo negative, never "minus". A plain description in the same form as letter_style_circled, such as "Filled circled" or "Circled, inverted", is fine. Keep it under about 24 characters. -->
+    <string name="letter_style_negative_circled">Negative circled</string>
+    <!-- Letters inside a square, as in 🄰. -->
+    <string name="letter_style_squared">Squared</string>
+    <!-- Wide letters from East Asian typography, as in Ａ. -->
+    <string name="letter_style_fullwidth">Fullwidth</string>
+    <!-- Raised small letters and digits, as in x². -->
+    <string name="letter_style_superscript">Superscript</string>
+    <!-- Lowered small letters and digits, as in H₂O. -->
+    <string name="letter_style_subscript">Subscript</string>
+    <!-- Letters without serifs. -->
+    <string name="letter_style_sans">Sans-serif</string>
+    <!-- Bold letters without serifs. -->
+    <string name="letter_style_sans_bold">Sans-serif bold</string>
+    <!-- Italic letters without serifs. -->
+    <string name="letter_style_sans_italic">Sans-serif italic</string>
+    <!-- Bold italic letters without serifs. Keep it under about 24 characters. -->
+    <string name="letter_style_sans_bold_italic">Sans-serif bold italic</string>
+    <!-- Fixed-width letters, like a typewriter. -->
+    <string name="letter_style_monospace">Monospace</string>
+    <!-- Characters the user chose to keep at hand. Keyboard section title, first entry of the keyboard's block list, search section header, Favorites screen title, and the label and tooltip of the star button in the main screen's top bar that opens that screen. Same style as "Recents". -->
+    <string name="favorites_title">Favorites</string>
+    <!-- The star toggle in the keyboard's peek, which adds the held character to favorites. TalkBack reads it with the state, for example "Favorite, on". Use the word that reads naturally before on/off. It may be the same word as favorites_title. -->
+    <string name="favorite">Favorite</string>
+    <!-- Toast shown once, after the first favorite is added in the app, when the Unicode keyboard is turned on. "The keyboard" is this app's Unicode keyboard. Android cuts toasts after 2 lines, and at large text only about 45 characters fit, so keep it as short as the language allows. "Search" is the app's search before anything is typed. -->
+    <string name="favorites_first_added">Favorites show first in search and the keyboard.</string>
+    <!-- The same toast, when the Unicode keyboard is not turned on. Android cuts toasts after 2 lines. "Search" is the app's search before anything is typed. -->
+    <string name="favorites_first_added_search">Favorites show first in search.</string>
+    <!-- Toast in the app, and TalkBack announcement anywhere, when the limit of 200 favorites is reached. Android cuts toasts after 2 lines, and at large text only about 45 characters fit, so keep the second sentence, which tells how to get unstuck, short. -->
+    <string name="favorites_full_hint">Favorites are full. Remove one to add another.</string>
+    <!-- Replaces the character name in the keyboard title, next to its code, when no more favorites can be added. Keep it as short as possible. Match the grammatical number of favorites_title. -->
+    <string name="favorites_full">Favorites are full</string>
+    <!-- Spoken by TalkBack after a character's name when it is in favorites, for example "em dash, Favorite". Means the character is in favorites (for example ru "В избранном"), not the name of the list. Never shown. -->
+    <string name="favorite_state">Favorite</string>
+    <!-- Spoken by TalkBack on older Android versions for a character that is in favorites. %1$s is the character's name, for example "em dash, favorite". Never shown. -->
+    <string name="favorite_cell_description">%1$s, favorite</string>
+    <!-- Row in a character's details while it isn't a favorite, next to Copy to clipboard and Add to collection. Tapping it changes the row to favorites_remove. Also the TalkBack action on a character that isn't a favorite, and on a removed row of the Favorites screen. -->
+    <string name="favorites_add">Add to favorites</string>
+    <!-- The same row while the character is a favorite. Tapping it changes the row back to favorites_add. Also the TalkBack action on a favorite. -->
+    <string name="favorites_remove">Remove from favorites</string>
+    <!-- Spoken only by TalkBack, right after the action. Never shown. The implied subject is the character just acted on. In languages with gender, use the form for this app's word for character, or an impersonal form, and use the same choice in favorites_removed and favorites_removed_state. -->
+    <string name="favorites_added">Added to favorites</string>
+    <!-- Spoken only by TalkBack, right after removing. Never shown. The implied subject is the character just acted on. In languages with gender, use the form for this app's word for character, or an impersonal form, and use the same choice in favorites_added and favorites_removed_state. -->
+    <string name="favorites_removed">Removed from favorites</string>
+    <!-- Text button on the Favorites header in search. It opens the screen where favorites are reordered and removed. -->
+    <string name="favorites_edit">Edit</string>
+    <!-- Spoken by TalkBack for the Edit button above. Also a menu item in the keyboard's More options menu, shown as text. -->
+    <string name="favorites_edit_description">Edit favorites</string>
+    <!-- Text button on the Favorites header in search, shown instead of Edit when not all favorites fit in the first rows. Tapping it shows the rest of the favorites right there in the list. Then the button becomes Edit. Keep it short. -->
+    <string name="favorites_show_all">Show all</string>
+    <!-- Spoken by TalkBack for the Show all button above. -->
+    <string name="favorites_show_all_description">Show all favorites</string>
+    <!-- One line of small text above the list on the Favorites screen. Tapping a row copies its character, and dragging a row moves it. Keep it as short as the language allows so it fits one line on a phone. It may wrap at large text sizes. -->
+    <string name="favorites_hint">Tap to copy. Drag to reorder.</string>
+    <!-- Replaces favorites_hint while only one favorite is starred, so there is nothing to reorder. Use exactly the first part of favorites_hint, without the part about dragging. -->
+    <string name="favorites_hint_single">Tap to copy.</string>
+    <!-- Title of the Favorites screen when it is empty. -->
+    <string name="favorites_empty_title">No favorites yet</string>
+    <!-- Body of the empty Favorites screen when Tap to collect (settings_dock) is off, so tapping a character opens its details, and the Unicode keyboard is turned on. "Add to favorites" is the exact text of the button (favorites_add). Put it in your language's quotation marks, for example «Добавить в избранное» or „Zu Favoriten hinzufügen“, and don't change its words to fit the sentence. "The star" is the star-shaped icon in the keyboard. Translate it as the shape, not as "favorite". "Unicode keyboard" must match settings_keyboard. The sentence after "In the Unicode keyboard," must use the same words as the whole clause "Touch &amp; hold a character, then tap the star" in keyboard_favorites_empty. -->
+    <string name="favorites_empty_body">Open a character and tap Add to favorites. In the Unicode keyboard, touch &amp; hold a character, then tap the star.</string>
+    <!-- Body of the empty Favorites screen when Tap to collect (settings_dock) is off and the Unicode keyboard is not turned on. "Add to favorites" is the exact text of the button (favorites_add). Put it in your language's quotation marks, for example «Добавить в избранное» or „Zu Favoriten hinzufügen“, and don't change its words to fit the sentence. Use the same wording as the first sentence of favorites_empty_body. -->
+    <string name="favorites_empty_body_app">Open a character and tap Add to favorites.</string>
+    <!-- Body of the empty Favorites screen, shown only while TalkBack is on. Spoken. "Add to favorites" is the exact text of the button (favorites_add). Put it in your language's quotation marks, for example «Добавить в избранное» or „Zu Favoriten hinzufügen“, and don't change its words to fit the sentence. -->
+    <string name="favorites_empty_body_talkback">Use the Add to favorites action on any character.</string>
+    <!-- TalkBack state of a row on the Favorites screen whose character was just removed and can still be added back. Never shown. The implied subject is the character, as in favorites_removed. -->
+    <string name="favorites_removed_state">Removed from favorites</string>
+    <!-- TalkBack action that moves a favorite one place earlier in the list. -->
+    <string name="favorites_move_up">Move up</string>
+    <!-- TalkBack action that moves a favorite one place later in the list. -->
+    <string name="favorites_move_down">Move down</string>
+    <!-- Spoken only by TalkBack after Move up or Move down. %1$s is the row's new position and %2$s the number of favorites, for example "3 of 12". -->
+    <string name="favorites_position">%1$s of %2$s</string>
+    <!-- Body of the empty Favorites screen when Tap to collect (settings_dock) is on, so touching and holding a character opens its details, and the Unicode keyboard is turned on. "Add to favorites" is the exact text of the button (favorites_add). Put it in your language's quotation marks, for example «Добавить в избранное» or „Zu Favoriten hinzufügen“, and don't change its words to fit the sentence. "The star" is the star-shaped icon in the keyboard. Translate it as the shape, not as "favorite". "Unicode keyboard" must match settings_keyboard. "Touch &amp; hold a character, then tap" uses the same words as keyboard_favorites_empty. The second sentence follows the same touch &amp; hold in the keyboard, and "tap the star" uses the same words as keyboard_favorites_empty. -->
+    <string name="favorites_empty_body_hold">Touch &amp; hold a character, then tap Add to favorites. In the Unicode keyboard, tap the star.</string>
+    <!-- Body of the empty Favorites screen when Tap to collect (settings_dock) is on and the Unicode keyboard is not turned on. "Add to favorites" is the exact text of the button (favorites_add). Put it in your language's quotation marks, for example «Добавить в избранное» or „Zu Favoriten hinzufügen“, and don't change its words to fit the sentence. Use the same wording as the first part of favorites_empty_body_hold. -->
+    <string name="favorites_empty_body_hold_app">Touch &amp; hold a character, then tap Add to favorites.</string>
+    <!-- Value next to Unicode keyboard (settings_keyboard) in Settings while the keyboard is turned off in Android settings. Pair of keyboard_setup_on: use the same grammatical form as your translation of it, for example ru Включена → Выключена. -->
+    <string name="keyboard_setup_off">Off</string>
 </resources>

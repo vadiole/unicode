@@ -8,10 +8,12 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import android.window.BackEvent
 import android.window.OnBackAnimationCallback
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
+import androidx.core.os.BundleCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowCompat.setDecorFitsSystemWindows
 import androidx.core.view.doOnPreDraw
@@ -21,7 +23,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import vadiole.unicode.R
+import vadiole.unicode.UncaughtExceptionHandler
 import vadiole.unicode.UnicodeApp.Companion.unicodeStorage
+import vadiole.unicode.UnicodeApp.Companion.userConfig
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.ui.common.isDarkMode
 
@@ -48,7 +52,9 @@ class UnicodeActivity : Activity() {
         setContentView(navigationView)
         navigationView.doOnPreDraw { it.post { unicodeStorage.search.start() } }
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
-        if (savedInstanceState == null && !fromHistory) onNewIntent(intent)
+        if (savedInstanceState == null && !fromHistory) route(intent, isColdStart = true)
+        if (savedInstanceState == null) UncaughtExceptionHandler.reportPendingCrash(this, userConfig.crashReportDisabled)
+        savedInstanceState?.getIntArray(KEY_SCREENS)?.let { navigationView.restoreScreenStack(it, savedInstanceState.screenStates()) }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val callback = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -80,10 +86,22 @@ class UnicodeActivity : Activity() {
     }
 
     override fun onNewIntent(intent: Intent) {
+        route(intent, isColdStart = false)
+    }
+
+    private fun route(intent: Intent, isColdStart: Boolean) {
         val navigationView = navigationViewNullable ?: return
         val codePointValue = intent.data?.getQueryParameter("c")?.toIntOrNull()
+        val isKeyboardSettings = intent.component?.className == KEYBOARD_SETTINGS
+        val isFavorites = intent.action == ACTION_FAVORITES
         intent.data = null
+        if (isColdStart) {
+            if (isKeyboardSettings) navigationView.showKeyboardSetup(animate = false)
+            if (isFavorites) navigationView.showFavorites(animate = false)
+        }
         navigationView.post {
+            if (!isColdStart && isKeyboardSettings) navigationView.showFromKeyboard(favorites = false)
+            if (!isColdStart && isFavorites) navigationView.showFromKeyboard(favorites = true)
             if (codePointValue != null && codePointValue in 1..917999) {
                 val codePoint = CodePoint(codePointValue)
                 navigationView.showDetailsBottomSheet(codePoint, skipAnimation = true)
@@ -103,6 +121,14 @@ class UnicodeActivity : Activity() {
                 super.onBackPressed()
             }
         }
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        return navigationViewNullable?.onUnhandledKey(event) == true || super.onKeyDown(keyCode, event)
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        return navigationViewNullable?.onUnhandledKey(event) == true || super.onKeyUp(keyCode, event)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -146,6 +172,16 @@ class UnicodeActivity : Activity() {
         isResumed = false
     }
 
+    private fun Bundle.screenStates(): List<Bundle>? = BundleCompat.getParcelableArrayList(this, KEY_SCREEN_STATES, Bundle::class.java)
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        navigationViewNullable?.let {
+            outState.putIntArray(KEY_SCREENS, it.screenStack())
+            outState.putParcelableArrayList(KEY_SCREEN_STATES, it.screenStates())
+        }
+    }
+
     override fun onStop() {
         super.onStop()
         unregisterReceiver(packageReplacedReceiver)
@@ -156,5 +192,12 @@ class UnicodeActivity : Activity() {
         super.onDestroy()
         navigationViewNullable = null
         coroutineScope.cancel()
+    }
+
+    companion object {
+        const val KEYBOARD_SETTINGS = "vadiole.unicode.ui.KeyboardSettingsActivity"
+        const val ACTION_FAVORITES = "vadiole.unicode.action.FAVORITES"
+        private const val KEY_SCREENS = "screens"
+        private const val KEY_SCREEN_STATES = "screenStates"
     }
 }

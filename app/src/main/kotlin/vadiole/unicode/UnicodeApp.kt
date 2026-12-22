@@ -1,33 +1,74 @@
 package vadiole.unicode
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.app.Application
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import java.io.File
 import vadiole.unicode.data.UnicodeStorage
+import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.RecentRepository
 import vadiole.unicode.data.config.UserConfig
+import vadiole.unicode.ui.common.watchAnimatorScale
+import vadiole.unicode.ui.keyboard.KeyboardLessons
 import vadiole.unicode.ui.table.TableController
 
 @SuppressLint("StaticFieldLeak")
 class UnicodeApp : Application() {
 
     override fun onCreate() {
+        isStarting = true
         super.onCreate()
-        val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler(UncaughtExceptionHandler(this))
+        val isMainProcess = !processName().contains(':')
+        if (isMainProcess) {
+            val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
+            Thread.setDefaultUncaughtExceptionHandler(
+                UncaughtExceptionHandler(this, defaultHandler) { userConfigInternal?.crashReportDisabled == false },
+            )
+        }
+        registerActivityLifecycleCallbacks(activityCallbacks)
+        watchAnimatorScale(this)
         userConfigInternal = UserConfig(this)
-        if (!processName().contains(':')) {
+        if (isMainProcess) {
             unicodeStorageInternal = UnicodeStorage(this)
             TableController.preload(unicodeStorage, userConfig.showUnsupportedChars)
             recentRepositoryInternal = RecentRepository(this, userConfig)
-            Handler(Looper.getMainLooper()).postDelayed({ recentRepository.load() }, 1000)
+            favoriteRepositoryInternal = FavoriteRepository(this)
+            Handler(Looper.getMainLooper()).postDelayed({
+                recentRepository.load()
+                favoriteRepository.load()
+            }, 1000)
         }
-        if (userConfig.crashReportDisabled) {
-            Thread.setDefaultUncaughtExceptionHandler(defaultHandler)
+        isStarting = false
+    }
+
+    private val activityCallbacks = object : ActivityLifecycleCallbacks {
+        override fun onActivityPreCreated(activity: Activity, savedInstanceState: Bundle?) = enter(activity)
+        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = enter(activity)
+        override fun onActivityPreStarted(activity: Activity) = enter(activity)
+        override fun onActivityStarted(activity: Activity) = enter(activity)
+
+        override fun onActivityStopped(activity: Activity) {
+            if (Build.VERSION.SDK_INT < 29) leave(activity)
+            recentRepositoryInternal?.flush()
         }
+
+        override fun onActivityPostStopped(activity: Activity) = leave(activity)
+        override fun onActivityDestroyed(activity: Activity) = leave(activity)
+        override fun onActivityResumed(activity: Activity) = Unit
+        override fun onActivityPaused(activity: Activity) = Unit
+        override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+    }
+
+    private fun enter(activity: Activity) {
+        if (visibleActivities.add(activity)) visibleCount = visibleActivities.size
+    }
+
+    private fun leave(activity: Activity) {
+        if (visibleActivities.remove(activity)) visibleCount = visibleActivities.size
     }
 
     private fun processName(): String = if (Build.VERSION.SDK_INT >= 28) {
@@ -37,6 +78,16 @@ class UnicodeApp : Application() {
     }
 
     companion object {
+        private val visibleActivities = HashSet<Activity>()
+
+        @Volatile
+        private var visibleCount = 0
+
+        @Volatile
+        private var isStarting = false
+        val isAppVisible: Boolean
+            get() = isStarting || visibleCount > 0
+
         private var unicodeStorageInternal: UnicodeStorage? = null
         val unicodeStorage: UnicodeStorage
             get() = requireNotNull(unicodeStorageInternal)
@@ -48,5 +99,13 @@ class UnicodeApp : Application() {
         private var recentRepositoryInternal: RecentRepository? = null
         val recentRepository: RecentRepository
             get() = requireNotNull(recentRepositoryInternal)
+
+        private var favoriteRepositoryInternal: FavoriteRepository? = null
+        val favoriteRepository: FavoriteRepository
+            get() = requireNotNull(favoriteRepositoryInternal)
+
+        val keyboardLessons: KeyboardLessons by lazy(LazyThreadSafetyMode.NONE) {
+            KeyboardLessons(userConfig.keyboardLessons) { userConfig.keyboardLessons = it }
+        }
     }
 }

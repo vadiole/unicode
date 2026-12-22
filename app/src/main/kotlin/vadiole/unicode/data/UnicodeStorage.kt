@@ -22,7 +22,8 @@ class UnicodeStorage(private val context: Context) {
     }.asCoroutineDispatcher()
     private val lock = Any()
     @Volatile
-    private var loadedData: UnicodeData? = null
+    var loadedData: UnicodeData? = null
+        private set
     private var loadedMeanings: TaggedTexts? = null
     private var blockIcons: SparseArray<BlockIconSource>? = null
     val cacheDir: File get() = File(context.filesDir, cacheDirName)
@@ -194,10 +195,13 @@ class UnicodeStorage(private val context: Context) {
         return@withContext result
     }
 
-    suspend fun getCharObj(codePoint: CodePoint): CharObj? = withContext(dispatcher) {
-        val data = data()
-        val name = data.name(codePoint.value) ?: return@withContext null
-        CharObj(
+    suspend fun getCharObj(codePoint: CodePoint): CharObj? = withContext(dispatcher) { charObj(data(), codePoint) }
+
+    fun loadedCharObj(codePoint: CodePoint): CharObj? = loadedData?.let { charObj(it, codePoint) }
+
+    private fun charObj(data: UnicodeData, codePoint: CodePoint): CharObj? {
+        val name = data.name(codePoint.value) ?: return null
+        return CharObj(
             id = data.indexOf(codePoint.value),
             codePointRaw = codePoint.value,
             name = name,

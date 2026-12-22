@@ -1,7 +1,7 @@
 package vadiole.unicode.data.config
 
 import android.content.Context
-import vadiole.unicode.BuildConfig
+import java.io.File
 
 class UserConfig(context: Context) {
     companion object {
@@ -25,6 +25,14 @@ class UserConfig(context: Context) {
         private const val key_dockScroll = "dockScroll"
         private const val key_tableCharacterScale = "tableCharacterScale"
         private const val key_enlargeSmallChars = "enlargeSmallChars"
+        private const val key_keyboardStyle = "keyboardStyle"
+        private const val key_keyboardUsed = "keyboardUsed"
+        private const val key_keyboardLessons = "keyboardLessons"
+        private const val key_keyboardRowsPortrait = "keyboardRowsPortrait"
+        private const val key_keyboardRowsLandscape = "keyboardRowsLandscape"
+        private const val key_keyboardVibration = "keyboardVibration"
+        private const val key_keyboardVibrationStrength = "keyboardVibrationStrength"
+        private const val key_tableZoomStep = "tableZoomStep"
     }
 
     private val sharedPreferences = context.getSharedPreferences("unicode", Context.MODE_PRIVATE)
@@ -74,17 +82,28 @@ class UserConfig(context: Context) {
             editor.putBoolean(key_showUnsupportedChars, value).apply()
         }
 
+    private val crashFlags = File(context.filesDir, "crash")
+
     var firstCrashReport: Boolean
-        get() = sharedPreferences.getBoolean(key_firstCrashReport, true)
-        set(value) {
-            editor.putBoolean(key_firstCrashReport, value).commit()
-        }
+        get() = readCrashFlag(key_firstCrashReport, true)
+        set(value) = writeCrashFlag(key_firstCrashReport, value)
 
     var crashReportDisabled: Boolean
-        get() = sharedPreferences.getBoolean(key_crashReportDisabled, false)
-        set(value) {
-            editor.putBoolean(key_crashReportDisabled, value).commit()
+        get() = readCrashFlag(key_crashReportDisabled, false)
+        set(value) = writeCrashFlag(key_crashReportDisabled, value)
+
+    private fun readCrashFlag(key: String, default: Boolean): Boolean {
+        val file = File(crashFlags, key)
+        if (!file.exists()) return sharedPreferences.getBoolean(key, default)
+        return runCatching { file.readText() == "1" }.getOrDefault(default)
+    }
+
+    private fun writeCrashFlag(key: String, value: Boolean) {
+        runCatching {
+            crashFlags.mkdirs()
+            File(crashFlags, key).writeText(if (value) "1" else "0")
         }
+    }
 
     var usedPinchToZoom: Boolean
         get() = sharedPreferences.getBoolean(key_usedPinchToZoom, false)
@@ -134,6 +153,48 @@ class UserConfig(context: Context) {
             editor.putBoolean(key_enlargeSmallChars, value).apply()
         }
 
+    var keyboardStyle: String
+        get() = sharedPreferences.getString(key_keyboardStyle, "bold") ?: "bold"
+        set(value) {
+            editor.putString(key_keyboardStyle, value).apply()
+        }
+
+    var keyboardUsed: Boolean
+        get() = sharedPreferences.getBoolean(key_keyboardUsed, false)
+        set(value) {
+            editor.putBoolean(key_keyboardUsed, value).apply()
+        }
+
+    var keyboardLessons: Int
+        get() = sharedPreferences.getInt(key_keyboardLessons, 0)
+        set(value) {
+            editor.putInt(key_keyboardLessons, value).apply()
+        }
+
+    var keyboardRowsPortrait: Int
+        get() = sharedPreferences.getInt(key_keyboardRowsPortrait, 0)
+        set(value) {
+            editor.putInt(key_keyboardRowsPortrait, value).apply()
+        }
+
+    var keyboardRowsLandscape: Int
+        get() = sharedPreferences.getInt(key_keyboardRowsLandscape, 0)
+        set(value) {
+            editor.putInt(key_keyboardRowsLandscape, value).apply()
+        }
+
+    var keyboardVibration: Boolean
+        get() = sharedPreferences.getBoolean(key_keyboardVibration, true)
+        set(value) {
+            editor.putBoolean(key_keyboardVibration, value).apply()
+        }
+
+    var keyboardVibrationStrength: Float
+        get() = sharedPreferences.getFloat(key_keyboardVibrationStrength, -1f)
+        set(value) {
+            editor.putFloat(key_keyboardVibrationStrength, value).apply()
+        }
+
     var dockEnabled: Boolean
         get() = sharedPreferences.getBoolean(key_dockEnabled, true)
         set(value) {
@@ -150,6 +211,12 @@ class UserConfig(context: Context) {
         get() = sharedPreferences.getInt(key_tableScrollOffset, 0)
         set(value) {
             editor.putInt(key_tableScrollOffset, value).apply()
+        }
+
+    var tableZoomStep: Int
+        get() = sharedPreferences.getInt(key_tableZoomStep, 0)
+        set(value) {
+            editor.putInt(key_tableZoomStep, value).apply()
         }
 
     var dockScroll: Int

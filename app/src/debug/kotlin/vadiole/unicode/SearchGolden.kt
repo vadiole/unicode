@@ -89,11 +89,14 @@ class SearchGolden : ContentProvider() {
         val search = UnicodeApp.unicodeStorage.search
         val done = CountDownLatch(1)
         var found = SearchResults.EMPTY
-        search.search(query, SearchSuite.FIRST_LIMIT) {
+        val session = search.session()
+        search.search(session, query, SearchSuite.FIRST_LIMIT) {
             found = it
             done.countDown()
         }
-        if (!done.await(FIND_TIMEOUT, TimeUnit.SECONDS)) return "no index"
+        val ready = done.await(FIND_TIMEOUT, TimeUnit.SECONDS)
+        search.cancel(session)
+        if (!ready) return "no index"
         val first = found.codePoints.take(FIND_LISTED).joinToString(" ") { SearchSuite.hex(it) }
         val match = if (found.codePoints.isEmpty()) "" else found.match(0)?.text.orEmpty()
         return "index ${search.annotations?.key ?: "en"}, total ${found.total}: $first, first matched by \"$match\""

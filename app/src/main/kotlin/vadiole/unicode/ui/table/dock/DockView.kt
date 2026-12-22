@@ -119,6 +119,12 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
                 scrollToEndPending = false
                 scrollTo(textView.width, 0)
             }
+            textView.redrawIfUncovered()
+        }
+
+        override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+            super.onScrollChanged(l, t, oldl, oldt)
+            textView.redrawIfUncovered()
         }
 
         override fun dispatchTouchEvent(event: MotionEvent): Boolean {
@@ -360,9 +366,11 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
             isSubpixelText = true
         }
         private val charColor = context.getColor(R.color.windowTextPrimary)
-        private var text = ""
-        var textWidth = 0f
-            private set
+        private val text = DockText(charPaint)
+        val textWidth: Float
+            get() = text.width
+        private var drawnLeft = 0f
+        private var drawnRight = 0f
         private var revealed = 0
         private var popStart = 0
         private var popStartWidth = 0f
@@ -395,8 +403,7 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
         }
 
         fun setText(value: String, popFrom: Int, hiddenFrom: Int) {
-            text = value
-            textWidth = charPaint.measureText(value)
+            text.set(value)
             when {
                 hiddenFrom >= 0 -> {
                     revealed = minOf(revealed, hiddenFrom, value.length)
@@ -421,14 +428,14 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
         }
 
         fun reveal(end: Int, bounce: Boolean) {
-            val target = minOf(end, text.length)
+            val target = minOf(end, text.value.length)
             if (target <= revealed) return
             popAnimator.cancel()
             bounceSpring.cancel()
             if (animatorsEnabled) {
                 popStart = revealed
-                popStartWidth = charPaint.measureText(text, 0, popStart)
-                popEndWidth = charPaint.measureText(text, 0, target)
+                popStartWidth = text.prefixWidth(popStart)
+                popEndWidth = text.prefixWidth(target)
                 revealed = target
                 isBounce = bounce
                 if (bounce) {
@@ -459,20 +466,34 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
             charBaseline = (h - charPaint.descent() - charPaint.ascent()) / 2f
         }
 
+        fun redrawIfUncovered() {
+            val viewport = parent as? View ?: return
+            val left = viewport.scrollX - height
+            val right = viewport.scrollX + viewport.width + height
+            if (left < drawnLeft || right > drawnRight) invalidate()
+        }
+
         override fun onDraw(canvas: Canvas) {
+            val viewport = parent as View
+            val overscan = viewport.width + height
+            drawnLeft = (viewport.scrollX - overscan).toFloat()
+            drawnRight = (viewport.scrollX + viewport.width + overscan).toFloat()
             if (revealed <= 0) return
             val x = paddingLeft.toFloat()
             if ((popProgress >= 1f && !isBounce) || popStart >= revealed) {
-                canvas.drawText(text, 0, revealed, x, charBaseline, charPaint)
+                text.draw(canvas, 0, revealed, x, x, charBaseline, drawnLeft, drawnRight)
                 return
             }
-            if (popStart > 0) canvas.drawText(text, 0, popStart, x, charBaseline, charPaint)
+            if (popStart > 0) text.draw(canvas, 0, popStart, x, x, charBaseline, drawnLeft, drawnRight)
             val popX = x + popStartWidth
             val scale = if (isBounce) bounceSpring.value else 0.9f + 0.1f * popProgress
             val count = canvas.save()
-            canvas.scale(scale, scale, popX + (popEndWidth - popStartWidth) / 2f, height / 2f)
+            val pivotX = popX + (popEndWidth - popStartWidth) / 2f
+            canvas.scale(scale, scale, pivotX, height / 2f)
             charPaint.alpha = (255 * popProgress).toInt()
-            canvas.drawText(text, popStart, revealed, popX, charBaseline, charPaint)
+            val left = pivotX + (drawnLeft - pivotX) / scale
+            val right = pivotX + (drawnRight - pivotX) / scale
+            text.draw(canvas, popStart, revealed, x, popX, charBaseline, left, right)
             charPaint.color = charColor
             canvas.restoreToCount(count)
         }

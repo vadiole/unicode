@@ -300,3 +300,30 @@ top:1 05D0 hebrew ale
 above 05D0>05D3 hebrew ale
 top:2 0061 letter a
 top:1 FFFD fffd
+top:1 2013 en dash
+top:1 202F nnbsp
+top:1 202F narrow no-break space
+top:1 00A0 non breaking space
+top:1 2009 thin space
+top:1 2002 en space
+top:1 2007 figure space
+top:1 2014 U+2014
+top:1 2014 2014
+top:1 0331 macron below
+top:1 00B1 plus minus
+top:1 2245 approx
+top:1 2264 less than or equal
+top:1 00A7 section
+top:3 00B6,2029 paragraph
+top:1 00A5 yen
+top:1 201C left double quote
+top:5 0027,2018,2019 quote
+top:1 0027 apostrophe
+top:1 2032 prime
+top:1 2020 dagger
+top:1 00BF inverted question
+top:3 00D7 multiply
+top:1 0060 backtick
+top:3 005E,2038 caret
+top:1 200E lrm
+top:1 FFFD replacement

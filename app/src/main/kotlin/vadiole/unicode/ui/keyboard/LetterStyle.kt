@@ -1,0 +1,224 @@
+package vadiole.unicode.ui.keyboard
+
+enum class CaseMode { BOTH, UPPER_ONLY, LOWER_ONLY }
+
+enum class LetterStyle(val id: String, val caseMode: CaseMode) {
+    PLAIN("plain", CaseMode.BOTH),
+    BOLD("bold", CaseMode.BOTH),
+    ITALIC("italic", CaseMode.BOTH),
+    BOLD_ITALIC("bold_italic", CaseMode.BOTH),
+    SCRIPT("script", CaseMode.BOTH),
+    BOLD_SCRIPT("bold_script", CaseMode.BOTH),
+    FRAKTUR("fraktur", CaseMode.BOTH),
+    BOLD_FRAKTUR("bold_fraktur", CaseMode.BOTH),
+    DOUBLE_STRUCK("double_struck", CaseMode.BOTH),
+    SMALL_CAPS("small_caps", CaseMode.BOTH),
+    CIRCLED("circled", CaseMode.BOTH),
+    NEGATIVE_CIRCLED("negative_circled", CaseMode.UPPER_ONLY),
+    SQUARED("squared", CaseMode.UPPER_ONLY),
+    FULLWIDTH("fullwidth", CaseMode.BOTH),
+    SUPERSCRIPT("superscript", CaseMode.BOTH),
+    SUBSCRIPT("subscript", CaseMode.LOWER_ONLY),
+    SANS("sans", CaseMode.BOTH),
+    SANS_BOLD("sans_bold", CaseMode.BOTH),
+    SANS_ITALIC("sans_italic", CaseMode.BOTH),
+    SANS_BOLD_ITALIC("sans_bold_italic", CaseMode.BOTH),
+    MONOSPACE("monospace", CaseMode.BOTH);
+
+    val hasCase: Boolean
+        get() = caseMode == CaseMode.BOTH
+
+    val sample: Char
+        get() = if (caseMode == CaseMode.LOWER_ONLY) 'a' else 'A'
+
+    val base: IntArray by lazy(LazyThreadSafetyMode.NONE) { LetterStyles.build(this) }
+
+    companion object {
+        val DEFAULT = BOLD
+
+        fun of(id: String): LetterStyle? = entries.firstOrNull { it.id == id }
+    }
+}
+
+object LetterStyles {
+    const val SIZE = 128
+    const val PUNCTUATION = ",.'-?!/|&"
+    private const val FULLWIDTH_PUNCTUATION = "，．＇－？！／｜＆"
+    private const val IDEOGRAPHIC_SPACE = 0x3000
+    private const val MAX_MISSING_LETTERS = 3
+
+    private val SMALL_CAPS = intArrayOf(
+        0x1D00, 0x0299, 0x1D04, 0x1D05, 0x1D07, 0xA730, 0x0262, 0x029C, 0x026A, 0x1D0A, 0x1D0B, 0x029F, 0x1D0D,
+        0x0274, 0x1D0F, 0x1D18, 0xA7AF, 0x0280, 0xA731, 0x1D1B, 0x1D1C, 0x1D20, 0x1D21, 0, 0x028F, 0x1D22,
+    )
+    private val SUPERSCRIPT_SMALL = intArrayOf(
+        0x1D43, 0x1D47, 0x1D9C, 0x1D48, 0x1D49, 0x1DA0, 0x1D4D, 0x02B0, 0x2071, 0x02B2, 0x1D4F, 0x02E1, 0x1D50,
+        0x207F, 0x1D52, 0x1D56, 0x107A5, 0x02B3, 0x02E2, 0x1D57, 0x1D58, 0x1D5B, 0x02B7, 0x02E3, 0x02B8, 0x1DBB,
+    )
+    private val SUPERSCRIPT_CAPITAL = intArrayOf(
+        0x1D2C, 0x1D2E, 0, 0x1D30, 0x1D31, 0, 0x1D33, 0x1D34, 0x1D35, 0x1D36, 0x1D37, 0x1D38, 0x1D39,
+        0x1D3A, 0x1D3C, 0x1D3E, 0, 0x1D3F, 0, 0x1D40, 0x1D41, 0x2C7D, 0x1D42, 0, 0, 0,
+    )
+    private val SUPERSCRIPT_DIGITS = intArrayOf(0x2070, 0x00B9, 0x00B2, 0x00B3, 0x2074, 0x2075, 0x2076, 0x2077, 0x2078, 0x2079)
+    private val SUBSCRIPT_SMALL = intArrayOf(
+        0x2090, 0, 0, 0, 0x2091, 0, 0, 0x2095, 0x1D62, 0x2C7C, 0x2096, 0x2097, 0x2098,
+        0x2099, 0x2092, 0x209A, 0, 0x1D63, 0x209B, 0x209C, 0x1D64, 0x1D65, 0, 0x2093, 0, 0,
+    )
+
+    internal fun build(style: LetterStyle): IntArray {
+        val map = IntArray(SIZE)
+        for (c in PUNCTUATION) map[c.code] = c.code
+        map[' '.code] = ' '.code
+        when (style) {
+            LetterStyle.PLAIN -> {
+                letters(map, 'A'.code, 'a'.code)
+                digits(map, '0'.code)
+            }
+
+            LetterStyle.BOLD -> math(map, 0x1D400, 0x1D41A, 0x1D7CE)
+            LetterStyle.ITALIC -> {
+                math(map, 0x1D434, 0x1D44E, 0)
+                map['h'.code] = 0x210E
+            }
+
+            LetterStyle.BOLD_ITALIC -> math(map, 0x1D468, 0x1D482, 0)
+            LetterStyle.SANS -> math(map, 0x1D5A0, 0x1D5BA, 0x1D7E2)
+            LetterStyle.SANS_BOLD -> math(map, 0x1D5D4, 0x1D5EE, 0x1D7EC)
+            LetterStyle.SANS_ITALIC -> math(map, 0x1D608, 0x1D622, 0)
+            LetterStyle.SANS_BOLD_ITALIC -> math(map, 0x1D63C, 0x1D656, 0)
+            LetterStyle.MONOSPACE -> math(map, 0x1D670, 0x1D68A, 0x1D7F6)
+            LetterStyle.DOUBLE_STRUCK -> {
+                math(map, 0x1D538, 0x1D552, 0x1D7D8)
+                patch(map, "CHNPQRZ", 0x2102, 0x210D, 0x2115, 0x2119, 0x211A, 0x211D, 0x2124)
+            }
+
+            LetterStyle.SCRIPT -> {
+                math(map, 0x1D49C, 0x1D4B6, 0)
+                patch(map, "BEFHILMRego", 0x212C, 0x2130, 0x2131, 0x210B, 0x2110, 0x2112, 0x2133, 0x211B, 0x212F, 0x210A, 0x2134)
+            }
+
+            LetterStyle.BOLD_SCRIPT -> math(map, 0x1D4D0, 0x1D4EA, 0)
+            LetterStyle.FRAKTUR -> {
+                math(map, 0x1D504, 0x1D51E, 0)
+                patch(map, "CHIRZ", 0x212D, 0x210C, 0x2111, 0x211C, 0x2128)
+            }
+
+            LetterStyle.BOLD_FRAKTUR -> math(map, 0x1D56C, 0x1D586, 0)
+            LetterStyle.SMALL_CAPS -> {
+                for (i in 0 until 26) {
+                    map['A'.code + i] = 'A'.code + i
+                    map['a'.code + i] = SMALL_CAPS[i]
+                }
+            }
+
+            LetterStyle.FULLWIDTH -> {
+                math(map, 0xFF21, 0xFF41, 0xFF10)
+                for (i in PUNCTUATION.indices) map[PUNCTUATION[i].code] = FULLWIDTH_PUNCTUATION[i].code
+                map[' '.code] = IDEOGRAPHIC_SPACE
+            }
+
+            LetterStyle.SUPERSCRIPT -> {
+                for (i in 0 until 26) {
+                    map['a'.code + i] = SUPERSCRIPT_SMALL[i]
+                    map['A'.code + i] = SUPERSCRIPT_CAPITAL[i].takeIf { it != 0 } ?: SUPERSCRIPT_SMALL[i]
+                }
+                for (i in 0 until 10) map['0'.code + i] = SUPERSCRIPT_DIGITS[i]
+            }
+
+            LetterStyle.SUBSCRIPT -> {
+                for (i in 0 until 26) {
+                    map['a'.code + i] = SUBSCRIPT_SMALL[i]
+                    map['A'.code + i] = SUBSCRIPT_SMALL[i]
+                }
+                digits(map, 0x2080)
+            }
+
+            LetterStyle.CIRCLED -> {
+                letters(map, 0x24B6, 0x24D0)
+                map['0'.code] = 0x24EA
+                for (i in 1 until 10) map['0'.code + i] = 0x2460 + i - 1
+            }
+
+            LetterStyle.NEGATIVE_CIRCLED -> {
+                letters(map, 0x1F150, 0x1F150)
+                map['0'.code] = 0x24FF
+                for (i in 1 until 10) map['0'.code + i] = 0x2776 + i - 1
+            }
+
+            LetterStyle.SQUARED -> letters(map, 0x1F130, 0x1F130)
+        }
+        return map
+    }
+
+    private fun math(map: IntArray, capital: Int, small: Int, digit: Int) {
+        letters(map, capital, small)
+        if (digit != 0) digits(map, digit)
+    }
+
+    private fun letters(map: IntArray, capital: Int, small: Int) {
+        for (i in 0 until 26) {
+            map['A'.code + i] = capital + i
+            map['a'.code + i] = small + i
+        }
+    }
+
+    private fun digits(map: IntArray, zero: Int) {
+        for (i in 0 until 10) map['0'.code + i] = zero + i
+    }
+
+    private fun patch(map: IntArray, letters: String, vararg codePoints: Int) {
+        for (i in letters.indices) map[letters[i].code] = codePoints[i]
+    }
+
+    fun resolve(style: LetterStyle, shown: IntArray?): IntArray {
+        val map = style.base.copyOf()
+        if (shown == null) return map
+        for (c in 0 until SIZE) {
+            val codePoint = map[c]
+            if (codePoint != 0 && codePoint != c && shown.binarySearch(codePoint) < 0) map[c] = 0
+        }
+        return map
+    }
+
+    fun isOffered(style: LetterStyle, shown: IntArray?): Boolean {
+        if (style == LetterStyle.PLAIN || shown == null) return true
+        val base = style.base
+        val sample = base[style.sample.code]
+        if (sample == 0 || shown.binarySearch(sample) < 0) return false
+        var missing = 0
+        for (i in 0 until 26) {
+            val small = 'a'.code + i
+            val capital = 'A'.code + i
+            if (style.caseMode != CaseMode.UPPER_ONLY && isMissing(base[small], small, shown)) missing++
+            if (style.caseMode != CaseMode.LOWER_ONLY && base[capital] != base[small] && isMissing(base[capital], capital, shown)) missing++
+            if (style.caseMode == CaseMode.UPPER_ONLY && isMissing(base[capital], capital, shown)) missing++
+        }
+        return missing <= MAX_MISSING_LETTERS
+    }
+
+    private fun isMissing(codePoint: Int, source: Int, shown: IntArray): Boolean =
+        codePoint != 0 && codePoint != source && shown.binarySearch(codePoint) < 0
+
+    fun codePoint(char: Char, map: IntArray): Int {
+        val code = char.code
+        if (code >= SIZE) return code
+        val mapped = map[code]
+        return if (mapped == 0) code else mapped
+    }
+
+    fun isHole(char: Char, map: IntArray): Boolean {
+        val code = char.code
+        return code < SIZE && map[code] == 0 && char.isLetterOrDigit()
+    }
+
+    fun render(source: CharSequence, map: IntArray): String {
+        val builder = StringBuilder(source.length * 2)
+        for (i in source.indices) builder.appendCodePoint(codePoint(source[i], map))
+        return builder.toString()
+    }
+
+    fun render(char: Char, map: IntArray): String {
+        val codePoint = codePoint(char, map)
+        return if (codePoint == char.code) char.toString() else String(Character.toChars(codePoint))
+    }
+}

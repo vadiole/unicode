@@ -30,7 +30,7 @@ import vadiole.unicode.ui.common.onClick
 import vadiole.unicode.ui.common.onLongClick
 import java.util.Locale
 
-class SearchResultCell(context: Context, delegate: Delegate) : FrameLayout(context) {
+class SearchResultCell(context: Context, private val delegate: Delegate) : FrameLayout(context) {
 
     interface Delegate {
         fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float)
@@ -93,6 +93,7 @@ class SearchResultCell(context: Context, delegate: Delegate) : FrameLayout(conte
             }
         }
     }
+
 
     fun bind(data: SearchResult, abbreviations: Map<CodePoint, String>, tokens: Array<String>?) {
         val highlightedName = highlighter.highlight(data.name, tokens)

@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.TypedValue
 import kotlin.math.ceil
 
+const val DISABLED_ALPHA = 0.38f
+
 fun Float.dp(context: Context) = this * context.resources.displayMetrics.density
 
 fun Int.dp(context: Context): Int = ceil(this * context.resources.displayMetrics.density).toInt()
@@ -15,3 +17,5 @@ fun Float.sp(context: Context) = TypedValue.applyDimension(TypedValue.COMPLEX_UN
 fun hairline(context: Context): Int = maxOf(1, Math.round(0.5f.dp(context)))
 
 fun maxContentWidth(context: Context): Int = 600.dp(context)
+
+fun groupRadius(context: Context): Int = 13.dp(context)

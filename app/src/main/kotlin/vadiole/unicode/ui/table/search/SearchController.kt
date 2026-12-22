@@ -4,6 +4,7 @@ import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.SearchResult
 import vadiole.unicode.data.UnicodeSearch
 import vadiole.unicode.data.UnicodeStorage
+import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.RecentRepository
 import vadiole.unicode.search.SearchKind
 import vadiole.unicode.search.SearchResults
@@ -12,53 +13,84 @@ import vadiole.unicode.data.worker
 class SearchController(
     private val unicodeStorage: UnicodeStorage,
     private val recentRepository: RecentRepository,
+    private val favoriteRepository: FavoriteRepository? = null,
 ) {
+    class EmptySearch(val favorites: IntArray, val recents: Array<SearchResult>) {
+        companion object {
+            val EMPTY = EmptySearch(IntArray(0), emptyArray())
+        }
+    }
+
     private val search = unicodeStorage.search
+    private val session = search.session()
     private var results = SearchResults.EMPTY
-    var recentResult: Array<SearchResult> = emptyArray()
+    var emptySearch = EmptySearch.EMPTY
+        private set
     val queryTokens: Array<String>
         get() = results.tokens
     val resultCount: Int
         get() = results.codePoints.size
-    private var isLoadingMore = false
+    private var canLoadMore = false
     private var matches = arrayOfNulls<CharSequence>(0)
 
     suspend fun loadRecents() {
         val codePoints = recentRepository.getRecents()
-        recentResult = worker {
+        val favorites = favoriteRepository?.codePoints() ?: EmptySearch.EMPTY.favorites
+        val sortedFavorites = favoriteRepository?.sortedCodePoints() ?: EmptySearch.EMPTY.favorites
+        emptySearch = worker {
             val data = unicodeStorage.data()
+            val shownFavorites = IntArray(favorites.size)
+            var shownCount = 0
+            for (codePoint in favorites) {
+                if (search.isShown(codePoint)) shownFavorites[shownCount++] = codePoint
+            }
             val found = ArrayList<SearchResult>(codePoints.size)
             for (codePoint in codePoints) {
-                if (search.isShown(codePoint.value)) found.add(SearchResult(codePoint, data.name(codePoint.value).orEmpty()))
+                val value = codePoint.value
+                if (sortedFavorites.binarySearch(value) < 0 && search.isShown(value)) {
+                    found.add(SearchResult(codePoint, data.name(value).orEmpty()))
+                }
             }
-            found.toTypedArray()
+            EmptySearch(shownFavorites.copyOf(shownCount), found.toTypedArray())
         }
     }
 
     fun search(query: String, onResults: () -> Unit) {
-        search.search(query, UnicodeSearch.PAGE_SIZE) {
-            isLoadingMore = false
+        canLoadMore = false
+        search.search(session, query, UnicodeSearch.PAGE_SIZE) {
+            canLoadMore = true
             show(it)
             onResults()
         }
     }
 
-    fun loadMore(position: Int, onResults: () -> Unit) {
-        if (isLoadingMore || results.codePoints.size == results.total || position < results.codePoints.size - LOAD_MORE_DISTANCE) return
-        isLoadingMore = true
-        search.search(results.query, 0) {
+    fun loadMore(position: Int, onResults: (appendedFrom: Int) -> Unit) {
+        if (!canLoadMore || results.codePoints.size == results.total || position < results.codePoints.size - LOAD_MORE_DISTANCE) return
+        canLoadMore = false
+        search.search(session, results.query, 0) {
+            val previous = results
             show(it)
-            onResults()
+            onResults(if (extends(previous, it)) previous.codePoints.size else -1)
         }
     }
 
     fun cancel() {
-        search.cancel()
-        isLoadingMore = false
+        search.cancel(session)
+        canLoadMore = false
     }
 
+    fun reset() {
+        cancel()
+        emptySearch = EmptySearch.EMPTY
+        results = SearchResults.EMPTY
+        matches = arrayOfNulls(0)
+    }
+
+    private fun extends(previous: SearchResults, next: SearchResults) =
+        next.search === previous.search && next.query == previous.query && next.codePoints.size >= previous.codePoints.size
+
     private fun show(next: SearchResults) {
-        val known = if (next.search === results.search && next.query == results.query) minOf(matches.size, next.codePoints.size) else 0
+        val known = if (extends(results, next)) matches.size else 0
         matches = matches.copyOf(known).copyOf(next.codePoints.size)
         results = next
     }

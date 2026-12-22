@@ -5,6 +5,7 @@ import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.os.SystemClock
+import android.view.View
 import android.widget.LinearLayout
 import android.widget.Toast
 import vadiole.unicode.R
@@ -15,6 +16,7 @@ import vadiole.unicode.ui.common.PathRevealLayout
 import vadiole.unicode.ui.common.SliderCell
 import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.groupRadius
 import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.HoldActionCell
 import vadiole.unicode.ui.common.ToggleCell
@@ -42,6 +44,7 @@ class SettingsScreen(
         fun onTableRevealStarted(onCancel: () -> Unit)
         fun onTableRevealEnded()
         fun onAbout()
+        fun onKeyboard()
     }
 
     private val revealLayout = PathRevealLayout(context).apply {
@@ -106,7 +109,13 @@ class SettingsScreen(
         isEnabled = userConfig.recentsEnabled
     }
 
+    private val keyboardCell = ActionCell(context, context.getString(R.string.settings_keyboard)).apply {
+        setChevron()
+        onClick = { delegate.onKeyboard() }
+    }
+
     private val list = SettingsList(context).apply {
+        add(SettingsGroup(context, listOf(keyboardCell)))
         add(SettingsGroup(context, buildList {
             add(ToggleCell(context, context.getString(R.string.settings_dock), userConfig.dockEnabled) { checked ->
                 userConfig.dockEnabled = checked
@@ -177,9 +186,28 @@ class SettingsScreen(
         revealLayout.offsetDescendantRectToMyCoords(characterSizeCell, sliderBounds)
         bounds.union(sliderBounds)
         val path = Path().apply {
-            addSquircle(RectF(bounds), 13f.dp(context))
+            addSquircle(RectF(bounds), groupRadius(context).toFloat())
         }
         revealLayout.reveal(path)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        updateKeyboardState()
+    }
+
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        if (visibility == VISIBLE && isAttachedToWindow) updateKeyboardState()
+    }
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (hasWindowFocus) updateKeyboardState()
+    }
+
+    private fun updateKeyboardState() {
+        keyboardCell.value = context.getString(if (KeyboardStatus.isEnabled(context)) R.string.keyboard_setup_on else R.string.keyboard_setup_off)
     }
 
     override fun onDetachedFromWindow() {

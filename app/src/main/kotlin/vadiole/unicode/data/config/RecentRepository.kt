@@ -1,7 +1,10 @@
 package vadiole.unicode.data.config
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
 
@@ -11,11 +14,15 @@ class RecentRepository(private val context: Context, private val userConfig: Use
         private const val PREFS_NAME = "recents"
         private const val KEY_RECENTS = "recents"
         private const val MAX_RECENTS = 200
+        private const val FLUSH_DELAY_MS = 2_000L
     }
 
     private var sharedPreferences: SharedPreferences? = null
     private var loaded = false
     private val recents: MutableList<Int> = mutableListOf()
+    private var dirty = false
+    private val handler = Handler(Looper.getMainLooper())
+    private val flushRunnable = Runnable { flush() }
 
     fun load() {
         if (loaded) return
@@ -40,7 +47,14 @@ class RecentRepository(private val context: Context, private val userConfig: Use
         if (recents.size > MAX_RECENTS) {
             recents.removeAt(recents.size - 1)
         }
-        saveToDisk()
+        dirty = true
+        handler.removeCallbacks(flushRunnable)
+        handler.postDelayed(flushRunnable, FLUSH_DELAY_MS)
+    }
+
+    fun flush(sync: Boolean = false) {
+        if (!dirty) return
+        saveToDisk(sync)
     }
 
     fun getRecents(): CodePointArray {
@@ -55,8 +69,12 @@ class RecentRepository(private val context: Context, private val userConfig: Use
         saveToDisk()
     }
 
-    private fun saveToDisk() {
+    @SuppressLint("ApplySharedPref")
+    private fun saveToDisk(sync: Boolean = false) {
+        dirty = false
+        handler.removeCallbacks(flushRunnable)
         val raw = recents.joinToString(",")
-        sharedPreferences?.edit()?.putString(KEY_RECENTS, raw)?.apply()
+        val editor = sharedPreferences?.edit()?.putString(KEY_RECENTS, raw) ?: return
+        if (sync) editor.commit() else editor.apply()
     }
 }

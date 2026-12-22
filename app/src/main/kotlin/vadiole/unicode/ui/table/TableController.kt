@@ -4,6 +4,7 @@ import android.graphics.Paint
 import android.os.Build
 import android.util.Log
 import java.io.File
+import java.util.Arrays
 import java.util.concurrent.FutureTask
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.resume
@@ -17,15 +18,37 @@ import vadiole.unicode.data.UnicodeData
 import vadiole.unicode.data.UnicodeStorage
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.data.binarySearch
+import vadiole.unicode.data.lowerBound
 import vadiole.unicode.data.worker
 
 class TableController(
     private val unicodeStorage: UnicodeStorage,
     private val userConfig: UserConfig,
-) {
+) : CharLabels {
+    enum class LoadResult { CHANGED, UNCHANGED, ABORTED }
+
     var totalChars = 0
     var tableChars: CodePointArray = CodePointArray(0)
     var abbreviations: Map<CodePoint, String> = emptyMap()
+        set(value) {
+            field = value
+            val codes = IntArray(value.size)
+            var index = 0
+            for (key in value.keys) codes[index++] = key.value
+            codes.sort()
+            abbreviationCodes = codes
+            abbreviationLabels = Array(codes.size) { value.getValue(CodePoint(codes[it])) }
+            val paint = Paint().apply { textSize = EM_MEASURE_SIZE }
+            var widest = 0f
+            for (label in abbreviationLabels) widest = maxOf(widest, paint.measureText(label))
+            widestAbbreviationEm = widest / EM_MEASURE_SIZE
+        }
+    override var widestAbbreviationEm = 0f
+        private set
+    private var abbreviationCodes = IntArray(0)
+    private var abbreviationLabels = emptyArray<String>()
+    private val labelKeys = IntArray(LABEL_CACHE_SIZE) { -1 }
+    private val labelValues = arrayOfNulls<String>(LABEL_CACHE_SIZE)
     @Volatile
     var blockList: BlockList = BlockList.EMPTY
         private set
@@ -35,17 +58,21 @@ class TableController(
     var scrollScale: ScrollScale? = null
         private set
     private val blocksLock = Any()
+    private val loadGeneration = AtomicInteger()
     private val glyphPaint = Paint()
     private var previewEnd = 0
     private var previewShowAll = false
-    private var lastBlock: Block? = null
     private var lastBlockIndex = -1
+    @Volatile
+    private var loadedShowAll: Boolean? = null
 
     suspend fun awaitSearch() = suspendCancellableCoroutine { continuation ->
         unicodeStorage.search.whenReady { if (continuation.isActive) continuation.resume(Unit) }
     }
 
     fun needsRevalidation() = !isRevalidated
+
+    fun isCurrent() = loadedShowAll == userConfig.showUnsupportedChars
 
     fun loadCache(): Boolean {
         val showAll = userConfig.showUnsupportedChars
@@ -55,6 +82,7 @@ class TableController(
         } else {
             TableCache.read(cacheFile(unicodeStorage), cacheKey(unicodeStorage, showAll))?.also { cache -> Companion.snapshot = Snapshot(showAll) { cache } }
         } ?: return false
+        if (cache.abbreviations.isEmpty()) return false
         tableChars = CodePointArray(cache.chars)
         totalChars = cache.chars.size
         abbreviations = cache.abbreviations
@@ -62,6 +90,7 @@ class TableController(
             blockList = cache.blockList
             scrollScale = cache.scrollScale
         }
+        loadedShowAll = showAll
         updateShown()
         return true
     }
@@ -72,7 +101,7 @@ class TableController(
         var end = unicodeStorage.previewEnd(untilCodePoint, PREVIEW_SIZE)
         var codePoints = unicodeStorage.getCodePoints(0, end, background = false, accept).storage
         val data = unicodeStorage.data()
-        while (end < data.size && codePoints.size - codePoints.binarySearch(untilCodePoint).let { if (it < 0) -it - 1 else it } < PREVIEW_SIZE) {
+        while (end < data.size && codePoints.size - codePoints.lowerBound(untilCodePoint) < PREVIEW_SIZE) {
             val next = unicodeStorage.previewEnd(data.codePointAt(end), PREVIEW_SIZE)
             codePoints += unicodeStorage.getCodePoints(end, next, background = false, accept).storage
             end = next
@@ -80,35 +109,36 @@ class TableController(
         abbreviations = unicodeStorage.getAbbreviations()
         previewEnd = end
         previewShowAll = showAll
+        loadedShowAll = null
         tableChars = CodePointArray(codePoints)
         totalChars = codePoints.size
     }
 
-    suspend fun loadChars(background: Boolean = false): Boolean {
+    suspend fun loadChars(background: Boolean = false): LoadResult {
         val showAll = userConfig.showUnsupportedChars
+        if (abbreviations.isEmpty()) abbreviations = unicodeStorage.getAbbreviations()
         val paint = if (background) Paint() else glyphPaint
         val prefix = tableChars.takeIf { previewEnd > 0 && previewShowAll == showAll }
         val from = if (prefix != null) previewEnd else 0
         previewEnd = 0
         val rest = unicodeStorage.getCodePoints(from, -1, background) { showAll || paint.hasGlyph(it) }
-        if (showAll != userConfig.showUnsupportedChars) return false
+        if (showAll != userConfig.showUnsupportedChars) return LoadResult.ABORTED
         val codePoints = if (prefix != null) CodePointArray(prefix.storage + rest.storage) else rest
         val isChanged = !codePoints.storage.contentEquals(tableChars.storage)
         if (!isChanged) isRevalidated = true
         tableChars = codePoints
         totalChars = codePoints.size
         updateShown()
-        return isChanged
+        return if (isChanged) LoadResult.CHANGED else LoadResult.UNCHANGED
     }
 
     private fun updateShown() {
         unicodeStorage.search.setShown(if (userConfig.showUnsupportedChars) null else tableChars.storage)
     }
 
-    suspend fun loadBlocks() = worker {
-        val generation = blocksGeneration.incrementAndGet()
-        val chars = tableChars
-        val showAll = userConfig.showUnsupportedChars
+    suspend fun loadBlocks() = buildBlocks(tableChars, userConfig.showUnsupportedChars, blocksGeneration.incrementAndGet(), loadGeneration.incrementAndGet())
+
+    private suspend fun buildBlocks(chars: CodePointArray, showAll: Boolean, generation: Int, localGeneration: Int) = worker {
         val allBlocks = unicodeStorage.getBlocks()
         val filteredBlocks = allBlocks.filter { block ->
             getPosition(block, chars) != 0 || block.start == 0
@@ -128,15 +158,17 @@ class TableController(
         }
         val scale = ScrollScale.create(chars.storage, filteredBlocks, data)
         val list = BlockList(filteredBlocks, icons, iconFlags, types, labels)
-        val cache = TableCache(chars.storage, abbreviations, list, scale)
+        val cache = TableCache(chars.storage, abbreviations.ifEmpty { unicodeStorage.getAbbreviations() }, list, scale)
         synchronized(blocksLock) {
-            if (generation != blocksGeneration.get()) return@worker
-            lastBlock = null
-            lastBlockIndex = -1
+            if (localGeneration != loadGeneration.get()) return@worker
             blockList = list
             scrollScale = scale
-            snapshot = Snapshot(showAll) { cache }
+            loadedShowAll = showAll
         }
+        val isLatest = synchronized(writeLock) {
+            (generation == blocksGeneration.get()).also { if (it) snapshot = Snapshot(showAll) { cache } }
+        }
+        if (!isLatest) return@worker
         isRevalidated = true
         val file = cacheFile(unicodeStorage)
         file.parentFile?.mkdirs()
@@ -169,7 +201,7 @@ class TableController(
             if (source.type == BlockList.TYPE_NOTHING) return
         }
         val markFlag = if (source?.type == BlockList.TYPE_MARKS) BlockList.FLAG_MARK.toByte() else 0
-        var index = chars.binarySearch(block.start).let { if (it < 0) -it - 1 else it }
+        var index = chars.lowerBound(block.start)
         while (size < BlockList.ICON_SLOTS && index < chars.size && chars[index] <= block.end) {
             val codePoint = chars[index++]
             val dataIndex = data.indexOf(codePoint)
@@ -197,97 +229,54 @@ class TableController(
         if (blocks.isEmpty()) return null
         if (position >= tableChars.size) return null
         val codePoint = tableChars[position]
-        val last = lastBlock?.takeIf { lastBlockIndex < blocks.size && blocks[lastBlockIndex] === it }
-        if (last == null) {
-            val index = blocks.binarySearch { block ->
-                block.contains(codePoint)
-            }
-            if (index < 0 || index >= blocks.size) {
-                Log.e("TableController", "Code point $codePoint with index $index was not found in blocks (size: ${blocks.size})")
-                return null
-            }
-            val block = blocks[index]
-            lastBlockIndex = index
-            lastBlock = block
-            return block
+        val last = blocks.getOrNull(lastBlockIndex)
+        val index = when {
+            last == null -> blocks.binarySearch { block -> block.contains(codePoint) }
+            codePoint.value < last.start -> blocks.binarySearch(toIndex = lastBlockIndex) { block -> block.contains(codePoint) }
+            codePoint.value > last.end -> blocks.binarySearch(fromIndex = lastBlockIndex) { block -> block.contains(codePoint) }
+            else -> return last
         }
-        when {
-            codePoint.value < last.start -> {
-                val index = blocks.binarySearch(toIndex = lastBlockIndex) { block ->
-                    block.contains(codePoint)
-                }
-                if (index < 0 || index >= blocks.size) return null
-                val block = blocks[index]
-                lastBlockIndex = index
-                lastBlock = block
-                return block
-            }
-
-            codePoint.value > last.end -> {
-                val index = blocks.binarySearch(fromIndex = lastBlockIndex) { block ->
-                    block.contains(codePoint)
-                }
-                if (index < 0 || index >= blocks.size) return null
-                val block = blocks[index]
-                lastBlockIndex = index
-                lastBlock = block
-                return block
-            }
-
-            else -> {
-                return last
-            }
+        if (index < 0 || index >= blocks.size) {
+            if (last == null) Log.e("TableController", "Code point $codePoint with index $index was not found in blocks (size: ${blocks.size})")
+            return null
         }
+        lastBlockIndex = index
+        return blocks[index]
     }
 
     fun getPosition(block: Block, tableChars: CodePointArray = this.tableChars): Int {
-        if (tableChars.isEmpty()) return 0
-        if (block.start == 0) return 0
-
-        var low = 0
-        var high = tableChars.size - 1
-        var position = 0
-
-        while (low <= high) {
-            val mid = (low + high).ushr(1) // safe from overflows
-            val midVal = tableChars[mid]
-
-            val cmp = block.contains(midVal)
-            when {
-                cmp > 0 -> {
-                    low = mid + 1
-                }
-
-                cmp < 0 -> {
-                    high = mid - 1
-                }
-
-                else -> {
-                    position = mid
-                    high = mid - 1
-                }
-            }
-        }
-
-        return position
+        if (tableChars.isEmpty() || block.start == 0) return 0
+        val i = tableChars.storage.lowerBound(block.start)
+        return if (i < tableChars.size && tableChars.storage[i] <= block.end) i else 0
     }
 
-    fun getChars(position: Int, spanCount: Int): CodePointArray {
-        val codePoints = CodePointArray(spanCount) { index ->
-            val globalIndex = position * spanCount + index
-            if (globalIndex >= tableChars.size) {
-                CodePoint(0)
-            } else {
-                tableChars[globalIndex]
-            }
-        }
-        return codePoints
+    fun fillChars(row: Int, columns: Int, out: IntArray): Int {
+        val storage = tableChars.storage
+        val from = row * columns
+        val size = (storage.size - from).coerceIn(0, columns)
+        System.arraycopy(storage, from.coerceAtMost(storage.size), out, 0, size)
+        return size
+    }
+
+    override fun isAbbreviation(codePoint: Int) = Arrays.binarySearch(abbreviationCodes, codePoint) >= 0
+
+    override fun label(codePoint: Int): String {
+        val abbreviation = Arrays.binarySearch(abbreviationCodes, codePoint)
+        if (abbreviation >= 0) return abbreviationLabels[abbreviation]
+        val slot = codePoint and (LABEL_CACHE_SIZE - 1)
+        if (labelKeys[slot] == codePoint) return labelValues[slot]!!
+        val label = String(Character.toChars(codePoint))
+        labelKeys[slot] = codePoint
+        labelValues[slot] = label
+        return label
     }
 
     companion object {
         private const val CACHE_NAME = "table"
         private const val PREVIEW_SIZE = 256
         private const val CACHE_FORMAT = 3
+        private const val LABEL_CACHE_SIZE = 8192
+        private const val EM_MEASURE_SIZE = 100f
         private val blocksGeneration = AtomicInteger()
         private val writeLock = Any()
         @Volatile

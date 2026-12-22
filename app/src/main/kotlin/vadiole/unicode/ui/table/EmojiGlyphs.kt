@@ -46,32 +46,68 @@ class EmojiPainter {
 
 object EmojiGlyphs {
     private const val CELL_RATIO = 1.4f
-    private const val MAX_FREE = 8
+    private const val MAX_FREE = 16
+    private const val MAX_PINNED = 128
+    private const val BUDGET_NANOS = 3_000_000L
+    val budget = FrameBudget(BUDGET_NANOS)
     val painter = EmojiPainter()
     private val colored = SparseBooleanArray()
     private var pixels = IntArray(0)
     private val free = arrayOfNulls<Bitmap>(MAX_FREE)
     private var freeCount = 0
-    private var freeHeight = 0
+    private val pinned = arrayOfNulls<Bitmap>(MAX_PINNED)
+    private val pinnedReleased = BooleanArray(MAX_PINNED)
+    private var pinnedCount = 0
 
     fun obtainStrip(width: Int, height: Int): Bitmap {
-        if (height != freeHeight) clearFree(height)
-        while (freeCount > 0) {
-            val strip = free[--freeCount]!!
-            free[freeCount] = null
-            if (strip.width == width) return strip
+        for (index in freeCount - 1 downTo 0) {
+            val strip = free[index]!!
+            if (strip.width != width || strip.height != height) continue
+            System.arraycopy(free, index + 1, free, index, freeCount - index - 1)
+            free[--freeCount] = null
+            return strip
         }
         return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
     }
 
-    fun releaseStrip(strip: Bitmap) {
-        if (strip.height == freeHeight && freeCount < MAX_FREE) free[freeCount++] = strip
+    fun releaseStrip(strip: Bitmap, reusable: Boolean) {
+        for (index in 0 until pinnedCount) {
+            if (pinned[index] === strip) {
+                pinnedReleased[index] = reusable
+                return
+            }
+        }
+        if (reusable) recycleStrip(strip)
     }
 
-    fun clearFree(height: Int = 0) {
+    private fun recycleStrip(strip: Bitmap) {
+        if (freeCount == MAX_FREE) {
+            System.arraycopy(free, 1, free, 0, MAX_FREE - 1)
+            freeCount--
+        }
+        free[freeCount++] = strip
+    }
+
+    fun clearFree() {
         free.fill(null)
         freeCount = 0
-        freeHeight = height
+    }
+
+    fun pin(strip: Bitmap): Boolean {
+        for (index in 0 until pinnedCount) if (pinned[index] === strip) return true
+        if (pinnedCount == MAX_PINNED) return false
+        pinned[pinnedCount] = strip
+        pinnedReleased[pinnedCount++] = false
+        return true
+    }
+
+    fun unpinAll() {
+        for (index in 0 until pinnedCount) {
+            if (pinnedReleased[index]) recycleStrip(pinned[index]!!)
+            pinned[index] = null
+            pinnedReleased[index] = false
+        }
+        pinnedCount = 0
     }
 
     fun isCandidate(codePoint: Int) = codePoint in 0x1F000..0x1FAFF || codePoint in 0x2190..0x2BFF
@@ -89,13 +125,20 @@ object EmojiGlyphs {
         val known = colored.indexOfKey(codePoint)
         if (known >= 0) return true
         val cell = strip.height
-        val isColored = hasColor(strip, cell * index, cell)
+        if (pixels.size < cell * cell) pixels = IntArray(cell * cell)
+        val isColored = hasColor(strip, cell * index, cell, pixels)
         colored.put(codePoint, isColored)
         return isColored
     }
 
-    private fun hasColor(strip: Bitmap, left: Int, cell: Int): Boolean {
-        if (pixels.size < cell * cell) pixels = IntArray(cell * cell)
+    fun resolveColored(codePoint: Int, measured: Boolean): Boolean {
+        val known = colored.indexOfKey(codePoint)
+        if (known >= 0) return colored.valueAt(known)
+        colored.put(codePoint, measured)
+        return measured
+    }
+
+    fun hasColor(strip: Bitmap, left: Int, cell: Int, pixels: IntArray): Boolean {
         strip.getPixels(pixels, 0, cell, left, 0, cell, cell)
         for (index in 0 until cell * cell) {
             val pixel = pixels[index]
@@ -111,17 +154,23 @@ class EmojiSharpener {
     private val handler = Handler(thread.looper)
     private val mainHandler = Handler(Looper.getMainLooper())
     private val painter = EmojiPainter()
+    private var pixels = IntArray(0)
     private var released = false
 
-    fun render(chars: Array<String?>, textSize: Float, onReady: (Bitmap, IntArray) -> Unit) {
+    fun render(chars: Array<String?>, count: Int, textSize: Float, onReady: (Bitmap, IntArray, BooleanArray) -> Unit) {
         handler.post {
             val cell = EmojiGlyphs.cellSize(textSize)
-            val strip = Bitmap.createBitmap(cell * chars.size, cell, Bitmap.Config.ARGB_8888)
-            val ink = IntArray(chars.size * 4)
+            val strip = Bitmap.createBitmap(cell * count, cell, Bitmap.Config.ARGB_8888)
+            val ink = IntArray(count * 4)
+            val colored = BooleanArray(count)
+            if (pixels.size < cell * cell) pixels = IntArray(cell * cell)
             painter.begin(strip, textSize)
-            chars.forEachIndexed { index, char -> if (char != null) painter.draw(strip, char, index, ink) }
+            for (index in 0 until count) {
+                val char = chars[index] ?: continue
+                if (painter.draw(strip, char, index, ink)) colored[index] = EmojiGlyphs.hasColor(strip, cell * index, cell, pixels)
+            }
             painter.end()
-            mainHandler.post { if (!released) onReady(strip, ink) }
+            mainHandler.post { if (!released) onReady(strip, ink, colored) }
         }
     }
 

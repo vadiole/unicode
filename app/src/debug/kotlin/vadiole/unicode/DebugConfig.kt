@@ -44,7 +44,7 @@ class DebugConfig : ContentProvider() {
             preset.values.forEach { (key, value) -> editor.putBoolean(checkKey(key), value) }
         }
         for (key in keys) {
-            if (key == PRESET || key == LOADER) continue
+            if (key == PRESET || key == LOADER || key == FAVORITES) continue
             val name = checkKey(key.removePrefix(PREFIX))
             @Suppress("DEPRECATION")
             when (val value = extras.get(key)) {
@@ -55,6 +55,7 @@ class DebugConfig : ContentProvider() {
             }
         }
         editor.commit()
+        extras.getString(FAVORITES)?.let { UnicodeApp.favoriteRepository.replaceAll(it) }
     }
 
     private fun help(context: Context): String = buildString {
@@ -65,6 +66,7 @@ class DebugConfig : ContentProvider() {
             appendLine("    ${preset.values.entries.joinToString { "${it.key}=${it.value}" }}")
         }
         appendLine("Launch only: --ez $LOADER true shows the table loader instead of the table")
+        appendLine("Launch only: --es $FAVORITES \"8212,8594,128105+8205+128187\" replaces the favorites, \"\" clears them")
         appendLine("Settings: debug.<name>, single settings override the preset")
         val current = prefs(context).all
         for ((name, flag) in settings) {
@@ -91,6 +93,7 @@ class DebugConfig : ContentProvider() {
         const val PREFIX = "debug."
         const val PRESET = "debug.preset"
         const val LOADER = "debug.loader"
+        const val FAVORITES = "debug.favorites"
 
         val settings: Map<String, String> = UserConfig::class.java.declaredFields
             .filter { Modifier.isStatic(it.modifiers) && it.name.startsWith("key_") && it.type == String::class.java }
