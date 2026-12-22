@@ -33,7 +33,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import vadiole.unicode.BuildConfig
 import vadiole.unicode.R
@@ -207,7 +206,6 @@ class TableScreen(
         scheduleSharpenFavorites()
     }
     private var boundRecents = false
-    private var searchJob: Job? = null
     private var isShowingRecents = false
     private var pendingRecentsScroll = false
     private var emptySearch = SearchController.EmptySearch.EMPTY
@@ -444,8 +442,7 @@ class TableScreen(
             view.bindMatch(match.ifEmpty { null })
             return
         }
-        launch {
-            val loaded = searchController.loadMatch(index, matchHighlighter)
+        searchController.loadMatch(tasks, index, matchHighlighter) { loaded ->
             if (view.result === result && loaded.isNotEmpty()) view.bindMatch(loaded)
         }
     }
@@ -1152,18 +1149,13 @@ class TableScreen(
         updateSearchResults()
         searchResultView.scrollToPosition(0)
         delegate.onSearchShown()
-        searchJob?.cancel()
-        searchJob = launch {
-            searchController.loadRecents()
-            updateSearchResults()
-        }
+        searchController.loadRecents(tasks) { updateSearchResults() }
     }
 
     private fun hideSearchInternal() {
         clearPendingFocus()
         favoritesExpanded = false
         topBar.setSearchShown(false)
-        searchJob?.cancel()
         searchController.cancel()
         searchResultView.stopScroll()
         delegate.onSearchHidden()
@@ -1196,11 +1188,7 @@ class TableScreen(
 
     private fun reloadRecentsInPlace() {
         if (!searchBar.isExpanded() || !isShowingRecents && !pendingRecentsScroll || searchBar.query.isNotEmpty()) return
-        searchJob?.cancel()
-        searchJob = launch {
-            searchController.loadRecents()
-            showRecents()
-        }
+        searchController.loadRecents(tasks) { showRecents() }
     }
 
     private fun showRecents() {
@@ -1214,15 +1202,11 @@ class TableScreen(
 
     private fun runSearch(query: String) {
         if (!searchBar.isExpanded()) return
-        searchJob?.cancel()
         if (query.isEmpty()) {
             searchController.cancel()
-            searchJob = launch {
-                searchResultView.stopScroll()
-                pendingRecentsScroll = true
-                searchController.loadRecents()
-                showRecents()
-            }
+            searchResultView.stopScroll()
+            pendingRecentsScroll = true
+            searchController.loadRecents(tasks) { showRecents() }
         } else {
             pendingRecentsScroll = false
             clearPendingFocus()

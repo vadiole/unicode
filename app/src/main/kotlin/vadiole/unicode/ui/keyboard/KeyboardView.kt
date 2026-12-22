@@ -1826,7 +1826,6 @@ class KeyboardView(
             unicodeStorage,
             favoriteRepository,
             { labels },
-            this,
             tasks,
             keyPreview,
             spanCount,

@@ -20,9 +20,6 @@ import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import vadiole.unicode.R
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CharObj
@@ -57,7 +54,6 @@ class KeyboardSearchView(
     private val unicodeStorage: UnicodeStorage,
     private val favoriteRepository: FavoriteRepository,
     private val labels: () -> Map<CodePoint, String>,
-    private val scope: CoroutineScope,
     private val tasks: Tasks,
     private val preview: KeyPreview,
     private val spanCount: Int,
@@ -68,7 +64,6 @@ class KeyboardSearchView(
 ) : LinearLayout(context), KeyboardPanel {
     private val edit = KeyboardQueryEdit(MAX_QUERY)
     private var query = ""
-    private var searchJob: Job? = null
     private var isShowingRecents = true
     override var isInteractive = false
         set(value) {
@@ -581,7 +576,6 @@ class KeyboardSearchView(
         endPeek()
         edit.close()
         queryView.isActive = false
-        searchJob?.cancel()
         searchController.cancel()
         isLoaderPending = false
         removeCallbacks(showLoader)
@@ -684,11 +678,7 @@ class KeyboardSearchView(
     private fun refreshEmpty() {
         if (!isEmptyStale || isTouching || peek != Peek.IDLE || !queryView.isActive || !isShowingRecents && !showsFallback) return
         isEmptyStale = false
-        searchJob?.cancel()
-        searchJob = scope.launch {
-            searchController.loadRecents()
-            if (isShowingRecents || showsFallback) showResults(scroll = false)
-        }
+        searchController.loadRecents(tasks) { if (isShowingRecents || showsFallback) showResults(scroll = false) }
     }
 
     private fun search(value: String) {
@@ -696,13 +686,11 @@ class KeyboardSearchView(
         query = value
         queryView.query = value
         clearButton.visibility = if (value.isEmpty()) INVISIBLE else VISIBLE
-        searchJob?.cancel()
         if (value.isEmpty()) {
             hideLoader()
             searchController.cancel()
             isEmptyStale = false
-            searchJob = scope.launch {
-                searchController.loadRecents()
+            searchController.loadRecents(tasks) {
                 isShowingRecents = true
                 showResults()
             }
