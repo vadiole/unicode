@@ -18,6 +18,4 @@ class ZoomLadder(isLandscape: Boolean) {
     fun indexOf(columns: Int) = steps.indexOf(columns)
 
     fun next(index: Int, direction: Int) = if (direction == 0) defaultIndex else (index + direction).coerceIn(0, lastIndex)
-
-    fun rowHeight(index: Int, rowWidth: Int) = rowWidth / steps[index]
 }

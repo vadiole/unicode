@@ -12,7 +12,6 @@ open class BlockSelectorPopup(val view: BlockSelectorView, x: Int, y: Int) :
         get() = contentView as BlockSelectorSurfaceView
 
     init {
-        isFocusable = true
         animationStyle = 0
         isOutsideTouchable = true
         isClippingEnabled = true

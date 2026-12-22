@@ -96,7 +96,7 @@ class TableZoom(
     } else {
         HapticFeedbackConstants.CLOCK_TICK
     }
-    private val spring = SpringAnimator(SETTLE_STIFFNESS, 1f, SETTLE_MIN_CHANGE, onUpdate = ::onSpringUpdate, onEnd = ::onSpringEnd)
+    private val spring = SpringAnimator(SETTLE_STIFFNESS, 1f, SETTLE_MIN_CHANGE, onUpdate = { onSpringUpdate(it) }, onEnd = { onSpringEnd(it) })
     private val swap = ZoomSwap(overlay, this)
     private var revealDeferred = false
     private val revealFallback = object : Runnable {
@@ -202,9 +202,7 @@ class TableZoom(
         pointer1 = ev.getPointerId(1)
         if (!measure(ev) || !pickAnchor(focalX, focalY)) return
         if (!overlay.beginPrepare(current, anchorIndex, anchorV, anchoredY())) return
-        span0 = span
-        focal0X = focalX
-        focal0Y = focalY
+        rebaseArmed()
         cancelRowPresses()
         state = ARMED
     }

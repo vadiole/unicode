@@ -116,7 +116,6 @@ class BlockSelectorView(
                 )
             },
         ).apply {
-            order = LayoutAnimationController.ORDER_NORMAL
             delay = 0.04f
         }
         adapter.notifyDataSetChanged()

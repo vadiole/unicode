@@ -281,7 +281,6 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
     }
 
     private fun hideTip() {
-        tipAnimator = null
         if (tipView.visibility == GONE) return
         tipView.visibility = GONE
         tipView.alpha = 1f
@@ -356,7 +355,6 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
         super.onDetachedFromWindow()
         stopTap()
         backspaceButton.animate().cancel()
-        tipView.animate().cancel()
         tipAnimator?.end()
     }
 

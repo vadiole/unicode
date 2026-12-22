@@ -46,7 +46,6 @@ fun StringBuilder.appendFixed(value: Float, digits: Int): StringBuilder {
     val scaled = (abs(value) * scale + 0.5f).toInt()
     if (value < 0f && scaled != 0) append('-')
     append(scaled / scale)
-    if (digits == 0) return this
     append('.')
     var divisor = scale / 10
     while (divisor > 0) {
