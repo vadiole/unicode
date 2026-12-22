@@ -160,9 +160,7 @@ class KeyboardStylesView(
     }
     private var isRevealing = false
     private val stripEdge = ScrollEdgeDecoration(
-        horizontal = true,
-        startRamp = STRIP_EDGE.dp(context).toFloat(),
-        endRamp = STRIP_EDGE.dp(context).toFloat(),
+        ramp = STRIP_EDGE.dp(context).toFloat(),
         blurSigma = KeyboardSurfaces.EDGE_BLUR_SIGMA.dp(context).toFloat(),
     )
     private val strip = object : CollectionView(context) {

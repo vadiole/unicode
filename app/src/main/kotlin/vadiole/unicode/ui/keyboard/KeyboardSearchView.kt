@@ -193,9 +193,7 @@ class KeyboardSearchView(
         setOnClickListener { setQuery("") }
     }
     private val resultsEdge = ScrollEdgeDecoration(
-        horizontal = true,
-        startRamp = RESULTS_EDGE.dp(context).toFloat(),
-        endRamp = RESULTS_EDGE.dp(context).toFloat(),
+        ramp = RESULTS_EDGE.dp(context).toFloat(),
         blurSigma = KeyboardSurfaces.EDGE_BLUR_SIGMA.dp(context).toFloat(),
     )
     private val resultsLayout = GridLayoutManager(context, KeyboardSearchSizing.SEARCH_ROWS, RecyclerView.HORIZONTAL, false)
