@@ -639,8 +639,6 @@ class TableScreen(
             tableView.scrollToProgress(linearProgress(progress), precisionLevel)
         }
 
-        override fun onFastScrollEnd() = Unit
-
         override fun getBlockName(progress: Float): String? {
             val itemCount = tableAdapter.itemCount
             if (itemCount <= 0) return null
@@ -667,10 +665,6 @@ class TableScreen(
         override fun onFastScroll(progress: Float, precisionLevel: Int) {
             searchResultView.scrollToProgress(progress)
         }
-
-        override fun onFastScrollEnd() = Unit
-
-        override fun getBlockName(progress: Float): String? = null
     }
     private val searchResultViewDelegate: SearchResultView.Delegate = object : SearchResultView.Delegate {
         override fun onStartScrolling() {

@@ -53,8 +53,6 @@ internal class BlockSelectorSurfaceView(
     private val fastScrollView = FastScrollView(context, object : FastScrollView.Delegate {
         override fun onFastScrollStart() = listView.stopScroll()
         override fun onFastScroll(progress: Float, precisionLevel: Int) = listView.scrollToProgress(progress)
-        override fun onFastScrollEnd() = Unit
-        override fun getBlockName(progress: Float): String? = null
     }).apply {
         val cornerInset = 8.dp(context)
         setPadding(0, listView.paddingTop + cornerInset, 0, listView.paddingBottom + cornerInset)

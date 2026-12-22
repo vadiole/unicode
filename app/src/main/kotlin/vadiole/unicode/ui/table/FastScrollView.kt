@@ -37,12 +37,10 @@ class FastScrollView(
     interface Delegate {
         fun onFastScrollStart()
         fun onFastScroll(progress: Float, precisionLevel: Int)
-        fun onFastScrollEnd()
-        fun getBlockName(progress: Float): String?
+        fun getBlockName(progress: Float): String? = null
         fun precisionProgress(anchor: Float, delta: Float): Float = anchor + delta
     }
 
-    // Dimensions
     private val thumbWidth = 6.dp(context)
     private val thumbMinHeight = 48.dp(context)
     private val thumbCornerRadius = thumbWidth / 2f
@@ -72,7 +70,6 @@ class FastScrollView(
         color = context.getColor(R.color.layer1)
     }
 
-    // Paint objects
     private val thumbPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
         color = context.getColor(R.color.primaryControl)
@@ -96,7 +93,6 @@ class FastScrollView(
         isSubpixelText = true
     }
 
-    // State
     private var scrollProgress = 0f
     private var isDragging = false
     private var activePointerId = MotionEvent.INVALID_POINTER_ID
@@ -128,13 +124,11 @@ class FastScrollView(
     private var lastMoveY = 0f
     private val horizontalDominanceRatio = 0.75f
 
-    // Throttle
     private val hapticIntervalMs = if (Build.VERSION.SDK_INT >= 34) 17L else 30L
     private var lastHapticTime = 0L
     private var pendingProgress = -1f
     private val dispatchScroll = Runnable { dispatchPendingScroll() }
 
-    // Cached rects
     private val thumbRect = RectF()
     private val thumbPathBounds = RectF()
     private val thumbPath = Path()
@@ -148,7 +142,6 @@ class FastScrollView(
     private var bubblePivotX = 0f
     private var bubblePivotY = 0f
 
-    // Animators
     private val thumbScaleAnimator = ValueAnimator().apply {
         duration = 200
         interpolator = OvershootInterpolator(1.5f)
@@ -192,10 +185,6 @@ class FastScrollView(
             if (isDragging) layoutBubble()
             invalidate()
         }
-    }
-
-    init {
-        setWillNotDraw(false)
     }
 
     override fun onDetachedFromWindow() {
@@ -354,7 +343,6 @@ class FastScrollView(
         super.onDraw(canvas)
         if (height <= 0 || width <= 0) return
 
-        // Draw thumb
         canvas.save()
         canvas.scale(thumbScale, thumbScale, thumbRect.centerX(), thumbRect.centerY())
         canvas.translate(thumbRect.left, thumbRect.top)
@@ -372,7 +360,6 @@ class FastScrollView(
         canvas.drawRoundRect(cx - halfW, firstTop, cx + halfW, firstTop + gripLineHeight, halfH, halfH, gripPaint)
         canvas.drawRoundRect(cx - halfW, secondTop, cx + halfW, secondTop + gripLineHeight, halfH, halfH, gripPaint)
 
-        // Draw bubble
         if (bubbleAlpha > 0f && blockName != null) {
             drawBubble(canvas)
         }
@@ -381,13 +368,10 @@ class FastScrollView(
     private fun drawBubble(canvas: Canvas) {
         if (bubbleSurfaceDrawable.bounds.isEmpty) return
 
-        val savedTextAlpha = bubbleTextPaint.alpha
         val alpha = (bubbleAlpha * 255).toInt()
 
         canvas.save()
-        canvas.translate(bubblePivotX, bubblePivotY)
-        canvas.scale(bubbleScale, bubbleScale)
-        canvas.translate(-bubblePivotX, -bubblePivotY)
+        canvas.scale(bubbleScale, bubbleScale, bubblePivotX, bubblePivotY)
 
         if (alpha < 255) {
             val layer = canvas.saveLayerAlpha(
@@ -407,7 +391,6 @@ class FastScrollView(
         canvas.drawText(bubbleDisplayName, bubbleTextX, bubbleTextY, bubbleTextPaint)
 
         canvas.restore()
-        bubbleTextPaint.alpha = savedTextAlpha
     }
 
     private fun ellipsizeText(text: String, maxWidth: Float): String {
@@ -428,20 +411,12 @@ class FastScrollView(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                if (event.y < paddingTop || event.y >= height - paddingBottom) return false
                 if (isInDragZone(event.x, event.y)) {
-                    touchDownY = event.y
-                    scrollSlopPassed = false
-                    lastMoveX = event.x
-                    lastMoveY = event.y
-                    directionHead = 0
-                    directionCount = 0
+                    trackPointer(event, 0)
                     isDragging = true
-                    activePointerId = event.getPointerId(0)
                     if (!userConfig.usedFastScroll) {
                         userConfig.usedFastScroll = true
                     }
-                    isPrecisionActive = false
                     precisionLevel = 0
                     thumbHeightAnimator.cancel()
                     thumbHeightFraction = 0f
@@ -469,16 +444,8 @@ class FastScrollView(
             MotionEvent.ACTION_POINTER_UP -> {
                 if (!isDragging) return false
                 if (event.getPointerId(event.actionIndex) == activePointerId) {
-                    val index = if (event.actionIndex == 0) 1 else 0
-                    activePointerId = event.getPointerId(index)
-                    touchDownY = event.getY(index)
-                    lastMoveX = event.getX(index)
-                    lastMoveY = touchDownY
-                    directionHead = 0
-                    directionCount = 0
-                    scrollSlopPassed = false
+                    trackPointer(event, if (event.actionIndex == 0) 1 else 0)
                     dragTouchOffset = null
-                    isPrecisionActive = false
                 }
                 return true
             }
@@ -495,9 +462,9 @@ class FastScrollView(
                     recordDirectionSample(x, y, event.eventTime)
                     val newLevel = precisionLevelFromX(x)
                     if (newLevel != precisionLevel) {
-                        val oldLevel = precisionLevel
                         precisionLevel = newLevel
-                        onPrecisionLevelChanged(oldLevel, newLevel)
+                        animateThumbHeight(newLevel)
+                        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                         if (scrollSlopPassed) {
                             anchorY = y - (dragTouchOffset ?: 0f)
                             anchorProgress = scrollProgress
@@ -518,9 +485,6 @@ class FastScrollView(
                         anchorProgress = scrollProgress
                         return true
                     }
-                    if (dragTouchOffset == null) {
-                        dragTouchOffset = y - thumbRect.centerY()
-                    }
                     updateProgressFromTouch(y - (dragTouchOffset ?: 0f), x)
                     return true
                 }
@@ -536,6 +500,17 @@ class FastScrollView(
         return false
     }
 
+    private fun trackPointer(event: MotionEvent, index: Int) {
+        activePointerId = event.getPointerId(index)
+        touchDownY = event.getY(index)
+        lastMoveX = event.getX(index)
+        lastMoveY = touchDownY
+        directionHead = 0
+        directionCount = 0
+        scrollSlopPassed = false
+        isPrecisionActive = false
+    }
+
     private fun finishDrag() {
         removeCallbacks(dispatchScroll)
         dispatchPendingScroll()
@@ -548,7 +523,6 @@ class FastScrollView(
         animateBubble(0f)
         animateThumbScale(1f)
         animateThumbHeight(0)
-        delegate.onFastScrollEnd()
     }
 
     private fun dispatchPendingScroll() {
@@ -611,12 +585,6 @@ class FastScrollView(
         thumbHeightAnimator.cancel()
         thumbHeightAnimator.setFloatValues(thumbHeightFraction, targetLevel.toFloat())
         thumbHeightAnimator.start()
-    }
-
-    private fun onPrecisionLevelChanged(oldLevel: Int, newLevel: Int) {
-        animateThumbHeight(newLevel)
-        val haptic = HapticFeedbackConstants.LONG_PRESS
-        performHapticFeedback(haptic)
     }
 
     private fun updateProgressFromTouch(y: Float, eventX: Float) {
