@@ -52,7 +52,11 @@ class UncaughtExceptionHandler(
                         .putExtra(SendCrashActivity.MAIN_PROCESS_PID, android.os.Process.myPid())
                     context.startActivity(intent)
                 }.isSuccess
-                if (!isDialogStarted) defaultHandler?.uncaughtException(t, e)
+                if (isDialogStarted) {
+                    runCatching { Thread.sleep(DIALOG_TAKEOVER_MS) }
+                } else {
+                    defaultHandler?.uncaughtException(t, e)
+                }
                 android.os.Process.killProcess(android.os.Process.myPid())
             }
         }
@@ -67,6 +71,7 @@ class UncaughtExceptionHandler(
         private const val APP_TRACE = "stacktrace.log"
         private const val PENDING_TRACE = "pending.log"
         private const val KEYBOARD_MARKER = "keyboard.crash"
+        private const val DIALOG_TAKEOVER_MS = 2000L
 
         private fun stackTraceDir(context: Context) = File(context.cacheDir, "stacktrace")
 
