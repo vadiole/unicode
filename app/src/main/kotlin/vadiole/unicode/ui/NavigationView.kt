@@ -135,6 +135,8 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         override fun onBack() = hideSettings()
         override fun onSearchEnabledChanged() = tableScreen.setSearchEnabled(userConfig.searchEnabled)
         override fun onFavoritesEnabledChanged() = applyFavoritesEnabled()
+        override fun onFastScrollEnabledChanged() = tableScreen.setFastScrollEnabled(userConfig.fastScrollEnabled)
+        override fun onTableZoomEnabledChanged() = tableScreen.setTableZoomEnabled(userConfig.tableZoomEnabled)
         override fun onZoomStepChanged(step: Int) = tableScreen.setZoomStep(step)
         override fun onWideCharacterScaleChanged() = tableScreen.setCharacterScale(userConfig.tableCharacterScale)
     }

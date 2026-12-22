@@ -881,6 +881,7 @@ class KeyboardView(
     }
 
     private fun loadFeatures(): Boolean {
+        scroller.isEnabled = userConfig.fastScrollEnabled
         val shows = userConfig.favoritesEnabled
         if (shows == showsFavorites) return false
         showsFavorites = shows

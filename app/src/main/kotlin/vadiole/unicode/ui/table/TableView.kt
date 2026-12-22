@@ -15,7 +15,7 @@ import vadiole.unicode.ui.common.showsLayoutBounds
 open class TableView(
     context: Context,
     private val adapter: TableAdapter,
-    defaultColumns: Int,
+    private val defaultColumns: Int,
     private val delegate: Delegate,
     private val maxColumns: Int = defaultColumns,
 ) : CollectionView(context) {
@@ -141,7 +141,7 @@ open class TableView(
         zoom?.finishNow()
         super.onSizeChanged(w, h, oldw, oldh)
         val densestRow = rowWidth / maxColumns
-        if (zoom != null && densestRow > 0) recycledViewPool.setMaxRecycledViews(0, (h + densestRow - 1) / densestRow + POOL_EXTRA_ROWS)
+        if (maxColumns > defaultColumns && densestRow > 0) recycledViewPool.setMaxRecycledViews(0, (h + densestRow - 1) / densestRow + POOL_EXTRA_ROWS)
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {

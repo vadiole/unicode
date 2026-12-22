@@ -46,9 +46,14 @@
     <string name="advanced_search_note">Dans l\'application. Le clavier Unicode garde sa recherche.</string>
     <string name="advanced_favorites_note">Dans l\'application et le clavier Unicode. Les favoris enregistrés sont conservés quand cette option est désactivée.</string>
     <string name="advanced_table">Tableau</string>
+    <string name="advanced_fast_scroll">Barre de défilement rapide</string>
+    <string name="advanced_pinch_to_zoom">Pincer pour zoomer</string>
     <string name="advanced_columns">Caractères par ligne</string>
     <string name="advanced_wide_size">Plage de tailles étendue</string>
     <string name="advanced_wide_size_note">La taille des caractères dans Paramètres va de %1$s à %2$s</string>
+    <string name="advanced_touch">Toucher</string>
+    <string name="advanced_details_zoom">Zoom dans les détails</string>
+    <string name="advanced_details_zoom_note">Pincez un caractère pour l\'agrandir</string>
     <string name="advanced_reset">Rétablir les valeurs par défaut</string>
     <string name="advanced_reset_done">Valeurs par défaut rétablies</string>
     <string name="about_title">À propos</string>

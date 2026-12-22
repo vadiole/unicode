@@ -53,12 +53,22 @@
     <string name="advanced_favorites_note">In the app and the Unicode keyboard. Saved favorites stay when this is off.</string>
     <!-- Header on the Advanced screen above settings of the characters table, the main screen. Same word as in details_find_in_table. -->
     <string name="advanced_table">Table</string>
+    <!-- Switch on the Advanced screen. Shows or hides the handle at the screen edge that you drag to move through the characters table quickly, in the app and in the keyboard. -->
+    <string name="advanced_fast_scroll">Fast scroll bar</string>
+    <!-- Switch on the Advanced screen, under the Table header. Pinching the characters table with two fingers makes its characters bigger or smaller. Use the usual name of the pinch gesture. -->
+    <string name="advanced_pinch_to_zoom">Pinch to zoom</string>
     <!-- Slider label on the Advanced screen, shown with a number such as 8: how many characters each row of the table holds. Same words as in table_columns. -->
     <string name="advanced_columns">Characters per row</string>
     <!-- Switch on the Advanced screen. Makes the range of the Character size in table slider wider. -->
     <string name="advanced_wide_size">Wider size range</string>
     <!-- Small text under Wider size range. "Character size" means the slider settings_character_size_in_table, and "Settings" must match settings_title. %1$s and %2$s are the smallest and largest size, for example 50% and 250%. -->
     <string name="advanced_wide_size_note">Character size in Settings goes from %1$s to %2$s</string>
+    <!-- Header on the Advanced screen above switches about tapping, pinching and vibration in the app. -->
+    <string name="advanced_touch">Touch</string>
+    <!-- Switch on the Advanced screen. Details is the sheet that opens for one character, with its name and codes. Same word for details as in advanced_tap_to_copy_note. -->
+    <string name="advanced_details_zoom">Zoom in details</string>
+    <!-- Small text under Zoom in details. The gesture is a pinch with two fingers on the big character. -->
+    <string name="advanced_details_zoom_note">Pinch a character to enlarge it</string>
     <!-- Last row on the Advanced screen, held for a second like settings_clear_recents. Puts every setting on that screen back to how the app came. It deletes nothing. -->
     <string name="advanced_reset">Reset to defaults</string>
     <!-- Spoken only, by TalkBack, after advanced_reset has run. Never shown. -->

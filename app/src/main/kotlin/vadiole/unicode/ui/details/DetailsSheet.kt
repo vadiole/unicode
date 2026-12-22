@@ -222,6 +222,8 @@ class DetailsSheet(
         }
     }
 
+    private var zoomsGlyph = false
+
     fun setDockEnabled(enabled: Boolean) = setActionShown(actionAdd, enabled)
 
     fun setFavoritesEnabled(enabled: Boolean) = setActionShown(actionFavorite, enabled)
@@ -310,7 +312,10 @@ class DetailsSheet(
         clipChildren = false
         setWillNotDraw(false)
         addView(content)
-        charView.setOnTouchListener(::handleZoomTouch)
+        charView.setOnTouchListener { view, event ->
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) zoomsGlyph = userConfig.detailsZoomEnabled
+            zoomsGlyph && handleZoomTouch(view, event)
+        }
         ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
             navigationInset = insets.navigationBars.bottom
             statusInset = insets.statusBars.top

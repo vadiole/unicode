@@ -57,6 +57,13 @@ class KeyboardScroller(private val list: TableView, private val host: Host) : Re
     private val shownAnimator = animator { shown = it }
     private val gripAnimator = animator { grip = it }
 
+    var isEnabled = true
+        set(value) {
+            if (field == value) return
+            field = value
+            if (!value) reset()
+        }
+
     var isDragging = false
         private set
 
@@ -65,7 +72,7 @@ class KeyboardScroller(private val list: TableView, private val host: Host) : Re
         list.addOnItemTouchListener(this)
         list.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if (isDragging || !host.canScrub()) return
+                if (!isEnabled || isDragging || !host.canScrub()) return
                 val isMoving = dy != 0 && recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE
                 if (!isMoving && shown == 0f) return
                 progress = host.toThumb(list.getScrollProgress())

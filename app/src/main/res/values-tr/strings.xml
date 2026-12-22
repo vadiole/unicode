@@ -45,9 +45,14 @@
     <string name="advanced_search_note">Uygulamada. Unicode klavyesindeki arama kalır.</string>
     <string name="advanced_favorites_note">Uygulamada ve Unicode klavyesinde. Bu kapalıyken kayıtlı favoriler silinmez.</string>
     <string name="advanced_table">Tablo</string>
+    <string name="advanced_fast_scroll">Hızlı kaydırma çubuğu</string>
+    <string name="advanced_pinch_to_zoom">Sıkıştırarak yakınlaştırma</string>
     <string name="advanced_columns">Satır başına karakter</string>
     <string name="advanced_wide_size">Daha geniş boyut aralığı</string>
     <string name="advanced_wide_size_note">Ayarlar’daki karakter boyutu %1$s ile %2$s arasında değişir</string>
+    <string name="advanced_touch">Dokunma</string>
+    <string name="advanced_details_zoom">Ayrıntılarda yakınlaştırma</string>
+    <string name="advanced_details_zoom_note">Büyütmek için karakteri iki parmakla açın</string>
     <string name="advanced_reset">Varsayılanlara sıfırla</string>
     <string name="advanced_reset_done">Varsayılanlar geri yüklendi</string>
     <string name="about_title">Hakkında</string>

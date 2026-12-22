@@ -47,9 +47,14 @@
     <string name="advanced_search_note">V aplikaciji. Na tipkovnici Unicode iskanje ostane.</string>
     <string name="advanced_favorites_note">V aplikaciji in na tipkovnici Unicode. Ko je izklopljeno, shranjene priljubljene ostanejo.</string>
     <string name="advanced_table">Tabela</string>
+    <string name="advanced_fast_scroll">Vrstica za hitro pomikanje</string>
+    <string name="advanced_pinch_to_zoom">Povečava s ščipanjem</string>
     <string name="advanced_columns">Znakov v vrstici</string>
     <string name="advanced_wide_size">Širši razpon velikosti</string>
     <string name="advanced_wide_size_note">Velikost znakov v Nastavitvah je od %1$s do %2$s</string>
+    <string name="advanced_touch">Dotik</string>
+    <string name="advanced_details_zoom">Povečava v podrobnostih</string>
+    <string name="advanced_details_zoom_note">Z razmikom dveh prstov povečate znak</string>
     <string name="advanced_reset">Ponastavi na privzeto</string>
     <string name="advanced_reset_done">Privzete nastavitve so obnovljene</string>
     <string name="about_title">O aplikaciji</string>

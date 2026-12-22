@@ -46,9 +46,14 @@
     <string name="advanced_search_note">En la app. El teclado Unicode conserva su búsqueda.</string>
     <string name="advanced_favorites_note">En la app y en el teclado Unicode. Los favoritos guardados se conservan al desactivarlo.</string>
     <string name="advanced_table">Tabla</string>
+    <string name="advanced_fast_scroll">Barra de desplazamiento rápido</string>
+    <string name="advanced_pinch_to_zoom">Pellizcar para ampliar</string>
     <string name="advanced_columns">Caracteres por fila</string>
     <string name="advanced_wide_size">Rango de tamaños más amplio</string>
     <string name="advanced_wide_size_note">El tamaño de caracteres en Ajustes va de %1$s a %2$s</string>
+    <string name="advanced_touch">Toque</string>
+    <string name="advanced_details_zoom">Zoom en los detalles</string>
+    <string name="advanced_details_zoom_note">Pellizca un carácter para ampliarlo</string>
     <string name="advanced_reset">Restablecer valores predeterminados</string>
     <string name="advanced_reset_done">Valores predeterminados restablecidos</string>
     <string name="about_title">Acerca de</string>

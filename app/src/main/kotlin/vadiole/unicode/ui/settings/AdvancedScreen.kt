@@ -37,6 +37,8 @@ class AdvancedScreen(
         fun onBack()
         fun onSearchEnabledChanged()
         fun onFavoritesEnabledChanged()
+        fun onFastScrollEnabledChanged()
+        fun onTableZoomEnabledChanged()
         fun onZoomStepChanged(step: Int)
         fun onWideCharacterScaleChanged()
     }
@@ -72,8 +74,14 @@ class AdvancedScreen(
         )
         addGroup(
             R.string.advanced_table, 24,
+            toggle(R.string.advanced_fast_scroll, userConfig::fastScrollEnabled) { delegate.onFastScrollEnabledChanged() },
+            toggle(R.string.advanced_pinch_to_zoom, userConfig::tableZoomEnabled) { delegate.onTableZoomEnabledChanged() },
             columnsCell,
             toggle(R.string.advanced_wide_size, userConfig::wideCharacterScale, wideSizeNote()) { delegate.onWideCharacterScaleChanged() },
+        )
+        addGroup(
+            R.string.advanced_touch, 24,
+            toggle(R.string.advanced_details_zoom, userConfig::detailsZoomEnabled, context.getString(R.string.advanced_details_zoom_note)),
         )
         add(SettingsGroup(context, listOf(resetCell)), marginTop = 24.dp(context))
     }
@@ -93,7 +101,7 @@ class AdvancedScreen(
         add(SettingsGroup(context, cells.asList()), marginTop = 0)
     }
 
-    private fun toggle(label: Int, setting: KMutableProperty0<Boolean>, note: String? = null, onChanged: () -> Unit): ToggleCell =
+    private fun toggle(label: Int, setting: KMutableProperty0<Boolean>, note: String? = null, onChanged: () -> Unit = {}): ToggleCell =
         ToggleCell(context, context.getString(label), setting.get(), note) { checked ->
             setting.set(checked)
             onChanged()

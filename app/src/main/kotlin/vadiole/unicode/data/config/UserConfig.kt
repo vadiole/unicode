@@ -35,7 +35,10 @@ class UserConfig(context: Context) {
         private const val key_tableZoomStep = "tableZoomStep"
         private const val key_searchEnabled = "searchEnabled"
         private const val key_favoritesEnabled = "favoritesEnabled"
+        private const val key_fastScrollEnabled = "fastScrollEnabled"
+        private const val key_tableZoomEnabled = "tableZoomEnabled"
         private const val key_wideCharacterScale = "wideCharacterScale"
+        private const val key_detailsZoomEnabled = "detailsZoomEnabled"
 
         val characterScales = 0.75f..2f
         val wideCharacterScales = 0.5f..2.5f
@@ -197,9 +200,21 @@ class UserConfig(context: Context) {
         get() = sharedPreferences.getBoolean(key_favoritesEnabled, true)
         set(value) = editor.putBoolean(key_favoritesEnabled, value).apply()
 
+    var fastScrollEnabled: Boolean
+        get() = sharedPreferences.getBoolean(key_fastScrollEnabled, true)
+        set(value) = editor.putBoolean(key_fastScrollEnabled, value).apply()
+
+    var tableZoomEnabled: Boolean
+        get() = sharedPreferences.getBoolean(key_tableZoomEnabled, true)
+        set(value) = editor.putBoolean(key_tableZoomEnabled, value).apply()
+
     var wideCharacterScale: Boolean
         get() = sharedPreferences.getBoolean(key_wideCharacterScale, false)
         set(value) = editor.putBoolean(key_wideCharacterScale, value).apply()
+
+    var detailsZoomEnabled: Boolean
+        get() = sharedPreferences.getBoolean(key_detailsZoomEnabled, true)
+        set(value) = editor.putBoolean(key_detailsZoomEnabled, value).apply()
 
     val characterScaleRange: ClosedFloatingPointRange<Float>
         get() = if (wideCharacterScale) wideCharacterScales else characterScales
@@ -210,14 +225,20 @@ class UserConfig(context: Context) {
     fun advancedChanges(): BooleanArray = booleanArrayOf(
         !searchEnabled,
         !favoritesEnabled,
+        !fastScrollEnabled,
+        !tableZoomEnabled,
         wideCharacterScale,
+        !detailsZoomEnabled,
         tableZoomStep != 0,
     )
 
     fun resetAdvanced() = editor
         .remove(key_searchEnabled)
         .remove(key_favoritesEnabled)
+        .remove(key_fastScrollEnabled)
+        .remove(key_tableZoomEnabled)
         .remove(key_wideCharacterScale)
+        .remove(key_detailsZoomEnabled)
         .remove(key_tableZoomStep)
         .apply()
 }

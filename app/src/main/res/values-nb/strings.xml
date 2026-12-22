@@ -45,9 +45,14 @@
     <string name="advanced_search_note">I appen. Unicode-tastaturet beholder søket sitt.</string>
     <string name="advanced_favorites_note">I appen og på Unicode-tastaturet. Lagrede favoritter beholdes når dette er av.</string>
     <string name="advanced_table">Tabell</string>
+    <string name="advanced_fast_scroll">Hurtigrullefelt</string>
+    <string name="advanced_pinch_to_zoom">Knip for å zoome</string>
     <string name="advanced_columns">Tegn per rad</string>
     <string name="advanced_wide_size">Større størrelsesområde</string>
     <string name="advanced_wide_size_note">Tegnstørrelse i Innstillinger går fra %1$s til %2$s</string>
+    <string name="advanced_touch">Berøring</string>
+    <string name="advanced_details_zoom">Zoom i detaljer</string>
+    <string name="advanced_details_zoom_note">Knip et tegn for å forstørre det</string>
     <string name="advanced_reset">Tilbakestill til standard</string>
     <string name="advanced_reset_done">Standardinnstillingene er gjenopprettet</string>
     <string name="about_title">Om</string>

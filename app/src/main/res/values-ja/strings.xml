@@ -44,9 +44,14 @@
     <string name="advanced_search_note">アプリ内の検索です。Unicode キーボードの検索はそのまま使えます。</string>
     <string name="advanced_favorites_note">アプリと Unicode キーボードの両方です。オフにしても、保存したお気に入りは残ります。</string>
     <string name="advanced_table">テーブル</string>
+    <string name="advanced_fast_scroll">高速スクロールバー</string>
+    <string name="advanced_pinch_to_zoom">ピンチ操作でズーム</string>
     <string name="advanced_columns">1行の文字数</string>
     <string name="advanced_wide_size">文字サイズの範囲を広げる</string>
     <string name="advanced_wide_size_note">設定の文字サイズを %1$s～%2$s の範囲で調整できます</string>
+    <string name="advanced_touch">タッチ操作</string>
+    <string name="advanced_details_zoom">詳細でズーム</string>
+    <string name="advanced_details_zoom_note">文字をピンチ操作で拡大します</string>
     <string name="advanced_reset">デフォルトに戻す</string>
     <string name="advanced_reset_done">デフォルトに戻しました</string>
     <string name="about_title">このアプリについて</string>

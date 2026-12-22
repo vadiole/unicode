@@ -146,6 +146,9 @@ class DebugConfig : ContentProvider() {
                 mapOf(
                     "searchEnabled" to false,
                     "favoritesEnabled" to false,
+                    "fastScrollEnabled" to false,
+                    "tableZoomEnabled" to false,
+                    "detailsZoomEnabled" to false,
                     "dockEnabled" to false,
                     "recentsEnabled" to false,
                 ),
