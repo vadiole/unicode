@@ -70,11 +70,6 @@ class FloatingSurfaceDrawable(
         invalidateSelf()
     }
 
-    fun rebuildPath() {
-        onBoundsChange(bounds)
-        invalidateSelf()
-    }
-
     override fun onBoundsChange(bounds: Rect) {
         shadow?.bounds = bounds
         surfacePath.rewind()

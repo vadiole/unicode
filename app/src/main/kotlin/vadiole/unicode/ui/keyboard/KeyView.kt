@@ -82,8 +82,6 @@ class KeyView(
     private var previousFrom = 0f
     val label: String?
         get() = current.text
-    val currentTag: Int
-        get() = current.tag
     val previousTag: Int
         get() = previous.tag
     val isCrossfading: Boolean

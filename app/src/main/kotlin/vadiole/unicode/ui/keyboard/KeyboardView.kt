@@ -693,7 +693,7 @@ class KeyboardView(
     private val resize: ResizeController = ResizeController(this, touchSlop, object : ResizeController.Host {
         override fun onLiveRowsChanged() = applyResizeFrame()
 
-        override fun onShownRowsChanged(rows: Int) {
+        override fun onShownRowsChanged() {
             resizeBar?.showRows()
         }
 
@@ -1568,7 +1568,7 @@ class KeyboardView(
         rolledIndex = if (position < 0) -1 else leadingSections() + position
     }
 
-    private fun shownTable(isLoading: Boolean = loadJob?.isActive == true): IntArray? =
+    private fun shownTable(isLoading: Boolean): IntArray? =
         if (isLoading || userConfig.showUnsupportedChars || !tableController.isCurrent()) null else tableController.tableChars.storage
 
     private fun updateTopRows(notify: Boolean) {
