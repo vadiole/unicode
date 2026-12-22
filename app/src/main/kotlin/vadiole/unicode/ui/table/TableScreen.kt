@@ -68,6 +68,7 @@ import vadiole.unicode.ui.common.statusBars
 import vadiole.unicode.ui.common.toClipboard
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.common.hideKeyboard
+import vadiole.unicode.ui.keyboard.BlankLabelCache
 import vadiole.unicode.ui.table.dock.DockController
 import vadiole.unicode.ui.table.dock.DockView
 import vadiole.unicode.ui.table.dock.FlyOverlay
@@ -78,6 +79,8 @@ import vadiole.unicode.ui.table.search.SearchResultCell
 import vadiole.unicode.ui.table.search.SearchResultView
 import vadiole.unicode.ui.table.selector.BlockSelectorPopup
 import vadiole.unicode.ui.table.selector.BlockSelectorView
+import vadiole.unicode.ui.table.selector.LeadingBlock
+import vadiole.unicode.ui.table.selector.withLeading
 
 class TableScreen(
     context: Context,
@@ -102,6 +105,10 @@ class TableScreen(
     private val blockSelectorDelegate = object : BlockSelectorView.Delegate {
         override fun onBlockSelected(block: Block) {
             popup?.dismiss()
+            if (block.id == LeadingBlock.FAVORITES_ID) {
+                delegate.onShowFavorites()
+                return
+            }
             zoom.finishNow()
             val start = tableController.getPosition(block)
             val end = tableController.tableChars.storage.lowerBound(block.end + 1)
@@ -246,6 +253,8 @@ class TableScreen(
     private val matchHighlighter = SearchHighlighter(context.getColor(R.color.searchMatchHighlight))
 
     private var popup: BlockSelectorPopup? = null
+    private var popupFavorites: IntArray? = null
+    private val blankLabels = BlankLabelCache()
 
     private val rootContainer = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -800,15 +809,28 @@ class TableScreen(
         super.onDetachedFromWindow()
     }
 
+    private fun blockSelectorFavorites(): IntArray? = favoriteRepository.codePoints()
+
+    private fun leadingBlocks(favorites: IntArray?): List<LeadingBlock> {
+        if (favorites == null) return emptyList()
+        val title = context.getString(R.string.favorites_title)
+        return listOf(LeadingBlock.of(LeadingBlock.FAVORITES_ID, title, favorites, blankLabels.of(tableController.abbreviations)) {
+            tableController.tableChars.binarySearch(CodePoint(it)) >= 0
+        })
+    }
+
     private fun showBlockSelector() {
         val blockList = tableController.blockList
         if (blockList.blocks.isEmpty()) return
 
+        val favorites = blockSelectorFavorites()
+        if (popupFavorites !== favorites && popup?.isShowing != true) popup = null
         val popup = popup ?: run {
-            val blockSelectorView = BlockSelectorView(context, blockList, blockSelectorDelegate)
+            val blockSelectorView = BlockSelectorView(context, blockList.withLeading(leadingBlocks(favorites)), blockSelectorDelegate)
             BlockSelectorPopup(blockSelectorView, wrapContent, wrapContent).also {
                 it.setOnDismissListener { setMainScrollerHidden(false) }
                 this.popup = it
+                popupFavorites = favorites
             }
         }
 
