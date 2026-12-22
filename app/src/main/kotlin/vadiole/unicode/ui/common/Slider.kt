@@ -399,14 +399,7 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
     }
 
     private fun animatePress(target: Float) {
-        if (animatorsEnabled) {
-            pressSpring.animateTo(target)
-            return
-        }
-        pressSpring.cancel()
-        pressSpring.value = target
-        press = target
-        invalidateShapes()
+        if (animatorsEnabled) pressSpring.animateTo(target) else pressSpring.snapTo(target)
     }
 
     private fun animateTo(target: Float) {

@@ -192,13 +192,7 @@ class SearchBar(
     }
 
     private fun animateProgress(target: Float) {
-        if (!animatorsEnabled) {
-            progressSpring.cancel()
-            progressSpring.value = target
-            applyProgress(target)
-            return
-        }
-        progressSpring.animateTo(target)
+        if (animatorsEnabled) progressSpring.animateTo(target) else progressSpring.snapTo(target)
     }
 
     private fun applyProgress(p: Float, notify: Boolean = true) {

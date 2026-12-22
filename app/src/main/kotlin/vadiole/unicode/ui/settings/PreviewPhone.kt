@@ -323,23 +323,17 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
             appliedPeek = peek
             if (char == null) {
                 header.endPeek()
-                if (animateMenu) menuSpring.animateTo(1f) else snapMenu(1f)
+                if (animateMenu) menuSpring.animateTo(1f) else menuSpring.snapTo(1f)
             } else {
                 header.peek(char, null)
                 header.accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_NONE
-                snapMenu(0f)
+                menuSpring.snapTo(0f)
             }
         }
         if (beat.starFilled != isStarFilled) {
             isStarFilled = beat.starFilled
             invalidate()
         }
-    }
-
-    private fun snapMenu(alpha: Float) {
-        menuSpring.cancel()
-        menuSpring.value = alpha
-        invalidate()
     }
 
     private fun placeTarget(target: Int, row: Int) {

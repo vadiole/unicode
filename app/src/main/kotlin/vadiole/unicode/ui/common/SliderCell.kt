@@ -34,7 +34,7 @@ class SliderCell(
     private var card: SquircleDrawable? = null
     private val labelColor = context.getColor(R.color.windowTextSecondary)
     private val labelPressedColor = context.getColor(R.color.primaryControl)
-    private val labelSpring = SpringAnimator(LABEL_STIFFNESS, minVisibleChange = 0.002f, onUpdate = ::applyLabelProgress)
+    private val labelSpring = SpringAnimator(LABEL_STIFFNESS, minVisibleChange = 0.002f, onUpdate = { applyLabelProgress(it) })
 
     init {
         setCorners(top = true, bottom = true)
@@ -89,13 +89,7 @@ class SliderCell(
 
     private fun animateLabel(pressed: Boolean) {
         val target = if (pressed) 1f else 0f
-        if (!animatorsEnabled) {
-            labelSpring.cancel()
-            labelSpring.value = target
-            applyLabelProgress(target)
-            return
-        }
-        labelSpring.animateTo(target)
+        if (animatorsEnabled) labelSpring.animateTo(target) else labelSpring.snapTo(target)
     }
 
     private fun applyLabelProgress(progress: Float) {
@@ -105,9 +99,7 @@ class SliderCell(
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
-        labelSpring.cancel()
-        labelSpring.value = 0f
-        applyLabelProgress(0f)
+        labelSpring.snapTo(0f)
     }
 
     private companion object {
