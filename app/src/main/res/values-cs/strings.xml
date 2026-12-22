@@ -44,6 +44,7 @@
     <string name="toast_recents_cleared">Nedávné znaky vymazány</string>
     <string name="advanced_title">Pokročilé</string>
     <string name="advanced_table">Tabulka</string>
+    <string name="advanced_columns">Znaků na řádek</string>
     <string name="advanced_wide_size">Širší rozsah velikosti</string>
     <string name="advanced_wide_size_note">Velikost znaků v Nastavení jde od %1$s do %2$s</string>
     <string name="advanced_reset">Obnovit výchozí</string>

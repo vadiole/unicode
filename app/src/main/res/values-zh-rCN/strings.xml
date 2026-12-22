@@ -41,6 +41,7 @@
     <string name="toast_recents_cleared">已清除最近使用的字符</string>
     <string name="advanced_title">高级</string>
     <string name="advanced_table">表</string>
+    <string name="advanced_columns">每行字符数</string>
     <string name="advanced_wide_size">更大的大小范围</string>
     <string name="advanced_wide_size_note">设置中的字符大小范围为 %1$s 至 %2$s</string>
     <string name="advanced_reset">恢复默认设置</string>

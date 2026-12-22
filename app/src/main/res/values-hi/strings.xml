@@ -42,6 +42,7 @@
     <string name="toast_recents_cleared">हाल के वर्ण मिटा दिए गए</string>
     <string name="advanced_title">ऐडवांस सेटिंग</string>
     <string name="advanced_table">तालिका</string>
+    <string name="advanced_columns">प्रति पंक्ति वर्ण</string>
     <string name="advanced_wide_size">आकार की ज़्यादा रेंज</string>
     <string name="advanced_wide_size_note">सेटिंग में वर्णों का आकार %1$s से %2$s तक रहता है</string>
     <string name="advanced_reset">डिफ़ॉल्ट पर रीसेट करें</string>

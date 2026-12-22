@@ -47,6 +47,8 @@
     <string name="advanced_title">Advanced</string>
     <!-- Header on the Advanced screen above settings of the characters table, the main screen. Same word as in details_find_in_table. -->
     <string name="advanced_table">Table</string>
+    <!-- Slider label on the Advanced screen, shown with a number such as 8: how many characters each row of the table holds. Same words as in table_columns. -->
+    <string name="advanced_columns">Characters per row</string>
     <!-- Switch on the Advanced screen. Makes the range of the Character size in table slider wider. -->
     <string name="advanced_wide_size">Wider size range</string>
     <!-- Small text under Wider size range. "Character size" means the slider settings_character_size_in_table, and "Settings" must match settings_title. %1$s and %2$s are the smallest and largest size, for example 50% and 250%. -->

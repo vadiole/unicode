@@ -630,6 +630,10 @@ class TableScreen(
     }
     private val zoomOverlay = ZoomOverlay(context, ladder, tableController, tableView, zoomHost)
     private val zoom: TableZoom = TableZoom(tableView, zoomOverlay, ladder, zoomHost)
+    private var zoomStepRow = -1
+    private var zoomStepColumns = 0
+    private var zoomStepAnchor = 0
+    private var zoomStepOffset = 0f
     private var searchProgress = 0f
     private val fastScrollDelegate = object : FastScrollView.Delegate {
         override fun onFastScrollStart() = zoom.finishNow()
@@ -962,6 +966,27 @@ class TableScreen(
     private fun updateZoomActions() {
         setZoomAction(R.id.action_table_zoom_in, R.string.table_zoom_in, zoom.canStepIn)
         setZoomAction(R.id.action_table_zoom_out, R.string.table_zoom_out, zoom.canStepOut)
+    }
+
+    fun setZoomStep(step: Int) {
+        val columns = ladder.steps[ladder.index(step)]
+        zoom.finishNow(forceReveal = true)
+        userConfig.tableZoomStep = step
+        if (columns == spanCount) return
+        val row = tableView.firstVisibleRow
+        val chars = tableController.tableChars
+        if (row < 0 || chars.isEmpty()) {
+            zoomHost.commitColumns(columns, 0, 0)
+            return
+        }
+        if (row != zoomStepRow || spanCount != zoomStepColumns) {
+            zoomStepAnchor = minOf(row * spanCount, chars.size - 1)
+            zoomStepOffset = tableView.firstVisibleRowOffset.toFloat() * spanCount
+        }
+        zoomStepRow = zoomStepAnchor / columns
+        zoomStepColumns = columns
+        zoomHost.commitColumns(columns, zoomStepRow, (zoomStepOffset / columns).toInt())
+        zoomHost.onZoomFinished(announce = false)
     }
 
     private fun setZoomAction(id: Int, label: Int, enabled: Boolean) {

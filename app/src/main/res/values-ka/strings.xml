@@ -42,6 +42,7 @@
     <string name="toast_recents_cleared">ბოლო სიმბოლოები გასუფთავდა</string>
     <string name="advanced_title">დამატებითი</string>
     <string name="advanced_table">ცხრილი</string>
+    <string name="advanced_columns">სიმბოლოები მწკრივში</string>
     <string name="advanced_wide_size">ზომის უფრო ფართო დიაპაზონი</string>
     <string name="advanced_wide_size_note">სიმბოლოების ზომა პარამეტრებში იცვლება %1$s-დან %2$s-მდე</string>
     <string name="advanced_reset">ნაგულისხმევზე დაბრუნება</string>

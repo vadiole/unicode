@@ -44,6 +44,7 @@
     <string name="toast_recents_cleared">Останні символи очищено</string>
     <string name="advanced_title">Розширені налаштування</string>
     <string name="advanced_table">Таблиця</string>
+    <string name="advanced_columns">Символів у рядку</string>
     <string name="advanced_wide_size">Ширший діапазон розміру</string>
     <string name="advanced_wide_size_note">Розмір символів у Налаштуваннях — від %1$s до %2$s</string>
     <string name="advanced_reset">Відновити типові</string>

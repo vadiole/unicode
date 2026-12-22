@@ -41,6 +41,7 @@
     <string name="toast_recents_cleared">文字の履歴を消去しました</string>
     <string name="advanced_title">詳細設定</string>
     <string name="advanced_table">テーブル</string>
+    <string name="advanced_columns">1行の文字数</string>
     <string name="advanced_wide_size">文字サイズの範囲を広げる</string>
     <string name="advanced_wide_size_note">設定の文字サイズを %1$s～%2$s の範囲で調整できます</string>
     <string name="advanced_reset">デフォルトに戻す</string>

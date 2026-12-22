@@ -42,6 +42,7 @@
     <string name="toast_recents_cleared">Seneste tegn er ryddet</string>
     <string name="advanced_title">Avanceret</string>
     <string name="advanced_table">Tabel</string>
+    <string name="advanced_columns">Tegn per række</string>
     <string name="advanced_wide_size">Større størrelsesinterval</string>
     <string name="advanced_wide_size_note">Tegnstørrelse i Indstillinger går fra %1$s til %2$s</string>
     <string name="advanced_reset">Nulstil til standard</string>

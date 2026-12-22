@@ -29,6 +29,7 @@ import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SpringAnimator
+import vadiole.unicode.ui.common.TableReveal
 import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
@@ -115,21 +116,24 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     private val tableScreen = TableScreen(context, tableController, searchController, dockController, tableDelegate)
     private val screenContainer = FrameLayout(context)
     private val nav = Nav(screenContainer)
-    private val settingsDelegate = object : SettingsScreen.Delegate {
+    private val revealDelegate = object : TableReveal.Delegate {
+        override fun onTableRevealStarted(onCancel: () -> Unit) = nav.peekRoot(onCancel)
+        override fun onTableRevealEnded() = nav.endPeek()
+    }
+    private val settingsDelegate = object : SettingsScreen.Delegate, TableReveal.Delegate by revealDelegate {
         override fun onBack() = hideSettings()
         override fun onShowUnsupportedCharsChanged() = tableScreen.reloadChars()
         override fun onDockEnabledChanged() = applyDockEnabled()
         override fun onCharacterScaleChanged(value: Float) = tableScreen.setCharacterScale(value)
         override fun onCharacterScaleAdjusting(adjusting: Boolean) = tableScreen.setCharacterScaleAdjusting(adjusting)
         override fun onEnlargeSmallCharsChanged(enabled: Boolean) = tableScreen.setEnlargeSmallChars(enabled)
-        override fun onTableRevealStarted(onCancel: () -> Unit) = nav.peekPrevious(onCancel)
-        override fun onTableRevealEnded() = nav.endPeek()
         override fun onAdvanced() = showAdvanced()
         override fun onAbout() = showAbout()
         override fun onKeyboard() = showKeyboardSetup()
     }
-    private val advancedDelegate = object : AdvancedScreen.Delegate {
+    private val advancedDelegate = object : AdvancedScreen.Delegate, TableReveal.Delegate by revealDelegate {
         override fun onBack() = hideSettings()
+        override fun onZoomStepChanged(step: Int) = tableScreen.setZoomStep(step)
         override fun onWideCharacterScaleChanged() = tableScreen.setCharacterScale(userConfig.tableCharacterScale)
     }
     private val dimView = View(context).apply {

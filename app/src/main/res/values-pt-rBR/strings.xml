@@ -43,6 +43,7 @@
     <string name="toast_recents_cleared">Caracteres recentes limpos</string>
     <string name="advanced_title">Avançado</string>
     <string name="advanced_table">Tabela</string>
+    <string name="advanced_columns">Caracteres por linha</string>
     <string name="advanced_wide_size">Faixa de tamanho maior</string>
     <string name="advanced_wide_size_note">O tamanho dos caracteres em Configurações vai de %1$s a %2$s</string>
     <string name="advanced_reset">Restaurar padrões</string>

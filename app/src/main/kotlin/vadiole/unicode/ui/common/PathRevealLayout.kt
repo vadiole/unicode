@@ -11,7 +11,7 @@ import android.view.animation.LinearInterpolator
 import android.widget.FrameLayout
 import vadiole.unicode.R
 
-class PathRevealLayout(context: Context) : FrameLayout(context) {
+open class PathRevealLayout(context: Context) : FrameLayout(context) {
     var onRevealChanged: ((Boolean) -> Unit)? = null
     private val retainedPath = Path()
     private val outsidePath = Path()

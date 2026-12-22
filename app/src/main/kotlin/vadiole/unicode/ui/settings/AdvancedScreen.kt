@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
 import androidx.core.view.doOnPreDraw
+import kotlin.math.roundToInt
 import kotlin.reflect.KMutableProperty0
 import vadiole.unicode.R
 import vadiole.unicode.data.config.UserConfig
@@ -13,40 +14,66 @@ import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SettingsGroup
 import vadiole.unicode.ui.common.SettingsList
 import vadiole.unicode.ui.common.SettingsTopBar
+import vadiole.unicode.ui.common.SliderCell
+import vadiole.unicode.ui.common.TableReveal
 import vadiole.unicode.ui.common.ToggleCell
 import vadiole.unicode.ui.common.announceStatus
 import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.formatNumber
 import vadiole.unicode.ui.common.frameParams
+import vadiole.unicode.ui.common.isLandscape
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.sliderPercent
 import vadiole.unicode.ui.common.wrapContent
+import vadiole.unicode.ui.table.ZoomLadder
 
 class AdvancedScreen(
     context: Context,
     private val userConfig: UserConfig,
     private val delegate: Delegate,
 ) : Screen(context) {
-    interface Delegate {
+    interface Delegate : TableReveal.Delegate {
         fun onBack()
+        fun onZoomStepChanged(step: Int)
         fun onWideCharacterScaleChanged()
     }
 
     private class Toggle(val cell: ToggleCell, val setting: KMutableProperty0<Boolean>, val onChanged: () -> Unit)
 
+    private val ladder = ZoomLadder(resources.configuration.isLandscape)
+    private val reveal: TableReveal = TableReveal(context, delegate) { listOf(columnsCell) }.apply {
+        setBackgroundColor(context.getColor(R.color.layer0))
+    }
+    private val columnsCell: SliderCell = SliderCell(
+        context,
+        context.getString(R.string.advanced_columns),
+        0f..ladder.lastIndex.toFloat(),
+        zoomIndex(),
+        formatValue = { resources.formatNumber(ladder.steps[it.roundToInt()]) },
+    ).apply {
+        slider.stops = ladder.steps.size
+        slider.onValueChanged = { value ->
+            setValue(value)
+            delegate.onZoomStepChanged(ladder.step(value.roundToInt()))
+            updateReset()
+        }
+        slider.onInteractionChanged = { active -> reveal.hold(active) }
+    }
     private val toggles = ArrayList<Toggle>()
     private val resetCell = HoldActionCell(context, context.getString(R.string.advanced_reset)) { reset() }
     private val list = SettingsList(context).apply {
         addGroup(
             R.string.advanced_table, 16,
+            columnsCell,
             toggle(R.string.advanced_wide_size, userConfig::wideCharacterScale, wideSizeNote()) { delegate.onWideCharacterScaleChanged() },
         )
         add(SettingsGroup(context, listOf(resetCell)), marginTop = 24.dp(context))
     }
 
     init {
-        setBackgroundColor(context.getColor(R.color.layer0))
-        addView(LinearLayout(context).apply {
+        addView(reveal, frameParams(matchParent, matchParent))
+        reveal.addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             addView(SettingsTopBar(context, context.getString(R.string.advanced_title)) { delegate.onBack() }, linearParams(matchParent, wrapContent))
             addView(list, linearParams(matchParent, 0, weight = 1f))
@@ -66,6 +93,8 @@ class AdvancedScreen(
             updateReset()
         }.also { toggles.add(Toggle(it, setting, onChanged)) }
 
+    private fun zoomIndex() = ladder.index(userConfig.tableZoomStep).toFloat()
+
     private fun wideSizeNote(): String {
         val range = UserConfig.wideCharacterScales
         return context.getString(R.string.advanced_wide_size_note, sliderPercent(range.start), sliderPercent(range.endInclusive))
@@ -78,6 +107,12 @@ class AdvancedScreen(
             if (toggle.cell.switch.isChecked == checked) continue
             toggle.cell.switch.setState(checked, animate = true)
             toggle.onChanged()
+        }
+        val index = zoomIndex()
+        if (columnsCell.slider.value != index) {
+            columnsCell.slider.value = index
+            columnsCell.setValue(index)
+            delegate.onZoomStepChanged(userConfig.tableZoomStep)
         }
         updateReset()
         announceStatus(context.getString(R.string.advanced_reset_done))

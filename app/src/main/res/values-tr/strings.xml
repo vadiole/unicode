@@ -42,6 +42,7 @@
     <string name="toast_recents_cleared">Son karakterler temizlendi</string>
     <string name="advanced_title">Gelişmiş</string>
     <string name="advanced_table">Tablo</string>
+    <string name="advanced_columns">Satır başına karakter</string>
     <string name="advanced_wide_size">Daha geniş boyut aralığı</string>
     <string name="advanced_wide_size_note">Ayarlar’daki karakter boyutu %1$s ile %2$s arasında değişir</string>
     <string name="advanced_reset">Varsayılanlara sıfırla</string>
