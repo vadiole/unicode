@@ -19,9 +19,8 @@ import vadiole.unicode.R
 open class ActionCell(
     context: Context,
     name: String,
-    topItem: Boolean = false,
-    bottomItem: Boolean = false,
-    middleItem: Boolean = false,
+    top: Boolean = true,
+    bottom: Boolean = true,
 ) : TextView(context) {
     private val radius = groupRadius(context).toFloat()
     private val valueGap = 16.dp(context)
@@ -77,10 +76,7 @@ open class ActionCell(
         setPadding(16.dp(context), 10.dp(context), 16.dp(context), 10.dp(context))
         valuePaint.set(paint)
         valuePaint.color = context.getColor(R.color.windowTextSecondary)
-        setCorners(
-            top = topItem || !bottomItem && !middleItem,
-            bottom = bottomItem || !topItem && !middleItem,
-        )
+        setCorners(top, bottom)
     }
 
     fun setCorners(top: Boolean, bottom: Boolean) {

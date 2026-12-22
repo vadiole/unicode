@@ -13,8 +13,6 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -104,11 +102,7 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
     private var lastClickTime = 0L
     private var lastHumTime = 0L
     private var lastHumStep = 0
-    private val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= 33) {
-        context.getSystemService(VibratorManager::class.java)?.defaultVibrator
-    } else null
-    private val humPrimitiveSupported = Build.VERSION.SDK_INT >= 33 &&
-        vibrator?.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_LOW_TICK) == true
+    private val vibrator = lowTickVibrator(context)
     private val touchAttributes = if (Build.VERSION.SDK_INT >= 33) {
         VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH)
     } else null
@@ -451,7 +445,7 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
     private fun humTick(new: Float, now: Long) {
         val vibrator = vibrator
         val attributes = touchAttributes
-        val usePrimitive = humPrimitiveSupported && vibrator != null && attributes != null
+        val usePrimitive = vibrator != null && attributes != null
         if (!usePrimitive && Build.VERSION.SDK_INT < 34) return
         if (now - lastHumTime < HUM_INTERVAL_MS) return
         val step = humStepOf(new)
@@ -470,9 +464,7 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
     private fun humEffect(bucket: Int): VibrationEffect {
         humEffects[bucket]?.let { return it as VibrationEffect }
         val amplitude = HUM_MIN_AMPLITUDE + (HUM_MAX_AMPLITUDE - HUM_MIN_AMPLITUDE) * bucket / (HUM_BUCKETS - 1)
-        val effect = VibrationEffect.startComposition()
-            .addPrimitive(VibrationEffect.Composition.PRIMITIVE_LOW_TICK, amplitude)
-            .compose()
+        val effect = lowTickEffect(amplitude)
         humEffects[bucket] = effect
         return effect
     }

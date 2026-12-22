@@ -7,6 +7,7 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.MotionEvent
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -56,6 +57,16 @@ fun View.windowInsetsController(): WindowInsetsControllerCompat =
 
 val View.showsLayoutBounds: Boolean
     get() = Build.VERSION.SDK_INT >= 30 && isShowingLayoutBounds
+
+fun AccessibilityNodeInfo.setToggleState(checked: Boolean) {
+    isCheckable = true
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+        setChecked(if (checked) AccessibilityNodeInfo.CHECKED_STATE_TRUE else AccessibilityNodeInfo.CHECKED_STATE_FALSE)
+    } else {
+        @Suppress("DEPRECATION")
+        isChecked = checked
+    }
+}
 
 fun View.cancelTouches() {
     val now = SystemClock.uptimeMillis()

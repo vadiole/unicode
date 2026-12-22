@@ -207,7 +207,7 @@ class DetailsSheet(
     }
 
     private val actionAdd = ActionCell(
-        context, context.getString(R.string.details_add), topItem = !mergedActions, middleItem = mergedActions,
+        context, context.getString(R.string.details_add), top = !mergedActions, bottom = false,
     ).apply {
         layoutParams = linearParams(matchParent, wrapContent)
         setIcon(R.drawable.ic_add)
@@ -218,7 +218,7 @@ class DetailsSheet(
         }
     }
 
-    private val actionViewInTable = ActionCell(context, context.getString(R.string.details_find_in_table), bottomItem = true).apply {
+    private val actionViewInTable = ActionCell(context, context.getString(R.string.details_find_in_table), top = false).apply {
         layoutParams = linearParams(matchParent, wrapContent)
         setIcon(R.drawable.ic_find_in_table)
         onClick = {
@@ -228,7 +228,7 @@ class DetailsSheet(
         }
     }
 
-    private val actionCopy = ActionCell(context, context.getString(R.string.details_copy_to_clipboard), topItem = true).apply {
+    private val actionCopy = ActionCell(context, context.getString(R.string.details_copy_to_clipboard), bottom = false).apply {
         layoutParams = linearParams(matchParent, wrapContent)
         setIcon(R.drawable.ic_copy)
         onClick = {
@@ -242,7 +242,7 @@ class DetailsSheet(
         }
     }
 
-    private val actionFavorite = FavoriteActionCell(context, bottomItem = !mergedActions, middleItem = mergedActions).apply {
+    private val actionFavorite = FavoriteActionCell(context, bottom = !mergedActions).apply {
         layoutParams = linearParams(matchParent, wrapContent)
         onClick = { toggleFavorite() }
     }

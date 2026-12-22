@@ -8,7 +8,6 @@ import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
-import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.MotionEvent
@@ -26,6 +25,7 @@ import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.setToggleState
 import vadiole.unicode.ui.common.sp
 import kotlin.math.roundToInt
 
@@ -591,13 +591,7 @@ class KeyView(
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
         if (!isToggle) return
-        info.isCheckable = true
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-            info.setChecked(if (isChecked) AccessibilityNodeInfo.CHECKED_STATE_TRUE else AccessibilityNodeInfo.CHECKED_STATE_FALSE)
-        } else {
-            @Suppress("DEPRECATION")
-            info.isChecked = isChecked
-        }
+        info.setToggleState(isChecked)
     }
 
     override fun onInitializeAccessibilityEvent(event: AccessibilityEvent) {

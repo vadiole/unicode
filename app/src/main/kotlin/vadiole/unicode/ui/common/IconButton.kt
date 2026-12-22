@@ -117,13 +117,7 @@ class IconButton(
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
         if (!checkable) return
-        info.isCheckable = true
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-            info.setChecked(if (isChecked) AccessibilityNodeInfo.CHECKED_STATE_TRUE else AccessibilityNodeInfo.CHECKED_STATE_FALSE)
-        } else {
-            @Suppress("DEPRECATION")
-            info.isChecked = isChecked
-        }
+        info.setToggleState(isChecked)
     }
 
     override fun onInitializeAccessibilityEvent(event: AccessibilityEvent) {

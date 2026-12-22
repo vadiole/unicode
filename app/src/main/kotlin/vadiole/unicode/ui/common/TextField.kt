@@ -1,10 +1,24 @@
 package vadiole.unicode.ui.common
 
 import android.content.Context
+import android.util.TypedValue
 import android.view.ContextMenu
+import android.view.Gravity
 import android.widget.EditText
+import vadiole.unicode.R
 
 open class TextField(context: Context) : EditText(context) {
+    init {
+        setCursorDrawable(R.drawable.cursor)
+        setTextColor(this.context.getColor(R.color.windowTextPrimary))
+        setHintTextColor(this.context.getColor(R.color.windowTextSecondary))
+        highlightColor = this.context.getColor(R.color.windowTextSelection)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_BODY)
+        typeface = fontRegular
+        includeFontPadding = false
+        gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
+    }
+
     override fun onCreateContextMenu(menu: ContextMenu) {
         try {
             super.onCreateContextMenu(menu)
