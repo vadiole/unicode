@@ -93,7 +93,6 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     private var touchDownTranslationY = -1f
     private var velocityTracker: VelocityTracker = VelocityTracker.obtain()
     private val maxOverdragY = 80f.dp(context)
-    private val canDismissWithTouchOutside = true
     private var pendingCodePoint = CodePoint(-1)
     private var pendingCharSkipAnimation = false
     private val tableController = TableController(unicodeStorage, userConfig)
@@ -105,25 +104,11 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
             showDetailsBottomSheet(codePoint)
         }
 
-        override fun onItemAdded(codePoint: CodePoint) {
-            recentRepository.record(codePoint)
-        }
-
-        override fun onSearchShown() {
-            updateBackEnabled()
-        }
-
-        override fun onSearchHidden() {
-            updateBackEnabled()
-        }
-
-        override fun onSettingsClick() {
-            showSettings()
-        }
-
-        override fun onShowFavorites() {
-            showFavorites()
-        }
+        override fun onItemAdded(codePoint: CodePoint) = recentRepository.record(codePoint)
+        override fun onSearchShown() = updateBackEnabled()
+        override fun onSearchHidden() = updateBackEnabled()
+        override fun onSettingsClick() = showSettings()
+        override fun onShowFavorites() = showFavorites()
     }
     private val tableScreen = TableScreen(context, tableController, searchController, dockController, tableDelegate)
     private val screenContainer = FrameLayout(context)
@@ -457,14 +442,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 val isTouchOutside = event.rawY < content.top + content.translationY
-                if (isTouchOutside) {
-                    if (canDismissWithTouchOutside) {
-                        hideDetailsBottomSheet()
-                        return true
-                    }
-                    touchDownTranslationY = content.translationY
-                    velocityTracker.addMovement(event)
-                }
+                if (isTouchOutside) hideDetailsBottomSheet()
             }
 
             MotionEvent.ACTION_MOVE -> {
@@ -491,11 +469,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
                             hideDetailsBottomSheet(withVelocity = velocity)
                         } else {
                             val isOverdrag = content.translationY < 0
-                            if (isOverdrag) {
-                                showDetailsBottomSheet(withVelocity = 0f)
-                            } else {
-                                showDetailsBottomSheet(withVelocity = velocity)
-                            }
+                            showDetailsBottomSheet(withVelocity = if (isOverdrag) 0f else velocity)
                         }
                     } else {
                         if (content.translationY > content.measuredHeight * 0.5f) {

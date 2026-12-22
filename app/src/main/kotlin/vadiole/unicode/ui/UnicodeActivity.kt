@@ -26,7 +26,6 @@ import vadiole.unicode.ui.common.isDarkMode
 
 class UnicodeActivity : Activity() {
     private var navigationViewNullable: NavigationView? = null
-    private var isResumed = false
     private var languageTag = ""
     private val packageReplacedReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -154,16 +153,6 @@ class UnicodeActivity : Activity() {
         } else {
             registerReceiver(packageReplacedReceiver, filter)
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        isResumed = true
-    }
-
-    override fun onPause() {
-        super.onPause()
-        isResumed = false
     }
 
     private fun Bundle.screenStates(): List<Bundle>? = BundleCompat.getParcelableArrayList(this, KEY_SCREEN_STATES, Bundle::class.java)
