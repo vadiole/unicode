@@ -2,6 +2,7 @@ package vadiole.unicode.ui.common
 
 import android.content.Context
 import android.text.Editable
+import android.text.InputFilter
 import android.text.InputType
 import android.text.TextWatcher
 import android.util.TypedValue
@@ -49,6 +50,7 @@ class SearchField(context: Context, private val onQueryChanged: (String) -> Unit
         gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
         imeOptions = EditorInfo.IME_ACTION_SEARCH
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        filters = arrayOf(InputFilter.LengthFilter(MAX_QUERY))
     }
 
     override fun onDetachedFromWindow() {
@@ -68,6 +70,7 @@ class SearchField(context: Context, private val onQueryChanged: (String) -> Unit
     }
 
     private companion object {
+        const val MAX_QUERY = 128
         val PRESSED_STATE = intArrayOf(android.R.attr.state_enabled, android.R.attr.state_pressed)
         val EMPTY_STATE = intArrayOf()
     }
