@@ -99,6 +99,7 @@ class DetailsSheet(
         cornerRadius = 0,
         topLeftRadius = 20.dp(context),
         topRightRadius = 20.dp(context),
+        color = context.getColor(R.color.layer0),
     )
     private val backgroundPaint = Paint()
 
@@ -342,7 +343,6 @@ class DetailsSheet(
     }
 
     init {
-        backgroundDrawable.colors = this.context.getColorStateList(R.color.layer0)
         backgroundPaint.color = this.context.getColor(R.color.layer0)
         charView.textColor = this.context.getColor(R.color.windowTextPrimary)
         title.setTextColor(this.context.getColor(R.color.windowTextPrimary))

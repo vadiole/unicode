@@ -1,7 +1,6 @@
 package vadiole.unicode.ui.common
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.drawable.InsetDrawable
 import android.view.ViewGroup
 import androidx.core.graphics.ColorUtils
@@ -52,9 +51,7 @@ class SliderCell(
         val radius = groupRadius(context)
         val t = if (top) radius else 0
         val b = if (bottom) radius else 0
-        card = SquircleDrawable(0, t, t, b, b).apply {
-            colors = ColorStateList.valueOf(context.getColor(R.color.layer1))
-        }
+        card = SquircleDrawable(0, t, t, b, b, context.getColor(R.color.layer1))
         updateBackground()
     }
 

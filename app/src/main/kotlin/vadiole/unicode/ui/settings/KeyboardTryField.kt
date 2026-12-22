@@ -1,7 +1,6 @@
 package vadiole.unicode.ui.settings
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
@@ -21,9 +20,7 @@ class KeyboardTryField(context: Context) : TextField(context) {
         setTextColor(context.getColor(R.color.windowTextPrimary))
         setHintTextColor(context.getColor(R.color.windowTextSecondary))
         highlightColor = context.getColor(R.color.windowTextSelection)
-        background = SquircleDrawable(groupRadius(context)).apply {
-            colors = ColorStateList.valueOf(context.getColor(R.color.layer1))
-        }
+        background = SquircleDrawable(groupRadius(context), color = context.getColor(R.color.layer1))
         hint = context.getString(R.string.keyboard_setup_try)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_BODY)
         typeface = fontRegular

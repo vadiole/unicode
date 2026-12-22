@@ -1,8 +1,8 @@
 package vadiole.unicode.ui.common
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.view.View
 import kotlin.math.ceil
@@ -51,12 +51,8 @@ class CharInfoView(context: Context) : View(context) {
         isClickable = true
         isFocusable = true
         background = context.rippleDrawable(
-            SquircleDrawable(12.dp(context)).apply {
-                colors = ColorStateList.valueOf(context.getColor(R.color.layer1))
-            },
-            SquircleDrawable(12.dp(context)).apply {
-                colors = ColorStateList.valueOf(android.graphics.Color.WHITE)
-            },
+            SquircleDrawable(12.dp(context), color = context.getColor(R.color.layer1)),
+            SquircleDrawable(12.dp(context), color = Color.WHITE),
         )
     }
 
