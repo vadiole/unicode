@@ -1,8 +1,6 @@
 package vadiole.unicode.data
 
 fun <T> Array<T>.binarySearch(fromIndex: Int = 0, toIndex: Int = size, comparison: (T) -> Int): Int {
-    rangeCheck(size, fromIndex, toIndex)
-
     var low = fromIndex
     var high = toIndex - 1
 
@@ -22,11 +20,3 @@ fun <T> Array<T>.binarySearch(fromIndex: Int = 0, toIndex: Int = size, compariso
 }
 
 fun IntArray.lowerBound(value: Int): Int = java.util.Arrays.binarySearch(this, value).let { if (it < 0) -it - 1 else it }
-
-private fun rangeCheck(size: Int, fromIndex: Int, toIndex: Int) {
-    when {
-        fromIndex > toIndex -> throw IllegalArgumentException("fromIndex ($fromIndex) is greater than toIndex ($toIndex).")
-        fromIndex < 0 -> throw IndexOutOfBoundsException("fromIndex ($fromIndex) is less than zero.")
-        toIndex > size -> throw IndexOutOfBoundsException("toIndex ($toIndex) is greater than size ($size).")
-    }
-}

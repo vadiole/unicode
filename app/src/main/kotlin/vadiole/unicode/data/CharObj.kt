@@ -3,7 +3,6 @@ package vadiole.unicode.data
 import java.util.Locale
 
 class CharObj(
-    val id: Int,
     val codePointRaw: Int,
     val name: String,
     val version: String,

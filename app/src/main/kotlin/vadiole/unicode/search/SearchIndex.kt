@@ -39,7 +39,6 @@ class SearchIndex(
     val sourceStart: IntArray,
 ) {
     val words: Int get() = wordOff.size - 1
-    val docs: Int get() = docChar.size
     val bytes: Long
         get() = wordBytes.size + postBytes.size + docMeta.size + docWords.size +
                 4L * (wordOff.size + postOff.size + docChar.size + spanDocs.size + spanLast.size + rangeDocs.size + sourceStart.size)

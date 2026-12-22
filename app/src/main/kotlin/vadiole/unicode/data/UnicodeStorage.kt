@@ -192,7 +192,6 @@ class UnicodeStorage(private val context: Context) {
     private fun charObj(data: UnicodeData, codePoint: CodePoint): CharObj? {
         val name = data.name(codePoint.value) ?: return null
         return CharObj(
-            id = data.indexOf(codePoint.value),
             codePointRaw = codePoint.value,
             name = name,
             version = data.versionOf(codePoint.value),

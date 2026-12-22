@@ -48,8 +48,6 @@ class FavoriteRepository(context: Context) {
 
     fun indexOf(text: String): Int = list().indexOf(text)
 
-    fun add(codePoint: CodePoint): Int = add(codePoint.char)
-
     fun add(text: String): Int = list().add(text).also { if (it >= 0) changed() }
 
     fun remove(codePoint: CodePoint): Int = remove(codePoint.char)

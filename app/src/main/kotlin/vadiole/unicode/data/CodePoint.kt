@@ -25,10 +25,6 @@ value class CodePointArray(val storage: IntArray) : Collection<CodePoint> {
     override fun contains(element: CodePoint): Boolean = storage.contains(element.value)
 
     operator fun get(index: Int) = CodePoint(storage[index])
-
-    operator fun set(index: Int, value: CodePoint) {
-        storage[index] = value.value
-    }
 }
 
 inline fun CodePointArray(size: Int, init: (Int) -> CodePoint): CodePointArray {
