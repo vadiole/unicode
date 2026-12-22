@@ -31,4 +31,5 @@
     <color name="keyboardFloatingTextSecondary">#FF636367</color>
     <color name="keyboardBubbleShadowKey">#14000000</color>
     <color name="keyboardBubbleShadowAmbient">#1A000000</color>
+    <color name="keyboardScrim">#52000000</color>
 </resources>

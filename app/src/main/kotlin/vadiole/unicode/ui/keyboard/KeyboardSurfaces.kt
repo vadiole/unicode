@@ -72,6 +72,10 @@ internal object KeyboardSurfaces {
     var bubbleShadowAmbient = 0
         private set
 
+    @ColorInt
+    var scrim = 0
+        private set
+
     fun load(context: Context) {
         val before = colors()
         surface = context.getColor(R.color.keyboardSurface)
@@ -88,12 +92,13 @@ internal object KeyboardSurfaces {
         val hasShadow = Build.VERSION.SDK_INT >= SHADOW_MIN_SDK
         bubbleShadowKey = if (hasShadow) context.getColor(R.color.keyboardBubbleShadowKey) else 0
         bubbleShadowAmbient = if (hasShadow) context.getColor(R.color.keyboardBubbleShadowAmbient) else 0
+        scrim = context.getColor(R.color.keyboardScrim)
         if (!colors().contentEquals(before)) version++
     }
 
     private fun colors() = intArrayOf(
         surface, glass, glassFlat, key, keyShade, keyPress, keySelected, keySelectedIcon,
-        floating, floatingTextSecondary, border, bubbleShadowKey, bubbleShadowAmbient,
+        floating, floatingTextSecondary, border, bubbleShadowKey, bubbleShadowAmbient, scrim,
     )
 }
 

@@ -14,6 +14,8 @@ internal class PreviewSpec(
 internal object PreviewGeometry {
     val SPEC = PreviewSpec(glyph = 30f, zoom = 1.45f, abbreviation = 15f, padding = 10f, minWidth = 48f, minHeight = 54f, maxWidth = 92f, maxHeight = 80f)
 
+    fun ceiling(top: Int, reach: Int, reserve: Int, free: Int): Int = if (reserve == 0) top - reach else top - minOf(reach + reserve, free)
+
     fun growth(spec: PreviewSpec, sourceGlyph: Float): Float = maxOf(1f, sourceGlyph * spec.zoom / spec.glyph)
 
     fun side(ink: Float, padding: Float, min: Float, max: Float): Float = (ink + padding * 2f).coerceIn(min, maxOf(min, max))

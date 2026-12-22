@@ -2,6 +2,8 @@ package vadiole.unicode.ui.keyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.drawable.InsetDrawable
 import android.os.SystemClock
@@ -33,10 +35,10 @@ import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.DotsLoader
 import vadiole.unicode.ui.common.FloatingSurfaceDrawable
 import vadiole.unicode.ui.common.IconButton
-import vadiole.unicode.ui.common.SearchShadowDrawable
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.announceStatus
+import vadiole.unicode.ui.common.borderWidth
 import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
@@ -60,6 +62,7 @@ class KeyboardSearchView(
     private val resultRows: () -> IntRange,
     private val lessons: KeyboardLessons,
     private val modeSpacer: View,
+    private val scrim: SearchScrim,
     private val delegate: Delegate,
 ) : LinearLayout(context), KeyboardPanel {
     private val edit = KeyboardQueryEdit(MAX_QUERY)
@@ -114,7 +117,7 @@ class KeyboardSearchView(
         override fun onPress(source: View) = KeyFeedback.press(source)
 
         override fun onPreview(source: View, owner: View, label: String, isAbbreviation: Boolean, centerX: Float, charSize: Float, inkScale: Float) =
-            preview.show(source, label, isAbbreviation, centerX, 0f, charSize, inkScale, owner, keepClear = topRow, strict = peek == Peek.HOLDING)
+            preview.show(source, label, isAbbreviation, centerX, 0f, charSize, inkScale, owner, reserve = if (peek == Peek.HOLDING && hostStrip()) scrim.stripHeight else 0, strict = true)
 
         override fun onPressEnd(source: View, committed: Boolean) = preview.hide(source, animate = committed)
 
@@ -261,11 +264,10 @@ class KeyboardSearchView(
         onKeyAccessibility = null,
         onDelete = ::delete,
     )
-    private val pill = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.pill(), shadow = SearchShadowDrawable(context))
+    private val pill = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.pill()).apply { drawsBorder = false }
     private val field = LinearLayout(context)
     private val peekHeader = KeyboardHeader(context, chevron = false).apply {
         trailingInset = KeyboardView.STAR_WIDTH.dp(context).toFloat()
-        visibility = INVISIBLE
     }
     private val starButton = heldStarButton(context) { toggleHeldFavorite() }.apply {
         visibility = INVISIBLE
@@ -273,7 +275,35 @@ class KeyboardSearchView(
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
     private val starSpring = SpringAnimator(KeyboardView.SLOT_IN_STIFFNESS, minVisibleChange = 0.002f, onUpdate = { starButton.applyStarProgress(it) })
-    private val topRow = FrameLayout(context)
+    private val peekStrip = object : FrameLayout(context) {
+        private val surfacePaint = Paint()
+        private val edgeWidth = borderWidth(context)
+
+        init {
+            setWillNotDraw(false)
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            surfacePaint.color = KeyboardSurfaces.surface
+            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), surfacePaint)
+            if (isInField) return
+            surfacePaint.color = KeyboardSurfaces.border
+            canvas.drawRect(0f, 0f, width.toFloat(), edgeWidth, surfacePaint)
+        }
+
+        @SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(event: MotionEvent): Boolean {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) dismissPeek()
+            return true
+        }
+    }.apply { visibility = INVISIBLE }
+    private val fieldRow = FrameLayout(context)
+    private val isInField: Boolean
+        get() = peekStrip.parent === fieldRow
+    private val scrimDelegate = object : SearchScrim.Delegate {
+        override fun onScrimDown(): Boolean = dismissPeek()
+        override fun onScrimTap() = delegate.onCloseSearch()
+    }
     private var isTouching = false
     private var isEmptyStale = false
     private val favoritesListener = FavoriteRepository.Listener {
@@ -297,34 +327,25 @@ class KeyboardSearchView(
         orientation = VERTICAL
         ViewCompat.setAccessibilityPaneTitle(this, context.getString(R.string.search_title))
         val fieldInset = FIELD_INSET.dp(context)
-        clipChildren = false
-        isChildrenDrawingOrderEnabled = true
-        topRow.clipChildren = false
         field.apply {
             orientation = HORIZONTAL
-            clipChildren = false
             background = InsetDrawable(pill, fieldInset, PILL_INSET.dp(context), fieldInset, PILL_INSET.dp(context))
             setPadding(0, 0, 0, 0)
             addView(queryView, linearParams(0, matchParent, weight = 1f, marginLeft = fieldInset))
             addView(clearButton, linearParams(wrapContent, matchParent))
         }
-        topRow.addView(field, frameParams(matchParent, matchParent))
-        topRow.addView(peekHeader, frameParams(matchParent, matchParent))
-        topRow.addView(starButton, frameParams(KeyboardView.STAR_WIDTH.dp(context), matchParent, gravity = Gravity.END, marginRight = KeyboardView.HEADER_END.dp(context)))
-        addView(topRow, linearParams(matchParent, fieldHeight))
+        fieldRow.addView(field, frameParams(matchParent, matchParent))
+        peekStrip.addView(peekHeader, frameParams(matchParent, matchParent))
+        peekStrip.addView(starButton, frameParams(KeyboardView.STAR_WIDTH.dp(context), matchParent, gravity = Gravity.END, marginRight = KeyboardView.HEADER_END.dp(context)))
         results.addView(resultsView, frameParams(matchParent, matchParent))
         results.addView(messageView, frameParams(matchParent, matchParent))
         results.addView(loader, frameParams(wrapContent, wrapContent, gravity = Gravity.CENTER))
         addView(results, linearParams(matchParent, 0))
+        addView(fieldRow, linearParams(matchParent, fieldHeight))
         addView(letters, linearParams(matchParent, wrapContent))
         addBottomRow()
         refreshSurfaces()
-    }
-
-    override fun getChildDrawingOrder(childCount: Int, drawingPosition: Int): Int = when (drawingPosition) {
-        0 -> 1
-        1 -> 0
-        else -> drawingPosition
+        scrim.delegate = scrimDelegate
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -335,9 +356,12 @@ class KeyboardSearchView(
             cellSize = cell
             for (index in 0 until resultsView.childCount) sizeCell(resultsView.getChildAt(index))
         }
-        results.layoutParams.height = cell * sizing.resultRows
+        (results.layoutParams as LayoutParams).apply {
+            height = cell * sizing.resultRows
+            topMargin = sizing.slack
+        }
         if (resultsLayout.spanCount != sizing.resultRows) resultsLayout.spanCount = sizing.resultRows
-        letters.applySizing(sizing)
+        letters.applySizing(sizing, slack = 0)
         letters.setWideWidth(BottomRow.cornerWidth(MeasureSpec.getSize(widthMeasureSpec), KeyboardView.TABLE_PADDING.dp(context), spanCount))
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(sizing.height, MeasureSpec.EXACTLY))
     }
@@ -367,8 +391,9 @@ class KeyboardSearchView(
     }
 
     fun refreshSurfaces() {
-        pill.setFill(KeyboardSurfaces.floating)
-        pill.setBorder(KeyboardSurfaces.border)
+        pill.setFill(KeyboardSurfaces.key)
+        scrim.refreshSurface()
+        peekStrip.invalidate()
         resultsView.setEdgeColor(KeyboardSurfaces.surface)
     }
 
@@ -392,14 +417,14 @@ class KeyboardSearchView(
             MotionEvent.ACTION_DOWN -> {
                 isTouching = true
                 isConsumingDown = false
-                if (peek == Peek.LINGERING && !isInside(starButton, event.x, event.y)) {
-                    isConsumingDown = isInside(topRow, event.x, event.y)
+                if (peek == Peek.LINGERING && !isOnStar(event.x, event.y)) {
+                    isConsumingDown = isInField && isInside(peekStrip, event.x, event.y)
                     endPeek()
                 }
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
                 val index = event.actionIndex
-                if (peek == Peek.HOLDING && !isInside(starButton, event.getX(index), event.getY(index))) endPeek()
+                if (peek == Peek.HOLDING && !isOnStar(event.getX(index), event.getY(index))) endPeek()
             }
         }
         val handled = isConsumingDown || super.dispatchTouchEvent(event)
@@ -411,6 +436,8 @@ class KeyboardSearchView(
         }
         return handled
     }
+
+    private fun isOnStar(x: Float, y: Float): Boolean = isInField && isInside(starButton, x, y)
 
     private fun isInside(view: View, x: Float, y: Float): Boolean {
         if (view.visibility != VISIBLE) return false
@@ -501,9 +528,10 @@ class KeyboardSearchView(
     private fun showPeek(char: CharObj) {
         peekHeader.peek(char, labels()[CodePoint(char.codePointRaw)])
         syncStar(animate = false)
-        if (peekHeader.visibility == VISIBLE) return
-        peekHeader.visibility = VISIBLE
-        field.visibility = INVISIBLE
+        if (peekStrip.visibility == VISIBLE) return
+        hostStrip()
+        peekStrip.visibility = VISIBLE
+        if (isInField) field.visibility = INVISIBLE
         starButton.visibility = VISIBLE
         starButton.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_AUTO
         starSpring.animateTo(1f)
@@ -517,15 +545,33 @@ class KeyboardSearchView(
             heldCode = -1
             syncMarks()
         }
-        if (peek == Peek.IDLE && peekHeader.visibility != VISIBLE) return
+        if (peek == Peek.IDLE && peekStrip.visibility != VISIBLE) return
         peek = Peek.IDLE
         peekHeader.endPeek()
-        peekHeader.visibility = INVISIBLE
+        peekStrip.visibility = INVISIBLE
         field.visibility = VISIBLE
         if (starButton.isPressed) starButton.cancelTouches()
         starButton.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         starSpring.snapTo(0f)
         starButton.visibility = INVISIBLE
+    }
+
+    private fun dismissPeek(): Boolean {
+        if (peek == Peek.IDLE) return false
+        endPeek()
+        refreshEmpty()
+        return true
+    }
+
+    private fun hostStrip(): Boolean {
+        if (peekStrip.visibility == VISIBLE) return !isInField
+        val isHosted = scrim.canHostStrip
+        if (isInField == isHosted || peekStrip.parent == null) {
+            (peekStrip.parent as? ViewGroup)?.removeView(peekStrip)
+            if (isHosted) scrim.addStrip(peekStrip) else fieldRow.addView(peekStrip, frameParams(matchParent, matchParent))
+        }
+        if (isHosted) scrim.alignStrip(peekStrip, column = this) else peekStrip.setPadding(0, 0, 0, 0)
+        return isHosted
     }
 
     private fun syncStar(animate: Boolean) {

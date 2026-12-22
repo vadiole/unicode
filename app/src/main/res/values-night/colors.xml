@@ -29,4 +29,5 @@
     <color name="keyboardFloatingTextSecondary">#FFA6A6A8</color>
     <color name="keyboardBubbleShadowKey">#00000000</color>
     <color name="keyboardBubbleShadowAmbient">#00000000</color>
+    <color name="keyboardScrim">#80000000</color>
 </resources>

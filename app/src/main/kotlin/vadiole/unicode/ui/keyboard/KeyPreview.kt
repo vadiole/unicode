@@ -16,6 +16,7 @@ import android.graphics.drawable.Drawable
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
+import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
 import android.widget.PopupWindow
@@ -30,6 +31,7 @@ class KeyPreview(private val anchor: View) {
     private val gutter = 4.dp(context)
     private val spec = PreviewGeometry.SPEC
     private val extra = (spec.maxHeight * density).toInt() + gap
+    private val bandExtra = extra + SearchScrim.STRIP_HEIGHT.dp(context)
     private val padding = spec.padding * density
     private val minWidth = spec.minWidth * density
     private val maxWidth = spec.maxWidth * density
@@ -86,6 +88,7 @@ class KeyPreview(private val anchor: View) {
         isFocusable = false
         isClippingEnabled = false
         animationStyle = 0
+        windowLayoutType = WindowManager.LayoutParams.TYPE_APPLICATION_SUB_PANEL
         setBackgroundDrawable(ColorDrawable(0))
     }
     private val exitInterpolator = DecelerateInterpolator()
@@ -111,6 +114,7 @@ class KeyPreview(private val anchor: View) {
         inkScale: Float = 1f,
         owner: View = source,
         keepClear: View? = null,
+        reserve: Int = 0,
         strict: Boolean = false,
     ) {
         if (!canShow()) return
@@ -118,7 +122,8 @@ class KeyPreview(private val anchor: View) {
         applyShadow()
         anchor.getLocationInWindow(anchorLocation)
         source.getLocationInWindow(sourceLocation)
-        val ceiling = anchorLocation[1] - extra
+        if (reserve > 0) anchor.getLocationOnScreen(clearLocation)
+        val ceiling = PreviewGeometry.ceiling(anchorLocation[1], extra, reserve, free = clearLocation[1])
         val sourceTop = (sourceLocation[1] + top).toInt()
         val growth = PreviewGeometry.growth(spec, glyphSize / density)
         textSize = (if (isAbbreviation) spec.abbreviation * growth else spec.glyph * growth * inkScale) * density
@@ -131,10 +136,10 @@ class KeyPreview(private val anchor: View) {
         var fit = fitFactor(inkWidth, inkHeight, maxHeight)
         var height = PreviewGeometry.side(inkHeight * fit, padding, minHeight, maxHeight).toInt()
         var y = maxOf(ceiling, sourceTop - gap - height)
-        if (keepClear != null) {
-            keepClear.getLocationInWindow(clearLocation)
-            val clearTop = clearLocation[1]
-            if (y < clearTop + keepClear.height && y + height > clearTop) {
+        if (keepClear != null || reserve > 0) {
+            keepClear?.getLocationInWindow(clearLocation)
+            val clearTop = if (keepClear != null) clearLocation[1] else anchorLocation[1] - reserve
+            if (y < clearTop + (keepClear?.height ?: reserve) && y + height > clearTop) {
                 val room = clearTop - gap - ceiling
                 if (room >= minHeight) {
                     val roomHeight = minOf(maxHeight, room.toFloat())
@@ -170,7 +175,7 @@ class KeyPreview(private val anchor: View) {
             leaveWindowRoot()
             if (!placeBand()) return
             bandX = x - anchorLocation[0] + shadowPad
-            bandY = y - ceiling + shadowPad
+            bandY = y - anchorLocation[1] + bandExtra + shadowPad
         }
         this.text = text
         this.owner = owner
@@ -292,7 +297,7 @@ class KeyPreview(private val anchor: View) {
     private fun placeBand(): Boolean {
         val pad = shadowPad
         val x = anchorLocation[0] - pad
-        val y = anchorLocation[1] - extra - pad
+        val y = anchorLocation[1] - bandExtra - pad
         val width = anchor.width + pad * 2
         val height = maxOf(0, -(y + pad)) + maxHeight.toInt() + pad * 2
         if (!popup.isShowing) {

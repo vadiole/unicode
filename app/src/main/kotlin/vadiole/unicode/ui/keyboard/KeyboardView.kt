@@ -140,6 +140,7 @@ class KeyboardView(
 
     private val keyPreview = KeyPreview(this)
     private val prewarmPreview = Runnable { keyPreview.prewarm() }
+    private val searchScrim = SearchScrim(this)
     private val roll = KeyRoll()
     private var holdOrigin: CharRow? = null
     private var isHoldGesture = false
@@ -818,6 +819,7 @@ class KeyboardView(
         loadSurfaces()
         if (!resize.isActive && loadRows()) applyRecentRows(KeyboardRows.maxRecentRows(visibleRows))
         if (panel == Panel.STYLES) stylesController.recheckCaps()
+        searchScrim.resume()
     }
 
     private var storedRows: Int
@@ -905,6 +907,7 @@ class KeyboardView(
     fun cancelPopup() {
         keyPreview.dismiss()
         keyPopup.close()
+        searchScrim.suspend()
     }
 
     fun onSearchKey(event: KeyEvent): Boolean = when {
@@ -1659,6 +1662,7 @@ class KeyboardView(
             ::searchRows,
             lessons,
             modeKeys.spacer(),
+            searchScrim,
             searchDelegate,
         ).also {
             searchView = it
@@ -1711,6 +1715,7 @@ class KeyboardView(
     private fun setPanel(target: Panel?, animate: Boolean = true) {
         if (target != Panel.STYLES) keyPopup.close()
         if (target?.hidesKeys == false && panel == null && shownPanel?.hidesKeys == true) panelSpring.snapTo(0f)
+        searchScrim.setOpen(target == Panel.SEARCH, animate)
         if (target == panel) {
             if (!animate) panelSpring.snapTo(if (target != null) 1f else 0f)
             return
@@ -1842,7 +1847,9 @@ class KeyboardView(
     private fun surfaceTop(): Float = (column.top + stage.top + stage.height - revealHeight()).toFloat()
 
     override fun onDraw(canvas: Canvas) {
-        canvas.drawRect(0f, surfaceTop(), width.toFloat(), height.toFloat(), backgroundPaint)
+        val top = surfaceTop()
+        searchScrim.drawGap(canvas, top)
+        canvas.drawRect(0f, top, width.toFloat(), height.toFloat(), backgroundPaint)
     }
 
     override fun dispatchDraw(canvas: Canvas) {
@@ -2138,6 +2145,7 @@ class KeyboardView(
         removeCallbacks(prewarmPreview)
         if (visibility == VISIBLE) {
             post(prewarmPreview)
+            searchScrim.resume()
         } else {
             cancelPopup()
             header.cancelRoll()
@@ -2192,7 +2200,7 @@ class KeyboardView(
         private const val RESIZE_DRAG = 2
         const val TABLE_PADDING = 8
         private const val TOP_ROWS_DIVIDER_INSET = 8
-        private const val PANEL_STIFFNESS = 700f
+        const val PANEL_STIFFNESS = 700f
         private const val PANEL_SWAP_STIFFNESS = 900f
         private const val CROSSFADE_START = 0.25f
         private const val CROSSFADE_END = 0.75f

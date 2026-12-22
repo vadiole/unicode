@@ -16,6 +16,14 @@ class PreviewGeometryTest {
     }
 
     @Test
+    fun theCeilingRisesOverTheNameStripButStaysOnTheScreen() {
+        assertEquals(-86, PreviewGeometry.ceiling(top = 0, reach = 86, reserve = 0, free = 40))
+        assertEquals(-130, PreviewGeometry.ceiling(top = 0, reach = 86, reserve = 44, free = 500))
+        assertEquals(-100, PreviewGeometry.ceiling(top = 0, reach = 86, reserve = 44, free = 100))
+        assertEquals(-60, PreviewGeometry.ceiling(top = 40, reach = 86, reserve = 44, free = 100))
+    }
+
+    @Test
     fun aSmallGlyphGetsTheFloor() {
         assertEquals(spec.minWidth, PreviewGeometry.side(2f, spec.padding, spec.minWidth, spec.maxWidth), 0f)
         assertEquals(spec.minHeight, PreviewGeometry.side(0f, spec.padding, spec.minHeight, spec.maxHeight), 0f)

@@ -96,8 +96,8 @@ class KeyboardLetters(
         keys = built.toTypedArray()
     }
 
-    fun applySizing(sizing: KeyboardSearchSizing) {
-        (layoutParams as? MarginLayoutParams)?.topMargin = sizing.slack
+    fun applySizing(sizing: KeyboardSearchSizing, slack: Int = sizing.slack) {
+        (layoutParams as? MarginLayoutParams)?.topMargin = slack
         if (keyHeight == sizing.keyHeight) return
         keyHeight = sizing.keyHeight
         for ((index, row) in rows.withIndex()) row!!.layoutParams.height = if (index == 0) sizing.digitHeight else sizing.keyHeight
