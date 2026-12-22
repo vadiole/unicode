@@ -179,7 +179,7 @@ open class TableView(
         readout.append((rowsPerSecond + 0.5f).toInt()).append(if (canSharpen()) " rows/s on" else " rows/s off")
             .append("  low ").append(preview).append("  sharp ").append(sharp)
             .append("  scaled ").append(scaled).append("  text ").append(text).append("  wait ").append(if (isSharpening) 1 else 0)
-        if (zoom != null) readout.append("  zoom rise")
+        if (zoom != null) readout.append("  zoom")
         readoutLineEnds[0] = readout.length
         readoutBox.draw(canvas, readout, readoutLineEnds, paddingLeft + readoutBox.margin, paddingTop + readoutBox.margin)
     }

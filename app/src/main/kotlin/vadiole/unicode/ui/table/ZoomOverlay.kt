@@ -3,15 +3,19 @@ package vadiole.unicode.ui.table
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Region
+import android.os.Build
 import android.os.Looper
 import android.os.MessageQueue
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewGroup
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.roundToInt
+import vadiole.unicode.R
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.exactly
 import vadiole.unicode.ui.common.showsLayoutBounds
@@ -37,7 +41,14 @@ class ZoomOverlay(
     private var anchorV = 0f
     private var targetY = 0f
     private var shownIndex = -1
-    private var shownAlpha = 1f
+    private var sideIndex = -1
+    private var sideLeft = 0
+    private var sideRight = 0
+    private var sideAlpha = 1f
+    private var isSideFadingIn = false
+    private var middleLeft = 0f
+    private var middleRight = 0f
+    private val coverPaint = Paint().apply { color = context.getColor(R.color.layer0) }
     private var lastVisible = -1
     private var lastPartner = -1
     private var isRendering = false
@@ -313,7 +324,7 @@ class ZoomOverlay(
             if (index >= 0 && index != visible && index != partner) addSwapWindow(index, visible)
         }
         queuePrepare()
-        if (showsLayoutBounds) invalidate()
+        if (sideIndex >= 0 || showsLayoutBounds) invalidate()
     }
 
     private fun place(slot: ZoomGridLayer, q: Float, columns: Double, tx: Float, row: Int, pitch: Double, top: Double) {
@@ -349,11 +360,69 @@ class ZoomOverlay(
         addWindow(index, row, anchoredTop(row, rowCount(index), pitch), pitch)
     }
 
-    fun setShown(index: Int, alpha: Float) {
+    fun setShown(index: Int) {
         shownIndex = index
-        shownAlpha = alpha
-        for (slot in slots) if (slot.visibility == VISIBLE) slot.alpha = if (slot.index == index) alpha else WARM_ALPHA
+        for (slot in slots) if (slot.visibility == VISIBLE) slot.alpha = slotAlpha(slot)
         if (showsLayoutBounds) invalidate()
+    }
+
+    fun setSides(wide: Int, leftColumns: Int, rightColumns: Int, fadeIn: Boolean, alpha: Float) {
+        sideIndex = wide
+        sideLeft = leftColumns
+        sideRight = rightColumns
+        isSideFadingIn = fadeIn
+        setSideAlpha(alpha)
+    }
+
+    fun setSideAlpha(alpha: Float) {
+        sideAlpha = alpha
+        if (!isSideFadingIn) slotAt(sideIndex)?.let { if (it.visibility == VISIBLE) it.alpha = alpha }
+        invalidate()
+    }
+
+    fun clearSides() {
+        if (sideIndex < 0) return
+        val slot = slotAt(sideIndex)
+        sideIndex = -1
+        sideAlpha = 1f
+        if (slot != null && slot.visibility == VISIBLE) slot.alpha = slotAlpha(slot)
+        invalidate()
+    }
+
+    private fun slotAlpha(slot: ZoomGridLayer) = when {
+        slot.index == shownIndex -> 1f
+        sideIndex >= 0 && slot.index == sideIndex -> sideAlpha
+        else -> WARM_ALPHA
+    }
+
+    private fun measureMiddle(slot: ZoomGridLayer) {
+        val edge = rowLeft + slot.translationX
+        val cell = rowWidth * slot.scaleX / slot.count
+        middleLeft = edge + sideLeft * cell
+        middleRight = edge + (slot.count - sideRight) * cell
+    }
+
+    override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
+        if (isSideFadingIn || sideIndex < 0 || (child as ZoomGridLayer).index != sideIndex) return super.drawChild(canvas, child, drawingTime)
+        measureMiddle(child)
+        val save = canvas.save()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            canvas.clipOutRect(middleLeft, 0f, middleRight, height.toFloat())
+        } else {
+            @Suppress("DEPRECATION")
+            canvas.clipRect(middleLeft, 0f, middleRight, height.toFloat(), Region.Op.DIFFERENCE)
+        }
+        val more = super.drawChild(canvas, child, drawingTime)
+        canvas.restoreToCount(save)
+        return more
+    }
+
+    private fun drawSideCovers(canvas: Canvas) {
+        val slot = slotAt(sideIndex) ?: return
+        measureMiddle(slot)
+        coverPaint.alpha = ((1f - sideAlpha) * 255f).roundToInt()
+        if (sideLeft > 0) canvas.drawRect(0f, 0f, middleLeft, height.toFloat(), coverPaint)
+        if (sideRight > 0) canvas.drawRect(middleRight, 0f, width.toFloat(), height.toFloat(), coverPaint)
     }
 
     fun adoptRowFor(position: Int, count: Int): CharRow? {
@@ -385,6 +454,8 @@ class ZoomOverlay(
         cancelPrepare()
         isRendering = false
         shownIndex = -1
+        sideIndex = -1
+        sideAlpha = 1f
         windowCount = 0
         for (slot in slots) {
             if (slot.count == 0 && slot.visibility == INVISIBLE) continue
@@ -480,7 +551,7 @@ class ZoomOverlay(
     private fun applySlot(slot: ZoomGridLayer) {
         if (slot.layerType != LAYER_TYPE_HARDWARE) slot.setLayerType(LAYER_TYPE_HARDWARE, null)
         slot.visibility = VISIBLE
-        slot.alpha = if (isRendering && slot.index == shownIndex) shownAlpha else WARM_ALPHA
+        slot.alpha = if (isRendering) slotAlpha(slot) else WARM_ALPHA
     }
 
     private fun slotAt(index: Int): ZoomGridLayer? {
@@ -509,6 +580,7 @@ class ZoomOverlay(
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
+        if (isSideFadingIn && sideIndex >= 0) drawSideCovers(canvas)
         if (showsLayoutBounds) drawReadout(canvas)
     }
 
@@ -523,7 +595,7 @@ class ZoomOverlay(
         zoom.appendReadout(text, 0)
         readoutLineEnds[0] = text.length
         zoom.appendReadout(text, 1)
-        text.append("  α ").appendFixed(shownAlpha, 2)
+        text.append("  side ").appendFixed(sideAlpha, 2)
         readoutLineEnds[1] = text.length
         for (slot in slots) {
             if (slot.count == 0) continue

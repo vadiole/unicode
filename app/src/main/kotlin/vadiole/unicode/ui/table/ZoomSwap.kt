@@ -3,6 +3,7 @@ package vadiole.unicode.ui.table
 import android.animation.Animator
 import android.animation.ValueAnimator
 import android.view.animation.LinearInterpolator
+import kotlin.math.abs
 import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.strongEaseOut
 
@@ -17,70 +18,67 @@ class ZoomSwap(private val overlay: ZoomOverlay, private val listener: Listener)
         addUpdateListener(this@ZoomSwap)
         addListener(this@ZoomSwap)
     }
-    private var isRising = false
+    private var wide = -1
+    private var isFadingIn = false
     private var from = 1f
-    private var shown = -1
-    private var alpha = 1f
+    private var to = 1f
+    private var side = 1f
 
     val isIdle: Boolean
-        get() = !isRising
+        get() = wide < 0 || !isFadingIn
+
+    val fadingOut: Int
+        get() = if (isFadingIn) -1 else wide
 
     fun reset(index: Int) {
-        stop()
-        show(index, 1f)
+        end()
+        overlay.setShown(index)
     }
 
-    fun start(index: Int) {
-        if (!animatorsEnabled) {
-            stop()
-            cut(index, 1f)
-            return
-        }
-        val start = if (isRising) maxOf(alpha, RISE_ALPHA) else RISE_ALPHA
-        cut(index, start)
-        rise(start)
-    }
-
-    fun end() {
-        stop()
-        show(shown, 1f)
-    }
-
-    private fun cut(index: Int, alpha: Float) {
-        show(index, alpha)
+    fun cut(index: Int) {
+        reset(index)
         listener.onCut()
     }
 
-    private fun show(index: Int, alpha: Float) {
-        shown = index
-        this.alpha = alpha
-        overlay.setShown(index, alpha)
-    }
-
-    private fun rise(start: Float) {
-        stop()
-        isRising = true
+    fun start(index: Int, wide: Int, leftColumns: Int, rightColumns: Int) {
+        if (!animatorsEnabled) {
+            cut(index)
+            return
+        }
+        val fadeIn = index == wide
+        val start = if (wide == this.wide) side else if (fadeIn) 0f else 1f
+        end()
+        this.wide = wide
+        isFadingIn = fadeIn
         from = start
-        animator.duration = (RISE_MS * (1f - start) / (1f - RISE_ALPHA)).toLong().coerceAtLeast(1L)
+        to = if (fadeIn) 1f else 0f
+        side = start
+        overlay.setShown(index)
+        overlay.setSides(wide, leftColumns, rightColumns, fadeIn, start)
+        listener.onCut()
+        animator.duration = ((if (fadeIn) FADE_IN_MS else FADE_OUT_MS) * abs(to - from)).toLong().coerceAtLeast(1L)
         animator.start()
     }
 
-    private fun stop() {
-        isRising = false
+    fun end() {
+        if (wide < 0) return
+        wide = -1
+        side = 1f
+        overlay.clearSides()
         if (animator.isStarted) animator.cancel()
     }
 
     override fun onAnimationUpdate(animation: ValueAnimator) {
-        if (!isRising) return
-        alpha = from + (1f - from) * strongEaseOut.getInterpolation(animation.animatedFraction)
-        overlay.setShown(shown, alpha)
+        if (wide < 0) return
+        side = from + (to - from) * strongEaseOut.getInterpolation(animation.animatedFraction)
+        overlay.setSideAlpha(side)
     }
 
     override fun onAnimationEnd(animation: Animator) {
-        if (!isRising) return
-        isRising = false
-        show(shown, 1f)
-        listener.onIdle()
+        if (wide < 0) return
+        val wasFadingIn = isFadingIn
+        end()
+        if (wasFadingIn) listener.onIdle()
     }
 
     override fun onAnimationStart(animation: Animator) = Unit
@@ -90,7 +88,7 @@ class ZoomSwap(private val overlay: ZoomOverlay, private val listener: Listener)
     override fun onAnimationRepeat(animation: Animator) = Unit
 
     private companion object {
-        const val RISE_ALPHA = 0.35f
-        const val RISE_MS = 120L
+        const val FADE_IN_MS = 150L
+        const val FADE_OUT_MS = 100L
     }
 }
