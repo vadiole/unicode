@@ -22,14 +22,17 @@ class UnicodeApp : Application() {
     override fun onCreate() {
         isStarting = true
         super.onCreate()
-        val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler(
-            UncaughtExceptionHandler(this, defaultHandler) { userConfigInternal?.crashReportDisabled == false },
-        )
+        val isMainProcess = !processName().contains(':')
+        if (isMainProcess) {
+            val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
+            Thread.setDefaultUncaughtExceptionHandler(
+                UncaughtExceptionHandler(this, defaultHandler) { userConfigInternal?.crashReportDisabled == false },
+            )
+        }
         registerActivityLifecycleCallbacks(activityCallbacks)
         watchAnimatorScale(this)
         userConfigInternal = UserConfig(this)
-        if (!processName().contains(':')) {
+        if (isMainProcess) {
             unicodeStorageInternal = UnicodeStorage(this)
             TableController.preload(unicodeStorage, userConfig.showUnsupportedChars)
             recentRepositoryInternal = RecentRepository(this, userConfig)
