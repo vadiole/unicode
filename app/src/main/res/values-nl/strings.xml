@@ -151,8 +151,8 @@
     <string name="letter_style_monospace">Vaste breedte</string>
     <string name="favorites_title">Favorieten</string>
     <string name="favorite">Favoriet</string>
-    <string name="favorites_first_added">Favorieten staan bovenaan in zoeken en toetsenbord.</string>
-    <string name="favorites_first_added_search">Favorieten staan bovenaan in zoeken.</string>
+    <string name="favorites_first_added">Favorieten staan bovenaan in het toetsenbord.</string>
+    <string name="favorites_first_added_app">Open favorieten met de ster bovenaan.</string>
     <string name="favorites_full_hint">Favorieten zijn vol. Verwijder er eerst een.</string>
     <string name="favorites_full">Favorieten zijn vol</string>
     <string name="favorite_state">Favoriet</string>
@@ -161,10 +161,6 @@
     <string name="favorites_remove">Verwijderen uit favorieten</string>
     <string name="favorites_added">Toegevoegd aan favorieten</string>
     <string name="favorites_removed">Verwijderd uit favorieten</string>
-    <string name="favorites_edit">Bewerken</string>
-    <string name="favorites_edit_description">Favorieten bewerken</string>
-    <string name="favorites_show_all">Alles tonen</string>
-    <string name="favorites_show_all_description">Alle favorieten tonen</string>
     <string name="favorites_hint">Tik om te kopiëren. Sleep om te ordenen.</string>
     <string name="favorites_hint_single">Tik om te kopiëren.</string>
     <string name="favorites_empty_title">Nog geen favorieten</string>

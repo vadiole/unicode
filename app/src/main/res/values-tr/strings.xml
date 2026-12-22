@@ -151,8 +151,8 @@
     <string name="letter_style_monospace">Eş aralıklı</string>
     <string name="favorites_title">Favoriler</string>
     <string name="favorite">Favori</string>
-    <string name="favorites_first_added">Favoriler aramada ve klavyede en başta görünür.</string>
-    <string name="favorites_first_added_search">Favoriler aramada en başta görünür.</string>
+    <string name="favorites_first_added">Favoriler klavyede en başta görünür.</string>
+    <string name="favorites_first_added_app">Favorileri üstteki yıldızdan açın.</string>
     <string name="favorites_full_hint">Favoriler dolu. Yenisini eklemek için birini kaldırın.</string>
     <string name="favorites_full">Favoriler dolu</string>
     <string name="favorite_state">Favorilerde</string>
@@ -161,10 +161,6 @@
     <string name="favorites_remove">Favorilerden kaldır</string>
     <string name="favorites_added">Favorilere eklendi</string>
     <string name="favorites_removed">Favorilerden kaldırıldı</string>
-    <string name="favorites_edit">Düzenle</string>
-    <string name="favorites_edit_description">Favorileri düzenle</string>
-    <string name="favorites_show_all">Tümünü göster</string>
-    <string name="favorites_show_all_description">Tüm favorileri göster</string>
     <string name="favorites_hint">Dokunarak kopyalayın, sürükleyerek sıralayın.</string>
     <string name="favorites_hint_single">Dokunarak kopyalayın.</string>
     <string name="favorites_empty_title">Henüz favori yok</string>

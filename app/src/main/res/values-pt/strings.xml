@@ -153,8 +153,8 @@
     <string name="letter_style_monospace">Monoespaçado</string>
     <string name="favorites_title">Favoritos</string>
     <string name="favorite">Favorito</string>
-    <string name="favorites_first_added">Os favoritos vêm primeiro na pesquisa e no teclado.</string>
-    <string name="favorites_first_added_search">Os favoritos aparecem primeiro na pesquisa.</string>
+    <string name="favorites_first_added">Os favoritos vêm primeiro no teclado.</string>
+    <string name="favorites_first_added_app">Abra os favoritos na estrela no topo.</string>
     <string name="favorites_full_hint">Favoritos cheios. Remova um para adicionar outro.</string>
     <string name="favorites_full">Favoritos cheios</string>
     <string name="favorite_state">Favorito</string>
@@ -163,10 +163,6 @@
     <string name="favorites_remove">Remover dos favoritos</string>
     <string name="favorites_added">Adicionado aos favoritos</string>
     <string name="favorites_removed">Removido dos favoritos</string>
-    <string name="favorites_edit">Editar</string>
-    <string name="favorites_edit_description">Editar favoritos</string>
-    <string name="favorites_show_all">Ver tudo</string>
-    <string name="favorites_show_all_description">Ver todos os favoritos</string>
     <string name="favorites_hint">Toque para copiar. Arraste para reordenar.</string>
     <string name="favorites_hint_single">Toque para copiar.</string>
     <string name="favorites_empty_title">Ainda sem favoritos</string>

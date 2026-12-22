@@ -151,8 +151,8 @@
     <string name="letter_style_monospace">ფიქსირებული სიგანის</string>
     <string name="favorites_title">რჩეულები</string>
     <string name="favorite">რჩეული</string>
-    <string name="favorites_first_added">რჩეულები პირველია ძიებაში, კლავიატურაში.</string>
-    <string name="favorites_first_added_search">რჩეულები ძიებაში სიის თავში ჩანს.</string>
+    <string name="favorites_first_added">რჩეულები პირველია კლავიატურაში.</string>
+    <string name="favorites_first_added_app">რჩეულები ზედა ვარსკვლავშია.</string>
     <string name="favorites_full_hint">რჩეულები სავსეა. ჯერ ამოშალეთ ერთი.</string>
     <string name="favorites_full">რჩეულები სავსეა</string>
     <string name="favorite_state">რჩეულებშია</string>
@@ -161,10 +161,6 @@
     <string name="favorites_remove">რჩეულებიდან ამოშლა</string>
     <string name="favorites_added">დაემატა რჩეულებს</string>
     <string name="favorites_removed">ამოიშალა რჩეულებიდან</string>
-    <string name="favorites_edit">რედაქტირება</string>
-    <string name="favorites_edit_description">რჩეულების რედაქტირება</string>
-    <string name="favorites_show_all">ყველას ჩვენება</string>
-    <string name="favorites_show_all_description">ყველა რჩეულის ჩვენება</string>
     <string name="favorites_hint">შეხებით დააკოპირეთ, გადათრევით გადაალაგეთ.</string>
     <string name="favorites_hint_single">შეხებით დააკოპირეთ.</string>
     <string name="favorites_empty_title">რჩეულები ჯერ არ არის</string>

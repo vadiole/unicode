@@ -151,8 +151,8 @@
     <string name="letter_style_monospace">मोनोस्पेस</string>
     <string name="favorites_title">पसंदीदा</string>
     <string name="favorite">पसंदीदा</string>
-    <string name="favorites_first_added">पसंदीदा वर्ण खोज और कीबोर्ड में सबसे पहले दिखते हैं।</string>
-    <string name="favorites_first_added_search">पसंदीदा वर्ण खोज में सबसे पहले दिखते हैं।</string>
+    <string name="favorites_first_added">पसंदीदा वर्ण कीबोर्ड में सबसे पहले दिखते हैं।</string>
+    <string name="favorites_first_added_app">पसंदीदा खोलने के लिए ऊपर तारे पर टैप करें।</string>
     <string name="favorites_full_hint">पसंदीदा भर गए हैं। नया जोड़ने के लिए कोई एक हटाएँ।</string>
     <string name="favorites_full">पसंदीदा भर गए हैं</string>
     <string name="favorite_state">पसंदीदा में</string>
@@ -161,10 +161,6 @@
     <string name="favorites_remove">पसंदीदा से हटाएँ</string>
     <string name="favorites_added">पसंदीदा में जोड़ा गया</string>
     <string name="favorites_removed">पसंदीदा से हटाया गया</string>
-    <string name="favorites_edit">बदलें</string>
-    <string name="favorites_edit_description">पसंदीदा बदलें</string>
-    <string name="favorites_show_all">सभी देखें</string>
-    <string name="favorites_show_all_description">सभी पसंदीदा देखें</string>
     <string name="favorites_hint">कॉपी करने के लिए टैप करें। क्रम बदलने के लिए खींचें।</string>
     <string name="favorites_hint_single">कॉपी करने के लिए टैप करें।</string>
     <string name="favorites_empty_title">अभी कोई पसंदीदा नहीं</string>

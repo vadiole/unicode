@@ -153,8 +153,8 @@
     <string name="letter_style_monospace">Chasse fixe</string>
     <string name="favorites_title">Favoris</string>
     <string name="favorite">Favori</string>
-    <string name="favorites_first_added">Les favoris sont en tête de la recherche et du clavier.</string>
-    <string name="favorites_first_added_search">Les favoris sont en tête de la recherche.</string>
+    <string name="favorites_first_added">Les favoris sont en tête du clavier.</string>
+    <string name="favorites_first_added_app">Ouvrez les favoris avec l\'étoile en haut.</string>
     <string name="favorites_full_hint">Liste des favoris pleine. Retirez-en d\'abord un.</string>
     <string name="favorites_full">Liste des favoris pleine</string>
     <string name="favorite_state">Favori</string>
@@ -163,10 +163,6 @@
     <string name="favorites_remove">Retirer des favoris</string>
     <string name="favorites_added">Ajouté aux favoris</string>
     <string name="favorites_removed">Retiré des favoris</string>
-    <string name="favorites_edit">Modifier</string>
-    <string name="favorites_edit_description">Modifier les favoris</string>
-    <string name="favorites_show_all">Tout afficher</string>
-    <string name="favorites_show_all_description">Afficher tous les favoris</string>
     <string name="favorites_hint">Touchez pour copier, glissez pour déplacer.</string>
     <string name="favorites_hint_single">Touchez pour copier.</string>
     <string name="favorites_empty_title">Aucun favori pour l\'instant</string>
