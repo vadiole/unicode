@@ -337,14 +337,9 @@ class UnicodeDataReader(stream: InputStream) {
 
     fun meanings(): TaggedTexts {
         if (position == 0) {
-            var skip = 0L
+            var skip = 0
             for (i in 0 until header.size - 3) skip += header[i]
-            val buffer = ByteArray(1 shl 14)
-            while (skip > 0) {
-                val read = input.read(buffer, 0, minOf(skip, buffer.size.toLong()).toInt())
-                if (read < 0) throw IOException("Unexpected end of data")
-                skip -= read
-            }
+            if (input.skipBytes(skip) < skip) throw IOException("Unexpected end of data")
         }
         check(position < 2)
         position = 2
