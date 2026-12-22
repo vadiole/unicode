@@ -6,7 +6,6 @@ import android.view.animation.AlphaAnimation
 import android.view.animation.Animation
 import android.view.animation.AnimationSet
 import android.view.animation.LayoutAnimationController
-import android.view.animation.PathInterpolator
 import android.view.animation.ScaleAnimation
 import androidx.recyclerview.widget.LinearLayoutManager
 import vadiole.unicode.data.Block
@@ -14,6 +13,8 @@ import vadiole.unicode.data.BlockList
 import vadiole.unicode.ui.common.CollectionItemDecoration
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.exactly
+import vadiole.unicode.ui.common.strongEaseOut
 
 class BlockSelectorView(
     context: Context,
@@ -36,9 +37,7 @@ class BlockSelectorView(
     }
 
     private val adapter = object : Adapter() {
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Cell {
-            return Cell(BlockSelectorCell(context))
-        }
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = Cell(BlockSelectorCell(context))
 
         override fun onBindViewHolder(holder: Cell, position: Int) {
             val block = blocks[position]
@@ -49,9 +48,7 @@ class BlockSelectorView(
             }
         }
 
-        override fun getItemCount(): Int {
-            return blocks.size
-        }
+        override fun getItemCount() = blocks.size
     }
 
     var onScrollProgressChanged: ((Float, Boolean) -> Unit)? = null
@@ -61,28 +58,11 @@ class BlockSelectorView(
     private var rowWidth = 0
     private var viewportHeight = 0
     private var maxScrollPosition = 0f
-    private var currentPosition = -1
-    private var pressedCell: BlockSelectorCell? = null
-    private val pressCurrent = Runnable {
-        releasePressed()
-        val cell = blockSelectorLayoutManager.findViewByPosition(currentPosition) as? BlockSelectorCell ?: return@Runnable
-        cell.background.setHotspot(cell.iconCenterX, cell.height / 2f)
-        cell.isPressed = true
-        pressedCell = cell
-        post(releaseCurrent)
-    }
-    private val releaseCurrent = Runnable { releasePressed() }
-
-    private fun releasePressed() {
-        pressedCell?.isPressed = false
-        pressedCell = null
-    }
+    private val currentRipple = CurrentBlockRipple(this)
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
-        removeCallbacks(pressCurrent)
-        removeCallbacks(releaseCurrent)
-        releasePressed()
+        currentRipple.cancel()
     }
 
     init {
@@ -99,7 +79,7 @@ class BlockSelectorView(
         )
         layoutAnimation = LayoutAnimationController(
             AnimationSet(true).apply {
-                interpolator = showInterpolator
+                interpolator = strongEaseOut
                 addAnimation(
                     ScaleAnimation(
                         0.95f, 1f, 0.95f, 1f, Animation.RELATIVE_TO_SELF, 0.1f, Animation.RELATIVE_TO_SELF, 0.5f
@@ -122,7 +102,7 @@ class BlockSelectorView(
     }
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
-        val widthMeasureSpec = MeasureSpec.makeMeasureSpec(calculateWidth(), MeasureSpec.EXACTLY)
+        val widthMeasureSpec = exactly(calculateWidth())
         val heightMeasureSpec = MeasureSpec.makeMeasureSpec(calculateHeight(), MeasureSpec.AT_MOST)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
@@ -169,10 +149,7 @@ class BlockSelectorView(
     private fun rowHeight(position: Int): Int {
         if (rowHeights[position] == 0) {
             measuringCell.text = blocks[position].name
-            measuringCell.measure(
-                MeasureSpec.makeMeasureSpec(rowWidth, MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
-            )
+            measuringCell.measure(exactly(rowWidth), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
             rowHeights[position] = measuringCell.measuredHeight
         }
         return rowHeights[position]
@@ -188,17 +165,14 @@ class BlockSelectorView(
     }
 
     fun showCurrent(position: Int) {
-        removeCallbacks(pressCurrent)
-        removeCallbacks(releaseCurrent)
-        releasePressed()
+        currentRipple.cancel()
         if (position < 0) return
         if (rowWidth == 0) rowWidth = calculateWidth() - paddingLeft - paddingRight
         val viewport = (if (height > 0) height else calculateHeight()) - paddingTop - paddingBottom
         if (!isRowVisible(position, viewport)) {
             blockSelectorLayoutManager.scrollToPositionWithOffset(position, (viewport - rowHeight(position)) / 2)
         }
-        currentPosition = position
-        postDelayed(pressCurrent, CURRENT_RIPPLE_DELAY)
+        currentRipple.schedule(position)
     }
 
     private fun isRowVisible(position: Int, viewport: Int): Boolean {
@@ -222,10 +196,5 @@ class BlockSelectorView(
     fun calculateHeight(): Int {
         val displayHeight = context.resources.displayMetrics.heightPixels
         return (700 - 64).dp(context).coerceAtMost((displayHeight * .75f).toInt())
-    }
-
-    companion object {
-        private const val CURRENT_RIPPLE_DELAY = 200L
-        private val showInterpolator = PathInterpolator(0.23f, 1f, 0.32f, 1f)
     }
 }

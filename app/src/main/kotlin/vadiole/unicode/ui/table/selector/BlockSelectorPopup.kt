@@ -10,6 +10,8 @@ open class BlockSelectorPopup(val view: BlockSelectorView, x: Int, y: Int) :
 
     private val surfaceView: BlockSelectorSurfaceView
         get() = contentView as BlockSelectorSurfaceView
+    private val windowManager: WindowManager
+        get() = view.context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
     init {
         animationStyle = 0
@@ -17,10 +19,8 @@ open class BlockSelectorPopup(val view: BlockSelectorView, x: Int, y: Int) :
         isClippingEnabled = true
     }
 
-    fun dimBehind() {
+    private fun dimBehind() {
         val container = contentView.rootView
-        val context = contentView.context
-        val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
         val layoutParams = (container.layoutParams as WindowManager.LayoutParams).apply {
             flags = flags or WindowManager.LayoutParams.FLAG_DIM_BEHIND
             dimAmount = 0.32f
@@ -30,20 +30,12 @@ open class BlockSelectorPopup(val view: BlockSelectorView, x: Int, y: Int) :
 
     private fun dismissDim() {
         val container = contentView.rootView
-        val context = contentView.context
-        val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        if (container.layoutParams == null || container.layoutParams !is WindowManager.LayoutParams) {
-            return
-        }
-        val layoutParams = container.layoutParams as WindowManager.LayoutParams
+        val layoutParams = container.layoutParams as? WindowManager.LayoutParams ?: return
+        if (layoutParams.flags and WindowManager.LayoutParams.FLAG_DIM_BEHIND == 0) return
+        layoutParams.flags = layoutParams.flags and WindowManager.LayoutParams.FLAG_DIM_BEHIND.inv()
+        layoutParams.dimAmount = 0f
         try {
-            if (layoutParams.flags and WindowManager.LayoutParams.FLAG_DIM_BEHIND != 0) {
-                layoutParams.apply {
-                    flags = flags and WindowManager.LayoutParams.FLAG_DIM_BEHIND.inv()
-                    dimAmount = 0.0f
-                }
-                windowManager.updateViewLayout(container, layoutParams)
-            }
+            windowManager.updateViewLayout(container, layoutParams)
         } catch (ignore: Exception) {
         }
     }

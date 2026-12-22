@@ -9,12 +9,13 @@ import android.os.Build
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewOutlineProvider
-import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import androidx.core.animation.addListener
 import androidx.core.graphics.withClip
 import vadiole.unicode.ui.common.FloatingSurfaceDrawable
 import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.exactly
+import vadiole.unicode.ui.common.strongEaseOut
 import vadiole.unicode.ui.table.FastScrollGestureRouter
 import vadiole.unicode.ui.table.FastScrollView
 
@@ -89,13 +90,11 @@ internal class BlockSelectorSurfaceView(
         }
     }
 
-    override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
-        return fastScrollGestureRouter.onInterceptTouchEvent(event, fastScrollView)
-    }
+    override fun onInterceptTouchEvent(event: MotionEvent): Boolean =
+        fastScrollGestureRouter.onInterceptTouchEvent(event, fastScrollView)
 
-    override fun onTouchEvent(event: MotionEvent): Boolean {
-        return fastScrollGestureRouter.onTouchEvent(event) || super.onTouchEvent(event)
-    }
+    override fun onTouchEvent(event: MotionEvent): Boolean =
+        fastScrollGestureRouter.onTouchEvent(event) || super.onTouchEvent(event)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         listView.measure(widthMeasureSpec, heightMeasureSpec)
@@ -104,10 +103,7 @@ internal class BlockSelectorSurfaceView(
         val width = listView.measuredWidth + rightTouchInset
         val height = listView.measuredHeight
         fastScrollView.setPadding(0, fastScrollView.paddingTop, rightTouchInset + floatingInset.toInt(), fastScrollView.paddingBottom)
-        fastScrollView.measure(
-            MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY),
-        )
+        fastScrollView.measure(exactly(width), exactly(height))
         setMeasuredDimension(width, height)
     }
 
@@ -134,36 +130,21 @@ internal class BlockSelectorSurfaceView(
         super.onDetachedFromWindow()
     }
 
-    fun show() {
-        cancelShowAnimator()
-        setShowProgress(showProgress, dismiss = false)
+    fun show() = animateShow(1f, dismiss = false)
 
-        val animator = ValueAnimator.ofFloat(showProgress, 1f)
+    fun dismiss(onEnd: () -> Unit) = animateShow(0f, dismiss = true, onEnd)
+
+    private fun animateShow(target: Float, dismiss: Boolean, onEnd: () -> Unit = {}) {
+        cancelShowAnimator()
+        setShowProgress(showProgress, dismiss)
+
+        val animator = ValueAnimator.ofFloat(showProgress, target)
         showAnimator = animator
         animator.apply {
             duration = 300
-            interpolator = showInterpolator
+            interpolator = strongEaseOut
             addUpdateListener { animator ->
-                setShowProgress(animator.animatedValue as Float, dismiss = false)
-            }
-            addListener(onEnd = {
-                if (showAnimator === animator) showAnimator = null
-            })
-            start()
-        }
-    }
-
-    fun dismiss(onEnd: () -> Unit) {
-        cancelShowAnimator()
-        setShowProgress(showProgress, dismiss = true)
-
-        val animator = ValueAnimator.ofFloat(showProgress, 0f)
-        showAnimator = animator
-        animator.apply {
-            duration = 300
-            interpolator = showInterpolator
-            addUpdateListener { animator ->
-                setShowProgress(animator.animatedValue as Float, dismiss = true)
+                setShowProgress(animator.animatedValue as Float, dismiss)
             }
             addListener(onEnd = {
                 if (showAnimator === animator) {
@@ -227,9 +208,5 @@ internal class BlockSelectorSurfaceView(
         } else {
             surfaceDrawable.copySurfacePath(clipPath)
         }
-    }
-
-    companion object {
-        private val showInterpolator = PathInterpolator(0.23f, 1f, 0.32f, 1f)
     }
 }
