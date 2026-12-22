@@ -210,15 +210,7 @@ class UnicodeData(
         return high
     }
 
-    private fun findEnd(ends: IntArray, index: Int): Int {
-        var low = 0
-        var high = ends.size - 1
-        while (low < high) {
-            val mid = (low + high) ushr 1
-            if (ends[mid] <= index) low = mid + 1 else high = mid
-        }
-        return low
-    }
+    private fun findEnd(ends: IntArray, index: Int): Int = ends.lowerBound(index + 1)
 
     private fun findSpan(starts: IntArray, ends: IntArray, codePoint: Int): Int {
         val span = findStart(starts, starts.size, codePoint)
