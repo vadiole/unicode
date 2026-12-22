@@ -7,7 +7,6 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import kotlin.math.abs
-import vadiole.unicode.BuildConfig
 import androidx.core.view.doOnNextLayout
 import androidx.recyclerview.widget.LinearLayoutManager
 import vadiole.unicode.ui.common.CollectionView
@@ -26,7 +25,6 @@ open class TableView(
     private var pendingRow = -1
     private var pendingRowOffset = 0
     private var wheelZoom = 0f
-    private var isReadoutPressed = false
     private val tableLayoutManager = object : LinearLayoutManager(context) {
         override fun calculateExtraLayoutSpace(state: State, extraLayoutSpace: IntArray) {
             val rowHeight = if (spanCount > 0) rowWidth / spanCount else 0
@@ -148,29 +146,7 @@ open class TableView(
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         val zoom = zoom ?: return super.dispatchTouchEvent(event)
-        return isReadoutTap(event, zoom) || zoom.onTouchEvent(event) || super.dispatchTouchEvent(event)
-    }
-
-    private fun isReadoutTap(ev: MotionEvent, zoom: TableZoom): Boolean {
-        if (BuildConfig.BUILD_TYPE == "release") return false
-        when (ev.actionMasked) {
-            MotionEvent.ACTION_DOWN -> isReadoutPressed = showsLayoutBounds && !zoom.isActive && readoutBox.rect.contains(ev.x, ev.y)
-            MotionEvent.ACTION_UP -> {
-                if (!isReadoutPressed) return false
-                isReadoutPressed = false
-                if (readoutBox.rect.contains(ev.x, ev.y)) {
-                    ZoomSwap.variant = (ZoomSwap.variant + 1) % ZoomSwap.NAMES.size
-                    invalidate()
-                }
-                return true
-            }
-            MotionEvent.ACTION_CANCEL -> {
-                if (!isReadoutPressed) return false
-                isReadoutPressed = false
-                return true
-            }
-        }
-        return isReadoutPressed
+        return zoom.onTouchEvent(event) || super.dispatchTouchEvent(event)
     }
 
     fun dispatchToList(ev: MotionEvent) = super.dispatchTouchEvent(ev)
@@ -203,7 +179,7 @@ open class TableView(
         readout.append((rowsPerSecond + 0.5f).toInt()).append(if (canSharpen()) " rows/s on" else " rows/s off")
             .append("  low ").append(preview).append("  sharp ").append(sharp)
             .append("  scaled ").append(scaled).append("  text ").append(text).append("  wait ").append(if (isSharpening) 1 else 0)
-        if (zoom != null) readout.append("  zoom ").append(ZoomSwap.NAMES[ZoomSwap.variant])
+        if (zoom != null) readout.append("  zoom rise")
         readoutLineEnds[0] = readout.length
         readoutBox.draw(canvas, readout, readoutLineEnds, paddingLeft + readoutBox.margin, paddingTop + readoutBox.margin)
     }

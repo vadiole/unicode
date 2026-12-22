@@ -9,7 +9,7 @@ import kotlin.math.abs
 import vadiole.unicode.ui.common.dp
 
 class DebugReadout(context: Context) {
-    val rect = RectF()
+    private val rect = RectF()
     val margin = 8f.dp(context)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFFFFFFFF.toInt()
