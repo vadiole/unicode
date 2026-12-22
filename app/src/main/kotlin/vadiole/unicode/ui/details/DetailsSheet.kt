@@ -7,6 +7,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.text.TextUtils
 import android.util.TypedValue
@@ -35,7 +36,6 @@ import vadiole.unicode.ui.common.ActionCell
 import vadiole.unicode.ui.common.CharInfoView
 import vadiole.unicode.ui.common.CharTextView
 import vadiole.unicode.ui.common.Screen
-import vadiole.unicode.ui.common.SpacerDrawable
 import vadiole.unicode.ui.common.SquircleDrawable
 import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.TEXT_TITLE
@@ -201,7 +201,7 @@ class DetailsSheet(
     private val infoViewsContainer = LinearLayout(context).apply {
         layoutParams = linearParams(matchParent, wrapContent)
         showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
-        dividerDrawable = SpacerDrawable(width = 8.dp(context))
+        dividerDrawable = GradientDrawable().apply { setSize(8.dp(context), 0) }
         infoViews.forEach(::addView)
     }
 
