@@ -56,6 +56,11 @@
     <string name="advanced_details_zoom">在详情中缩放</string>
     <string name="advanced_details_zoom_note">双指捏合或张开可放大字符</string>
     <string name="advanced_vibration_note">仅限应用内。Unicode 键盘有单独的设置。</string>
+    <string name="advanced_suggested">推荐字符</string>
+    <string name="advanced_suggested_note">在最近使用的字符旁显示引号和货币符号</string>
+    <string name="advanced_key_popup">按键时弹出显示</string>
+    <string name="advanced_space_cursor">光标控制</string>
+    <string name="advanced_space_cursor_note">拖动空格键即可移动光标</string>
     <string name="advanced_reset">恢复默认设置</string>
     <string name="advanced_reset_done">已恢复默认设置</string>
     <string name="about_title">关于</string>

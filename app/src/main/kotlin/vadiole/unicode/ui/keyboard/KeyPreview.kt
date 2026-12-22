@@ -103,6 +103,7 @@ class KeyPreview(private val anchor: View) {
         })
     }
     private val exitRunnable = Runnable { exit.start() }
+    var isEnabled = true
 
     fun show(
         source: View,
@@ -231,7 +232,7 @@ class KeyPreview(private val anchor: View) {
         if (popup.isShowing) popup.dismiss()
     }
 
-    private fun canShow(): Boolean = anchor.windowToken != null && anchor.windowVisibility == View.VISIBLE && anchor.width > 0
+    private fun canShow(): Boolean = isEnabled && anchor.windowToken != null && anchor.windowVisibility == View.VISIBLE && anchor.width > 0
 
     private fun drawBubble(canvas: Canvas, left: Float, top: Float) {
         val text = text ?: return

@@ -57,6 +57,11 @@
     <string name="advanced_details_zoom">Zoom i detaljer</string>
     <string name="advanced_details_zoom_note">Knip et tegn for å forstørre det</string>
     <string name="advanced_vibration_note">I appen. Unicode-tastaturet har sin egen innstilling.</string>
+    <string name="advanced_suggested">Foreslåtte tegn</string>
+    <string name="advanced_suggested_note">Anførselstegn og valutategn ved siden av de siste</string>
+    <string name="advanced_key_popup">Forstørr ved tastetrykk</string>
+    <string name="advanced_space_cursor">Markørkontroll</string>
+    <string name="advanced_space_cursor_note">Dra mellomromstasten for å flytte markøren</string>
     <string name="advanced_reset">Tilbakestill til standard</string>
     <string name="advanced_reset_done">Standardinnstillingene er gjenopprettet</string>
     <string name="about_title">Om</string>

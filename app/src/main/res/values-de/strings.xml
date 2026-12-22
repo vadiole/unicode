@@ -57,6 +57,11 @@
     <string name="advanced_details_zoom">Zoom in den Details</string>
     <string name="advanced_details_zoom_note">Zieh ein Zeichen mit zwei Fingern größer</string>
     <string name="advanced_vibration_note">In der App. Die Unicode-Tastatur hat eine eigene Einstellung.</string>
+    <string name="advanced_suggested">Vorgeschlagene Zeichen</string>
+    <string name="advanced_suggested_note">Anführungszeichen und Währungssymbole neben den zuletzt verwendeten Zeichen</string>
+    <string name="advanced_key_popup">Pop-up bei Tastendruck</string>
+    <string name="advanced_space_cursor">Cursorsteuerung</string>
+    <string name="advanced_space_cursor_note">Zieh die Leertaste, um den Cursor zu bewegen</string>
     <string name="advanced_reset">Auf Standard zurücksetzen</string>
     <string name="advanced_reset_done">Standardeinstellungen wiederhergestellt</string>
     <string name="about_title">Über die App</string>

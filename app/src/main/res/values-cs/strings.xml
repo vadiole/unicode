@@ -59,6 +59,11 @@
     <string name="advanced_details_zoom">Zoom v podrobnostech</string>
     <string name="advanced_details_zoom_note">Znak zvětšíš roztažením dvou prstů</string>
     <string name="advanced_vibration_note">V aplikaci. Klávesnice Unicode má vlastní nastavení.</string>
+    <string name="advanced_suggested">Navrhované znaky</string>
+    <string name="advanced_suggested_note">Uvozovky a znaky měn vedle nedávných znaků</string>
+    <string name="advanced_key_popup">Zvětšit znak při stisknutí</string>
+    <string name="advanced_space_cursor">Ovládání kurzoru</string>
+    <string name="advanced_space_cursor_note">Tažením mezerníku posuneš kurzor</string>
     <string name="advanced_reset">Obnovit výchozí</string>
     <string name="advanced_reset_done">Výchozí nastavení obnoveno</string>
     <string name="about_title">O aplikaci</string>

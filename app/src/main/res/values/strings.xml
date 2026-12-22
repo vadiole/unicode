@@ -77,6 +77,16 @@
     <string name="advanced_details_zoom_note">Pinch a character to enlarge it</string>
     <!-- Small text under the Vibration switch (keyboard_vibration) on the Advanced screen. It covers the app; the keyboard has a Vibration switch on its own settings screen. "Unicode keyboard" must match settings_keyboard. -->
     <string name="advanced_vibration_note">In the app. The Unicode keyboard has its own setting.</string>
+    <!-- Switch on the Advanced screen, under the Unicode keyboard header. The keyboard fills its first rows with suggestions. Same word as keyboard_suggested. -->
+    <string name="advanced_suggested">Suggested characters</string>
+    <!-- Small text under Suggested characters: what the suggestions are. "Recents" are the recently used characters, as in search_recents. -->
+    <string name="advanced_suggested_note">Quotes and currency signs next to your recents</string>
+    <!-- Switch on the Advanced screen, under the Unicode keyboard header. The bubble with an enlarged character above the finger while a key is pressed. Gboard has the same setting; use its name in your language. -->
+    <string name="advanced_key_popup">Popup on keypress</string>
+    <!-- Switch on the Advanced screen, under the Unicode keyboard header. Dragging the space bar moves the text cursor. Gboard has a similar setting; use its name in your language. -->
+    <string name="advanced_space_cursor">Cursor control</string>
+    <!-- Small text under Cursor control. Same words for the space bar and cursor as in keyboard_lesson_space. -->
+    <string name="advanced_space_cursor_note">Drag the space bar to move the cursor</string>
     <!-- Last row on the Advanced screen, held for a second like settings_clear_recents. Puts every setting on that screen back to how the app came. It deletes nothing. -->
     <string name="advanced_reset">Reset to defaults</string>
     <!-- Spoken only, by TalkBack, after advanced_reset has run. Never shown. -->

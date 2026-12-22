@@ -41,6 +41,9 @@ class UserConfig(context: Context) {
         private const val key_tapCopies = "tapCopies"
         private const val key_detailsZoomEnabled = "detailsZoomEnabled"
         private const val key_hapticsEnabled = "hapticsEnabled"
+        private const val key_keyboardSuggestions = "keyboardSuggestions"
+        private const val key_keyboardPopups = "keyboardPopups"
+        private const val key_keyboardSpaceCursor = "keyboardSpaceCursor"
 
         val characterScales = 0.75f..2f
         val wideCharacterScales = 0.5f..2.5f
@@ -226,6 +229,18 @@ class UserConfig(context: Context) {
         get() = sharedPreferences.getBoolean(key_hapticsEnabled, true)
         set(value) = editor.putBoolean(key_hapticsEnabled, value).apply()
 
+    var keyboardSuggestions: Boolean
+        get() = sharedPreferences.getBoolean(key_keyboardSuggestions, true)
+        set(value) = editor.putBoolean(key_keyboardSuggestions, value).apply()
+
+    var keyboardPopups: Boolean
+        get() = sharedPreferences.getBoolean(key_keyboardPopups, true)
+        set(value) = editor.putBoolean(key_keyboardPopups, value).apply()
+
+    var keyboardSpaceCursor: Boolean
+        get() = sharedPreferences.getBoolean(key_keyboardSpaceCursor, true)
+        set(value) = editor.putBoolean(key_keyboardSpaceCursor, value).apply()
+
     val characterScaleRange: ClosedFloatingPointRange<Float>
         get() = if (wideCharacterScale) wideCharacterScales else characterScales
 
@@ -241,6 +256,9 @@ class UserConfig(context: Context) {
         tapCopies,
         !detailsZoomEnabled,
         !hapticsEnabled,
+        !keyboardSuggestions,
+        !keyboardPopups,
+        !keyboardSpaceCursor,
         tableZoomStep != 0,
     )
 
@@ -253,6 +271,9 @@ class UserConfig(context: Context) {
         .remove(key_tapCopies)
         .remove(key_detailsZoomEnabled)
         .remove(key_hapticsEnabled)
+        .remove(key_keyboardSuggestions)
+        .remove(key_keyboardPopups)
+        .remove(key_keyboardSpaceCursor)
         .remove(key_tableZoomStep)
         .apply()
 }

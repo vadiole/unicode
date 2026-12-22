@@ -57,6 +57,11 @@
     <string name="advanced_details_zoom">Ζουμ στις λεπτομέρειες</string>
     <string name="advanced_details_zoom_note">Τσιμπήστε έναν χαρακτήρα για μεγέθυνση</string>
     <string name="advanced_vibration_note">Στην εφαρμογή. Το πληκτρολόγιο Unicode έχει δική του ρύθμιση.</string>
+    <string name="advanced_suggested">Προτεινόμενοι χαρακτήρες</string>
+    <string name="advanced_suggested_note">Εισαγωγικά και σύμβολα νομισμάτων δίπλα στα πρόσφατα</string>
+    <string name="advanced_key_popup">Αναδυόμενο με το πάτημα πλήκτρου</string>
+    <string name="advanced_space_cursor">Έλεγχος δρομέα</string>
+    <string name="advanced_space_cursor_note">Σύρετε το πλήκτρο διαστήματος για να μετακινήσετε τον δρομέα</string>
     <string name="advanced_reset">Επαναφορά προεπιλογών</string>
     <string name="advanced_reset_done">Οι προεπιλογές αποκαταστάθηκαν</string>
     <string name="about_title">Σχετικά</string>

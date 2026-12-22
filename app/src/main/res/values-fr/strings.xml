@@ -58,6 +58,11 @@
     <string name="advanced_details_zoom">Zoom dans les détails</string>
     <string name="advanced_details_zoom_note">Pincez un caractère pour l\'agrandir</string>
     <string name="advanced_vibration_note">Dans l\'application. Le clavier Unicode a son propre réglage.</string>
+    <string name="advanced_suggested">Caractères suggérés</string>
+    <string name="advanced_suggested_note">Guillemets et symboles monétaires à côté de vos récents</string>
+    <string name="advanced_key_popup">Agrandir les caractères saisis</string>
+    <string name="advanced_space_cursor">Contrôle du curseur</string>
+    <string name="advanced_space_cursor_note">Faites glisser la barre d\'espace pour déplacer le curseur</string>
     <string name="advanced_reset">Rétablir les valeurs par défaut</string>
     <string name="advanced_reset_done">Valeurs par défaut rétablies</string>
     <string name="about_title">À propos</string>

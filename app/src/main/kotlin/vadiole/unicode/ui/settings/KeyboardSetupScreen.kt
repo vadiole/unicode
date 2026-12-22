@@ -310,8 +310,11 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         },
     )
 
-    private fun nextLessons(talkBack: Boolean): List<Int> =
-        LessonOrder.upNext(lessons::isDone, talkBack, skipped = if (userConfig.favoritesEnabled) 0 else KeyboardLessons.STAR)
+    private fun nextLessons(talkBack: Boolean): List<Int> {
+        val star = if (userConfig.favoritesEnabled) 0 else KeyboardLessons.STAR
+        val space = if (userConfig.keyboardSpaceCursor) 0 else KeyboardLessons.SPACE
+        return LessonOrder.upNext(lessons::isDone, talkBack, skipped = star or space)
+    }
 
     private fun presentLessons() {
         removeCallbacks(advanceLessons)

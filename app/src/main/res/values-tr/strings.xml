@@ -57,6 +57,11 @@
     <string name="advanced_details_zoom">Ayrıntılarda yakınlaştırma</string>
     <string name="advanced_details_zoom_note">Büyütmek için karakteri iki parmakla açın</string>
     <string name="advanced_vibration_note">Uygulamada. Unicode klavyesinin kendi ayarı var.</string>
+    <string name="advanced_suggested">Önerilen karakterler</string>
+    <string name="advanced_suggested_note">Son kullanılanların yanında tırnak işaretleri ve para birimi simgeleri</string>
+    <string name="advanced_key_popup">Tuşa basıldığında pop-up aç</string>
+    <string name="advanced_space_cursor">İmleç kontrolü</string>
+    <string name="advanced_space_cursor_note">İmleci taşımak için boşluk tuşunu sürükleyin</string>
     <string name="advanced_reset">Varsayılanlara sıfırla</string>
     <string name="advanced_reset_done">Varsayılanlar geri yüklendi</string>
     <string name="about_title">Hakkında</string>

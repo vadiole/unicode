@@ -90,6 +90,12 @@ class AdvancedScreen(
             toggle(R.string.advanced_details_zoom, userConfig::detailsZoomEnabled, context.getString(R.string.advanced_details_zoom_note)),
             toggle(R.string.keyboard_vibration, userConfig::hapticsEnabled, context.getString(R.string.advanced_vibration_note)) { AppHaptics.isOn = userConfig.hapticsEnabled },
         )
+        addGroup(
+            R.string.settings_keyboard, 24,
+            toggle(R.string.advanced_suggested, userConfig::keyboardSuggestions, context.getString(R.string.advanced_suggested_note)),
+            toggle(R.string.advanced_key_popup, userConfig::keyboardPopups),
+            toggle(R.string.advanced_space_cursor, userConfig::keyboardSpaceCursor, context.getString(R.string.advanced_space_cursor_note)),
+        )
         add(SettingsGroup(context, listOf(resetCell)), marginTop = 24.dp(context))
     }
 

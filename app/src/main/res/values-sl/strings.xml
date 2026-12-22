@@ -59,6 +59,11 @@
     <string name="advanced_details_zoom">Povečava v podrobnostih</string>
     <string name="advanced_details_zoom_note">Z razmikom dveh prstov povečate znak</string>
     <string name="advanced_vibration_note">V aplikaciji. Tipkovnica Unicode ima svojo nastavitev.</string>
+    <string name="advanced_suggested">Predlagani znaki</string>
+    <string name="advanced_suggested_note">Narekovaji in znaki valut ob nedavnih</string>
+    <string name="advanced_key_popup">Povečaj črko ob pritisku tipke</string>
+    <string name="advanced_space_cursor">Upravljanje kazalca</string>
+    <string name="advanced_space_cursor_note">Povlecite preslednico, da premaknete kazalec</string>
     <string name="advanced_reset">Ponastavi na privzeto</string>
     <string name="advanced_reset_done">Privzete nastavitve so obnovljene</string>
     <string name="about_title">O aplikaciji</string>

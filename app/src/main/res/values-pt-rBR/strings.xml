@@ -58,6 +58,11 @@
     <string name="advanced_details_zoom">Zoom nos detalhes</string>
     <string name="advanced_details_zoom_note">Faça o gesto de pinça em um caractere para ampliar</string>
     <string name="advanced_vibration_note">No app. O teclado Unicode tem a própria configuração.</string>
+    <string name="advanced_suggested">Caracteres sugeridos</string>
+    <string name="advanced_suggested_note">Aspas e símbolos de moeda ao lado dos recentes</string>
+    <string name="advanced_key_popup">Pop-up ao pressionar tecla</string>
+    <string name="advanced_space_cursor">Controle do cursor</string>
+    <string name="advanced_space_cursor_note">Arraste a barra de espaço para mover o cursor</string>
     <string name="advanced_reset">Restaurar padrões</string>
     <string name="advanced_reset_done">Padrões restaurados</string>
     <string name="about_title">Sobre</string>

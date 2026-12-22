@@ -57,6 +57,11 @@
     <string name="advanced_details_zoom">विवरण में ज़ूम</string>
     <string name="advanced_details_zoom_note">वर्ण को बड़ा करने के लिए उसे पिंच करें</string>
     <string name="advanced_vibration_note">ऐप में। Unicode कीबोर्ड की अपनी सेटिंग है।</string>
+    <string name="advanced_suggested">सुझाए गए वर्ण</string>
+    <string name="advanced_suggested_note">हाल के वर्णों के साथ उद्धरण और मुद्रा चिह्न</string>
+    <string name="advanced_key_popup">बटन दबाने पर पॉप-अप</string>
+    <string name="advanced_space_cursor">कर्सर कंट्रोल</string>
+    <string name="advanced_space_cursor_note">कर्सर खिसकाने के लिए स्पेस बार को खींचें</string>
     <string name="advanced_reset">डिफ़ॉल्ट पर रीसेट करें</string>
     <string name="advanced_reset_done">डिफ़ॉल्ट सेटिंग बहाल हो गईं</string>
     <string name="about_title">ऐप के बारे में</string>

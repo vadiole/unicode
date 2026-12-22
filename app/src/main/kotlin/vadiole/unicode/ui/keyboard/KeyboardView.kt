@@ -564,8 +564,8 @@ class KeyboardView(
     ).apply {
         id = generateViewId()
         contentDescription = context.getString(R.string.keyboard_space_description)
-        dragTracker = SpaceCursor(this, roll, onEnter = { lessons.done(KeyboardLessons.SPACE) }) { steps -> delegate.onMoveCursor(steps) }
     }
+    private val spaceCursor = SpaceCursor(spaceKey, roll, onEnter = { lessons.done(KeyboardLessons.SPACE) }) { steps -> delegate.onMoveCursor(steps) }
 
     private val enterKey = KeyView(
         context,
@@ -882,6 +882,9 @@ class KeyboardView(
 
     private fun loadFeatures(): Boolean {
         scroller.isEnabled = userConfig.fastScrollEnabled
+        keyPreview.isEnabled = userConfig.keyboardPopups
+        spaceKey.dragTracker = spaceCursor.takeIf { userConfig.keyboardSpaceCursor }
+        stylesView?.loadFeatures()
         val shows = userConfig.favoritesEnabled
         if (shows == showsFavorites) return false
         showsFavorites = shows
@@ -1486,7 +1489,7 @@ class KeyboardView(
         val result = KeyboardTopRows.compose(
             favorites = if (showsFavorites) sequences.cells(favoriteRepository.entries()) else IntArray(0),
             recents = recents.storage,
-            starters = starters,
+            starters = if (userConfig.keyboardSuggestions) starters else IntArray(0),
             filter = favoritesFilter,
             recentsFilter = recentsFilter,
             recentLimit = spanCount * maxRecentRows,

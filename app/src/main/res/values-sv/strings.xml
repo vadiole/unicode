@@ -57,6 +57,11 @@
     <string name="advanced_details_zoom">Zooma i detaljer</string>
     <string name="advanced_details_zoom_note">Nyp ett tecken för att förstora det</string>
     <string name="advanced_vibration_note">I appen. Unicode-tangentbordet har en egen inställning.</string>
+    <string name="advanced_suggested">Föreslagna tecken</string>
+    <string name="advanced_suggested_note">Citattecken och valutatecken bredvid dina senaste</string>
+    <string name="advanced_key_popup">Popup vid knapptryck</string>
+    <string name="advanced_space_cursor">Markörkontroll</string>
+    <string name="advanced_space_cursor_note">Dra i mellanslagstangenten för att flytta markören</string>
     <string name="advanced_reset">Återställ till standard</string>
     <string name="advanced_reset_done">Standardinställningarna har återställts</string>
     <string name="about_title">Om</string>

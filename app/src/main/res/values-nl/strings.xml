@@ -57,6 +57,11 @@
     <string name="advanced_details_zoom">Zoomen in details</string>
     <string name="advanced_details_zoom_note">Knijp in een teken om het te vergroten</string>
     <string name="advanced_vibration_note">In de app. Het Unicode-toetsenbord heeft een eigen instelling.</string>
+    <string name="advanced_suggested">Voorgestelde tekens</string>
+    <string name="advanced_suggested_note">Aanhalingstekens en valutatekens naast je recente tekens</string>
+    <string name="advanced_key_popup">Pop-up bij toetsaanslag</string>
+    <string name="advanced_space_cursor">Cursorbediening</string>
+    <string name="advanced_space_cursor_note">Sleep de spatiebalk om de cursor te verplaatsen</string>
     <string name="advanced_reset">Standaardwaarden herstellen</string>
     <string name="advanced_reset_done">Standaardwaarden hersteld</string>
     <string name="about_title">Over</string>

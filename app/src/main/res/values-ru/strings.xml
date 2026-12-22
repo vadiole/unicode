@@ -59,6 +59,11 @@
     <string name="advanced_details_zoom">Масштаб в подробностях</string>
     <string name="advanced_details_zoom_note">Разведите два пальца на символе, чтобы увеличить его</string>
     <string name="advanced_vibration_note">В приложении. У клавиатуры Unicode своя настройка.</string>
+    <string name="advanced_suggested">Рекомендуемые символы</string>
+    <string name="advanced_suggested_note">Кавычки и знаки валют рядом с недавними</string>
+    <string name="advanced_key_popup">Увеличение символов при нажатии</string>
+    <string name="advanced_space_cursor">Управление курсором</string>
+    <string name="advanced_space_cursor_note">Проведите по пробелу, чтобы переместить курсор</string>
     <string name="advanced_reset">Восстановить по умолчанию</string>
     <string name="advanced_reset_done">Настройки по умолчанию восстановлены</string>
     <string name="about_title">О приложении</string>

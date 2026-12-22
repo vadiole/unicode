@@ -59,6 +59,11 @@
     <string name="advanced_details_zoom">Масштаб у подробицях</string>
     <string name="advanced_details_zoom_note">Розведіть два пальці на символі, щоб збільшити його</string>
     <string name="advanced_vibration_note">У додатку. Клавіатура Unicode має власне налаштування.</string>
+    <string name="advanced_suggested">Рекомендовані символи</string>
+    <string name="advanced_suggested_note">Лапки та знаки валют поруч з останніми</string>
+    <string name="advanced_key_popup">Збільшення символів при натисканні</string>
+    <string name="advanced_space_cursor">Керування курсором</string>
+    <string name="advanced_space_cursor_note">Проведіть по пробілу, щоб перемістити курсор</string>
     <string name="advanced_reset">Відновити типові</string>
     <string name="advanced_reset_done">Типові налаштування відновлено</string>
     <string name="about_title">Про додаток</string>

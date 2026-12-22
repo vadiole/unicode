@@ -57,6 +57,11 @@
     <string name="advanced_details_zoom">მასშტაბირება დეტალებში</string>
     <string name="advanced_details_zoom_note">მოუჭირეთ სიმბოლოს თითები გასადიდებლად</string>
     <string name="advanced_vibration_note">აპში. Unicode კლავიატურას თავისი პარამეტრი აქვს.</string>
+    <string name="advanced_suggested">შემოთავაზებული სიმბოლოები</string>
+    <string name="advanced_suggested_note">ბრჭყალები და ვალუტის ნიშნები ბოლო სიმბოლოების გვერდით</string>
+    <string name="advanced_key_popup">ღილაკზე დაჭერისას გადიდება</string>
+    <string name="advanced_space_cursor">კურსორის მართვა</string>
+    <string name="advanced_space_cursor_note">გადაათრიეთ ჰარის კლავიში, რომ კურსორი გადაადგილოთ</string>
     <string name="advanced_reset">ნაგულისხმევზე დაბრუნება</string>
     <string name="advanced_reset_done">ნაგულისხმევი პარამეტრები აღდგა</string>
     <string name="about_title">აპის შესახებ</string>

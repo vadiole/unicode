@@ -59,6 +59,11 @@
     <string name="advanced_details_zoom">Powiększanie w szczegółach</string>
     <string name="advanced_details_zoom_note">Rozsuń palce na znaku, aby go powiększyć</string>
     <string name="advanced_vibration_note">W aplikacji. Klawiatura Unicode ma własne ustawienie.</string>
+    <string name="advanced_suggested">Sugerowane znaki</string>
+    <string name="advanced_suggested_note">Cudzysłowy i symbole walut obok ostatnich znaków</string>
+    <string name="advanced_key_popup">Powiększaj po naciśnięciu</string>
+    <string name="advanced_space_cursor">Sterowanie kursorem</string>
+    <string name="advanced_space_cursor_note">Przeciągnij spację, aby przesunąć kursor</string>
     <string name="advanced_reset">Przywróć domyślne</string>
     <string name="advanced_reset_done">Przywrócono ustawienia domyślne</string>
     <string name="about_title">O aplikacji</string>
