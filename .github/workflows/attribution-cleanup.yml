@@ -1,0 +1,13 @@
+name: attribution cleanup
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  cleanup:
+    uses: vadiole/workflows/.github/workflows/attribution-cleanup.yml@main
