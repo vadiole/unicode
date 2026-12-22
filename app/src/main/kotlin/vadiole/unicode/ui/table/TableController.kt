@@ -25,6 +25,8 @@ class TableController(
     private val unicodeStorage: UnicodeStorage,
     private val userConfig: UserConfig,
 ) : CharLabels {
+    enum class LoadResult { CHANGED, UNCHANGED, ABORTED }
+
     var totalChars = 0
     var tableChars: CodePointArray = CodePointArray(0)
     var abbreviations: Map<CodePoint, String> = emptyMap()
@@ -108,11 +110,12 @@ class TableController(
         abbreviations = unicodeStorage.getAbbreviations()
         previewEnd = end
         previewShowAll = showAll
+        loadedShowAll = null
         tableChars = CodePointArray(codePoints)
         totalChars = codePoints.size
     }
 
-    suspend fun loadChars(background: Boolean = false): Boolean {
+    suspend fun loadChars(background: Boolean = false): LoadResult {
         val showAll = userConfig.showUnsupportedChars
         if (abbreviations.isEmpty()) abbreviations = unicodeStorage.getAbbreviations()
         val paint = if (background) Paint() else glyphPaint
@@ -120,25 +123,23 @@ class TableController(
         val from = if (prefix != null) previewEnd else 0
         previewEnd = 0
         val rest = unicodeStorage.getCodePoints(from, -1, background) { showAll || paint.hasGlyph(it) }
-        if (showAll != userConfig.showUnsupportedChars) return false
+        if (showAll != userConfig.showUnsupportedChars) return LoadResult.ABORTED
         val codePoints = if (prefix != null) CodePointArray(prefix.storage + rest.storage) else rest
         val isChanged = !codePoints.storage.contentEquals(tableChars.storage)
         if (!isChanged) isRevalidated = true
         tableChars = codePoints
         totalChars = codePoints.size
         updateShown()
-        return isChanged
+        return if (isChanged) LoadResult.CHANGED else LoadResult.UNCHANGED
     }
 
     private fun updateShown() {
         unicodeStorage.search.setShown(if (userConfig.showUnsupportedChars) null else tableChars.storage)
     }
 
-    suspend fun loadBlocks() = worker {
-        val generation = blocksGeneration.incrementAndGet()
-        val localGeneration = loadGeneration.incrementAndGet()
-        val chars = tableChars
-        val showAll = userConfig.showUnsupportedChars
+    suspend fun loadBlocks() = buildBlocks(tableChars, userConfig.showUnsupportedChars, blocksGeneration.incrementAndGet(), loadGeneration.incrementAndGet())
+
+    private suspend fun buildBlocks(chars: CodePointArray, showAll: Boolean, generation: Int, localGeneration: Int) = worker {
         val allBlocks = unicodeStorage.getBlocks()
         val filteredBlocks = allBlocks.filter { block ->
             getPosition(block, chars) != 0 || block.start == 0

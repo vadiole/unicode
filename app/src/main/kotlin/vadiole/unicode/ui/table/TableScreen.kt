@@ -787,7 +787,7 @@ class TableScreen(
                 zoomOverlay.scheduleRows()
                 scrollToCodePoint(scrollCodePoint, userConfig.tableScrollOffset)
                 hideLoader(loaderShownAt)
-                tableController.loadChars()
+                if (tableController.loadChars() == TableController.LoadResult.ABORTED) return@launch
                 if (showAll != userConfig.showUnsupportedChars) return@launch
                 zoom.finishNow()
                 tableAdapter.notifyDataSetChanged()
@@ -1115,7 +1115,7 @@ class TableScreen(
         launch {
             if (background) tableController.awaitSearch()
             val chars = tableController.tableChars
-            if (!tableController.loadChars(background)) return@launch
+            if (tableController.loadChars(background) != TableController.LoadResult.CHANGED) return@launch
             zoom.finishNow()
             val topCodePoint = firstVisibleCodePoint(chars)
             val topOffset = tableView.firstVisibleRowOffset

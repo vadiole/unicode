@@ -1515,7 +1515,7 @@ class KeyboardView(
             tableController.loadPreview(0)
             adapter.notifyDataSetChanged()
             hideLoader()
-            tableController.loadChars()
+            if (tableController.loadChars() == TableController.LoadResult.ABORTED) return@launch
             if (showAll != userConfig.showUnsupportedChars) return@launch
             adapter.notifyDataSetChanged()
             tableController.loadBlocks()
