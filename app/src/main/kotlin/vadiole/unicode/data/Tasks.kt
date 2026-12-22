@@ -15,9 +15,7 @@ object Threads {
     private val workerCount = maxOf(2, Runtime.getRuntime().availableProcessors())
     val main = Executor { task -> Message.obtain(mainHandler, task).apply { isAsynchronous = true }.sendToTarget() }
     val storage: Executor = Executors.newSingleThreadExecutor()
-    val workers: Executor = ThreadPoolExecutor(workerCount, workerCount, 60, TimeUnit.SECONDS, LinkedBlockingQueue()).apply {
-        allowCoreThreadTimeOut(true)
-    }
+    val workers: Executor = Executors.newFixedThreadPool(workerCount)
     val revalidation: Executor = ThreadPoolExecutor(0, 1, 5, TimeUnit.SECONDS, LinkedBlockingQueue()) { task ->
         Thread({
             Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
