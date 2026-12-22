@@ -27,6 +27,7 @@ import vadiole.unicode.ui.common.DISABLED_ALPHA
 import vadiole.unicode.ui.common.LiveStatus
 import vadiole.unicode.ui.common.StatusHost
 import vadiole.unicode.ui.common.fadeOutLoader
+import java.util.Collections
 import java.util.Locale
 import java.util.TimeZone
 import kotlinx.coroutines.CoroutineScope
@@ -118,7 +119,7 @@ class KeyboardView(
     private var recentsStale = false
     private var isTitlePending = false
     private var filterTable: IntArray? = null
-    private var filterLabels: Map<CodePoint, String> = emptyMap()
+    private var filterLabels: Map<CodePoint, String> = Collections.emptyMap()
     private val shownFilter = CodePointFilter { codePoint ->
         val table = filterTable
         table == null || table.binarySearch(codePoint) >= 0 || filterLabels.containsKey(CodePoint(codePoint))

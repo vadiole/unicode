@@ -5,6 +5,7 @@ import android.os.Build
 import android.util.Log
 import java.io.File
 import java.util.Arrays
+import java.util.Collections
 import java.util.concurrent.FutureTask
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.resume
@@ -28,7 +29,7 @@ class TableController(
     enum class LoadResult { CHANGED, UNCHANGED, ABORTED }
 
     var tableChars: CodePointArray = CodePointArray(0)
-    var abbreviations: Map<CodePoint, String> = emptyMap()
+    var abbreviations: Map<CodePoint, String> = Collections.emptyMap()
         set(value) {
             field = value
             val codes = IntArray(value.size)

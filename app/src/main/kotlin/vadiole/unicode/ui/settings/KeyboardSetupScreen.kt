@@ -123,7 +123,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         addView(SettingsGroup(context, listOf(enableCell, switchCell)), frameParams(matchParent, wrapContent))
     }
     private val lessons = UnicodeApp.keyboardLessons
-    private val leadings = mapOf(
+    private val leadings = hashMapOf(
         KeyboardLessons.HOLD to LessonCell.Leading.glyph(context, "\u2260", R.drawable.ic_keyboard),
         KeyboardLessons.SLIDE to LessonCell.Leading.icon(context, R.drawable.ic_slide),
         KeyboardLessons.STAR to LessonCell.Leading.icon(context, R.drawable.ic_star),

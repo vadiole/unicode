@@ -28,6 +28,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import java.util.Collections
 import vadiole.unicode.ui.common.announceStatus
 import kotlin.math.E
 import kotlin.math.abs
@@ -454,9 +455,9 @@ class FavoritesScreen(
         moveAnimator.endAnimations()
         for (index in 0 until list.childCount) (list.getChildAt(index) as? FavoriteCell)?.reset()
         val entries = repository.entries()
-        val removed = if (keepRemoved) rows.filter { it.dimmed }.mapTo(HashSet()) { it.text } else emptySet()
+        val removed = if (keepRemoved) rows.filter { it.dimmed }.mapTo(HashSet()) { it.text } else Collections.emptySet()
         val texts = if (removed.isEmpty()) entries else FavoriteList.keepRemoved(entries, rows.map { it.text }, removed)
-        val live = if (removed.isEmpty()) emptySet() else entries.toHashSet()
+        val live = if (removed.isEmpty()) Collections.emptySet() else entries.toHashSet()
         rows.clear()
         for (text in texts) rows.add(Row(text, singleCodePoint(text)).apply { dimmed = removed.isNotEmpty() && text !in live })
         adapter.notifyDataSetChanged()

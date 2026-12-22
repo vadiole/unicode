@@ -9,6 +9,7 @@ import android.graphics.drawable.Drawable
 import android.text.TextPaint
 import android.view.View
 import android.view.ViewGroup
+import java.util.Collections
 import kotlin.math.roundToInt
 import vadiole.unicode.R
 import vadiole.unicode.data.CharObj
@@ -46,7 +47,7 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
     }
     private val rowCodes = arrayOf(PreviewScript.ROW_1, PreviewScript.ROW_2)
     private val rows = Array(rowCodes.size) { index ->
-        CharRow(context, SPAN, NoRowDelegate, typing = true).apply { bind(CodePointArray(rowCodes[index]), emptyMap()) }
+        CharRow(context, SPAN, NoRowDelegate, typing = true).apply { bind(CodePointArray(rowCodes[index]), Collections.emptyMap()) }
     }
 
     private val primaryText = context.getColor(R.color.windowTextPrimary)
