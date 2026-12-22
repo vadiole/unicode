@@ -286,7 +286,6 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true, priv
             return
         }
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
-        ViewCompat.setStateDescription(this, null)
         contentDescription = peekDescription()
     }
 
@@ -307,13 +306,8 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true, priv
 
     private fun updateDescription() {
         if (announcesPeek) return
-        if (!chevron) {
+        if (!chevron || isStepAnnouncing) {
             contentDescription = title
-            return
-        }
-        if (isStepAnnouncing) {
-            contentDescription = title
-            ViewCompat.setStateDescription(this, null)
             return
         }
         contentDescription = if (title.isEmpty()) chooseBlock else context.getString(R.string.keyboard_header, title)

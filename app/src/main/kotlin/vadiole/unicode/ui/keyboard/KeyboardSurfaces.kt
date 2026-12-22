@@ -14,22 +14,12 @@ internal object KeyboardSurfaces {
     const val KEY_RADIUS = 8f
     const val BUBBLE_RADIUS = 11f
     const val CHIP_RADIUS = 8f
-    const val BLUR_SIGMA = 4f
-    const val EDGE_BLUR_SIGMA = 3f
 
     var version = 0
         private set
 
     @ColorInt
     var surface = 0
-        private set
-
-    @ColorInt
-    var glass = 0
-        private set
-
-    @ColorInt
-    var glassFlat = 0
         private set
 
     @ColorInt
@@ -79,8 +69,6 @@ internal object KeyboardSurfaces {
     fun load(context: Context) {
         val before = colors()
         surface = context.getColor(R.color.keyboardSurface)
-        glass = context.getColor(R.color.keyboardGlass)
-        glassFlat = context.getColor(R.color.keyboardGlassFlat)
         key = context.getColor(R.color.keyboardKey)
         keyShade = context.getColor(R.color.keyboardKeyShade)
         keyPress = context.getColor(R.color.keyboardKeyPress)
@@ -97,7 +85,7 @@ internal object KeyboardSurfaces {
     }
 
     private fun colors() = intArrayOf(
-        surface, glass, glassFlat, key, keyShade, keyPress, keySelected, keySelectedIcon,
+        surface, key, keyShade, keyPress, keySelected, keySelectedIcon,
         floating, floatingTextSecondary, border, bubbleShadowKey, bubbleShadowAmbient, scrim,
     )
 }

@@ -9,6 +9,7 @@ import android.os.Build
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.view.animation.LinearInterpolator
+import androidx.core.view.doOnPreDraw
 import androidx.recyclerview.widget.RecyclerView
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.dp
@@ -21,6 +22,7 @@ class KeyboardScroller(private val list: TableView, private val host: Host) : Re
         fun canScrub(): Boolean
         fun toThumb(listProgress: Float): Float
         fun toList(thumbProgress: Float): Float
+        fun onScrubLanded()
     }
 
     private val context = list.context
@@ -49,6 +51,7 @@ class KeyboardScroller(private val list: TableView, private val host: Host) : Re
     private val applyScroll = Runnable {
         isScrollPending = false
         list.scrollToProgress(host.toList(progress), precisionLevel = 2)
+        if (!isDragging) list.doOnPreDraw { host.onScrubLanded() }
     }
     private val hide = Runnable { fade(shownAnimator, shown, 0f, HIDE_MS) }
     private val shownAnimator = animator { shown = it }

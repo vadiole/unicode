@@ -430,7 +430,10 @@ class KeyboardView(
     private var replacedAlpha = 0f
     private val searchDelegate = object : KeyboardSearchView.Delegate {
         override fun onChar(codePoint: CodePoint) = typeChar(codePoint, echoes = false)
-        override fun onCloseSearch() = setPanel(null)
+        override fun onCloseSearch() {
+            setPanel(null)
+            focusLater(header)
+        }
         override val characterScale: Float get() = this@KeyboardView.characterScale
         override val enlargeSmallChars: Boolean get() = this@KeyboardView.enlargeSmallChars
     }
@@ -539,6 +542,11 @@ class KeyboardView(
         override fun toThumb(listProgress: Float): Float = tableController.scrollScale?.toThumb(listProgress) ?: listProgress
 
         override fun toList(thumbProgress: Float): Float = tableController.scrollScale?.toLinear(thumbProgress) ?: thumbProgress
+
+        override fun onScrubLanded() {
+            rolledIndex = -1
+            updateTitle()
+        }
     })
 
     private val spaceKey = KeyView(
@@ -875,7 +883,6 @@ class KeyboardView(
         stage.refreshKeySurfaces()
         menu.refreshSurface()
         searchView?.refreshSurfaces()
-        stylesView?.refreshSurfaces()
         keyPreview.refreshSurface()
         header.refreshSurface()
         resizeBar?.refreshSurface()
@@ -912,8 +919,8 @@ class KeyboardView(
 
     fun onSearchKey(event: KeyEvent): Boolean = when {
         panel == Panel.SEARCH -> searchView?.onKey(event) == true
-        panel?.hidesKeys == true && event.keyCode == KeyEvent.KEYCODE_ESCAPE -> {
-            closeSheet()
+        panel != null && event.keyCode == KeyEvent.KEYCODE_ESCAPE -> {
+            closePanel()
             true
         }
         else -> false
@@ -1822,7 +1829,9 @@ class KeyboardView(
     }
 
     private fun applyModeKeysAlpha() {
-        modeKeys.alpha = resizeKeysAlpha * (if (shownPanel?.hidesKeys == true) tableGroup.alpha else 1f)
+        val alpha = resizeKeysAlpha * (if (shownPanel?.hidesKeys == true) tableGroup.alpha else 1f)
+        modeKeys.alpha = alpha
+        modeKeys.visibility = if (alpha > 0f) VISIBLE else INVISIBLE
     }
 
     private fun setFadeLayer(type: Int, vararg views: View?) {

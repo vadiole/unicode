@@ -202,7 +202,6 @@ class KeyboardStylesView(
         addBottomRow()
         addAccessibilityPeeks()
         addPunctuationActions()
-        refreshSurfaces()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -214,10 +213,6 @@ class KeyboardStylesView(
         letters.setWideWidth(corner)
         enterKey.layoutParams.width = corner
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(sizing.height, MeasureSpec.EXACTLY))
-    }
-
-    fun refreshSurfaces() {
-        strip.setEdgeColor(KeyboardSurfaces.surface)
     }
 
     private fun addAccessibilityPeeks() {

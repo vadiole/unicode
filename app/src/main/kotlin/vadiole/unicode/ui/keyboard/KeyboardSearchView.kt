@@ -394,7 +394,6 @@ class KeyboardSearchView(
         pill.setFill(KeyboardSurfaces.key)
         scrim.refreshSurface()
         peekStrip.invalidate()
-        resultsView.setEdgeColor(KeyboardSurfaces.surface)
     }
 
     override val bottomStart: View

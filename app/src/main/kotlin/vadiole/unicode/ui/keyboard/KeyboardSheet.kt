@@ -7,6 +7,9 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.IconButton
 import vadiole.unicode.ui.common.cancelTouches
@@ -22,8 +25,12 @@ internal class KeyboardSheet(
     onTitle: (() -> Unit)? = null,
 ) : LinearLayout(context), KeyboardPanel {
     private val header = KeyboardHeader(context, chevron = false, ripple = onTitle != null).apply {
+        id = generateViewId()
         leadingInset = KeyboardView.MENU_INSET.dp(context).toFloat()
-        if (onTitle != null) setOnClickListener { onTitle() }
+        if (onTitle != null) {
+            setOnClickListener { onTitle() }
+            ViewCompat.setAccessibilityDelegate(this, PlainHeading)
+        }
     }
     private val backButton = IconButton(
         context,
@@ -34,6 +41,7 @@ internal class KeyboardSheet(
     ).apply {
         setPadding(KeyboardView.MENU_BUTTON_START.dp(context), 0, 0, 0)
         contentDescription = context.getString(R.string.settings_back)
+        accessibilityTraversalBefore = header.id
         setOnClickListener { onBack() }
     }
 
@@ -74,4 +82,12 @@ internal class KeyboardSheet(
     override fun reset() = Unit
 
     override fun flush() = Unit
+
+    private object PlainHeading : AccessibilityDelegateCompat() {
+        override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+            super.onInitializeAccessibilityNodeInfo(host, info)
+            info.isClickable = false
+            info.removeAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK)
+        }
+    }
 }

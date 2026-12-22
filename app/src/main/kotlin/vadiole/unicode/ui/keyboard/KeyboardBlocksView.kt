@@ -50,6 +50,7 @@ class KeyboardBlocksView(
     }
 
     fun show(blockList: BlockList, leading: List<LeadingBlock>, current: Int, viewportHeight: Int) {
+        stopScroll()
         list = blockList.withLeading(leading)
         blocksAdapter.notifyDataSetChanged()
         val index = if (current in list.blocks.indices) current else -1
