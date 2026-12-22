@@ -653,6 +653,7 @@ class TableScreen(
         tableViewDelegate.onBlockChanged(tableView.currentBlock()?.name)
         tableViewDelegate.onScrollProgressChanged(tableView.getScrollProgress())
         fastScrollView.visibility = VISIBLE
+        popup?.dismiss()
         popup = null
     }
 

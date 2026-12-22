@@ -20,6 +20,7 @@ import kotlin.math.abs
 class KeyboardScroller(private val list: TableView, private val host: Host) : RecyclerView.ItemDecoration(), RecyclerView.OnItemTouchListener {
     interface Host {
         fun canScrub(): Boolean
+        fun canGrab(): Boolean
         fun toThumb(listProgress: Float): Float
         fun toList(thumbProgress: Float): Float
         fun onScrubLanded()
@@ -167,7 +168,7 @@ class KeyboardScroller(private val list: TableView, private val host: Host) : Re
     override fun onInterceptTouchEvent(recyclerView: RecyclerView, event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                isWatching = shown >= GRABBABLE && host.canScrub() && isOnThumb(event.x, event.y)
+                isWatching = shown >= GRABBABLE && host.canGrab() && isOnThumb(event.x, event.y)
                 pointerId = event.getPointerId(0)
                 downX = event.x
                 downY = event.y

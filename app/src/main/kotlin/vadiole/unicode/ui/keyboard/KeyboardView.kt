@@ -539,6 +539,8 @@ class KeyboardView(
     private val scroller = KeyboardScroller(tableView, object : KeyboardScroller.Host {
         override fun canScrub(): Boolean = !isTableLoading && !resize.isActive && peek == Peek.IDLE
 
+        override fun canGrab(): Boolean = !isTableLoading && !resize.isActive && (peek == Peek.IDLE || peek == Peek.PENDING || peek == Peek.ECHO)
+
         override fun toThumb(listProgress: Float): Float = tableController.scrollScale?.toThumb(listProgress) ?: listProgress
 
         override fun toList(thumbProgress: Float): Float = tableController.scrollScale?.toLinear(thumbProgress) ?: thumbProgress
