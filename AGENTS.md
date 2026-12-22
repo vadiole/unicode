@@ -19,6 +19,7 @@
 - Performance is high: no heavy operations in often called methods like drawing or touch.
 - Memory usage: no boxing for large data, object reuse if possible.
 - `CharRow` is one row of the characters table, the keyboard grid and the keyboard search strip. Its one store is `chars` (sized `maxColumns`) with `cellCount`, filled in place through `bind(size, CharLabels)` (the table, labelled by `TableController`) or copied from a `CodePointArray` through `bind(codePoints, abbreviations, sequences)` (keyboard, favorites). Only the table changes `columns`; a row without a delegate is inert (zoom layers): no touch, ripple or accessibility.
+- Emoji strips and glyph ink spend a per-frame `FrameBudget` on the main thread; rows over it draw as text or unscaled until a background thread catches up.
 - Table zoom: `TableZoom` steps the characters table through `ZoomLadder` column counts by pinch, ctrl + keys or wheel and TalkBack actions (offered on every cell), saved as `userConfig.tableZoomStep`; `ZoomOverlay` draws the transition in `ZoomGridLayer` grids of inert rows that borrow and hand over emoji sprites. `TableView.zoom` is null in the keyboard, whose grid keeps one column count, and the app's search keeps favorites at the default count.
 - `ui/common/`: UI component library, e.g. `Dimensions.kt`, `View.kt`, `Typeface.kt`, `Screen.kt`, `Squircle.kt`, `TopBar.kt` etc.
 - colors in `colors.xml`
