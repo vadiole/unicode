@@ -30,10 +30,6 @@ import vadiole.unicode.ui.common.fadeOutLoader
 import java.util.Collections
 import java.util.Locale
 import java.util.TimeZone
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancelChildren
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import vadiole.unicode.BuildConfig
@@ -86,8 +82,7 @@ class KeyboardView(
     private val tableController: TableController,
     private val stylesController: LetterStylesController,
     private val delegate: Delegate,
-) : FrameLayout(context), CoroutineScope, StatusHost {
-    override val coroutineContext = SupervisorJob() + Dispatchers.Main.immediate
+) : FrameLayout(context), StatusHost {
     private val tasks = Tasks()
     private var isTableLoading = false
 
@@ -2315,7 +2310,6 @@ class KeyboardView(
         reset()
         super.onDetachedFromWindow()
         setPanel(null, animate = false)
-        coroutineContext.cancelChildren()
         tasks.cancelAll()
         isTableLoading = false
     }
