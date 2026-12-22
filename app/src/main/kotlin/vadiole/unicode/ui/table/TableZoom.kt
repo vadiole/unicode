@@ -18,6 +18,7 @@ import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.animatorDurationScale
 import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.frequentTickInterval
 
 class TableZoom(
     private val list: TableView,
@@ -90,7 +91,6 @@ class TableZoom(
     private var sampleCount = 0
     private val touchSlop = ViewConfiguration.get(list.context).scaledTouchSlop.toFloat()
     private val minSpan = 48f.dp(list.context)
-    private val hapticInterval = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) 17L else 30L
     private val tickHaptic = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
         HapticFeedbackConstants.SEGMENT_TICK
     } else {
@@ -483,7 +483,7 @@ class TableZoom(
 
     private fun haptic() {
         val now = SystemClock.uptimeMillis()
-        if (now - lastHaptic < hapticInterval) return
+        if (now - lastHaptic < frequentTickInterval) return
         list.performHapticFeedback(tickHaptic)
         lastHaptic = now
     }

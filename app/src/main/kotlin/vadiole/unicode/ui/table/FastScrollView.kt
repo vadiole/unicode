@@ -27,6 +27,8 @@ import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
+import vadiole.unicode.ui.common.frequentTick
+import vadiole.unicode.ui.common.frequentTickInterval
 import vadiole.unicode.ui.common.sp
 
 class FastScrollView(
@@ -124,7 +126,6 @@ class FastScrollView(
     private var lastMoveY = 0f
     private val horizontalDominanceRatio = 0.75f
 
-    private val hapticIntervalMs = if (Build.VERSION.SDK_INT >= 34) 17L else 30L
     private var lastHapticTime = 0L
     private var pendingProgress = -1f
     private val dispatchScroll = Runnable { dispatchPendingScroll() }
@@ -613,13 +614,8 @@ class FastScrollView(
             val newBlockName = delegate.getBlockName(scrollProgress)
             if (newBlockName != null && newBlockName != previousBlockName) {
                 val now = SystemClock.uptimeMillis()
-                if (now - lastHapticTime >= hapticIntervalMs) {
-                    val hapticConstant = if (Build.VERSION.SDK_INT >= 34) {
-                        HapticFeedbackConstants.SEGMENT_FREQUENT_TICK
-                    } else {
-                        HapticFeedbackConstants.CLOCK_TICK
-                    }
-                    performHapticFeedback(hapticConstant)
+                if (now - lastHapticTime >= frequentTickInterval) {
+                    performHapticFeedback(frequentTick)
                     lastHapticTime = now
                 }
             }

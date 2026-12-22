@@ -7,6 +7,9 @@ import android.os.VibratorManager
 import android.view.HapticFeedbackConstants
 import android.view.View
 
+val frequentTick = if (Build.VERSION.SDK_INT >= 34) HapticFeedbackConstants.SEGMENT_FREQUENT_TICK else HapticFeedbackConstants.CLOCK_TICK
+val frequentTickInterval = if (Build.VERSION.SDK_INT >= 34) 17L else 30L
+
 class TickHaptic(private val view: View, intensity: Float) {
     private val vibrator = if (Build.VERSION.SDK_INT >= 33) {
         view.context.getSystemService(VibratorManager::class.java)?.defaultVibrator
@@ -26,12 +29,7 @@ class TickHaptic(private val view: View, intensity: Float) {
         if (Build.VERSION.SDK_INT >= 33 && effect != null && attributes != null) {
             vibrator?.vibrate(effect, attributes)
         } else {
-            val constant = if (Build.VERSION.SDK_INT >= 34) {
-                HapticFeedbackConstants.SEGMENT_FREQUENT_TICK
-            } else {
-                HapticFeedbackConstants.CLOCK_TICK
-            }
-            view.performHapticFeedback(constant)
+            view.performHapticFeedback(frequentTick)
         }
     }
 }

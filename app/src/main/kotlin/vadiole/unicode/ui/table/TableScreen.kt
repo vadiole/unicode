@@ -13,7 +13,6 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.Gravity.LEFT
 import android.view.Gravity.TOP
-import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -62,6 +61,8 @@ import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fadeOutLoader
 import vadiole.unicode.ui.common.isLandscape
 import vadiole.unicode.ui.common.frameParams
+import vadiole.unicode.ui.common.frequentTick
+import vadiole.unicode.ui.common.frequentTickInterval
 import vadiole.unicode.ui.common.ime
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
@@ -105,11 +106,6 @@ class TableScreen(
     private var imeInset = 0
     private val statusBarPaint = Paint().apply {
         style = Paint.Style.FILL
-    }
-    private val addHaptic = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-        HapticFeedbackConstants.SEGMENT_FREQUENT_TICK
-    } else {
-        HapticFeedbackConstants.CLOCK_TICK
     }
     private val blockSelectorDelegate = object : BlockSelectorView.Delegate {
         override fun onBlockSelected(block: Block) {
@@ -556,14 +552,13 @@ class TableScreen(
         override fun onLanded(end: Int, key: String) {
             dockView.reveal(end)
             val now = SystemClock.uptimeMillis()
-            if (now - lastLandingHaptic >= landingHapticInterval) {
+            if (now - lastLandingHaptic >= frequentTickInterval) {
                 lastLandingHaptic = now
-                performHapticFeedback(addHaptic)
+                performHapticFeedback(frequentTick)
             }
         }
     }
     private val flyOverlay = FlyOverlay(context, flyOverlayDelegate, endGlyphSize = DockView.glyphSize(context), fadeOutFrom = 1f)
-    private val landingHapticInterval = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) 17L else 30L
     private var lastLandingHaptic = 0L
     private var keyboardLiftIme = 0
     private val bottomContainer = LinearLayout(context).apply {
@@ -843,12 +838,12 @@ class TableScreen(
     fun onFavoriteLanded(center: IntArray): Boolean {
         if (!topBar.favoritesCenterInWindow(center)) return false
         topBar.popFavorites()
-        performHapticFeedback(addHaptic)
+        performHapticFeedback(frequentTick)
         return true
     }
 
     fun favoriteTick() {
-        performHapticFeedback(addHaptic)
+        performHapticFeedback(frequentTick)
     }
 
     fun setDockEnabled(enabled: Boolean) {
@@ -1074,7 +1069,7 @@ class TableScreen(
         dockController.add(codePoint)
         dockView.setText(dockController.text, popFrom = start)
         updateDockTip(animate = true)
-        performHapticFeedback(addHaptic)
+        performHapticFeedback(frequentTick)
         delegate.onItemAdded(codePoint)
     }
 
@@ -1102,7 +1097,7 @@ class TableScreen(
             key = codePoint.char,
         )
         updateDockTip(animate = true)
-        performHapticFeedback(addHaptic)
+        performHapticFeedback(frequentTick)
         delegate.onItemAdded(codePoint)
     }
 
