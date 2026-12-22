@@ -779,7 +779,6 @@ class TableScreen(
         } else {
             launch {
                 val scrollCodePoint = userConfig.tableScrollCodePoint
-                val showAll = userConfig.showUnsupportedChars
                 loader.visibility = VISIBLE
                 val loaderShownAt = SystemClock.uptimeMillis()
                 tableController.loadPreview(scrollCodePoint)
@@ -788,7 +787,6 @@ class TableScreen(
                 scrollToCodePoint(scrollCodePoint, userConfig.tableScrollOffset)
                 hideLoader(loaderShownAt)
                 if (tableController.loadChars() == TableController.LoadResult.ABORTED) return@launch
-                if (showAll != userConfig.showUnsupportedChars) return@launch
                 zoom.finishNow()
                 tableAdapter.notifyDataSetChanged()
                 loadBlocks()

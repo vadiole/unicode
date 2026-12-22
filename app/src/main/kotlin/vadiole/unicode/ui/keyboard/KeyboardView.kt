@@ -1509,14 +1509,12 @@ class KeyboardView(
             content.removeView(loader)
             return true
         }
-        val showAll = userConfig.showUnsupportedChars
         if (tableController.totalChars == 0) showLoader()
         loadJob = launch {
             tableController.loadPreview(0)
             adapter.notifyDataSetChanged()
             hideLoader()
             if (tableController.loadChars() == TableController.LoadResult.ABORTED) return@launch
-            if (showAll != userConfig.showUnsupportedChars) return@launch
             adapter.notifyDataSetChanged()
             tableController.loadBlocks()
             updateTopRows(notify = true)
