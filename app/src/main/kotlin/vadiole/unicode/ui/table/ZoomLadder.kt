@@ -7,6 +7,7 @@ class ZoomLadder(isLandscape: Boolean) {
     val logSteps = FloatArray(steps.size) { ln(steps[it].toFloat()) }
     val thresholds = FloatArray(steps.lastIndex) { ln((steps[it] + steps[it + 1]) / 2f) }
     val zoomInThresholds = FloatArray(steps.lastIndex) { ln(steps[it] * ZOOM_IN_SWAP) }
+    val zoomOutThresholds = FloatArray(steps.lastIndex) { ln(steps[it] * ZOOM_OUT_SWAP) }
     val defaultIndex = 2
     val defaultColumns = steps[defaultIndex]
     val maxColumns = steps.last()
@@ -22,5 +23,6 @@ class ZoomLadder(isLandscape: Boolean) {
 
     private companion object {
         const val ZOOM_IN_SWAP = 1.05f
+        const val ZOOM_OUT_SWAP = 1.1f
     }
 }

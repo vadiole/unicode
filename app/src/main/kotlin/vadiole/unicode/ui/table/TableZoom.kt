@@ -13,10 +13,10 @@ import kotlin.math.ln
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
 import vadiole.unicode.ui.common.SpringAnimator
+import vadiole.unicode.ui.common.TickHaptic
 import vadiole.unicode.ui.common.animatorDurationScale
 import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.dp
-import vadiole.unicode.ui.common.frequentTick
 import vadiole.unicode.ui.common.frequentTickInterval
 
 class TableZoom(
@@ -86,6 +86,7 @@ class TableZoom(
     private var sampleCount = 0
     private val touchSlop = ViewConfiguration.get(list.context).scaledTouchSlop.toFloat()
     private val minSpan = 48f.dp(list.context)
+    private val tick = TickHaptic(list, TICK_INTENSITY)
     private val spring = SpringAnimator(SETTLE_STIFFNESS, 1f, SETTLE_MIN_CHANGE, onUpdate = { onSpringUpdate(it) }, onEnd = { onSpringEnd(it) })
     private val swap = ZoomSwap(overlay, this)
     private var revealDeferred = false
@@ -368,10 +369,8 @@ class TableZoom(
     }
 
     private fun restingIndex(): Int {
-        var resting = visible
-        val thresholds = ladder.thresholds
-        while (resting < ladder.lastIndex && q >= thresholds[resting] + SWAP_HYSTERESIS) resting++
-        while (resting > 0 && q <= thresholds[resting - 1] - SWAP_HYSTERESIS) resting--
+        var resting = 0
+        while (resting < ladder.lastIndex && q >= ladder.thresholds[resting]) resting++
         return resting
     }
 
@@ -478,7 +477,7 @@ class TableZoom(
     private fun haptic() {
         val now = SystemClock.uptimeMillis()
         if (now - lastHaptic < frequentTickInterval) return
-        list.performHapticFeedback(frequentTick)
+        tick.perform()
         lastHaptic = now
     }
 
@@ -630,15 +629,11 @@ class TableZoom(
 
     private fun latchTarget(): Int {
         var wanted = visible
-        val thresholds = ladder.thresholds
+        val zoomOut = ladder.zoomOutThresholds
         val zoomIn = ladder.zoomInThresholds
-        if (state == PINCHING) {
-            while (wanted < ladder.lastIndex && q >= thresholds[wanted] + SWAP_HYSTERESIS) wanted++
-            while (wanted > 0 && q <= zoomIn[wanted - 1]) wanted--
-        } else {
-            while (target > wanted && q >= thresholds[wanted]) wanted++
-            while (target < wanted && q <= zoomIn[wanted - 1]) wanted--
-        }
+        val isFree = state == PINCHING
+        while (wanted < ladder.lastIndex && (isFree || target > wanted) && q >= zoomOut[wanted]) wanted++
+        while (wanted > 0 && (isFree || target < wanted) && q <= zoomIn[wanted - 1]) wanted--
         return wanted
     }
 
@@ -646,7 +641,7 @@ class TableZoom(
         computeLayout()
         val row = partnerRow(index, translation(index))
         val backstop = if (index > visible) {
-            q >= ladder.thresholds[visible] + 2f * SWAP_HYSTERESIS
+            q >= maxOf(ladder.thresholds[visible], ladder.zoomOutThresholds[visible] + SWAP_HYSTERESIS)
         } else {
             q <= ladder.zoomInThresholds[visible - 1] - SWAP_HYSTERESIS
         }
@@ -866,6 +861,7 @@ class TableZoom(
         private val STEP_REF = ln(1.25f)
         private const val SETTLE_MIN_CHANGE = 0.0004f
         private const val SWAP_HYSTERESIS = 0.025f
+        private const val TICK_INTENSITY = 0.5f
         private const val CLAMP_EPSILON = 1e-3
         private const val FLICK_VELOCITY = 1.6f
         private const val SAMPLES = 16
