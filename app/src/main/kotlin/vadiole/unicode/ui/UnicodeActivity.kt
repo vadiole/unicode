@@ -17,11 +17,6 @@ import androidx.core.os.BundleCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowCompat.setDecorFitsSystemWindows
 import androidx.core.view.doOnPreDraw
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import vadiole.unicode.R
 import vadiole.unicode.UncaughtExceptionHandler
 import vadiole.unicode.UnicodeApp.Companion.unicodeStorage
@@ -31,7 +26,6 @@ import vadiole.unicode.ui.common.isDarkMode
 
 class UnicodeActivity : Activity() {
     private var navigationViewNullable: NavigationView? = null
-    private val coroutineScope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
     private var isResumed = false
     private var languageTag = ""
     private val packageReplacedReceiver = object : BroadcastReceiver() {
@@ -73,15 +67,15 @@ class UnicodeActivity : Activity() {
                 }
             }
 
-            coroutineScope.launch {
-                navigationView.isBackEnabled.collect { isEnabled ->
-                    if (isEnabled) {
-                        onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
-                    } else {
-                        onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback)
-                    }
+            val updateBackCallback = { isEnabled: Boolean ->
+                if (isEnabled) {
+                    onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
+                } else {
+                    onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback)
                 }
             }
+            updateBackCallback(navigationView.isBackEnabled)
+            navigationView.onBackEnabledChanged = updateBackCallback
         }
     }
 
@@ -115,7 +109,7 @@ class UnicodeActivity : Activity() {
             super.onBackPressed()
         } else {
             val navigationView = navigationViewNullable ?: return
-            if (navigationView.isBackEnabled.value) {
+            if (navigationView.isBackEnabled) {
                 navigationView.onBackInvoked()
             } else {
                 super.onBackPressed()
@@ -190,8 +184,8 @@ class UnicodeActivity : Activity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        navigationViewNullable?.onBackEnabledChanged = null
         navigationViewNullable = null
-        coroutineScope.cancel()
     }
 
     companion object {
