@@ -42,6 +42,12 @@
     <string name="settings_save_recents">Zapisuj ostatnie znaki</string>
     <string name="settings_clear_recents">Wyczyść ostatnie znaki</string>
     <string name="toast_recents_cleared">Wyczyszczono ostatnie znaki</string>
+    <string name="advanced_title">Zaawansowane</string>
+    <string name="advanced_table">Tabela</string>
+    <string name="advanced_wide_size">Większy zakres rozmiaru</string>
+    <string name="advanced_wide_size_note">Rozmiar znaków w Ustawieniach: od %1$s do %2$s</string>
+    <string name="advanced_reset">Przywróć domyślne</string>
+    <string name="advanced_reset_done">Przywrócono ustawienia domyślne</string>
     <string name="about_title">O aplikacji</string>
     <string name="about_app_version">Wersja aplikacji</string>
     <string name="about_unicode_version">Wersja Unicode</string>

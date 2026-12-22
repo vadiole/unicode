@@ -92,7 +92,7 @@ class HoldActionCell(context: Context, label: String, private val action: () -> 
     override fun setEnabled(enabled: Boolean) {
         super.setEnabled(enabled)
         alpha = if (enabled) 1f else 0.4f
-        if (!enabled) resetHold()
+        if (!enabled && holding) resetHold()
     }
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {

@@ -41,6 +41,12 @@
     <string name="settings_save_recents">Salva caratteri recenti</string>
     <string name="settings_clear_recents">Cancella caratteri recenti</string>
     <string name="toast_recents_cleared">Caratteri recenti cancellati</string>
+    <string name="advanced_title">Avanzate</string>
+    <string name="advanced_table">Tabella</string>
+    <string name="advanced_wide_size">Intervallo di dimensioni più ampio</string>
+    <string name="advanced_wide_size_note">La dimensione dei caratteri in Impostazioni va da %1$s a %2$s</string>
+    <string name="advanced_reset">Ripristina valori predefiniti</string>
+    <string name="advanced_reset_done">Valori predefiniti ripristinati</string>
     <string name="about_title">Informazioni</string>
     <string name="about_app_version">Versione app</string>
     <string name="about_unicode_version">Versione Unicode</string>

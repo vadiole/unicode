@@ -7,12 +7,14 @@ import androidx.core.graphics.ColorUtils
 import kotlin.math.roundToInt
 import vadiole.unicode.R
 
+fun sliderPercent(value: Float): String = "${(value * 100).roundToInt()}%"
+
 class SliderCell(
     context: Context,
     name: String,
     range: ClosedFloatingPointRange<Float>,
     initialValue: Float,
-    private val formatValue: (Float) -> String = { "${(it * 100).roundToInt()}%" },
+    private val formatValue: (Float) -> String = ::sliderPercent,
 ) : ViewGroup(context) {
     val slider = Slider(context, range)
 
@@ -85,6 +87,12 @@ class SliderCell(
 
     fun setValue(value: Float) {
         label.value = formatValue(value)
+    }
+
+    fun setRange(range: ClosedFloatingPointRange<Float>, value: Float) {
+        slider.setRange(range)
+        slider.value = value
+        setValue(value)
     }
 
     private fun animateLabel(pressed: Boolean) {

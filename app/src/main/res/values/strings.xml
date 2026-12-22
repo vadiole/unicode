@@ -43,6 +43,18 @@
     <string name="settings_save_recents">Save recent characters</string>
     <string name="settings_clear_recents">Clear recent characters</string>
     <string name="toast_recents_cleared">Recent characters cleared</string>
+    <!-- Row in Settings, right above About, and the title of the screen it opens: switches for people who want to change how the app and its keyboard behave. Use the word Android uses for advanced settings. -->
+    <string name="advanced_title">Advanced</string>
+    <!-- Header on the Advanced screen above settings of the characters table, the main screen. Same word as in details_find_in_table. -->
+    <string name="advanced_table">Table</string>
+    <!-- Switch on the Advanced screen. Makes the range of the Character size in table slider wider. -->
+    <string name="advanced_wide_size">Wider size range</string>
+    <!-- Small text under Wider size range. "Character size" means the slider settings_character_size_in_table, and "Settings" must match settings_title. %1$s and %2$s are the smallest and largest size, for example 50% and 250%. -->
+    <string name="advanced_wide_size_note">Character size in Settings goes from %1$s to %2$s</string>
+    <!-- Last row on the Advanced screen, held for a second like settings_clear_recents. Puts every setting on that screen back to how the app came. It deletes nothing. -->
+    <string name="advanced_reset">Reset to defaults</string>
+    <!-- Spoken only, by TalkBack, after advanced_reset has run. Never shown. -->
+    <string name="advanced_reset_done">Defaults restored</string>
     <string name="about_title">About</string>
     <string name="about_app_version">App version</string>
     <string name="about_unicode_version">Unicode version</string>

@@ -38,6 +38,7 @@ import vadiole.unicode.ui.favorites.FavoritesScreen
 import androidx.core.view.isVisible
 import vadiole.unicode.ui.keyboard.UnicodeKeyboardService
 import vadiole.unicode.ui.settings.AboutScreen
+import vadiole.unicode.ui.settings.AdvancedScreen
 import vadiole.unicode.ui.settings.KeyboardSetupScreen
 import vadiole.unicode.ui.settings.SettingsScreen
 import vadiole.unicode.ui.table.FavoriteLandingView
@@ -87,6 +88,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         private const val SCREEN_ABOUT = 2
         private const val SCREEN_KEYBOARD = 3
         private const val SCREEN_FAVORITES = 4
+        private const val SCREEN_ADVANCED = 5
     }
     private var touchDownX = -1f
     private var touchDownY = -1f
@@ -122,8 +124,13 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         override fun onEnlargeSmallCharsChanged(enabled: Boolean) = tableScreen.setEnlargeSmallChars(enabled)
         override fun onTableRevealStarted(onCancel: () -> Unit) = nav.peekPrevious(onCancel)
         override fun onTableRevealEnded() = nav.endPeek()
+        override fun onAdvanced() = showAdvanced()
         override fun onAbout() = showAbout()
         override fun onKeyboard() = showKeyboardSetup()
+    }
+    private val advancedDelegate = object : AdvancedScreen.Delegate {
+        override fun onBack() = hideSettings()
+        override fun onWideCharacterScaleChanged() = tableScreen.setCharacterScale(userConfig.tableCharacterScale)
     }
     private val dimView = View(context).apply {
         layoutParams = frameParams(matchParent, matchParent)
@@ -298,6 +305,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     private fun screenId(screen: Screen): Int? = when (screen) {
         is SettingsScreen -> SCREEN_SETTINGS
         is AboutScreen -> SCREEN_ABOUT
+        is AdvancedScreen -> SCREEN_ADVANCED
         is KeyboardSetupScreen -> SCREEN_KEYBOARD
         is FavoritesScreen -> SCREEN_FAVORITES
         else -> null
@@ -310,6 +318,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
                 SCREEN_ABOUT -> showAbout(animate = false)
                 SCREEN_KEYBOARD -> showKeyboardSetup(animate = false)
                 SCREEN_FAVORITES -> showFavorites(animate = false)
+                SCREEN_ADVANCED -> showAdvanced(animate = false)
                 else -> continue
             }
             states?.getOrNull(index)?.let { nav.current()?.restoreScreenState(it) }
@@ -321,6 +330,10 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     private fun showSettings(animate: Boolean = true) {
         if (nav.current() is SettingsScreen) return
         pushScreen(SettingsScreen(context, userConfig, settingsDelegate), animate)
+    }
+
+    private fun showAdvanced(animate: Boolean = true) {
+        pushScreen(AdvancedScreen(context, userConfig, advancedDelegate), animate)
     }
 
     private fun showAbout(animate: Boolean = true) {

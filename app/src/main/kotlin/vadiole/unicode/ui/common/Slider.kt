@@ -30,13 +30,15 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 import vadiole.unicode.R
 
-class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : View(context) {
+class Slider(context: Context, range: ClosedFloatingPointRange<Float>) : View(context) {
     var onValueChanged: ((Float) -> Unit)? = null
     var onInteractionChanged: ((Boolean) -> Unit)? = null
     var onPressedChanged: ((Boolean) -> Unit)? = null
     var formatValue: ((Float) -> String)? = null
     var detent = Float.NaN
     var playsHaptics = true
+    var range = range
+        private set
 
     var value: Float
         get() = current
@@ -47,7 +49,7 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
         }
     private var current = range.start
 
-    private val span = range.endInclusive - range.start
+    private val span get() = range.endInclusive - range.start
     private val trackHeight = 8f.dp(context)
     private val gap = 2f.dp(context)
     private val pressedGap = 1f.dp(context)
@@ -136,6 +138,14 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
         require(range.endInclusive > range.start)
         isFocusable = true
         minimumHeight = 48.dp(context)
+    }
+
+    fun setRange(range: ClosedFloatingPointRange<Float>) {
+        if (this.range == range) return
+        require(range.endInclusive > range.start)
+        valueSpring.cancel()
+        this.range = range
+        value = current
     }
 
     private fun invalidateShapes() {

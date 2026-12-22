@@ -40,6 +40,12 @@
     <string name="settings_save_recents">Son karakterleri kaydet</string>
     <string name="settings_clear_recents">Son karakterleri temizle</string>
     <string name="toast_recents_cleared">Son karakterler temizlendi</string>
+    <string name="advanced_title">Gelişmiş</string>
+    <string name="advanced_table">Tablo</string>
+    <string name="advanced_wide_size">Daha geniş boyut aralığı</string>
+    <string name="advanced_wide_size_note">Ayarlar’daki karakter boyutu %1$s ile %2$s arasında değişir</string>
+    <string name="advanced_reset">Varsayılanlara sıfırla</string>
+    <string name="advanced_reset_done">Varsayılanlar geri yüklendi</string>
     <string name="about_title">Hakkında</string>
     <string name="about_app_version">Uygulama sürümü</string>
     <string name="about_unicode_version">Unicode sürümü</string>

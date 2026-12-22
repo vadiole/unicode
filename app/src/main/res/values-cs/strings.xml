@@ -42,6 +42,12 @@
     <string name="settings_save_recents">Ukládat nedávné znaky</string>
     <string name="settings_clear_recents">Vymazat nedávné znaky</string>
     <string name="toast_recents_cleared">Nedávné znaky vymazány</string>
+    <string name="advanced_title">Pokročilé</string>
+    <string name="advanced_table">Tabulka</string>
+    <string name="advanced_wide_size">Širší rozsah velikosti</string>
+    <string name="advanced_wide_size_note">Velikost znaků v Nastavení jde od %1$s do %2$s</string>
+    <string name="advanced_reset">Obnovit výchozí</string>
+    <string name="advanced_reset_done">Výchozí nastavení obnoveno</string>
     <string name="about_title">O aplikaci</string>
     <string name="about_app_version">Verze aplikace</string>
     <string name="about_unicode_version">Verze Unicode</string>

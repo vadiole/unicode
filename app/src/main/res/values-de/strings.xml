@@ -40,6 +40,12 @@
     <string name="settings_save_recents">Zuletzt verwendete Zeichen speichern</string>
     <string name="settings_clear_recents">Zuletzt verwendete Zeichen löschen</string>
     <string name="toast_recents_cleared">Zuletzt verwendete Zeichen gelöscht</string>
+    <string name="advanced_title">Erweitert</string>
+    <string name="advanced_table">Tabelle</string>
+    <string name="advanced_wide_size">Größerer Größenbereich</string>
+    <string name="advanced_wide_size_note">Die Zeichengröße in den Einstellungen reicht von %1$s bis %2$s</string>
+    <string name="advanced_reset">Auf Standard zurücksetzen</string>
+    <string name="advanced_reset_done">Standardeinstellungen wiederhergestellt</string>
     <string name="about_title">Über die App</string>
     <string name="about_app_version">App-Version</string>
     <string name="about_unicode_version">Unicode-Version</string>

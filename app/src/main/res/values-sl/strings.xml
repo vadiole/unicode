@@ -42,6 +42,12 @@
     <string name="settings_save_recents">Shranjuj nedavne znake</string>
     <string name="settings_clear_recents">Počisti nedavne znake</string>
     <string name="toast_recents_cleared">Nedavni znaki so počiščeni</string>
+    <string name="advanced_title">Napredno</string>
+    <string name="advanced_table">Tabela</string>
+    <string name="advanced_wide_size">Širši razpon velikosti</string>
+    <string name="advanced_wide_size_note">Velikost znakov v Nastavitvah je od %1$s do %2$s</string>
+    <string name="advanced_reset">Ponastavi na privzeto</string>
+    <string name="advanced_reset_done">Privzete nastavitve so obnovljene</string>
     <string name="about_title">O aplikaciji</string>
     <string name="about_app_version">Različica aplikacije</string>
     <string name="about_unicode_version">Različica Unicode</string>

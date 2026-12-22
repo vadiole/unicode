@@ -40,6 +40,12 @@
     <string name="settings_save_recents">Spara senaste tecken</string>
     <string name="settings_clear_recents">Rensa senaste tecken</string>
     <string name="toast_recents_cleared">Senaste tecken har rensats</string>
+    <string name="advanced_title">Avancerat</string>
+    <string name="advanced_table">Tabell</string>
+    <string name="advanced_wide_size">Större storleksintervall</string>
+    <string name="advanced_wide_size_note">Teckenstorlek i Inställningar går från %1$s till %2$s</string>
+    <string name="advanced_reset">Återställ till standard</string>
+    <string name="advanced_reset_done">Standardinställningarna har återställts</string>
     <string name="about_title">Om</string>
     <string name="about_app_version">Appversion</string>
     <string name="about_unicode_version">Unicode-version</string>

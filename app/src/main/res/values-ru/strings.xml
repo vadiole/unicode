@@ -42,6 +42,12 @@
     <string name="settings_save_recents">Сохранять недавние символы</string>
     <string name="settings_clear_recents">Очистить недавние символы</string>
     <string name="toast_recents_cleared">Недавние символы очищены</string>
+    <string name="advanced_title">Расширенные настройки</string>
+    <string name="advanced_table">Таблица</string>
+    <string name="advanced_wide_size">Расширенный диапазон размера</string>
+    <string name="advanced_wide_size_note">Размер символов в Настройках — от %1$s до %2$s</string>
+    <string name="advanced_reset">Восстановить по умолчанию</string>
+    <string name="advanced_reset_done">Настройки по умолчанию восстановлены</string>
     <string name="about_title">О приложении</string>
     <string name="about_app_version">Версия приложения</string>
     <string name="about_unicode_version">Версия Unicode</string>

@@ -43,6 +43,7 @@ class SettingsScreen(
         fun onEnlargeSmallCharsChanged(enabled: Boolean)
         fun onTableRevealStarted(onCancel: () -> Unit)
         fun onTableRevealEnded()
+        fun onAdvanced()
         fun onAbout()
         fun onKeyboard()
     }
@@ -63,7 +64,7 @@ class SettingsScreen(
     private val characterSizeCell = SliderCell(
         context,
         context.getString(R.string.settings_character_size_in_table),
-        0.75f..2f,
+        userConfig.characterScaleRange,
         userConfig.tableCharacterScale,
     ).apply {
         extendTouchBelow(16.dp(context))
@@ -144,6 +145,10 @@ class SettingsScreen(
             ToggleCell(context, context.getString(R.string.settings_crash_reports), !userConfig.crashReportDisabled) { checked ->
                 userConfig.crashReportDisabled = !checked
             },
+            ActionCell(context, context.getString(R.string.advanced_title)).apply {
+                setChevron()
+                onClick = { delegate.onAdvanced() }
+            },
             ActionCell(context, context.getString(R.string.about_title)).apply {
                 setChevron()
                 onClick = { delegate.onAbout() }
@@ -193,12 +198,17 @@ class SettingsScreen(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        updateKeyboardState()
+        refresh()
     }
 
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
         super.onVisibilityChanged(changedView, visibility)
-        if (visibility == VISIBLE && isAttachedToWindow) updateKeyboardState()
+        if (visibility == VISIBLE && isAttachedToWindow) refresh()
+    }
+
+    private fun refresh() {
+        updateKeyboardState()
+        if (!adjustingSize) characterSizeCell.setRange(userConfig.characterScaleRange, userConfig.tableCharacterScale)
     }
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {

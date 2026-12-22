@@ -40,6 +40,12 @@
     <string name="settings_save_recents">ბოლო სიმბოლოების შენახვა</string>
     <string name="settings_clear_recents">ბოლო სიმბოლოების გასუფთავება</string>
     <string name="toast_recents_cleared">ბოლო სიმბოლოები გასუფთავდა</string>
+    <string name="advanced_title">დამატებითი</string>
+    <string name="advanced_table">ცხრილი</string>
+    <string name="advanced_wide_size">ზომის უფრო ფართო დიაპაზონი</string>
+    <string name="advanced_wide_size_note">სიმბოლოების ზომა პარამეტრებში იცვლება %1$s-დან %2$s-მდე</string>
+    <string name="advanced_reset">ნაგულისხმევზე დაბრუნება</string>
+    <string name="advanced_reset_done">ნაგულისხმევი პარამეტრები აღდგა</string>
     <string name="about_title">აპის შესახებ</string>
     <string name="about_app_version">აპის ვერსია</string>
     <string name="about_unicode_version">Unicode-ის ვერსია</string>

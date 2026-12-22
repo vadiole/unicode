@@ -41,6 +41,12 @@
     <string name="settings_save_recents">Enregistrer les caractères récents</string>
     <string name="settings_clear_recents">Effacer les caractères récents</string>
     <string name="toast_recents_cleared">Caractères récents effacés</string>
+    <string name="advanced_title">Paramètres avancés</string>
+    <string name="advanced_table">Tableau</string>
+    <string name="advanced_wide_size">Plage de tailles étendue</string>
+    <string name="advanced_wide_size_note">La taille des caractères dans Paramètres va de %1$s à %2$s</string>
+    <string name="advanced_reset">Rétablir les valeurs par défaut</string>
+    <string name="advanced_reset_done">Valeurs par défaut rétablies</string>
     <string name="about_title">À propos</string>
     <string name="about_app_version">Version de l\'application</string>
     <string name="about_unicode_version">Version Unicode</string>
