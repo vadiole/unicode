@@ -104,7 +104,6 @@ class DetailsSheet(
     private val backgroundPaint = Paint()
 
     private val title = TextView(context).apply {
-        layoutParams = linearParams(matchParent, wrapContent)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_TITLE)
         minHeight = titleHeight
         gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
@@ -116,7 +115,6 @@ class DetailsSheet(
     }
 
     private val subtitle = TextView(context).apply {
-        layoutParams = linearParams(matchParent, wrapContent)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_SECONDARY)
         minHeight = subtitleHeight
         gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
@@ -129,7 +127,6 @@ class DetailsSheet(
 
     private val topBlock = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        layoutParams = linearParams(matchParent, wrapContent)
         setPadding(screenPadding, screenPadding, screenPadding, 0)
         addView(title)
         addView(subtitle)
@@ -176,7 +173,6 @@ class DetailsSheet(
     }
 
     private val infoViewsContainer = LinearLayout(context).apply {
-        layoutParams = linearParams(matchParent, wrapContent)
         showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
         dividerDrawable = GradientDrawable().apply { setSize(8.dp(context), 0) }
         infoViews.forEach(::addView)
@@ -185,7 +181,6 @@ class DetailsSheet(
     private val actionAdd = ActionCell(
         context, context.getString(R.string.details_add), top = !mergedActions, bottom = false,
     ).apply {
-        layoutParams = linearParams(matchParent, wrapContent)
         setIcon(R.drawable.ic_add)
         onClick = {
             charObj?.let { value ->
@@ -195,7 +190,6 @@ class DetailsSheet(
     }
 
     private val actionViewInTable = ActionCell(context, context.getString(R.string.details_find_in_table), top = false).apply {
-        layoutParams = linearParams(matchParent, wrapContent)
         setIcon(R.drawable.ic_find_in_table)
         onClick = {
             charObj?.let { value ->
@@ -205,13 +199,11 @@ class DetailsSheet(
     }
 
     private val actionCopy = ActionCell(context, context.getString(R.string.details_copy_to_clipboard), bottom = false).apply {
-        layoutParams = linearParams(matchParent, wrapContent)
         setIcon(R.drawable.ic_copy)
         onClick = { charObj?.let { copy(it.char) } }
     }
 
     private val actionFavorite = FavoriteActionCell(context, bottom = !mergedActions).apply {
-        layoutParams = linearParams(matchParent, wrapContent)
         onClick = { toggleFavorite() }
     }
 
