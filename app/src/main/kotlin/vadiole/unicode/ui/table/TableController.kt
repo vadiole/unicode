@@ -62,7 +62,6 @@ class TableController(
     private val glyphPaint = Paint()
     private var previewEnd = 0
     private var previewShowAll = false
-    private var lastBlock: Block? = null
     private var lastBlockIndex = -1
     @Volatile
     private var loadedShowAll: Boolean? = null
@@ -162,8 +161,6 @@ class TableController(
         val cache = TableCache(chars.storage, abbreviations.ifEmpty { unicodeStorage.getAbbreviations() }, list, scale)
         synchronized(blocksLock) {
             if (localGeneration != loadGeneration.get()) return@worker
-            lastBlock = null
-            lastBlockIndex = -1
             blockList = list
             scrollScale = scale
             loadedShowAll = showAll
@@ -232,7 +229,7 @@ class TableController(
         if (blocks.isEmpty()) return null
         if (position >= tableChars.size) return null
         val codePoint = tableChars[position]
-        val last = lastBlock?.takeIf { lastBlockIndex < blocks.size && blocks[lastBlockIndex] === it }
+        val last = blocks.getOrNull(lastBlockIndex)
         val index = when {
             last == null -> blocks.binarySearch { block -> block.contains(codePoint) }
             codePoint.value < last.start -> blocks.binarySearch(toIndex = lastBlockIndex) { block -> block.contains(codePoint) }
@@ -243,10 +240,8 @@ class TableController(
             if (last == null) Log.e("TableController", "Code point $codePoint with index $index was not found in blocks (size: ${blocks.size})")
             return null
         }
-        val block = blocks[index]
         lastBlockIndex = index
-        lastBlock = block
-        return block
+        return blocks[index]
     }
 
     fun getPosition(block: Block, tableChars: CodePointArray = this.tableChars): Int {
