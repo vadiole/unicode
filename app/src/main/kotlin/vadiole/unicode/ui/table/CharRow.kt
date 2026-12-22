@@ -164,8 +164,9 @@ class CharRow(
         private set
     private val previewTintPaint = Paint().apply { color = PREVIEW_TINT }
     private val stretchedTintPaint = Paint().apply { color = STRETCHED_TINT }
+    var keepsSpritesDetached = false
     val hasEmojiSprites: Boolean
-        get() = spriteTextSize > 0f
+        get() = spriteTextSize > 0f || spritesDeferred
     private val charCoordsX: FloatArray = FloatArray(maxColumns)
     private var charCoordY: Float = 0f
     private var abbreviationCoordY: Float = 0f
@@ -253,7 +254,7 @@ class CharRow(
                 releaseSprites()
                 spritesDeferred = true
             }
-            else -> loadSprites(charSize * PREVIEW_SCALE)
+            else -> prepareSprites()
         }
         if (!isInert) {
             removeCallbacks(clearHighlightRunnable)
@@ -276,7 +277,7 @@ class CharRow(
         return count
     }
 
-    fun isBorrowStale(source: CharRow) = source.hasEmojiSprites && source.sprites !== sprites && hasSameChars(source)
+    fun isBorrowStale(source: CharRow) = source.spriteTextSize > 0f && source.sprites !== sprites && hasSameChars(source)
 
     private fun hasSameChars(other: CharRow): Boolean {
         if (other.columns != columns || other.cellCount != cellCount) return false
@@ -376,26 +377,40 @@ class CharRow(
     fun releaseSprites() {
         spriteGeneration++
         spriteTextSize = 0f
+        spritesDeferred = false
         dropSprites()
     }
 
     fun recycle() {
         releaseSprites()
         hasEmojiChars = false
-        spritesDeferred = false
         cellCount = 0
     }
 
     fun restoreSprites() {
         if (hasEmojiCandidates && spriteTextSize == 0f) {
-            loadSprites(charSize * PREVIEW_SCALE)
+            prepareSprites()
             invalidate()
+        }
+    }
+
+    private fun prepareSprites() {
+        if (colorCandidates() == 0) {
+            releaseSprites()
+        } else if (EmojiGlyphs.budget.isSpent) {
+            releaseSprites()
+            spritesDeferred = true
+        } else {
+            val startedAt = System.nanoTime()
+            loadSprites(charSize * PREVIEW_SCALE)
+            EmojiGlyphs.budget.spend(startedAt)
         }
     }
 
     private fun loadSprites(textSize: Float) {
         spriteGeneration++
         spriteTextSize = 0f
+        spritesDeferred = false
         var strip: Bitmap? = null
         for (index in 0 until cellCount) {
             isSprite[index] = false
@@ -748,7 +763,7 @@ class CharRow(
 
     override fun onDetachedFromWindow() {
         isHolding = false
-        releaseSprites()
+        if (!keepsSpritesDetached) releaseSprites()
         clearRipple()
         removeCallbacks(clearHighlightRunnable)
         clearHighlight()
@@ -816,14 +831,34 @@ class CharRow(
         }
     }
 
+    private fun hasInk(index: Int) = !isAbbreviation[index] && !isSequence[index]
+
     private fun loadInk() {
+        var isMissing = false
         for (index in 0 until cellCount) {
-            if (isAbbreviation[index] || isSequence[index]) {
-                inkBoxes.fill(0f, index * 4, index * 4 + 4)
-            } else {
-                GlyphInk.load(codePointAt(index), inkBoxes, index * 4)
+            if (hasInk(index)) {
+                if (GlyphInk.loadInBudget(codePointAt(index), inkBoxes, index * 4)) continue
+                isMissing = true
             }
+            inkBoxes.fill(0f, index * 4, index * 4 + 4)
         }
+        if (isMissing) GlyphInk.measureLater(this)
+    }
+
+    fun copyMissingInk(out: IntArray, from: Int): Int {
+        if (!enlargeSmallChars) return 0
+        var count = 0
+        for (index in 0 until cellCount) {
+            if (hasInk(index) && !GlyphInk.isMeasured(codePointAt(index))) out[from + count++] = chars[index]
+        }
+        return count
+    }
+
+    fun reloadInk() {
+        if (!enlargeSmallChars) return
+        loadInk()
+        updateInkTransforms()
+        invalidate()
     }
 
     private fun updateInkTransforms() {

@@ -22,7 +22,7 @@ To seed favorites, launch with `--es debug.favorites "8212,8594,128105+8205+1281
 
 ## Emoji overlay
 
-With the developer option "Show layout bounds" on (Android 11+), the app shows an emoji readout over the table: scroll speed in rows/s, whether rows may sharpen, and how many visible emoji rows are low-res, sharp, scaled or waiting for the background thread. Cells drawn from the low-res strip are tinted red, cells drawn from a strip of another size (during a size-slider drag) blue. Turn the option off when measuring frames: the readout redraws the table on every scroll.
+With the developer option "Show layout bounds" on (Android 11+), the app shows an emoji readout over the table: scroll speed in rows/s, whether rows may sharpen, and how many visible emoji rows are low-res, sharp, scaled, drawn as text because the frame's time for strips ran out, or waiting for the background thread. Cells drawn from the low-res strip are tinted red, cells drawn from a strip of another size (during a size-slider drag) blue. Turn the option off when measuring frames: the readout redraws the table on every scroll.
 
 ```sh
 adb shell setprop debug.layout true && adb shell service call activity 1599295570
