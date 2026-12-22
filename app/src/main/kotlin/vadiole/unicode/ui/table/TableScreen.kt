@@ -821,6 +821,7 @@ class TableScreen(
         hideSearch()
         (searchBar.parent as ViewGroup).removeView(searchBar)
         searchAtTop = atTop
+        searchAdapter.notifyDataSetChanged()
         searchBar = SearchBar(context, searchDelegate, atTop = atTop)
         attachSearchBar()
         applySearchProgress(0f)
@@ -1204,7 +1205,7 @@ class TableScreen(
     fun refreshRecents() = reloadRecentsInPlace()
 
     private fun reloadRecentsInPlace() {
-        if (!searchBar.isExpanded() || !isShowingRecents || searchBar.query.isNotEmpty()) return
+        if (!searchBar.isExpanded() || !isShowingRecents && !pendingRecentsScroll || searchBar.query.isNotEmpty()) return
         searchJob?.cancel()
         searchJob = launch {
             searchController.loadRecents()
@@ -1213,6 +1214,7 @@ class TableScreen(
     }
 
     private fun showRecents() {
+        isShowingRecents = true
         if (pendingRecentsScroll) {
             pendingRecentsScroll = false
             searchResultView.scrollToPosition(0)
@@ -1226,8 +1228,6 @@ class TableScreen(
         if (query.isEmpty()) {
             searchController.cancel()
             searchJob = launch {
-                isShowingRecents = true
-                noResultsView.visibility = GONE
                 searchResultView.stopScroll()
                 pendingRecentsScroll = true
                 searchController.loadRecents()
