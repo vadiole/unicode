@@ -160,7 +160,7 @@ class TableScreen(
     }
     private val grid = TableGrid(tableController, context.getString(R.string.favorites_title))
     private val favoritesListener = FavoriteRepository.Listener { refreshFavorites() }
-    private var isFavoritesInTable = true
+    private var isFavoritesInTable = userConfig.favoritesInTable
     private var pinnedBlock: Block? = null
     private var pinnedRow = NO_ROW
     private var pinnedColumns = 0
