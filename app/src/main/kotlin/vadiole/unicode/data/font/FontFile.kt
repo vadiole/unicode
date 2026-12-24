@@ -6,11 +6,19 @@ import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.charset.Charset
 
-class UnreadableFontException(message: String, cause: Throwable? = null) : IOException(message, cause)
+open class UnreadableFontException(message: String, cause: Throwable? = null) : IOException(message, cause)
+
+class NotAFontException : UnreadableFontException("not a font")
 
 class NoCharactersException : IOException()
 
-class FontFile private constructor(val name: String?, val coverage: Coverage) {
+class FontFile private constructor(
+    val name: String?,
+    val family: String?,
+    val style: String?,
+    val isVariable: Boolean,
+    val coverage: Coverage,
+) {
 
     private class Subtable(val platform: Int, val encoding: Int)
 
@@ -22,6 +30,7 @@ class FontFile private constructor(val name: String?, val coverage: Coverage) {
         private const val TAG_COLLECTION = 0x74746366
         private const val TAG_CMAP = 0x636D6170
         private const val TAG_NAME = 0x6E616D65
+        private const val TAG_FVAR = 0x66766172
         private const val MAX_CMAP = 8L shl 20
         private const val MAX_NAMES = 1L shl 20
         private const val MAX_CODE_POINT = 0x10FFFF
@@ -33,7 +42,9 @@ class FontFile private constructor(val name: String?, val coverage: Coverage) {
             Subtable(3, 10), Subtable(0, 6), Subtable(0, 4), Subtable(3, 1),
             Subtable(0, 3), Subtable(0, 2), Subtable(0, 1), Subtable(0, 0),
         )
-        private val nameIds = intArrayOf(4, 16, 1)
+        private val fullNameIds = intArrayOf(4, 16, 1)
+        private val familyIds = intArrayOf(16, 1)
+        private val styleIds = intArrayOf(17, 2)
         private val colorTags = intArrayOf(0x43424454, 0x434F4C52, 0x73626978, 0x53564720)
         private val emojiRange = 0x1F000..0x1FAFF
         private val keycapBases = intArrayOf('#'.code, '*'.code) + IntArray(10) { '0'.code + it }
@@ -54,13 +65,14 @@ class FontFile private constructor(val name: String?, val coverage: Coverage) {
             }
             when (header.getInt(0)) {
                 TAG_TRUETYPE, TAG_OPENTYPE, TAG_APPLE -> Unit
-                else -> throw UnreadableFontException("not a font")
+                else -> throw NotAFontException()
             }
             val count = header.ushort(4)
             val directory = table(file, base + 12, count * 16L, 0xFFFF * 16L)
             var characters: ByteBuffer? = null
             var names: ByteBuffer? = null
             var isColor = false
+            var isVariable = false
             for (index in 0 until count) {
                 val entry = index * 16
                 val offset = directory.uint(entry + 8)
@@ -69,13 +81,15 @@ class FontFile private constructor(val name: String?, val coverage: Coverage) {
                 when (directory.getInt(entry)) {
                     TAG_CMAP -> characters = table(file, offset, length, MAX_CMAP)
                     TAG_NAME -> names = runCatching { table(file, offset, length, MAX_NAMES) }.getOrNull()
+                    TAG_FVAR -> isVariable = true
                     in colorTags -> isColor = true
                 }
             }
             val all = readCoverage(characters ?: throw NoCharactersException())
             val coverage = if (isColor && all.containsAny(emojiRange)) all.without(keycapBases) else all
             if (coverage.rangeCount == 0) throw NoCharactersException()
-            return FontFile(names?.let { runCatching { readName(it) }.getOrNull() }, coverage)
+            fun name(ids: IntArray) = names?.let { runCatching { readName(it, ids) }.getOrNull() }
+            return FontFile(name(fullNameIds), name(familyIds), name(styleIds), isVariable, coverage)
         }
 
         private fun table(file: RandomAccessFile, offset: Long, length: Long, limit: Long): ByteBuffer {
@@ -160,7 +174,7 @@ class FontFile private constructor(val name: String?, val coverage: Coverage) {
             return coverage.build()
         }
 
-        private fun readName(table: ByteBuffer): String? {
+        private fun readName(table: ByteBuffer, nameIds: IntArray): String? {
             val count = table.ushort(2)
             val strings = table.ushort(4)
             var bestRank = Int.MAX_VALUE

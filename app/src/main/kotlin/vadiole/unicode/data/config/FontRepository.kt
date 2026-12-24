@@ -8,44 +8,83 @@ import android.graphics.Typeface
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.text.format.Formatter
+import java.io.BufferedInputStream
 import java.io.File
 import java.io.IOException
-import java.security.MessageDigest
+import java.util.concurrent.CancellationException
 import java.util.concurrent.Executor
 import java.util.concurrent.FutureTask
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import java.util.zip.ZipException
 import vadiole.unicode.R
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.Threads
 import vadiole.unicode.data.font.CharFace
 import vadiole.unicode.data.font.CharFaces
+import vadiole.unicode.data.font.FontArchive
 import vadiole.unicode.data.font.FontEntry
 import vadiole.unicode.data.font.FontFile
 import vadiole.unicode.data.font.FontList
+import vadiole.unicode.data.font.FontTooLargeException
 import vadiole.unicode.data.font.NoCharactersException
+import vadiole.unicode.data.font.NotAFontException
+import vadiole.unicode.data.font.UnreadableFontException
+import vadiole.unicode.data.font.UnsafeArchiveException
+import vadiole.unicode.ui.common.formatNumber
 
-class FontMessage(private val text: Int, private val arg: String? = null, val isSpoken: Boolean = false) {
-    fun text(context: Context): String = when {
-        text == R.string.fonts_error_size -> context.getString(text, Formatter.formatShortFileSize(context, FontRepository.MAX_FILE_SIZE))
-        arg == null -> context.getString(text)
-        else -> context.getString(text, arg)
+class FontMessage private constructor(private val parts: List<Part>) {
+    private class Part(val text: Int, val arg: String?, val count: Int)
+
+    constructor(text: Int, arg: String? = null) : this(listOf(Part(text, arg, -1)))
+
+    fun text(context: Context): String = parts.joinToString("\n") { part ->
+        when {
+            part.text == R.string.fonts_error_size -> context.getString(part.text, Formatter.formatShortFileSize(context, FontArchive.MAX_FONT_SIZE))
+            part.count >= 0 -> context.resources.getQuantityString(part.text, part.count, context.resources.formatNumber(part.count))
+            part.arg == null -> context.getString(part.text)
+            else -> context.getString(part.text, part.arg)
+        }
+    }
+
+    class Builder {
+        private val parts = ArrayList<Part>()
+
+        private fun add(text: Int, arg: String?) = apply { parts.add(Part(text, arg, -1)) }
+
+        fun count(one: Int, many: Int, names: List<String>) = apply {
+            when (names.size) {
+                0 -> Unit
+                1 -> add(one, names[0])
+                else -> count(many, names.size)
+            }
+        }
+
+        fun count(text: Int, count: Int) = apply { if (count > 0) parts.add(Part(text, null, count)) }
+
+        fun build(): FontMessage? = if (parts.isEmpty()) null else FontMessage(parts)
     }
 }
+
+class OpenedFile(val uri: Uri, val type: String?, val isShared: Boolean)
 
 class FontRepository(private val context: Context, private val userConfig: UserConfig) {
     interface Listener {
         fun onFontListChanged() = Unit
         fun onFacesChanged() = Unit
         fun onFontMessage() = Unit
+        fun onImportChanged() = Unit
+        fun onNoFonts(file: OpenedFile) = Unit
     }
 
     private class Loaded(val faces: Map<String, CharFace>, val broken: Set<String>)
 
     private class RejectedFontException(val reason: Int) : IOException()
 
-    private class Imported(val id: String, val name: String, val face: CharFace)
+    private class Found(val id: String, val name: String, val face: CharFace?)
+
+    private class Batch(val found: List<Found>, val notFonts: Int, val failed: Int, val overflow: Int, val error: Int?, val isEmptyArchive: Boolean)
 
     private class Removal(val entry: FontEntry, val index: Int, val before: FontList)
 
@@ -69,6 +108,8 @@ class FontRepository(private val context: Context, private val userConfig: UserC
     private var isStarting = false
 
     var isImporting = false
+        private set
+    var importsMany = false
         private set
     val list: FontList
         get() = finishStartup().let { current }
@@ -255,65 +296,117 @@ class FontRepository(private val context: Context, private val userConfig: UserC
         for (listener in listeners.toTypedArray()) event(listener)
     }
 
-    fun import(uri: Uri) {
+    fun import(uris: List<Uri>, opened: OpenedFile? = null) {
+        if (uris.isEmpty()) return
         finishRemoval()
+        val list = list
         val ids = list.fonts.map { it.id }
+        val known = ids.filterNot { it in broken }.toSet()
+        val room = FontList.MAX_SIZE - ids.size
         val request = ++importRequest
         isImporting = true
+        importsMany = uris.size > 1
         notifyListeners { it.onFontListChanged() }
         Thread({
-            val result = runCatching { readImport(uri, request, ids) }
-            Threads.main.execute { finishImport(request, result) }
+            val result = runCatching { readImport(uris, request, ids, known, room) }
+            Threads.main.execute { finishImport(request, result, opened) }
         }, "font-import").start()
     }
 
-    private fun readImport(uri: Uri, request: Int, ids: List<String>): Imported {
+    private fun readImport(uris: List<Uri>, request: Int, ids: List<String>, known: Set<String>, room: Int): Batch {
         deleteStrays(ids)
-        val temp = File(directory, "$TEMP_PREFIX$request")
-        try {
-            val id = try {
-                directory.mkdirs()
-                copy(uri, temp, request)
-            } catch (e: RejectedFontException) {
+        directory.mkdirs()
+        val check = { if (request != importRequest) throw CancellationException() }
+        val found = ArrayList<Found>()
+        var left = room
+        var notFonts = 0
+        var failed = 0
+        var overflow = 0
+        var error: Int? = null
+        var hasEmptyArchive = false
+        fun accept(file: File, id: String, font: FontFile, fallbackName: String) {
+            val name = font.name ?: fallbackName
+            if (id in known || found.any { it.id == id }) {
+                found.add(Found(id, name, null))
+                return
+            }
+            if (left <= 0) {
+                overflow++
+                return
+            }
+            tryDrawing(typefaceOf(file), font.coverage.sample(TRIAL_CHARS))
+            if (!file.renameTo(fileOf(id))) throw RejectedFontException(R.string.fonts_error_copy)
+            found.add(Found(id, name, CharFace(id, typefaceOf(fileOf(id)), font.coverage)))
+            left--
+        }
+        for (uri in uris) {
+            check()
+            try {
+                val input = context.contentResolver.openInputStream(uri) ?: throw IOException()
+                BufferedInputStream(input, 1 shl 16).use { stream ->
+                    val header = ByteArray(4)
+                    stream.mark(header.size)
+                    var size = 0
+                    while (size < header.size) {
+                        val read = stream.read(header, size, header.size - size)
+                        if (read < 0) break
+                        size += read
+                    }
+                    stream.reset()
+                    if (FontArchive.isArchive(header, size)) {
+                        if (uris.size == 1) Threads.main.execute { onArchiveFound(request) }
+                        val archive = FontArchive.read(stream, directory, "$TEMP_PREFIX$request-", check = check)
+                        try {
+                            failed += archive.failed
+                            if (!archive.hasFontFiles) {
+                                hasEmptyArchive = true
+                                notFonts++
+                                error = R.string.fonts_error_no_fonts
+                            }
+                            val archiveName = if (archive.fonts.any { it.font.name == null }) fileName(uri) else ""
+                            for (entry in archive.fonts) {
+                                check()
+                                try {
+                                    accept(entry.file, entry.id, entry.font, archiveName)
+                                } catch (e: IOException) {
+                                    failed++
+                                }
+                            }
+                        } finally {
+                            for (entry in archive.fonts) entry.file.delete()
+                        }
+                    } else {
+                        val temp = File(directory, "$TEMP_PREFIX$request")
+                        try {
+                            val id = temp.outputStream().use { FontArchive.copy(stream, it, FontArchive.MAX_FONT_SIZE, check) }
+                            accept(temp, id, FontFile.read(temp), fileName(uri))
+                        } finally {
+                            temp.delete()
+                        }
+                    }
+                }
+            } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                throw RejectedFontException(R.string.fonts_error_copy)
-            }
-            val font = try {
-                FontFile.read(temp)
-            } catch (e: NoCharactersException) {
-                throw RejectedFontException(R.string.fonts_error_no_characters)
-            } catch (e: IOException) {
-                throw RejectedFontException(R.string.fonts_error_unreadable)
-            }
-            val typeface = typefaceOf(temp)
-            tryDrawing(typeface, font.coverage.sample(TRIAL_CHARS))
-            if (!temp.renameTo(fileOf(id))) throw RejectedFontException(R.string.fonts_error_copy)
-            return Imported(id, font.name ?: fileName(uri), CharFace(id, typefaceOf(fileOf(id)), font.coverage))
-        } finally {
-            temp.delete()
-        }
-    }
-
-    private fun copy(uri: Uri, target: File, request: Int): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        val buffer = ByteArray(1 shl 16)
-        var size = 0L
-        val input = context.contentResolver.openInputStream(uri) ?: throw IOException()
-        input.use {
-            target.outputStream().use { output ->
-                while (true) {
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    size += count
-                    if (size > MAX_FILE_SIZE) throw RejectedFontException(R.string.fonts_error_size)
-                    if (request != importRequest) throw IOException()
-                    digest.update(buffer, 0, count)
-                    output.write(buffer, 0, count)
+                if (e is NotAFontException) notFonts++ else failed++
+                error = when (e) {
+                    is FontTooLargeException -> R.string.fonts_error_size
+                    is NoCharactersException -> R.string.fonts_error_no_characters
+                    is UnreadableFontException -> R.string.fonts_error_unreadable
+                    is RejectedFontException -> e.reason
+                    is UnsafeArchiveException, is ZipException -> R.string.fonts_error_archive
+                    else -> R.string.fonts_error_copy
                 }
             }
         }
-        return digest.digest().take(8).joinToString("") { "%02x".format(it) }
+        val isSingle = uris.size == 1
+        return Batch(found, notFonts, failed, overflow, if (isSingle) error else null, isSingle && hasEmptyArchive)
+    }
+
+    private fun onArchiveFound(request: Int) {
+        if (request != importRequest || importsMany) return
+        importsMany = true
+        notifyListeners { it.onImportChanged() }
     }
 
     private fun tryDrawing(typeface: Typeface, codePoints: IntArray) {
@@ -336,29 +429,52 @@ class FontRepository(private val context: Context, private val userConfig: UserC
         return FontFile.cleanName(name.orEmpty().substringBeforeLast('.')) ?: "Font"
     }
 
-    private fun finishImport(request: Int, result: Result<Imported>) {
+    private fun finishImport(request: Int, result: Result<Batch>, opened: OpenedFile?) {
         if (request != importRequest) return
         isImporting = false
-        val font = result.getOrElse { error ->
-            show(FontMessage((error as? RejectedFontException)?.reason ?: R.string.fonts_error_unreadable))
+        val batch = result.getOrElse {
             notifyListeners { it.onFontListChanged() }
+            show(FontMessage(R.string.fonts_error_copy))
             return
         }
-        val known = list.indexOf(font.id) >= 0
-        when {
-            !known && list.fonts.size == FontList.MAX_SIZE -> {
-                fileOf(font.id).delete()
-                show(FontMessage(R.string.fonts_limit))
-                notifyListeners { it.onFontListChanged() }
-                return
-            }
-            known && font.id !in broken -> show(FontMessage(R.string.fonts_already_added, font.name))
-            else -> show(FontMessage(R.string.fonts_added_status, font.name, isSpoken = true))
+        if (opened != null && batch.isEmptyArchive) {
+            notifyListeners { it.onFontListChanged() }
+            notifyListeners { it.onNoFonts(opened) }
+            return
         }
-        broken.remove(font.id)
-        loaded[font.id] = font.face
-        added = font.id
-        change(list.add(FontEntry(font.id, font.name, isOn = true)))
+        val list = list
+        var next = list
+        val added = ArrayList<String>()
+        val already = ArrayList<String>()
+        var limited = batch.overflow
+        for (font in batch.found) {
+            val index = next.indexOf(font.id)
+            if (index < 0 && next.fonts.size >= FontList.MAX_SIZE) {
+                if (font.face != null) fileOf(font.id).delete()
+                limited++
+                continue
+            }
+            val name = next.fonts.getOrNull(index)?.name ?: font.name
+            if (index >= 0 && font.id !in broken) already.add(name) else added.add(name)
+            broken.remove(font.id)
+            font.face?.let { loaded[font.id] = it }
+            next = next.add(FontEntry(font.id, font.name, isOn = true))
+            this.added = font.id
+        }
+        val isOnlyLimited = added.isEmpty() && already.isEmpty() && batch.notFonts == 0 && batch.failed == 0
+        val message = when {
+            batch.error != null -> FontMessage(batch.error)
+            limited > 0 && isOnlyLimited -> FontMessage(R.string.fonts_limit)
+            else -> FontMessage.Builder()
+                .count(R.string.fonts_added_status, R.plurals.fonts_added_count, added)
+                .count(R.string.fonts_already_added, R.plurals.fonts_already_added_count, already)
+                .count(R.plurals.fonts_skipped_limit, limited)
+                .count(R.plurals.fonts_skipped_not_fonts, batch.notFonts)
+                .count(R.plurals.fonts_skipped_failed, batch.failed)
+                .build()
+        }
+        if (next !== list) change(next) else notifyListeners { it.onFontListChanged() }
+        message?.let(::show)
     }
 
     fun show(message: FontMessage) {
@@ -408,7 +524,6 @@ class FontRepository(private val context: Context, private val userConfig: UserC
     }
 
     companion object {
-        const val MAX_FILE_SIZE = 64_000_000L
         private const val MAX_CRASHES = 2
         private const val TEMP_PREFIX = "import-"
         private const val TRIAL_CHARS = 64

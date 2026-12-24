@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
@@ -34,6 +35,7 @@ import vadiole.unicode.UnicodeApp.Companion.userConfig
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.FontMessage
+import vadiole.unicode.data.config.OpenedFile
 import vadiole.unicode.data.config.FontRepository
 import vadiole.unicode.data.font.CharFaces
 import vadiole.unicode.ui.common.Screen
@@ -253,7 +255,9 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     private val fontsListener = object : FontRepository.Listener {
         override fun onFacesChanged() = applyFonts()
         override fun onFontMessage() = showFontMessage()
+        override fun onNoFonts(file: OpenedFile) = offerOtherApps(file)
     }
+    private var importScreen: SettingsScreen? = null
     private val markFontsStarted = Runnable { fontRepository.onScreenStarted() }
 
     init {
@@ -369,6 +373,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType("*/*")
             .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("font/*", "application/*"))
+            .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
         try {
             (context as Activity).startActivityForResult(intent, REQUEST_FONT)
         } catch (e: ActivityNotFoundException) {
@@ -379,7 +384,39 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     private fun showFontMessage() {
         val message = fontRepository.takeMessage() ?: return
         val text = message.text(context)
-        if (message.isSpoken) announce(text) else Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+        val settings = nav.current() as? SettingsScreen
+        if (settings != null) settings.showMessage(text) else Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+    }
+
+    fun importFonts(uris: List<Uri>, opened: OpenedFile?, isColdStart: Boolean) {
+        hideDetailsBottomSheet()
+        val open = nav.screens().lastOrNull { it is SettingsScreen } as? SettingsScreen
+        importScreen = null
+        val settings = when {
+            open == null -> SettingsScreen(context, userConfig, settingsDelegate).also {
+                pushScreen(it, animate = !isColdStart)
+                importScreen = it
+            }
+            open !== nav.current() -> open.also {
+                dismissFlights()
+                nav.popTo(it)
+                updateBackEnabled()
+            }
+            else -> open
+        }
+        settings.revealFonts()
+        fontRepository.import(uris, opened)
+    }
+
+    private fun offerOtherApps(file: OpenedFile) {
+        Toast.makeText(context, R.string.fonts_error_no_fonts, Toast.LENGTH_LONG).show()
+        val pushed = importScreen
+        importScreen = null
+        if (pushed != null && pushed === nav.current()) {
+            nav.pop()
+            updateBackEnabled()
+        }
+        (context as? UnicodeActivity)?.offerOtherApps(file)
     }
 
     fun screenStack(): IntArray = nav.screens().mapNotNull(::screenId).toIntArray()

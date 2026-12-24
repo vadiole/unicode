@@ -39,17 +39,40 @@
     <string name="fonts_system">Systemets typsnitt</string>
     <string name="fonts_add">Lägg till typsnitt</string>
     <string name="fonts_adding">Lägger till typsnitt…</string>
+    <string name="fonts_adding_many">Lägger till typsnitt…</string>
     <string name="fonts_delete">Radera typsnitt</string>
     <string name="fonts_missing">Filen saknas</string>
     <string name="fonts_already_added">”%1$s” finns redan i listan</string>
+    <plurals name="fonts_already_added_count">
+        <item quantity="one">%1$s typsnitt finns redan i listan</item>
+        <item quantity="other">%1$s typsnitt finns redan i listan</item>
+    </plurals>
     <string name="fonts_limit">Listan med typsnitt är full. Radera ett för att lägga till ett nytt.</string>
-    <string name="fonts_error_unreadable">Det gick inte att läsa typsnittet. Välj en TTF- eller OTF-fil.</string>
+    <string name="fonts_error_unreadable">Det gick inte att läsa typsnittet. Välj en TTF-, OTF- eller ZIP-fil.</string>
+    <string name="fonts_error_no_fonts">ZIP-filen har inga typsnitt</string>
+    <string name="fonts_error_archive">Det gick inte att öppna ZIP-filen</string>
     <string name="fonts_error_no_characters">Typsnittet har inga Unicode-tecken</string>
     <string name="fonts_error_size">Typsnittet är större än %1$s</string>
     <string name="fonts_error_copy">Det gick inte att lägga till typsnittet. Försök igen.</string>
     <string name="fonts_error_picker">Ingen app för att välja en fil</string>
     <string name="fonts_turned_off">Typsnitten du har lagt till är avstängda eftersom Unicode stängdes gång på gång</string>
     <string name="fonts_added_status">”%1$s” har lagts till</string>
+    <plurals name="fonts_added_count">
+        <item quantity="one">%1$s typsnitt har lagts till</item>
+        <item quantity="other">%1$s typsnitt har lagts till</item>
+    </plurals>
+    <plurals name="fonts_skipped_limit">
+        <item quantity="one">%1$s typsnitt har inte lagts till: listan är full</item>
+        <item quantity="other">%1$s typsnitt har inte lagts till: listan är full</item>
+    </plurals>
+    <plurals name="fonts_skipped_not_fonts">
+        <item quantity="one">%1$s fil är inte ett typsnitt</item>
+        <item quantity="other">%1$s filer är inte typsnitt</item>
+    </plurals>
+    <plurals name="fonts_skipped_failed">
+        <item quantity="one">Det gick inte att lägga till %1$s fil</item>
+        <item quantity="other">Det gick inte att lägga till %1$s filer</item>
+    </plurals>
     <string name="fonts_deleted_status">”%1$s” har raderats</string>
     <string name="undo">Ångra</string>
     <string name="fonts_system_on_status">Systemets typsnitt är på</string>

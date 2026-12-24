@@ -177,6 +177,10 @@ class SettingsScreen(
         refresh()
     }
 
+    fun showMessage(text: CharSequence) = undoBar.showMessage(text)
+
+    fun revealFonts() = fontsCell.revealAction()
+
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
         super.onVisibilityChanged(changedView, visibility)
         if (visibility == VISIBLE && isAttachedToWindow) refresh()

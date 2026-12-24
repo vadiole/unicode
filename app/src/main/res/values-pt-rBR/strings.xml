@@ -40,17 +40,45 @@
     <string name="fonts_system">Fonte do sistema</string>
     <string name="fonts_add">Adicionar fonte</string>
     <string name="fonts_adding">Adicionando fonte…</string>
+    <string name="fonts_adding_many">Adicionando fontes…</string>
     <string name="fonts_delete">Excluir fonte</string>
     <string name="fonts_missing">Arquivo ausente</string>
     <string name="fonts_already_added">“%1$s” já está na lista</string>
+    <plurals name="fonts_already_added_count">
+        <item quantity="one">%1$s fonte já está na lista</item>
+        <item quantity="many">%1$s fontes já estão na lista</item>
+        <item quantity="other">%1$s fontes já estão na lista</item>
+    </plurals>
     <string name="fonts_limit">A lista de fontes está cheia. Exclua uma para adicionar outra.</string>
-    <string name="fonts_error_unreadable">Não foi possível ler esta fonte. Escolha um arquivo TTF ou OTF.</string>
+    <string name="fonts_error_unreadable">Não foi possível ler esta fonte. Escolha um arquivo TTF, OTF ou ZIP.</string>
+    <string name="fonts_error_no_fonts">Este arquivo ZIP não tem fontes</string>
+    <string name="fonts_error_archive">Não foi possível abrir este arquivo ZIP</string>
     <string name="fonts_error_no_characters">Esta fonte não tem caracteres Unicode</string>
     <string name="fonts_error_size">Esta fonte tem mais de %1$s</string>
     <string name="fonts_error_copy">Não foi possível adicionar a fonte. Tente novamente.</string>
     <string name="fonts_error_picker">Nenhum app para escolher um arquivo</string>
     <string name="fonts_turned_off">As fontes adicionadas estão desativadas porque o Unicode fechava repetidamente</string>
     <string name="fonts_added_status">“%1$s” adicionada</string>
+    <plurals name="fonts_added_count">
+        <item quantity="one">%1$s fonte adicionada</item>
+        <item quantity="many">%1$s fontes adicionadas</item>
+        <item quantity="other">%1$s fontes adicionadas</item>
+    </plurals>
+    <plurals name="fonts_skipped_limit">
+        <item quantity="one">%1$s fonte não adicionada: a lista está cheia</item>
+        <item quantity="many">%1$s fontes não adicionadas: a lista está cheia</item>
+        <item quantity="other">%1$s fontes não adicionadas: a lista está cheia</item>
+    </plurals>
+    <plurals name="fonts_skipped_not_fonts">
+        <item quantity="one">%1$s arquivo não é uma fonte</item>
+        <item quantity="many">%1$s arquivos não são fontes</item>
+        <item quantity="other">%1$s arquivos não são fontes</item>
+    </plurals>
+    <plurals name="fonts_skipped_failed">
+        <item quantity="one">Não foi possível adicionar %1$s arquivo</item>
+        <item quantity="many">Não foi possível adicionar %1$s arquivos</item>
+        <item quantity="other">Não foi possível adicionar %1$s arquivos</item>
+    </plurals>
     <string name="fonts_deleted_status">“%1$s” excluída</string>
     <string name="undo">Desfazer</string>
     <string name="fonts_system_on_status">Fonte do sistema ativada</string>

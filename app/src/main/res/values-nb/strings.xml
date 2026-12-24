@@ -39,17 +39,40 @@
     <string name="fonts_system">Systemets skrifttype</string>
     <string name="fonts_add">Legg til skrifttype</string>
     <string name="fonts_adding">Legger til skrifttype…</string>
+    <string name="fonts_adding_many">Legger til skrifttyper…</string>
     <string name="fonts_delete">Slett skrifttype</string>
     <string name="fonts_missing">Filen mangler</string>
     <string name="fonts_already_added">«%1$s» er allerede i listen</string>
+    <plurals name="fonts_already_added_count">
+        <item quantity="one">%1$s skrifttype er allerede i listen</item>
+        <item quantity="other">%1$s skrifttyper er allerede i listen</item>
+    </plurals>
     <string name="fonts_limit">Listen med skrifttyper er full. Slett én for å legge til en ny.</string>
-    <string name="fonts_error_unreadable">Kunne ikke lese skrifttypen. Velg en TTF- eller OTF-fil.</string>
+    <string name="fonts_error_unreadable">Kunne ikke lese skrifttypen. Velg en TTF-, OTF- eller ZIP-fil.</string>
+    <string name="fonts_error_no_fonts">ZIP-filen har ingen skrifttyper</string>
+    <string name="fonts_error_archive">Kunne ikke åpne ZIP-filen</string>
     <string name="fonts_error_no_characters">Skrifttypen har ingen Unicode-tegn</string>
     <string name="fonts_error_size">Skrifttypen er større enn %1$s</string>
     <string name="fonts_error_copy">Kunne ikke legge til skrifttypen. Prøv igjen.</string>
     <string name="fonts_error_picker">Ingen app for å velge en fil</string>
     <string name="fonts_turned_off">Skrifttypene du la til, er slått av fordi Unicode lukket seg gjentatte ganger</string>
     <string name="fonts_added_status">«%1$s» er lagt til</string>
+    <plurals name="fonts_added_count">
+        <item quantity="one">%1$s skrifttype er lagt til</item>
+        <item quantity="other">%1$s skrifttyper er lagt til</item>
+    </plurals>
+    <plurals name="fonts_skipped_limit">
+        <item quantity="one">%1$s skrifttype ble ikke lagt til: Listen er full</item>
+        <item quantity="other">%1$s skrifttyper ble ikke lagt til: Listen er full</item>
+    </plurals>
+    <plurals name="fonts_skipped_not_fonts">
+        <item quantity="one">%1$s fil er ikke en skrifttype</item>
+        <item quantity="other">%1$s filer er ikke skrifttyper</item>
+    </plurals>
+    <plurals name="fonts_skipped_failed">
+        <item quantity="one">Kunne ikke legge til %1$s fil</item>
+        <item quantity="other">Kunne ikke legge til %1$s filer</item>
+    </plurals>
     <string name="fonts_deleted_status">«%1$s» er slettet</string>
     <string name="undo">Angre</string>
     <string name="fonts_system_on_status">Systemets skrifttype er slått på</string>

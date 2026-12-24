@@ -36,6 +36,7 @@ class FontActionCell(context: Context) : FrameLayout(context) {
         SINGLE(R.string.settings_custom_font),
         ADD(R.string.fonts_add),
         ADDING(R.string.fonts_adding),
+        ADDING_MANY(R.string.fonts_adding_many),
         DELETE(R.string.fonts_delete),
     }
 
@@ -102,9 +103,9 @@ class FontActionCell(context: Context) : FrameLayout(context) {
         for (state in State.entries) fade(labels[state.ordinal], state == next, animate)
         fade(addIcon, next != State.DELETE, animate)
         fade(deleteIcon, next == State.DELETE, animate)
-        val name = if (next == State.ADDING) State.ADD else next
-        contentDescription = context.getString(name.text)
-        ViewCompat.setStateDescription(this, if (next == State.ADDING) context.getString(next.text) else null)
+        val isAdding = next == State.ADDING || next == State.ADDING_MANY
+        contentDescription = context.getString(if (isAdding) State.ADD.text else next.text)
+        ViewCompat.setStateDescription(this, if (isAdding) context.getString(next.text) else null)
         requestLayout()
     }
 

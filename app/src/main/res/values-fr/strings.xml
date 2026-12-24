@@ -40,17 +40,45 @@
     <string name="fonts_system">Police du système</string>
     <string name="fonts_add">Ajouter une police</string>
     <string name="fonts_adding">Ajout de la police…</string>
+    <string name="fonts_adding_many">Ajout des polices…</string>
     <string name="fonts_delete">Supprimer la police</string>
     <string name="fonts_missing">Fichier manquant</string>
     <string name="fonts_already_added">«\u00A0%1$s\u00A0» est déjà dans la liste</string>
+    <plurals name="fonts_already_added_count">
+        <item quantity="one">%1$s police est déjà dans la liste</item>
+        <item quantity="many">%1$s polices sont déjà dans la liste</item>
+        <item quantity="other">%1$s polices sont déjà dans la liste</item>
+    </plurals>
     <string name="fonts_limit">Liste des polices pleine. Supprimez-en une pour en ajouter une autre.</string>
-    <string name="fonts_error_unreadable">Impossible de lire cette police. Choisissez un fichier TTF ou OTF.</string>
+    <string name="fonts_error_unreadable">Impossible de lire cette police. Choisissez un fichier TTF, OTF ou ZIP.</string>
+    <string name="fonts_error_no_fonts">Ce fichier ZIP ne contient aucune police</string>
+    <string name="fonts_error_archive">Impossible d\'ouvrir ce fichier ZIP</string>
     <string name="fonts_error_no_characters">Cette police ne contient aucun caractère Unicode</string>
     <string name="fonts_error_size">Cette police dépasse %1$s</string>
     <string name="fonts_error_copy">Impossible d\'ajouter la police. Réessayez.</string>
     <string name="fonts_error_picker">Aucune application pour choisir un fichier</string>
     <string name="fonts_turned_off">Les polices ajoutées sont désactivées, car Unicode se fermait sans cesse</string>
     <string name="fonts_added_status">Police «\u00A0%1$s\u00A0» ajoutée</string>
+    <plurals name="fonts_added_count">
+        <item quantity="one">%1$s police ajoutée</item>
+        <item quantity="many">%1$s polices ajoutées</item>
+        <item quantity="other">%1$s polices ajoutées</item>
+    </plurals>
+    <plurals name="fonts_skipped_limit">
+        <item quantity="one">%1$s police non ajoutée\u00A0: la liste est pleine</item>
+        <item quantity="many">%1$s polices non ajoutées\u00A0: la liste est pleine</item>
+        <item quantity="other">%1$s polices non ajoutées\u00A0: la liste est pleine</item>
+    </plurals>
+    <plurals name="fonts_skipped_not_fonts">
+        <item quantity="one">%1$s fichier n\'est pas une police</item>
+        <item quantity="many">%1$s fichiers ne sont pas des polices</item>
+        <item quantity="other">%1$s fichiers ne sont pas des polices</item>
+    </plurals>
+    <plurals name="fonts_skipped_failed">
+        <item quantity="one">Impossible d\'ajouter %1$s fichier</item>
+        <item quantity="many">Impossible d\'ajouter %1$s fichiers</item>
+        <item quantity="other">Impossible d\'ajouter %1$s fichiers</item>
+    </plurals>
     <string name="fonts_deleted_status">Police «\u00A0%1$s\u00A0» supprimée</string>
     <string name="undo">Annuler</string>
     <string name="fonts_system_on_status">Police du système activée</string>

@@ -46,16 +46,27 @@
     <string name="fonts_add">Add font</string>
     <!-- Replaces fonts_add while a chosen file is copied and checked. -->
     <string name="fonts_adding">Adding font…</string>
+    <!-- Replaces fonts_add while several chosen files, or a ZIP file, are copied and checked. -->
+    <string name="fonts_adding_many">Adding fonts…</string>
     <!-- Place at the end of the font list where a dragged font is dropped to delete it. Also a TalkBack action. -->
     <string name="fonts_delete">Delete font</string>
     <!-- Small text under the name of a font whose file is gone or can no longer be read. -->
     <string name="fonts_missing">File is missing</string>
-    <!-- Toast after choosing a font that was added before. %1$s is the font's name. -->
+    <!-- Message after choosing a font that was added before. %1$s is the font's name. -->
     <string name="fonts_already_added">“%1$s” is already in the list</string>
+    <!-- One line of the message after adding several fonts at once: how many of them were added before. -->
+    <plurals name="fonts_already_added_count">
+        <item quantity="one">%1$s font is already in the list</item>
+        <item quantity="other">%1$s fonts are already in the list</item>
+    </plurals>
     <!-- Toast when the font list has reached its limit. "Delete" must match fonts_delete. -->
     <string name="fonts_limit">The font list is full. Delete one to add another.</string>
-    <!-- Toast when the chosen file is not a font or is damaged. TTF and OTF are file types. -->
-    <string name="fonts_error_unreadable">Couldn’t read this font. Choose a TTF or OTF file.</string>
+    <!-- Message when the chosen file is not a font or is damaged. TTF, OTF and ZIP are file types. -->
+    <string name="fonts_error_unreadable">Couldn’t read this font. Choose a TTF, OTF or ZIP file.</string>
+    <!-- Message when the chosen or opened ZIP file holds no font files. ZIP is a file type. -->
+    <string name="fonts_error_no_fonts">This ZIP file has no fonts</string>
+    <!-- Message when the chosen ZIP file is damaged, too large or unsafe to open. ZIP is a file type. -->
+    <string name="fonts_error_archive">Couldn’t open this ZIP file</string>
     <!-- Toast when the chosen font has no table of Unicode characters, for example an old symbol font such as Wingdings. -->
     <string name="fonts_error_no_characters">This font has no Unicode characters</string>
     <!-- Toast when the chosen file is too large. %1$s is the limit with its unit, for example 64 MB. -->
@@ -66,8 +77,28 @@
     <string name="fonts_error_picker">No app to choose a file</string>
     <!-- Toast at launch when the app closed by itself several times in a row while fonts were on. "Unicode" is the name of the app. -->
     <string name="fonts_turned_off">Fonts you added are off because Unicode kept closing</string>
-    <!-- Spoken only by TalkBack after a font is added. %1$s is the font's name. -->
+    <!-- Message in a bar at the bottom of Settings after a font is added. %1$s is the font's name. -->
     <string name="fonts_added_status">“%1$s” added</string>
+    <!-- One line of the message after adding several fonts at once, for example from a ZIP file: how many were added. -->
+    <plurals name="fonts_added_count">
+        <item quantity="one">%1$s font added</item>
+        <item quantity="other">%1$s fonts added</item>
+    </plurals>
+    <!-- One line of the message after adding several fonts at once: how many were left out because the font list is full (20 fonts). -->
+    <plurals name="fonts_skipped_limit">
+        <item quantity="one">%1$s font not added: the list is full</item>
+        <item quantity="other">%1$s fonts not added: the list is full</item>
+    </plurals>
+    <!-- One line of the message after adding several files at once: how many chosen files are not fonts, for example a picture or a ZIP file without fonts. -->
+    <plurals name="fonts_skipped_not_fonts">
+        <item quantity="one">%1$s file isn’t a font</item>
+        <item quantity="other">%1$s files aren’t fonts</item>
+    </plurals>
+    <!-- One line of the message after adding several files at once: how many files, or fonts inside a ZIP file, were damaged, too large or couldn't be copied. -->
+    <plurals name="fonts_skipped_failed">
+        <item quantity="one">%1$s file couldn’t be added</item>
+        <item quantity="other">%1$s files couldn’t be added</item>
+    </plurals>
     <!-- Message in a bar at the bottom of Settings after a font is deleted, next to the undo button. %1$s is the font's name. -->
     <string name="fonts_deleted_status">“%1$s” deleted</string>
     <!-- Button in the bar with fonts_deleted_status. It brings the deleted font back. Use the word Android uses to undo an action. -->

@@ -47,6 +47,80 @@
                 <data android:path="/share" />
             </intent-filter>
 
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:scheme="content" />
+                <data android:mimeType="font/ttf" />
+                <data android:mimeType="font/otf" />
+                <data android:mimeType="font/sfnt" />
+                <data android:mimeType="application/x-font-ttf" />
+                <data android:mimeType="application/x-font-otf" />
+                <data android:mimeType="application/x-font-truetype" />
+                <data android:mimeType="application/x-font-opentype" />
+                <data android:mimeType="application/font-sfnt" />
+                <data android:mimeType="application/vnd.ms-opentype" />
+                <data android:mimeType="font/collection" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:scheme="content" />
+                <data android:host="*" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:pathPattern=".*\\.ttf" />
+                <data android:pathPattern=".*\\..*\\.ttf" />
+                <data android:pathPattern=".*\\..*\\..*\\.ttf" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.ttf" />
+                <data android:pathPattern=".*\\.TTF" />
+                <data android:pathPattern=".*\\..*\\.TTF" />
+                <data android:pathPattern=".*\\..*\\..*\\.TTF" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.TTF" />
+                <data android:pathPattern=".*\\.otf" />
+                <data android:pathPattern=".*\\..*\\.otf" />
+                <data android:pathPattern=".*\\..*\\..*\\.otf" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.otf" />
+                <data android:pathPattern=".*\\.OTF" />
+                <data android:pathPattern=".*\\..*\\.OTF" />
+                <data android:pathPattern=".*\\..*\\..*\\.OTF" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.OTF" />
+                <data android:pathPattern=".*\\.zip" />
+                <data android:pathPattern=".*\\..*\\.zip" />
+                <data android:pathPattern=".*\\..*\\..*\\.zip" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.zip" />
+                <data android:pathPattern=".*\\.ZIP" />
+                <data android:pathPattern=".*\\..*\\.ZIP" />
+                <data android:pathPattern=".*\\..*\\..*\\.ZIP" />
+                <data android:pathPattern=".*\\..*\\..*\\..*\\.ZIP" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:mimeType="font/ttf" />
+                <data android:mimeType="font/otf" />
+                <data android:mimeType="font/sfnt" />
+                <data android:mimeType="application/x-font-ttf" />
+                <data android:mimeType="application/x-font-otf" />
+                <data android:mimeType="application/x-font-truetype" />
+                <data android:mimeType="application/x-font-opentype" />
+                <data android:mimeType="application/font-sfnt" />
+                <data android:mimeType="application/vnd.ms-opentype" />
+                <data android:mimeType="font/collection" />
+                <data android:mimeType="application/zip" />
+                <data android:mimeType="application/x-zip-compressed" />
+            </intent-filter>
+
         </activity>
 
         <activity-alias
