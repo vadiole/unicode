@@ -212,7 +212,7 @@ class TableController(
             onLoaded()
             return
         }
-        facesTask = loadChars(tasks) { if (it != LoadResult.ABORTED) onLoaded() }
+        facesTask = loadChars(tasks) { if (it == LoadResult.ABORTED) loadFaces(tasks, next, onLoaded) else onLoaded() }
     }
 
     fun loadChars(tasks: Tasks, background: Boolean = false, onLoaded: (LoadResult) -> Unit): Tasks.Task {
