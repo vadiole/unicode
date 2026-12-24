@@ -34,6 +34,9 @@ class FontFile private constructor(val name: String?, val coverage: Coverage) {
             Subtable(0, 3), Subtable(0, 2), Subtable(0, 1), Subtable(0, 0),
         )
         private val nameIds = intArrayOf(4, 16, 1)
+        private val colorTags = intArrayOf(0x43424454, 0x434F4C52, 0x73626978, 0x53564720)
+        private val emojiRange = 0x1F000..0x1FAFF
+        private val keycapBases = intArrayOf('#'.code, '*'.code) + IntArray(10) { '0'.code + it }
 
         fun read(file: File): FontFile = try {
             RandomAccessFile(file, "r").use(::read)
@@ -57,6 +60,7 @@ class FontFile private constructor(val name: String?, val coverage: Coverage) {
             val directory = table(file, base + 12, count * 16L, 0xFFFF * 16L)
             var characters: ByteBuffer? = null
             var names: ByteBuffer? = null
+            var isColor = false
             for (index in 0 until count) {
                 val entry = index * 16
                 val offset = directory.uint(entry + 8)
@@ -65,9 +69,11 @@ class FontFile private constructor(val name: String?, val coverage: Coverage) {
                 when (directory.getInt(entry)) {
                     TAG_CMAP -> characters = table(file, offset, length, MAX_CMAP)
                     TAG_NAME -> names = runCatching { table(file, offset, length, MAX_NAMES) }.getOrNull()
+                    in colorTags -> isColor = true
                 }
             }
-            val coverage = readCoverage(characters ?: throw NoCharactersException())
+            val all = readCoverage(characters ?: throw NoCharactersException())
+            val coverage = if (isColor && all.containsAny(emojiRange)) all.without(keycapBases) else all
             if (coverage.rangeCount == 0) throw NoCharactersException()
             return FontFile(names?.let { runCatching { readName(it) }.getOrNull() }, coverage)
         }

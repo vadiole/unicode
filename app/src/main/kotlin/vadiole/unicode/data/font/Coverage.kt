@@ -22,6 +22,26 @@ class Coverage(private val bounds: IntArray) {
         return false
     }
 
+    fun containsAny(codePoints: IntRange): Boolean {
+        for (range in 0 until rangeCount) if (first(range) <= codePoints.last && last(range) >= codePoints.first) return true
+        return false
+    }
+
+    fun without(codePoints: IntArray): Coverage {
+        val sorted = codePoints.sortedArray()
+        val builder = Builder()
+        for (range in 0 until rangeCount) {
+            var from = first(range)
+            for (codePoint in sorted) {
+                if (codePoint < from || codePoint > last(range)) continue
+                builder.add(from, codePoint - 1)
+                from = codePoint + 1
+            }
+            builder.add(from, last(range))
+        }
+        return builder.build()
+    }
+
     fun sample(limit: Int): IntArray {
         val step = maxOf(1, (rangeCount + limit - 1) / limit)
         return IntArray((rangeCount + step - 1) / step) { first(it * step) }
