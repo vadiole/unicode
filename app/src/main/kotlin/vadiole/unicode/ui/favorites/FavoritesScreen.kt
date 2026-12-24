@@ -471,7 +471,7 @@ class FavoritesScreen(
         val hold = userConfig.dockEnabled || userConfig.tapCopies
         val body = when {
             accessibility.isTouchExplorationEnabled -> R.string.favorites_empty_body_talkback
-            KeyboardStatus.isEnabled(context) -> if (hold) R.string.favorites_empty_body_hold else R.string.favorites_empty_body
+            KeyboardStatus.isOffered(context) -> if (hold) R.string.favorites_empty_body_hold else R.string.favorites_empty_body
             else -> if (hold) R.string.favorites_empty_body_hold_app else R.string.favorites_empty_body_app
         }
         emptyBody.setText(body)

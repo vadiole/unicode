@@ -45,8 +45,7 @@ class SliderCell(
         slider.contentDescription = name
         slider.formatValue = formatValue
         slider.onPressedChanged = ::animateLabel
-        slider.value = initialValue
-        setValue(initialValue)
+        show(initialValue)
     }
 
     fun setCorners(top: Boolean, bottom: Boolean) {
@@ -89,8 +88,7 @@ class SliderCell(
         label.value = formatValue(value)
     }
 
-    fun setRange(range: ClosedFloatingPointRange<Float>, value: Float) {
-        slider.setRange(range)
+    fun show(value: Float) {
         slider.value = value
         setValue(value)
     }

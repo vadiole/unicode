@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.RippleDrawable
 import android.text.TextPaint
 import android.view.Gravity
 import android.widget.TextView
@@ -89,7 +90,16 @@ open class ActionCell(
         val r = radius.toInt()
         fun shape(color: Int) =
             SquircleDrawable(0, if (top) r else 0, if (top) r else 0, if (bottom) r else 0, if (bottom) r else 0, color)
-        background = context.rippleDrawable(shape(context.getColor(R.color.layer1)), shape(Color.WHITE))
+        val content = shape(context.getColor(R.color.layer1))
+        val mask = shape(Color.WHITE)
+        val ripple = background as? RippleDrawable
+        if (ripple == null) {
+            background = context.rippleDrawable(content, mask)
+        } else {
+            ripple.setDrawable(0, content)
+            ripple.setDrawableByLayerId(android.R.id.mask, mask)
+            ripple.invalidateSelf()
+        }
         updateShapePath()
     }
 

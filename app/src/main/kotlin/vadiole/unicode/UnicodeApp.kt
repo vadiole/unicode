@@ -27,7 +27,7 @@ class UnicodeApp : Application() {
         if (isMainProcess) {
             val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
             Thread.setDefaultUncaughtExceptionHandler(
-                UncaughtExceptionHandler(this, defaultHandler) { userConfigInternal?.crashReportDisabled == false },
+                UncaughtExceptionHandler(this, defaultHandler) { userConfigInternal?.reportsCrashes == true },
             )
         }
         registerActivityLifecycleCallbacks(activityCallbacks)

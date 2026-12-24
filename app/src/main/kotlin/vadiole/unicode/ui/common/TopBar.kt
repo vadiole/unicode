@@ -11,6 +11,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 import androidx.core.view.updateLayoutParams
 import vadiole.unicode.R
 
@@ -36,7 +37,6 @@ class TopBar(
         compoundDrawablePadding = 4.dp(context)
         ellipsize = TextUtils.TruncateAt.END
         text = title
-        setCompoundDrawablesRelative(null, null, chevron, null)
     }
     private val searchTitle = createTitle().apply {
         text = context.getString(R.string.search_title)
@@ -73,6 +73,7 @@ class TopBar(
     private val borderHeight = borderWidth(context).toInt().toFloat()
     private val borderPaint = Paint().apply { color = context.getColor(R.color.floatingBorder) }
     private var isSearchShown = false
+    private var isBlockPickerEnabled = false
     private var titleInsets = 0
     private var leftInset = 0
     private var rightInset = 0
@@ -81,7 +82,7 @@ class TopBar(
     init {
         setBackgroundColor(this.context.getColor(R.color.layer1))
         onClick = { if (!isSearchShown) onTitleClick() }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) tooltipText = context.getString(R.string.table_choose_block)
+        setBlockPickerEnabled(true)
         val titleGravity = (if (centerTitle) Gravity.CENTER_HORIZONTAL else Gravity.LEFT) or Gravity.CENTER_VERTICAL
         addView(titleView, frameParams(wrapContent, matchParent, gravity = titleGravity))
         addView(searchTitle, frameParams(wrapContent, matchParent, gravity = titleGravity))
@@ -119,6 +120,21 @@ class TopBar(
     override fun performLongClick(): Boolean {
         gateSystemHaptics()
         return super.performLongClick()
+    }
+
+    fun setBlockPickerEnabled(enabled: Boolean) {
+        if (isBlockPickerEnabled == enabled) return
+        isBlockPickerEnabled = enabled
+        isClickable = enabled
+        titleView.setCompoundDrawablesRelative(null, null, if (enabled) chevron else null, null)
+        ViewCompat.setAccessibilityHeading(titleView, !enabled)
+        updateTooltip()
+        fitTitle()
+    }
+
+    private fun updateTooltip() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        tooltipText = if (isBlockPickerEnabled && !isSearchShown) context.getString(R.string.table_choose_block) else null
     }
 
     fun setFavoritesShown(shown: Boolean) {
@@ -178,9 +194,7 @@ class TopBar(
     fun setSearchShown(shown: Boolean) {
         if (isSearchShown == shown) return
         isSearchShown = shown
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            tooltipText = if (shown) null else context.getString(R.string.table_choose_block)
-        }
+        updateTooltip()
         val accessibility = if (shown) IMPORTANT_FOR_ACCESSIBILITY_NO else IMPORTANT_FOR_ACCESSIBILITY_AUTO
         for (button in arrayOf(settingsButton, favoritesButton)) {
             button.isEnabled = !shown
@@ -229,8 +243,8 @@ class TopBar(
     }
 
     private fun fitTitle() {
-        val available = width - titleInsets - reservedWidth - sidePadding - titleEndPadding -
-            chevron.intrinsicWidth - titleView.compoundDrawablePadding
+        val chevronWidth = if (isBlockPickerEnabled) chevron.intrinsicWidth + titleView.compoundDrawablePadding else 0
+        val available = width - titleInsets - reservedWidth - sidePadding - titleEndPadding - chevronWidth
         if (available <= 0) return
         val text = titleView.text.toString()
         val metrics = resources.displayMetrics

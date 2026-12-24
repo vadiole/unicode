@@ -122,7 +122,6 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     }
     private val settingsDelegate = object : SettingsScreen.Delegate, TableReveal.Delegate by revealDelegate {
         override fun onBack() = hideSettings()
-        override fun onShowUnsupportedCharsChanged() = tableScreen.reloadChars()
         override fun onDockEnabledChanged() = applyDockEnabled()
         override fun onCharacterScaleChanged(value: Float) = tableScreen.setCharacterScale(value)
         override fun onCharacterScaleAdjusting(adjusting: Boolean) = tableScreen.setCharacterScaleAdjusting(adjusting)
@@ -134,12 +133,18 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     private val advancedDelegate = object : AdvancedScreen.Delegate, TableReveal.Delegate by revealDelegate {
         override fun onBack() = hideSettings()
         override fun onSearchEnabledChanged() = tableScreen.setSearchEnabled(userConfig.searchEnabled)
+        override fun onBlockPickerEnabledChanged() = tableScreen.setBlockPickerEnabled(userConfig.blockPickerEnabled)
         override fun onFavoritesEnabledChanged() = applyFavoritesEnabled()
+        override fun onFavoritesInTableChanged() = tableScreen.setFavoritesInTable(userConfig.favoritesInTable)
         override fun onFastScrollEnabledChanged() = tableScreen.setFastScrollEnabled(userConfig.fastScrollEnabled)
         override fun onTableZoomEnabledChanged() = tableScreen.setTableZoomEnabled(userConfig.tableZoomEnabled)
         override fun onBlockDividersEnabledChanged() = tableScreen.setBlockDividersEnabled(userConfig.blockDividersEnabled)
         override fun onZoomStepChanged(step: Int) = tableScreen.setZoomStep(step)
-        override fun onWideCharacterScaleChanged() = tableScreen.setCharacterScale(userConfig.tableCharacterScale)
+        override fun onCharacterScaleChanged(value: Float) = tableScreen.setCharacterScale(value)
+        override fun onCharacterScaleAdjusting(adjusting: Boolean) = tableScreen.setCharacterScaleAdjusting(adjusting)
+        override fun onShowUnsupportedCharsChanged() = tableScreen.reloadChars()
+        override fun onTapCopiesChanged() = applyDockEnabled()
+        override fun onKeyboardEnabledChanged() = UnicodeKeyboardService.setAvailable(context, userConfig.keyboardEnabled)
     }
     private val dimView = View(context).apply {
         layoutParams = frameParams(matchParent, matchParent)
@@ -338,7 +343,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
             when (screen) {
                 SCREEN_SETTINGS -> showSettings(animate = false)
                 SCREEN_ABOUT -> showAbout(animate = false)
-                SCREEN_KEYBOARD -> showKeyboardSetup(animate = false)
+                SCREEN_KEYBOARD -> if (hasKeyboardSetup) showKeyboardSetup(animate = false) else continue
                 SCREEN_FAVORITES -> if (userConfig.favoritesEnabled) showFavorites(animate = false) else continue
                 SCREEN_ADVANCED -> showAdvanced(animate = false)
                 else -> continue
@@ -362,8 +367,11 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         pushScreen(AboutScreen(context) { hideSettings() }, animate)
     }
 
+    private val hasKeyboardSetup: Boolean
+        get() = userConfig.keyboardEnabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.O
+
     fun showKeyboardSetup(animate: Boolean = true) {
-        if (nav.current() is KeyboardSetupScreen) return
+        if (!hasKeyboardSetup || nav.current() is KeyboardSetupScreen) return
         hideDetailsBottomSheet()
         pushScreen(keyboardSetupScreen(), animate)
     }
@@ -375,7 +383,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     }
 
     fun showFromKeyboard(favorites: Boolean) {
-        if (favorites && !userConfig.favoritesEnabled) return
+        if (favorites && !userConfig.favoritesEnabled || !favorites && !hasKeyboardSetup) return
         val open = nav.screens().lastOrNull { if (favorites) it is FavoritesScreen else it is KeyboardSetupScreen }
         if (open != null && open === nav.current()) return
         hideDetailsBottomSheet()

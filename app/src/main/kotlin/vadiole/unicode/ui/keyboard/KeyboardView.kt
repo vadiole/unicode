@@ -125,9 +125,10 @@ class KeyboardView(
         if (isHoldPeek) syncStar(animate = true)
         if (isTouching) topRowsDirty = true else applyTopRowsChange()
     }
-    private var characterScale = userConfig.tableCharacterScale
+    private var characterScale = userConfig.keyboardCharacterScale
     private var enlargeSmallChars = userConfig.enlargeSmallChars
     private var showsFavorites = userConfig.favoritesEnabled
+    private var savesRecents = userConfig.recentsActive
     private val labelCache = BlankLabelCache()
     private val labels: Map<CodePoint, String>
         get() = labelCache.of(tableController.abbreviations)
@@ -758,7 +759,7 @@ class KeyboardView(
             val now = System.currentTimeMillis()
             favoriteRepository.countHintDay(KeyboardTopRows.dayOf(now, TimeZone.getDefault().getOffset(now)))
         }
-        val scale = userConfig.tableCharacterScale
+        val scale = userConfig.keyboardCharacterScale
         val enlarge = userConfig.enlargeSmallChars
         val isStyleChanged = scale != characterScale || enlarge != enlargeSmallChars
         characterScale = scale
@@ -888,7 +889,10 @@ class KeyboardView(
         spaceKey.dragTracker = spaceCursor.takeIf { userConfig.keyboardSpaceCursor }
         stylesView?.loadFeatures()
         val shows = userConfig.favoritesEnabled
-        if (shows == showsFavorites) return false
+        val saves = userConfig.recentsActive
+        if (shows == showsFavorites && saves == savesRecents) return false
+        if (saves != savesRecents) recents = recentRepository.getRecents()
+        savesRecents = saves
         showsFavorites = shows
         header.trailingInset = starInset()
         return true
@@ -1495,7 +1499,6 @@ class KeyboardView(
             filter = favoritesFilter,
             recentsFilter = recentsFilter,
             recentLimit = spanCount * maxRecentRows,
-            recentsEnabled = userConfig.recentsEnabled,
             favoritesHint = isHintRequested || teachesFavorites(),
         )
         topFavorites = result.favorites

@@ -30,7 +30,6 @@ class SettingsScreen(
 ) : Screen(context) {
     interface Delegate : TableReveal.Delegate {
         fun onBack()
-        fun onShowUnsupportedCharsChanged()
         fun onDockEnabledChanged()
         fun onCharacterScaleChanged(value: Float)
         fun onCharacterScaleAdjusting(adjusting: Boolean)
@@ -48,7 +47,7 @@ class SettingsScreen(
     private val characterSizeCell: SliderCell = SliderCell(
         context,
         context.getString(R.string.settings_character_size_in_table),
-        userConfig.characterScaleRange,
+        UserConfig.characterScales,
         userConfig.tableCharacterScale,
     ).apply {
         extendTouchBelow(16.dp(context))
@@ -98,8 +97,6 @@ class SettingsScreen(
     private val clearRecentsCell = HoldActionCell(context, context.getString(R.string.settings_clear_recents)) {
         recentRepository.clear()
         Toast.makeText(context, R.string.toast_recents_cleared, Toast.LENGTH_SHORT).show()
-    }.apply {
-        isEnabled = userConfig.recentsEnabled
     }
 
     private val keyboardCell = ActionCell(context, context.getString(R.string.settings_keyboard)).apply {
@@ -107,32 +104,30 @@ class SettingsScreen(
         onClick = { delegate.onKeyboard() }
     }
 
+    private val dockCell = ToggleCell(context, context.getString(R.string.settings_dock), userConfig.dockEnabled) { checked ->
+        userConfig.dockEnabled = checked
+        delegate.onDockEnabledChanged()
+    }
+
+    private val keyboardGroup = SettingsGroup(context, listOf(keyboardCell))
+    private val tableGroup = SettingsGroup(context, ArrayList<View>().apply {
+        add(dockCell)
+        searchAtTopCell?.let(::add)
+        add(enlargeSmallCharsCell)
+        add(characterSizeCell)
+    })
+    private val recentsGroup = SettingsGroup(context, listOf(
+        ToggleCell(context, context.getString(R.string.settings_save_recents), userConfig.recentsEnabled) { checked ->
+            userConfig.recentsEnabled = checked
+        },
+        clearRecentsCell,
+    ))
+
     private val list = SettingsList(context).apply {
-        add(SettingsGroup(context, listOf(keyboardCell)))
-        add(SettingsGroup(context, ArrayList<View>().apply {
-            add(ToggleCell(context, context.getString(R.string.settings_dock), userConfig.dockEnabled) { checked ->
-                userConfig.dockEnabled = checked
-                delegate.onDockEnabledChanged()
-            })
-            searchAtTopCell?.let(::add)
-            add(ToggleCell(context, context.getString(R.string.settings_show_unsupported), userConfig.showUnsupportedChars) { checked ->
-                userConfig.showUnsupportedChars = checked
-                delegate.onShowUnsupportedCharsChanged()
-            })
-            add(enlargeSmallCharsCell)
-            add(characterSizeCell)
-        }), marginBottom = -characterSizeCell.touchBelow)
+        add(keyboardGroup)
+        add(tableGroup, marginBottom = -characterSizeCell.touchBelow)
+        add(recentsGroup)
         add(SettingsGroup(context, listOf(
-            ToggleCell(context, context.getString(R.string.settings_save_recents), userConfig.recentsEnabled) { checked ->
-                userConfig.recentsEnabled = checked
-                clearRecentsCell.isEnabled = checked
-            },
-            clearRecentsCell,
-        )))
-        add(SettingsGroup(context, listOf(
-            ToggleCell(context, context.getString(R.string.settings_crash_reports), !userConfig.crashReportDisabled) { checked ->
-                userConfig.crashReportDisabled = !checked
-            },
             ActionCell(context, context.getString(R.string.advanced_title)).apply {
                 setChevron()
                 onClick = { delegate.onAdvanced() }
@@ -165,8 +160,11 @@ class SettingsScreen(
 
     private fun refresh() {
         updateKeyboardState()
-        searchAtTopCell?.setCellEnabled(userConfig.searchEnabled)
-        if (!adjustingSize) characterSizeCell.setRange(userConfig.characterScaleRange, userConfig.tableCharacterScale)
+        keyboardGroup.visibility = if (userConfig.keyboardEnabled) VISIBLE else GONE
+        recentsGroup.visibility = if (userConfig.recentsShown) VISIBLE else GONE
+        searchAtTopCell?.let { tableGroup.setMiddleItemShown(it, userConfig.searchEnabled) }
+        dockCell.switch.setState(userConfig.dockEnabled, animate = false)
+        if (!adjustingSize) characterSizeCell.show(userConfig.tableCharacterScale)
     }
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
