@@ -5,10 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.Rect
-import android.graphics.RectF
 import android.net.Uri
 import android.text.Layout
 import android.text.SpannableString
@@ -16,6 +13,7 @@ import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextPaint
+import android.text.style.CharacterStyle
 import android.text.style.URLSpan
 import android.text.style.UnderlineSpan
 import android.util.TypedValue
@@ -25,11 +23,11 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
+import androidx.core.graphics.ColorUtils
 import androidx.core.os.ConfigurationCompat
 import kotlin.math.abs
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.TEXT_SECONDARY
-import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
 
@@ -39,15 +37,14 @@ class FontSources(context: Context) : ViewGroup(context) {
     private inner class Link(val source: Source) : View(context) {
         var start = 0
         var end = 0
-        val area = RectF()
-        private val path = Path()
+        val color = LinkColor()
         private var highlight = 0f
         private val fade = ValueAnimator.ofFloat(1f, 0f).apply {
             duration = RELEASE_MS
             interpolator = DecelerateInterpolator()
             addUpdateListener {
                 highlight = it.animatedValue as Float
-                invalidate()
+                applyColor()
             }
         }
         private var downX = 0f
@@ -66,23 +63,20 @@ class FontSources(context: Context) : ViewGroup(context) {
             fade.cancel()
             if (pressed) {
                 highlight = 1f
-                invalidate()
+                applyColor()
             } else {
                 fade.start()
             }
         }
 
-        override fun onDraw(canvas: Canvas) {
-            if (highlight <= 0f && !isFocused) return
-            highlightPaint.alpha = (highlightAlpha * maxOf(highlight, if (isFocused) 1f else 0f)).toInt()
-            path.rewind()
-            path.addSquircle(area, pressRadius.toFloat())
-            canvas.drawPath(path, highlightPaint)
+        private fun applyColor() {
+            color.color = ColorUtils.blendARGB(secondaryColor, primaryColor, maxOf(highlight, if (isFocused) 1f else 0f))
+            this@FontSources.invalidate()
         }
 
         override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
             super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
-            invalidate()
+            applyColor()
         }
 
         override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -109,16 +103,21 @@ class FontSources(context: Context) : ViewGroup(context) {
     private val gapAbove = GAP_ABOVE.dp(context)
     private val gapBelow = GAP_BELOW.dp(context)
     private val edgeReach = EDGE_REACH.dp(context)
-    private val pressPadX = 3.dp(context)
-    private val pressPadY = 3.dp(context)
-    private val pressRadius = 6.dp(context)
     private val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, TEXT_SECONDARY, resources.displayMetrics)
         typeface = fontRegular
         color = context.getColor(R.color.windowTextSecondary)
     }
-    private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.ripple) }
-    private val highlightAlpha = highlightPaint.alpha
+    private val secondaryColor = context.getColor(R.color.windowTextSecondary)
+    private val primaryColor = context.getColor(R.color.windowTextPrimary)
+
+    private inner class LinkColor : CharacterStyle() {
+        var color = secondaryColor
+
+        override fun updateDrawState(paint: TextPaint) {
+            paint.color = color
+        }
+    }
     private val links = listOf(
         Source("Google\u00A0Fonts", "https://fonts.google.com"),
         Source("Noto", "https://fonts.google.com/noto"),
@@ -142,6 +141,7 @@ class FontSources(context: Context) : ViewGroup(context) {
             list.append(link.source.name)
             link.end = list.length
             list.setSpan(UnderlineSpan(), link.start, link.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            list.setSpan(link.color, link.start, link.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         val template = context.getString(R.string.fonts_sources, PLACEHOLDER)
         val at = template.indexOf(PLACEHOLDER).coerceAtLeast(0)
@@ -193,8 +193,6 @@ class FontSources(context: Context) : ViewGroup(context) {
             val top = if (line == 0) 0 else lineTop
             val bottom = if (line == lastLine) height else lineBottom
             link.layout(left.toInt(), top, right.toInt(), bottom)
-            link.area.set(textLeft - pressPadX - left.toInt(), (lineTop - pressPadY - top).toFloat(), textRight + pressPadX - left.toInt(), (lineBottom + pressPadY - top).toFloat())
-            link.invalidate()
         }
     }
 
