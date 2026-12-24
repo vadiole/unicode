@@ -1,6 +1,5 @@
 package vadiole.unicode.ui.table.dock
 
-import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.config.UserConfig
 
 class DockController(private val userConfig: UserConfig) {
@@ -30,9 +29,9 @@ class DockController(private val userConfig: UserConfig) {
 
     private var deleted = ""
 
-    fun add(codePoint: CodePoint) {
+    fun add(text: String) {
         deleted = ""
-        builder.appendCodePoint(codePoint.value)
+        builder.append(text)
         save()
         if (!usedCollect) {
             usedCollect = true

@@ -31,6 +31,7 @@ import vadiole.unicode.ui.keyboard.KeyRoll
 import vadiole.unicode.ui.keyboard.KeyTiming
 import vadiole.unicode.ui.keyboard.KeyboardSurfaces
 import vadiole.unicode.ui.keyboard.Rollable
+import vadiole.unicode.ui.keyboard.SequenceCells
 
 interface CharLabels {
     fun label(codePoint: Int): String
@@ -229,7 +230,7 @@ class CharRow(
         }
         for (index in 0 until size) {
             val codePoint = chars[index]
-            isSequence[index] = false
+            isSequence[index] = SequenceCells.isSequence(codePoint)
             isAbbreviation[index] = source.isAbbreviation(codePoint)
             labels[index] = source.label(codePoint)
         }
@@ -269,7 +270,7 @@ class CharRow(
         accessibility?.onContentChanged()
     }
 
-    fun bindDividers(source: TableController, position: Int) {
+    fun bindDividers(source: BlockEdgeSource, position: Int) {
         val edges = blockEdges ?: return
         val wasEmpty = edges.isEmpty
         if (dividers?.isEnabled == true) source.findBlockEdges(position, columns, edges) else edges.clear()
@@ -280,6 +281,9 @@ class CharRow(
 
     internal fun startedBlockName(index: Int): String? =
         blockEdges?.let { if (it.isStart(index)) it.titles.names[it.titles.lastStartedAt(chars[index])] else null }
+
+    internal val isStartedBlockLocalized: Boolean
+        get() = blockEdges?.titles?.isLocalized == true
 
     private fun isColorCandidate(index: Int) = !isAbbreviation[index] && !isSequence[index] && EmojiGlyphs.mayBeColored(chars[index])
 

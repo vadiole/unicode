@@ -23,7 +23,6 @@ import vadiole.unicode.ui.common.showsLayoutBounds
 class ZoomOverlay(
     context: Context,
     private val ladder: ZoomLadder,
-    private val controller: TableController,
     private val list: TableView,
     private val host: TableZoom.Host,
     private val dividers: BlockDividers,
@@ -37,7 +36,6 @@ class ZoomOverlay(
     private var viewportHeight = 0
     private var padTop = 0
     private var contentBottom = 0
-    private var totalChars = 0
     private var anchorIndex = 0
     private var anchorV = 0f
     private var targetY = 0f
@@ -128,10 +126,9 @@ class ZoomOverlay(
 
     fun rowHeight(index: Int) = rowWidth / ladder.steps[index]
 
-    fun rowCount(index: Int): Int {
-        val count = ladder.steps[index]
-        return (totalChars + count - 1) / count
-    }
+    fun rowCount(index: Int) = host.grid.rowCount(ladder.steps[index])
+
+    private fun rowOf(anchor: Int, index: Int) = host.grid.rowOf(anchor, ladder.steps[index])
 
     fun clampTop(top: Double, row: Int, rowCount: Int, pitch: Double): Double {
         val clamped = maxOf(top, contentBottom - (rowCount - row) * pitch)
@@ -154,7 +151,6 @@ class ZoomOverlay(
         viewportHeight = list.height
         padTop = list.paddingTop
         contentBottom = list.height - list.paddingBottom
-        totalChars = host.totalChars
         createRows(Int.MAX_VALUE)
         resetAnchor(index, v, targetY)
         val lower = if (startIndex > 0) startIndex - 1 else startIndex + 2
@@ -164,7 +160,7 @@ class ZoomOverlay(
         if (higher in 0..ladder.lastIndex) assign(slots[2], higher)
         lastVisible = startIndex
         lastPartner = -1
-        addWindow(startIndex, index / ladder.steps[startIndex], identityTop(startIndex), rowHeight(startIndex).toDouble())
+        addWindow(startIndex, rowOf(index, startIndex), identityTop(startIndex), rowHeight(startIndex).toDouble())
         addSwapWindow(lower, startIndex)
         addSwapWindow(higher, startIndex)
         alternate = true
@@ -179,7 +175,7 @@ class ZoomOverlay(
 
     private fun identityTop(index: Int) = (targetY - anchorV * rowHeight(index)).toDouble()
 
-    private fun assign(slot: ZoomGridLayer, index: Int, originRow: Int = anchorIndex / ladder.steps[index]) {
+    private fun assign(slot: ZoomGridLayer, index: Int, originRow: Int = rowOf(anchorIndex, index)) {
         val count = ladder.steps[index]
         val rowHeight = rowHeight(index)
         slot.assign(count, index, originRow, originTopFor(count, originRow), rowLeft, rowWidth, rowHeight, rowCount(index), bandHeight)
@@ -195,13 +191,13 @@ class ZoomOverlay(
 
     private fun originTopFor(count: Int, originRow: Int): Int {
         val rowHeight = rowWidth / count
-        val rowCount = (totalChars + count - 1) / count
+        val rowCount = host.grid.rowCount(count)
         val originTop = (targetY / S_MIN + panMargin - anchorV * rowHeight).roundToInt()
         return minOf(maxOf(originTop, bandHeight - (rowCount - originRow) * rowHeight), originRow * rowHeight)
     }
 
     private fun originDrift(slot: ZoomGridLayer): Int {
-        val originRow = anchorIndex / slot.count
+        val originRow = rowOf(anchorIndex, slot.index)
         return abs(originTopFor(slot.count, originRow) - slot.rowTopLocal(originRow))
     }
 
@@ -222,13 +218,13 @@ class ZoomOverlay(
             val source = list.rowAt(position) ?: continue
             if ((start.getChildAt(child) as CharRow).isBorrowStale(source)) bindRow(start, position)
         }
-        bindVisible(startIndex, index / ladder.steps[startIndex], identityTop(startIndex), rowHeight(startIndex).toDouble())
+        bindVisible(startIndex, rowOf(index, startIndex), identityTop(startIndex), rowHeight(startIndex).toDouble())
     }
 
     fun bindAhead(index: Int, from: Int) {
         val slot = slotAt(index) ?: return
         val pitch = swapPitch(index, from)
-        val row = anchorIndex / slot.count
+        val row = rowOf(anchorIndex, index)
         bindVisible(index, row, anchoredTop(row, slot.rowCount, pitch), pitch)
         val rowHeight = slot.rowHeight.toDouble()
         bindVisible(index, row, anchoredTop(row, slot.rowCount, rowHeight), rowHeight)
@@ -357,7 +353,7 @@ class ZoomOverlay(
     private fun addSwapWindow(index: Int, from: Int) {
         if (index !in 0..ladder.lastIndex) return
         val pitch = swapPitch(index, from)
-        val row = anchorIndex / ladder.steps[index]
+        val row = rowOf(anchorIndex, index)
         addWindow(index, row, anchoredTop(row, rowCount(index), pitch), pitch)
     }
 
@@ -539,10 +535,10 @@ class ZoomOverlay(
         slot.fit(row)
         row.characterScale = host.characterScale
         row.enlargeSmallChars = host.enlargeSmallChars
-        val size = controller.fillChars(position, count, row.chars)
+        val size = host.grid.fillChars(position, count, row.chars)
         val borrowFrom = if (count == list.spanCount) list.rowAt(position) else null
-        row.bind(size, controller, borrowFrom = borrowFrom, deferSprites = true)
-        row.bindDividers(controller, position)
+        row.bind(size, host.grid, borrowFrom = borrowFrom, deferSprites = true)
+        row.bindDividers(host.grid, position)
         boundColors = row.colorCandidates()
         row.offsetTopAndBottom(slot.rowTopLocal(position) - row.top)
         slot.markBound(position)
@@ -554,7 +550,7 @@ class ZoomOverlay(
         for (slot in slots) {
             for (child in 0 until slot.childCount) {
                 val position = slot.boundRowAt(child)
-                if (position >= 0) (slot.getChildAt(child) as CharRow).bindDividers(controller, position)
+                if (position >= 0) (slot.getChildAt(child) as CharRow).bindDividers(host.grid, position)
             }
         }
     }

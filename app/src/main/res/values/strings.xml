@@ -269,7 +269,7 @@
     <string name="letter_style_sans_bold_italic">Sans-serif bold italic</string>
     <!-- Fixed-width letters, like a typewriter. -->
     <string name="letter_style_monospace">Monospace</string>
-    <!-- Characters the user chose to keep at hand. Keyboard section title, first entry of the block list in the app and the keyboard, Favorites screen title, and the label and tooltip of the star button in the main screen's top bar that opens that screen. Same style as "Recents". -->
+    <!-- Characters the user chose to keep at hand. Keyboard section title, first entry of the block list in the app and the keyboard, Favorites screen title, name of the first section of the characters table (in the top bar and small in the corner of its first cell), and the label and tooltip of the star button in the main screen's top bar that opens that screen. Same style as "Recents". -->
     <string name="favorites_title">Favorites</string>
     <!-- The star toggle in the keyboard's peek, which adds the held character to favorites. TalkBack reads it with the state, for example "Favorite, on". Use the word that reads naturally before on/off. It may be the same word as favorites_title. -->
     <string name="favorite">Favorite</string>
