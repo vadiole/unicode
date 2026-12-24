@@ -30,6 +30,7 @@ import androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener
 import androidx.core.view.ViewCompat.setWindowInsetsAnimationCallback
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnNextLayout
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
@@ -651,6 +652,7 @@ class TableScreen(
     private val canZoomOut: Boolean
         get() = isZoomEnabled && zoom.canStepOut
     private var zoomStepRow = -1
+    private var zoomStepRowOffset = 0
     private var zoomStepColumns = 0
     private var zoomStepAnchor = 0
     private var zoomStepOffset = 0f
@@ -1062,14 +1064,21 @@ class TableScreen(
             zoomHost.commitColumns(columns, 0, 0)
             return
         }
-        if (row != zoomStepRow || spanCount != zoomStepColumns) {
+        val rowOffset = tableView.firstVisibleRowOffset
+        if (row != zoomStepRow || rowOffset != zoomStepRowOffset || spanCount != zoomStepColumns) {
             zoomStepAnchor = minOf(row * spanCount, chars.size - 1)
-            zoomStepOffset = tableView.firstVisibleRowOffset.toFloat() * spanCount
+            zoomStepOffset = rowOffset.toFloat() * spanCount
         }
-        zoomStepRow = zoomStepAnchor / columns
-        zoomStepColumns = columns
-        zoomHost.commitColumns(columns, zoomStepRow, (zoomStepOffset / columns).toInt())
+        zoomHost.commitColumns(columns, zoomStepAnchor / columns, (zoomStepOffset / columns).toInt())
+        rememberZoomStepPlace()
+        tableView.doOnNextLayout { rememberZoomStepPlace() }
         zoomHost.onZoomFinished(announce = false)
+    }
+
+    private fun rememberZoomStepPlace() {
+        zoomStepColumns = spanCount
+        zoomStepRow = tableView.firstVisibleRow
+        zoomStepRowOffset = tableView.firstVisibleRowOffset
     }
 
     private fun setZoomAction(id: Int, label: Int, enabled: Boolean) {
