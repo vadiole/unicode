@@ -9,7 +9,6 @@ import vadiole.unicode.UnicodeApp.Companion.recentRepository
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.ActionCell
 import vadiole.unicode.ui.common.SliderCell
-import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.HoldActionCell
 import vadiole.unicode.ui.common.ToggleCell
@@ -34,12 +33,15 @@ class SettingsScreen(
         fun onCharacterScaleChanged(value: Float)
         fun onCharacterScaleAdjusting(adjusting: Boolean)
         fun onEnlargeSmallCharsChanged(enabled: Boolean)
+        fun onAddFont()
         fun onAdvanced()
         fun onAbout()
         fun onKeyboard()
     }
 
-    private val reveal: TableReveal = TableReveal(context, delegate) { listOf(enlargeSmallCharsCell, characterSizeCell) }.apply {
+    private val reveal: TableReveal = TableReveal(context, delegate) {
+        fontsCell.heldRow?.let(::listOf) ?: listOf(enlargeSmallCharsCell, characterSizeCell)
+    }.apply {
         setBackgroundColor(context.getColor(R.color.layer0))
     }
     private var adjustingSize = false
@@ -50,7 +52,6 @@ class SettingsScreen(
         UserConfig.characterScales,
         userConfig.tableCharacterScale,
     ).apply {
-        extendTouchBelow(16.dp(context))
         slider.detent = 1f
         slider.onValueChanged = { value ->
             setValue(value)
@@ -86,6 +87,12 @@ class SettingsScreen(
         }
     }
 
+    private val fontsCell: FontsCell = FontsCell(context, object : FontsCell.Delegate {
+        override fun onAddFont() = delegate.onAddFont()
+        override fun onFontHeld(isHeld: Boolean, isToggled: Boolean) = reveal.hold(isHeld, linger = isToggled)
+        override fun onFontToggled() = reveal.lingerIfShown()
+    })
+
     private val searchAtTopCell = if (userConfig.topSearchEligible) {
         ToggleCell(context, context.getString(R.string.settings_search_at_top), userConfig.searchAtTop) { checked ->
             userConfig.searchAtTop = checked
@@ -115,6 +122,7 @@ class SettingsScreen(
         searchAtTopCell?.let(::add)
         add(enlargeSmallCharsCell)
         add(characterSizeCell)
+        add(fontsCell)
     })
     private val recentsGroup = SettingsGroup(context, listOf(
         ToggleCell(context, context.getString(R.string.settings_save_recents), userConfig.recentsEnabled) { checked ->
@@ -125,7 +133,7 @@ class SettingsScreen(
 
     private val list = SettingsList(context).apply {
         add(keyboardGroup)
-        add(tableGroup, marginBottom = -characterSizeCell.touchBelow)
+        add(tableGroup)
         add(recentsGroup)
         add(SettingsGroup(context, listOf(
             ActionCell(context, context.getString(R.string.advanced_title)).apply {

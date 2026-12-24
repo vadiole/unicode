@@ -3,6 +3,7 @@ package vadiole.unicode.ui.table.search
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.SearchResult
+import vadiole.unicode.data.ShownChars
 import vadiole.unicode.data.Tasks
 import vadiole.unicode.data.Threads
 import vadiole.unicode.data.UnicodeSearch
@@ -16,6 +17,7 @@ class SearchController(
     private val unicodeStorage: UnicodeStorage,
     private val recentRepository: RecentRepository,
     private val favoriteRepository: FavoriteRepository? = null,
+    shown: ShownChars = unicodeStorage.search.shown,
     private val showsFavorites: () -> Boolean = { true },
 ) {
     class EmptySearch(val favorites: IntArray, val recents: Array<SearchResult>) {
@@ -25,7 +27,7 @@ class SearchController(
     }
 
     private val search = unicodeStorage.search
-    private val session = search.session()
+    private val session = search.session(shown)
     private var results = SearchResults.EMPTY
     var emptySearch = EmptySearch.EMPTY
         private set
@@ -54,12 +56,12 @@ class SearchController(
         val shownFavorites = IntArray(favorites.size)
         var shownCount = 0
         for (codePoint in favorites) {
-            if (search.isShown(codePoint)) shownFavorites[shownCount++] = codePoint
+            if (search.isShown(session, codePoint)) shownFavorites[shownCount++] = codePoint
         }
         val found = ArrayList<SearchResult>(codePoints.size)
         for (codePoint in codePoints) {
             val value = codePoint.value
-            if (sortedFavorites.binarySearch(value) < 0 && search.isShown(value)) {
+            if (sortedFavorites.binarySearch(value) < 0 && search.isShown(session, value)) {
                 found.add(SearchResult(codePoint, data.name(value).orEmpty()))
             }
         }

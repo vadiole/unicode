@@ -10,6 +10,7 @@ import android.view.animation.ScaleAnimation
 import androidx.recyclerview.widget.LinearLayoutManager
 import vadiole.unicode.data.Block
 import vadiole.unicode.data.BlockList
+import vadiole.unicode.data.font.CharFaces
 import vadiole.unicode.ui.common.CollectionItemDecoration
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.dp
@@ -20,6 +21,7 @@ class BlockSelectorView(
     context: Context,
     blockList: BlockList,
     private val delegate: Delegate,
+    private val faces: CharFaces? = null,
 ) : CollectionView(context) {
     interface Delegate {
         fun onBlockSelected(block: Block)
@@ -42,7 +44,7 @@ class BlockSelectorView(
         override fun onBindViewHolder(holder: Cell, position: Int) {
             val block = blocks[position]
             val cell = holder.itemView as BlockSelectorCell
-            cell.bind(block.name, iconList, position)
+            cell.bind(block.name, iconList, position, faces)
             cell.setOnClickListener {
                 delegate.onBlockSelected(block)
             }

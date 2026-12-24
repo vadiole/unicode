@@ -31,6 +31,7 @@ import java.util.Locale
 import vadiole.unicode.R
 import vadiole.unicode.data.BlockList
 import vadiole.unicode.data.config.FavoriteText
+import vadiole.unicode.data.font.CharFace
 import vadiole.unicode.data.isMark
 import vadiole.unicode.ui.common.CharTextView
 import vadiole.unicode.ui.common.IconButton
@@ -188,11 +189,12 @@ class FavoriteCell(context: Context, private val delegate: Delegate) : LinearLay
         })
     }
 
-    fun bind(text: String, codePoint: Int, name: String?, abbreviation: String?, dimmed: Boolean) {
+    fun bind(text: String, codePoint: Int, name: String?, abbreviation: String?, dimmed: Boolean, faceFor: (String) -> CharFace) {
         this.text = text
         this.codePoint = codePoint
         glyph.text = if (codePoint >= 0 && isMark(codePoint)) BlockList.MARK_BASE + text else text
         glyph.abbreviation = abbreviation
+        updateFace(faceFor)
         updateName(name)
         this.name.ellipsize = if (codePoint < 0 && this.name.maxLines == 1) TextUtils.TruncateAt.MIDDLE else TextUtils.TruncateAt.END
         code.text = if (codePoint >= 0) FavoriteText.code(codePoint) else FavoriteText.codes(text)
@@ -201,6 +203,10 @@ class FavoriteCell(context: Context, private val delegate: Delegate) : LinearLay
         applyDim(if (dimmed) 1f else 0f)
         star.snapIconProgress(if (dimmed) 0f else 1f)
         updateInteraction()
+    }
+
+    fun updateFace(faceFor: (String) -> CharFace) {
+        glyph.face = faceFor(text)
     }
 
     fun updateName(name: String?) {

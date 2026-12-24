@@ -1,6 +1,9 @@
 package vadiole.unicode.ui
 
+import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
@@ -11,9 +14,11 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowInsets
 import android.widget.FrameLayout
+import android.widget.Toast
 import android.window.BackEvent
 import androidx.annotation.RequiresApi
 import androidx.core.view.doOnLayout
+import androidx.core.view.doOnPreDraw
 import vadiole.unicode.ui.common.LiveStatus
 import vadiole.unicode.ui.common.StatusHost
 import kotlin.math.PI
@@ -22,11 +27,15 @@ import kotlin.math.atan
 import kotlin.math.hypot
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp.Companion.favoriteRepository
+import vadiole.unicode.UnicodeApp.Companion.fontRepository
 import vadiole.unicode.UnicodeApp.Companion.recentRepository
 import vadiole.unicode.UnicodeApp.Companion.unicodeStorage
 import vadiole.unicode.UnicodeApp.Companion.userConfig
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.config.FavoriteRepository
+import vadiole.unicode.data.config.FontMessage
+import vadiole.unicode.data.config.FontRepository
+import vadiole.unicode.data.font.CharFaces
 import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TableReveal
@@ -90,6 +99,8 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         private const val SCREEN_KEYBOARD = 3
         private const val SCREEN_FAVORITES = 4
         private const val SCREEN_ADVANCED = 5
+        private const val START_WATCH = 5000L
+        const val REQUEST_FONT = 1
     }
     private var touchDownX = -1f
     private var touchDownY = -1f
@@ -98,8 +109,8 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     private val maxOverdragY = 80f.dp(context)
     private var pendingCodePoint = CodePoint(-1)
     private var pendingCharSkipAnimation = false
-    private val tableController = TableController(unicodeStorage, userConfig)
-    private val searchController = SearchController(unicodeStorage, recentRepository)
+    private val tableController = TableController(unicodeStorage, userConfig, fontRepository)
+    private val searchController = SearchController(unicodeStorage, recentRepository, shown = tableController.shown)
     private val dockController = DockController(userConfig)
     private val tableDelegate = object : TableScreen.Delegate {
         override fun onShowDetails(codePoint: CodePoint) {
@@ -126,6 +137,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         override fun onCharacterScaleChanged(value: Float) = tableScreen.setCharacterScale(value)
         override fun onCharacterScaleAdjusting(adjusting: Boolean) = tableScreen.setCharacterScaleAdjusting(adjusting)
         override fun onEnlargeSmallCharsChanged(enabled: Boolean) = tableScreen.setEnlargeSmallChars(enabled)
+        override fun onAddFont() = openFontPicker()
         override fun onAdvanced() = showAdvanced()
         override fun onAbout() = showAbout()
         override fun onKeyboard() = showKeyboardSetup()
@@ -157,6 +169,8 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
             tableScreen.scrollToChar(codePoint)
             updateBackEnabled()
         }
+
+        override fun isInTable(codePoint: CodePoint) = tableController.isInTable(codePoint)
 
         override fun addToDock(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float): Boolean {
             if (!isDetailsOpenOrOpening) return false
@@ -191,6 +205,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
             favoritesOverlay.launch(
                 label = label,
                 isAbbreviation = isAbbreviation,
+                face = faceFor(key),
                 source = source,
                 centerX = centerX,
                 centerY = centerY,
@@ -202,6 +217,8 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
             )
             return true
         }
+
+        override fun faceFor(text: String) = tableController.faceFor(text)
     }
     var detailsSheet: DetailsSheet? = null
     private val favoriteTarget = FloatArray(2)
@@ -231,7 +248,16 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         favoritesOverlay.dismiss { favoriteRepository.indexOf(it) < 0 }
     }
 
+    private var appliedFaces: CharFaces? = tableController.faces
+    private var wereFacesPreviewed = false
+    private val fontsListener = object : FontRepository.Listener {
+        override fun onFacesChanged() = applyFonts()
+        override fun onFontMessage() = showFontMessage()
+    }
+    private val markFontsStarted = Runnable { fontRepository.onScreenStarted() }
+
     init {
+        fontRepository.onScreenStarting()
         clipChildren = false
         isMotionEventSplittingEnabled = false
         addView(screenContainer, frameParams(matchParent, matchParent))
@@ -321,7 +347,40 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
 
     override fun announce(text: CharSequence) = status.say(text)
 
-    fun saveState() = tableScreen.saveState()
+    fun saveState() {
+        tableScreen.saveState()
+        fontRepository.onScreenStarted()
+    }
+
+    private fun applyFonts() {
+        val faces = fontRepository.faces
+        val isPreview = fontRepository.isPreview
+        if (faces === appliedFaces && !wereFacesPreviewed) return
+        appliedFaces = faces
+        wereFacesPreviewed = isPreview
+        tableScreen.applyFonts(faces, isPreview) {
+            detailsSheet?.refreshFace()
+            for (screen in nav.screens()) if (screen is FavoritesScreen) screen.refreshFaces()
+        }
+    }
+
+    private fun openFontPicker() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("*/*")
+            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("font/*", "application/*"))
+        try {
+            (context as Activity).startActivityForResult(intent, REQUEST_FONT)
+        } catch (e: ActivityNotFoundException) {
+            fontRepository.show(FontMessage(R.string.fonts_error_picker))
+        }
+    }
+
+    private fun showFontMessage() {
+        val message = fontRepository.takeMessage() ?: return
+        val text = message.text(context)
+        if (message.isSpoken) announce(text) else Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+    }
 
     fun screenStack(): IntArray = nav.screens().mapNotNull(::screenId).toIntArray()
 
@@ -401,7 +460,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         return KeyboardSetupScreen(context, { nav.isBackInProgress }) { hideSettings() }
     }
 
-    private fun favoritesScreen() = FavoritesScreen(context, favoriteRepository, userConfig, { tableController.abbreviations }) { hideSettings() }
+    private fun favoritesScreen() = FavoritesScreen(context, favoriteRepository, userConfig, { tableController.abbreviations }, tableController::faceFor) { hideSettings() }
 
     private fun onFavoriteLanded(key: String) {
         if (favoriteRepository.indexOf(key) < 0 || nav.current() !== tableScreen) return
@@ -413,10 +472,16 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         favoriteRepository.addListener(favoritesListener)
+        fontRepository.addListener(fontsListener)
+        if (appliedFaces !== fontRepository.faces) applyFonts()
+        post(::showFontMessage)
+        if (appliedFaces != null) doOnPreDraw { postDelayed(markFontsStarted, START_WATCH) }
     }
 
     override fun onDetachedFromWindow() {
         favoriteRepository.removeListener(favoritesListener)
+        fontRepository.removeListener(fontsListener)
+        removeCallbacks(markFontsStarted)
         super.onDetachedFromWindow()
     }
 

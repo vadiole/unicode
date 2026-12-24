@@ -34,6 +34,7 @@ import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.Threads
 import vadiole.unicode.data.config.FavoriteList
 import vadiole.unicode.data.config.FavoriteRepository
+import vadiole.unicode.data.font.CharFace
 import vadiole.unicode.ui.common.ActionCell
 import vadiole.unicode.ui.common.CharInfoView
 import vadiole.unicode.ui.common.CharTextView
@@ -65,6 +66,7 @@ class DetailsSheet(
 ) : Screen(context) {
     interface Delegate {
         fun findInTable(codePoint: CodePoint)
+        fun isInTable(codePoint: CodePoint): Boolean
         fun addToDock(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float): Boolean
         fun onFavoriteAdded(
             source: View,
@@ -75,6 +77,8 @@ class DetailsSheet(
             isAbbreviation: Boolean,
             key: String,
         ): Boolean
+
+        fun faceFor(text: String): CharFace
     }
 
     private val mergedActions = userConfig.mergedDetailsActions
@@ -523,8 +527,15 @@ class DetailsSheet(
     fun bind(codePoint: CodePoint, abbreviations: Map<CodePoint, String>) {
         boundCodePoint = codePoint.value
         boundAbbreviation = abbreviations[codePoint]
+        updateFindInTable()
         syncFavorite(animate = false)
         tasks.start(Threads.storage, { unicodeStorage.getCharObj(codePoint) }) { obj -> if (obj != null) bindInfo(obj, abbreviations[codePoint]) }
+    }
+
+    private fun updateFindInTable() = setActionShown(actionViewInTable, delegate.isInTable(CodePoint(boundCodePoint)))
+
+    fun refreshFace() {
+        charView.face = delegate.faceFor(charView.text)
     }
 
     private fun bindInfo(obj: CharObj, abbreviation: String?) {
@@ -532,6 +543,8 @@ class DetailsSheet(
         subtitle.text = if (obj.subhead == null) obj.blockName else obj.blockName + SEPARATOR + obj.subhead
         charView.text = obj.char
         charView.abbreviation = abbreviation
+        refreshFace()
+        updateFindInTable()
         infoViews.forEachIndexed { index, infoView ->
             infoView.name = infoNames[index]
             infoView.value = obj.infoValues[index]

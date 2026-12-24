@@ -42,6 +42,7 @@ import vadiole.unicode.data.config.FavoriteList
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.FavoriteText
 import vadiole.unicode.data.config.UserConfig
+import vadiole.unicode.data.font.CharFace
 import vadiole.unicode.data.singleCodePoint
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.Screen
@@ -72,6 +73,7 @@ class FavoritesScreen(
     private val repository: FavoriteRepository,
     private val userConfig: UserConfig,
     private val abbreviations: () -> Map<CodePoint, String>,
+    private val faceFor: (String) -> CharFace,
     onBack: () -> Unit,
 ) : Screen(context) {
 
@@ -181,13 +183,14 @@ class FavoritesScreen(
             val cell = holder.itemView as? FavoriteCell ?: return bindCaption(holder.itemView as TextView)
             val row = rows[position - 1]
             val abbreviation = if (row.codePoint >= 0) abbreviations()[CodePoint(row.codePoint)] else null
-            cell.bind(row.text, row.codePoint, nameOf(row), abbreviation, row.dimmed)
+            cell.bind(row.text, row.codePoint, nameOf(row), abbreviation, row.dimmed, faceFor)
         }
 
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int, payloads: MutableList<Any>) {
             val cell = holder.itemView as? FavoriteCell
-            if (cell != null && payloads.isNotEmpty() && payloads.all { it === NAME_LOADED }) {
+            if (cell != null && payloads.isNotEmpty() && payloads.all { it === NAME_LOADED || it === GLYPHS_CHANGED }) {
                 cell.updateName(nameOf(rows[position - 1]))
+                cell.updateFace(faceFor)
             } else {
                 super.onBindViewHolder(holder, position, payloads)
             }
@@ -511,6 +514,10 @@ class FavoritesScreen(
         (list.findViewHolderForAdapterPosition(0)?.itemView as? TextView)?.let(::bindCaption)
     }
 
+    fun refreshFaces() {
+        if (rows.isNotEmpty()) adapter.notifyItemRangeChanged(1, rows.size, GLYPHS_CHANGED)
+    }
+
     private fun bindCaption(caption: TextView) {
         caption.setText(if (rows.count { !it.dimmed } > 1) R.string.favorites_hint else R.string.favorites_hint_single)
     }
@@ -643,5 +650,6 @@ class FavoritesScreen(
         const val KEY_FIRST = "first"
         const val KEY_OFFSET = "offset"
         val NAME_LOADED = Any()
+        val GLYPHS_CHANGED = Any()
     }
 }

@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.view.View
 import vadiole.unicode.R
+import vadiole.unicode.data.font.CharFace
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.dp
 import kotlin.math.hypot
@@ -51,6 +52,7 @@ class FlyOverlay(
     fun launch(
         label: String,
         isAbbreviation: Boolean,
+        face: CharFace,
         source: View,
         centerX: Float,
         centerY: Float,
@@ -65,7 +67,8 @@ class FlyOverlay(
         val originY = tmpLocation[1]
         source.getLocationInWindow(tmpLocation)
         val flyer = if (pool.isEmpty()) Flyer() else pool.removeAt(pool.lastIndex)
-        flyer.label = label
+        flyer.label = face.textOf(label)
+        flyer.face = face
         flyer.isAbbreviation = isAbbreviation
         flyer.key = key
         flyer.dismissAlpha = 1f
@@ -126,11 +129,13 @@ class FlyOverlay(
             val x = q * q * x0 + 2f * q * p * x1 + p * p * x2
             val y = q * q * y0 + 2f * q * p * y1 + p * p * y2
             val scale = 1f + (flyer.endScale - 1f) * p.coerceIn(0f, 1f)
+            paint.typeface = null
             paint.textSize = flyer.textSize
             paint.color = if (flyer.isAbbreviation) abbreviationColor else charColor
             paint.alpha = (255 * landingFade(p, fadeOutFrom) * flyer.dismissAlpha).toInt()
             if (paint.alpha == 0) continue
             val baseline = -(paint.ascent() + paint.descent()) / 2f
+            paint.typeface = flyer.face.typeface
             val count = canvas.save()
             canvas.translate(x, y)
             canvas.scale(scale, scale)
@@ -154,6 +159,7 @@ class FlyOverlay(
 
     private inner class Flyer {
         var label = ""
+        var face = CharFace.System
         var isAbbreviation = false
         var key = ""
         var startX = 0f

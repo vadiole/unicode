@@ -23,6 +23,8 @@ import vadiole.unicode.R
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.config.FavoriteToggle
+import vadiole.unicode.data.font.CharFace
+import vadiole.unicode.data.font.CharFaces
 import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.playHaptic
 import vadiole.unicode.ui.common.showsLayoutBounds
@@ -38,6 +40,8 @@ interface CharLabels {
     fun label(codePoint: Int): String
     fun isAbbreviation(codePoint: Int): Boolean
     val widestAbbreviationEm: Float
+    val faces: CharFaces?
+        get() = null
 }
 
 class CharRow(
@@ -159,6 +163,9 @@ class CharRow(
     private val isSequence = BooleanArray(maxColumns)
     private val spriteInk = IntArray(maxColumns * 4)
     private val sharpenChars = arrayOfNulls<String>(maxColumns)
+    private val faces = Array(maxColumns) { CharFace.System }
+    private val sharpenFaces = Array(maxColumns) { CharFace.System }
+    private var hasFaces = false
     private val spriteMinSize = SPRITE_MIN_SIZE.dp(context)
     private var hasEmojiChars = false
     private val hasEmojiCandidates: Boolean
@@ -214,7 +221,7 @@ class CharRow(
         if (width > 0 && height == width / value) updateGeometry(width, height)
     }
 
-    fun bind(codePoints: CodePointArray, abbreviations: Map<CodePoint, String>, sequences: CellText? = null) {
+    fun bind(codePoints: CodePointArray, abbreviations: Map<CodePoint, String>, sequences: CellText? = null, faces: CharFaces? = null) {
         val count = codePoints.size
         codePoints.storage.copyInto(chars, 0, 0, count)
         for (index in 0 until count) {
@@ -229,7 +236,7 @@ class CharRow(
             abbreviationEm = 0f
             updateTextSizes()
         }
-        onBound(count, null, null, deferSprites = false)
+        onBound(count, faces, null, null, deferSprites = false)
     }
 
     fun bind(size: Int, source: CharLabels, borrowFrom: CharRow? = null, adoptFrom: CharRow? = null, deferSprites: Boolean = false) {
@@ -243,11 +250,12 @@ class CharRow(
             isAbbreviation[index] = source.isAbbreviation(codePoint)
             labels[index] = source.label(codePoint)
         }
-        onBound(size, borrowFrom, adoptFrom, deferSprites)
+        onBound(size, source.faces, borrowFrom, adoptFrom, deferSprites)
     }
 
-    private fun onBound(size: Int, borrowFrom: CharRow?, adoptFrom: CharRow?, deferSprites: Boolean) {
+    private fun onBound(size: Int, charFaces: CharFaces?, borrowFrom: CharRow?, adoptFrom: CharRow?, deferSprites: Boolean) {
         cellCount = size
+        resolveFaces(charFaces)
         loadGlyphPaths()
         if (enlargeSmallChars) loadInk()
         updateInkTransforms()
@@ -280,6 +288,22 @@ class CharRow(
         accessibility?.onContentChanged()
     }
 
+    private fun resolveFaces(charFaces: CharFaces?) {
+        if (charFaces == null) {
+            if (hasFaces) faces.fill(CharFace.System)
+            hasFaces = false
+            return
+        }
+        hasFaces = true
+        for (index in 0 until cellCount) {
+            faces[index] = when {
+                isAbbreviation[index] -> CharFace.System
+                isSequence[index] -> charFaces.faceFor(labels[index]!!)
+                else -> charFaces.faceFor(chars[index])
+            }
+        }
+    }
+
     fun bindDividers(source: BlockEdgeSource, position: Int) {
         val edges = blockEdges ?: return
         val wasEmpty = edges.isEmpty
@@ -295,7 +319,8 @@ class CharRow(
     internal val isStartedBlockLocalized: Boolean
         get() = blockEdges?.titles?.isLocalized == true
 
-    private fun isColorCandidate(index: Int) = !isAbbreviation[index] && !isSequence[index] && EmojiGlyphs.mayBeColored(chars[index])
+    private fun isColorCandidate(index: Int) = !isAbbreviation[index] && !isSequence[index] &&
+        faces[index] !== CharFace.Missing && EmojiGlyphs.mayBeColored(faces[index], chars[index])
 
     fun colorCandidates(): Int {
         if (!hasEmojiChars) return 0
@@ -308,7 +333,7 @@ class CharRow(
 
     private fun hasSameChars(other: CharRow): Boolean {
         if (other.columns != columns || other.cellCount != cellCount) return false
-        for (index in 0 until cellCount) if (other.chars[index] != chars[index]) return false
+        for (index in 0 until cellCount) if (other.chars[index] != chars[index] || other.faces[index] !== faces[index]) return false
         return true
     }
 
@@ -360,6 +385,7 @@ class CharRow(
             val wanted = if (deferred) isColorCandidate(index) else isSprite[index]
             if (!wanted) continue
             sharpenChars[index] = labels[index]
+            sharpenFaces[index] = faces[index]
             hasChars = true
         }
         if (!hasChars) {
@@ -368,7 +394,7 @@ class CharRow(
             onDone.run()
             return
         }
-        sharpener.render(sharpenChars, columns, textSize) { strip, ink, colored ->
+        sharpener.render(sharpenChars, sharpenFaces, columns, textSize) { strip, ink, colored ->
             if (generation == spriteGeneration) {
                 if (!deferred || resolveSprites(ink, colored)) {
                     dropSprites()
@@ -389,9 +415,9 @@ class CharRow(
         for (index in 0 until cellCount) {
             val offset = index * 4
             val drawn = ink[offset + 2] > ink[offset] && ink[offset + 3] > ink[offset + 1]
-            isSprite[index] = drawn && EmojiGlyphs.resolveColored(chars[index], colored[index])
+            isSprite[index] = drawn && EmojiGlyphs.resolveColored(faces[index], chars[index], colored[index])
             if (!isSprite[index]) continue
-            GlyphInk.load(CodePoint(chars[index]), inkBoxes, offset)
+            GlyphInk.load(faces[index], CodePoint(chars[index]), inkBoxes, offset)
             any = true
         }
         return any
@@ -449,8 +475,8 @@ class CharRow(
                 EmojiGlyphs.painter.begin(it, textSize)
                 strip = it
             }
-            if (EmojiGlyphs.draw(target, codePoint, labels[index]!!, index, spriteInk)) {
-                GlyphInk.load(CodePoint(codePoint), inkBoxes, index * 4)
+            if (EmojiGlyphs.draw(target, faces[index], codePoint, labels[index]!!, index, spriteInk)) {
+                GlyphInk.load(faces[index], CodePoint(codePoint), inkBoxes, index * 4)
                 isSprite[index] = true
                 spriteTextSize = textSize
                 isSpritePreview = true
@@ -814,6 +840,7 @@ class CharRow(
     }
 
     private fun updateBaselines(height: Int) {
+        charPaint.typeface = null
         charCoordY = (height - charPaint.descent() - charPaint.ascent()) / 2
         abbreviationCoordY = (height - abbreviationPaint.descent() - abbreviationPaint.ascent()) / 2
     }
@@ -854,13 +881,13 @@ class CharRow(
         }
     }
 
-    private fun hasInk(index: Int) = !isAbbreviation[index] && !isSequence[index]
+    private fun hasInk(index: Int) = !isAbbreviation[index] && !isSequence[index] && faces[index] !== CharFace.Missing
 
     private fun loadInk() {
         var isMissing = false
         for (index in 0 until cellCount) {
             if (hasInk(index)) {
-                if (GlyphInk.loadInBudget(codePointAt(index), inkBoxes, index * 4)) continue
+                if (GlyphInk.loadInBudget(faces[index], codePointAt(index), inkBoxes, index * 4)) continue
                 isMissing = true
             }
             inkBoxes.fill(0f, index * 4, index * 4 + 4)
@@ -868,11 +895,13 @@ class CharRow(
         if (isMissing) GlyphInk.measureLater(this)
     }
 
-    fun copyMissingInk(out: IntArray, from: Int): Int {
+    fun copyMissingInk(out: IntArray, outFaces: Array<CharFace?>, from: Int): Int {
         if (!enlargeSmallChars) return 0
         var count = 0
         for (index in 0 until cellCount) {
-            if (hasInk(index) && !GlyphInk.isMeasured(codePointAt(index))) out[from + count++] = chars[index]
+            if (!hasInk(index) || GlyphInk.isMeasured(faces[index], codePointAt(index))) continue
+            out[from + count] = chars[index]
+            outFaces[from + count++] = faces[index]
         }
         return count
     }
@@ -958,7 +987,9 @@ class CharRow(
             canvas.drawText(labels[index]!!, charCoordX, charPivotY + (charCoordY - charPivotY) * spriteSize / charSize, charPaint)
             charPaint.textSize = charSize
         } else {
-            canvas.drawText(labels[index]!!, charCoordX, charCoordY, charPaint)
+            val face = faces[index]
+            if (charPaint.typeface !== face.typeface) charPaint.typeface = face.typeface
+            canvas.drawText(face.textOf(labels[index]!!), charCoordX, charCoordY, charPaint)
         }
     }
 

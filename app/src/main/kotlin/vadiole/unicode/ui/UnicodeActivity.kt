@@ -19,6 +19,7 @@ import androidx.core.view.WindowCompat.setDecorFitsSystemWindows
 import androidx.core.view.doOnPreDraw
 import vadiole.unicode.R
 import vadiole.unicode.UncaughtExceptionHandler
+import vadiole.unicode.UnicodeApp.Companion.fontRepository
 import vadiole.unicode.UnicodeApp.Companion.unicodeStorage
 import vadiole.unicode.UnicodeApp.Companion.userConfig
 import vadiole.unicode.data.CodePoint
@@ -76,6 +77,12 @@ class UnicodeActivity : Activity() {
             updateBackCallback(navigationView.isBackEnabled)
             navigationView.onBackEnabledChanged = updateBackCallback
         }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode != NavigationView.REQUEST_FONT || resultCode != RESULT_OK) return
+        fontRepository.import(data?.data ?: return)
     }
 
     override fun onNewIntent(intent: Intent) {

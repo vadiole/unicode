@@ -5,6 +5,10 @@ import android.view.View
 import android.widget.LinearLayout
 import vadiole.unicode.R
 
+interface GroupItem {
+    fun setCorners(top: Boolean, bottom: Boolean)
+}
+
 class SettingsGroup(context: Context, items: List<View>, continuesCard: Boolean = false) : LinearLayout(context) {
     init {
         orientation = VERTICAL
@@ -20,6 +24,7 @@ class SettingsGroup(context: Context, items: List<View>, continuesCard: Boolean 
                 is ActionCell -> item.setCorners(top, bottom)
                 is ToggleCell -> item.cell.setCorners(top, bottom)
                 is SliderCell -> item.setCorners(top, bottom)
+                is GroupItem -> item.setCorners(top, bottom)
             }
             addView(item, linearParams(matchParent, wrapContent))
         }

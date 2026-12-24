@@ -45,6 +45,7 @@ import vadiole.unicode.data.SearchResult
 import vadiole.unicode.data.binarySearch
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.FavoriteToggle
+import vadiole.unicode.data.font.CharFaces
 import vadiole.unicode.ui.common.CHAR_LETTER_SPACING
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.Screen
@@ -241,10 +242,11 @@ class TableScreen(
             }
             val view = holder.itemView as SearchResultCell
             if (isShowingRecents) {
-                view.bind(recents[position - recentsHeaderCount], tableController.abbreviations, null)
+                val result = recents[position - recentsHeaderCount]
+                view.bind(result, tableController.abbreviations, null, tableController.faceFor(result.codePoint.char))
             } else {
                 val result = searchController.result(position)
-                view.bind(result, tableController.abbreviations, searchController.queryTokens)
+                view.bind(result, tableController.abbreviations, searchController.queryTokens, tableController.faceFor(result.codePoint.char))
                 bindMatch(view, result, position)
                 searchController.loadMore(position, onMoreResults)
             }
@@ -480,6 +482,11 @@ class TableScreen(
     private var zoomStepColumns = 0
     private var zoomStepAnchor = 0
     private var zoomStepOffset = 0f
+    private var fontPlace = FavoritesSection.TOP
+    private var fontPlaceOffset = 0
+    private var fontPlaceRow = -1
+    private var fontPlaceRowOffset = 0
+    private var fontPlaceColumns = 0
     private var searchProgress = 0f
     private val fastScrollDelegate = object : FastScrollView.Delegate {
         override fun onFastScrollStart() {
@@ -622,7 +629,7 @@ class TableScreen(
         updateContentInsets()
         if (BuildConfig.DEBUG && (context as? Activity)?.intent?.getBooleanExtra(DEBUG_LOADER, false) == true) {
             loader.visibility = VISIBLE
-        } else if (tableController.loadCache()) {
+        } else if (loadCache()) {
             resetRows()
             prepareZoom()
             restorePlace(userConfig.tableScrollCodePoint, userConfig.tableScrollOffset)
@@ -634,6 +641,7 @@ class TableScreen(
             updateFastScrollers()
             val loaderShownAt = SystemClock.uptimeMillis()
             tableController.loadPreview(tasks, scrollCodePoint) {
+                updateDockFaces()
                 resetRows()
                 prepareZoom()
                 restorePlace(scrollCodePoint, userConfig.tableScrollOffset)
@@ -647,6 +655,14 @@ class TableScreen(
             }
         }
     }
+
+    private fun loadCache(): Boolean {
+        val isLoaded = tableController.loadCache()
+        updateDockFaces()
+        return isLoaded
+    }
+
+    private fun updateDockFaces() = dockView.setFaces(if (tableController.faces == null) null else tableController::faceFor)
 
     private fun updateFastScrollers() {
         fastScrollView.visibility = scrollerVisibility(isTableScrollable)
@@ -1064,7 +1080,7 @@ class TableScreen(
         val favorites = grid.section
         if (popupFavorites !== favorites && popup?.isShowing != true) popup = null
         val popup = popup ?: run {
-            val blockSelectorView = BlockSelectorView(context, blockList.withLeading(leadingBlocks(favorites)), blockSelectorDelegate)
+            val blockSelectorView = BlockSelectorView(context, blockList.withLeading(leadingBlocks(favorites)), blockSelectorDelegate, tableController.faces)
             BlockSelectorPopup(blockSelectorView, wrapContent, wrapContent).also {
                 it.setOnDismissListener { setMainScrollerHidden(false) }
                 this.popup = it
@@ -1150,6 +1166,7 @@ class TableScreen(
         overlay.launch(
             label = abbreviation ?: text,
             isAbbreviation = abbreviation != null,
+            face = tableController.faceFor(codePoint.char),
             source = source,
             centerX = centerX,
             centerY = centerY,
@@ -1176,6 +1193,50 @@ class TableScreen(
             restorePlace(place, offset)
             loadBlocks()
         }
+    }
+
+    fun applyFonts(faces: CharFaces?, isPreview: Boolean, onApplied: () -> Unit) {
+        tableController.loadFaces(tasks, faces) {
+            zoom.finishNow()
+            cancelFlights()
+            keepFontPlace()
+            val section = grid.section
+            pinnedBlock = null
+            resetRows()
+            val isChanged = tableController.tableChars.storage !== tableController.replacedChars.storage
+            if (isChanged || !grid.section.cells.contentEquals(section.cells)) restoreFontPlace()
+            popup?.dismiss()
+            popup = null
+            updateDockFaces()
+            refreshSearch()
+            if (!isPreview && !tableController.isCurrent()) loadBlocks()
+            onApplied()
+        }
+    }
+
+    private fun keepFontPlace() {
+        val isMoved = tableView.firstVisibleRow != fontPlaceRow || tableView.firstVisibleRowOffset != fontPlaceRowOffset || spanCount != fontPlaceColumns
+        if (!isMoved) return
+        fontPlace = currentPlace(tableController.replacedChars)
+        fontPlaceOffset = tableView.firstVisibleRowOffset
+    }
+
+    private fun restoreFontPlace() {
+        restorePlace(fontPlace, fontPlaceOffset)
+        rememberFontPlace()
+        tableView.doOnNextLayout { rememberFontPlace() }
+    }
+
+    private fun rememberFontPlace() {
+        fontPlaceRow = tableView.firstVisibleRow
+        fontPlaceRowOffset = tableView.firstVisibleRowOffset
+        fontPlaceColumns = spanCount
+    }
+
+    private fun refreshSearch() {
+        if (!searchBar.isExpanded()) return
+        if (isShowingRecents) searchController.loadRecents(tasks) { updateSearchResults() } else runSearch(searchBar.query)
+        searchAdapter.notifyDataSetChanged()
     }
 
     fun isSearchVisible(): Boolean = searchBar.isExpanded()
