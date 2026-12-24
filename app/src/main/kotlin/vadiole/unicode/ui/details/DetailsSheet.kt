@@ -508,7 +508,7 @@ class DetailsSheet(
             key = key,
         )
         if (favoriteRepository.taught) return
-        if (!flew) {
+        if (!flew && userConfig.searchEnabled) {
             val hint = if (KeyboardStatus.isEnabled(context)) R.string.favorites_first_added else R.string.favorites_first_added_search
             showToast(context.getString(hint))
         }
