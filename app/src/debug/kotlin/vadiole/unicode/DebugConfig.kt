@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Bundle
 import java.lang.reflect.Modifier
 import vadiole.unicode.data.config.UserConfig
+import vadiole.unicode.ui.common.AppHaptics
 
 class DebugConfig : ContentProvider() {
     override fun onCreate(): Boolean {
@@ -55,6 +56,7 @@ class DebugConfig : ContentProvider() {
             }
         }
         editor.commit()
+        AppHaptics.isOn = UnicodeApp.userConfig.hapticsEnabled
         extras.getString(FAVORITES)?.let { UnicodeApp.favoriteRepository.replaceAll(it) }
     }
 
