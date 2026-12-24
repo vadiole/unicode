@@ -26,7 +26,7 @@ class TableZoom(
     private val host: Host,
 ) : ZoomSwap.Listener {
     interface Host {
-        val totalChars: Int
+        val grid: TableGrid
         val characterScale: Float
         val enlargeSmallChars: Boolean
         fun canZoom(): Boolean
@@ -571,7 +571,7 @@ class TableZoom(
             targetY = anchoredY()
         }
         val columns = ladder.steps[next]
-        commitAt(columns, anchorIndex / columns, (targetY - anchorV * (list.rowWidth / columns)).roundToInt())
+        commitAt(columns, host.grid.rowOf(anchorIndex, columns), (targetY - anchorV * (list.rowWidth / columns)).roundToInt())
         return true
     }
 
@@ -705,7 +705,7 @@ class TableZoom(
         val count = ladder.steps[index]
         val cell = overlay.rowWidth / columns
         val column = floor((fingerX - tx) / cell).toInt().coerceIn(0, count - 1)
-        val nearest = floor((2.0 * (anchorIndex - column) + count) / (2.0 * count)).toInt()
+        val nearest = floor((2.0 * (host.grid.position(anchorIndex, count) - column) + count) / (2.0 * count)).toInt()
         return overlay.clampRow(nearest, overlay.rowCount(index), top, pitch)
     }
 
@@ -714,7 +714,7 @@ class TableZoom(
         val row = when (target) {
             visible -> rowV
             partner -> rowP
-            else -> anchorIndex / ladder.steps[target]
+            else -> host.grid.rowOf(anchorIndex, ladder.steps[target])
         }
         return overlay.nextRowToSharpen(target, row)
     }
@@ -823,7 +823,7 @@ class TableZoom(
         val column = floor((x - list.paddingLeft) / cell).toInt().coerceIn(0, columns - 1)
         anchorRow = row
         anchorTop = child.top
-        anchorIndex = (row * columns + column).coerceAtMost(host.totalChars - 1)
+        anchorIndex = host.grid.anchorAt(row, column, columns)
         anchorV = if (child.height > 0) ((y - child.top) / child.height).coerceIn(0f, 1f) else 0f
         return true
     }

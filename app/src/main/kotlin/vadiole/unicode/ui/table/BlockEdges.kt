@@ -36,14 +36,21 @@ class BlockEdges {
         carriedReach = 0
     }
 
-    fun update(titles: BlockTitles, chars: IntArray, row: Int, columns: Int) {
+    fun updateSection(titles: BlockTitles, row: Int, rowCount: Int) {
+        clear()
+        this.titles = titles
+        if (row == 0) startMask = 1L
+        if (row == rowCount - 1) nextStart = 0
+    }
+
+    fun update(titles: BlockTitles, chars: IntArray, row: Int, columns: Int, namesFirst: Boolean) {
         clear()
         this.titles = titles
         val from = row * columns
         val to = minOf(from + columns, chars.size)
         if (titles.size == 0 || from >= to) return
-        var position = maxOf(from, 1)
-        var block = titles.lastStartedAt(chars[position - 1])
+        var position = if (namesFirst) from else maxOf(from, 1)
+        var block = if (position == 0) NONE else titles.lastStartedAt(chars[position - 1])
         if (from > 0 && block >= 0) findCarried(chars, from, columns, block)
         val nextTo = minOf(to + columns, chars.size)
         while (position < nextTo && block + 1 < titles.size && chars[nextTo - 1] >= titles.starts[block + 1]) {

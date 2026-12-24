@@ -31,6 +31,7 @@ import androidx.core.view.ViewCompat.setWindowInsetsAnimationCallback
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnNextLayout
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import vadiole.unicode.BuildConfig
@@ -42,8 +43,8 @@ import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.SearchResult
 import vadiole.unicode.data.binarySearch
+import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.FavoriteToggle
-import vadiole.unicode.data.lowerBound
 import vadiole.unicode.ui.common.CHAR_LETTER_SPACING
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.Screen
@@ -107,38 +108,45 @@ class TableScreen(
     private val blockSelectorDelegate = object : BlockSelectorView.Delegate {
         override fun onBlockSelected(block: Block) {
             popup?.dismiss()
-            if (block.id == LeadingBlock.FAVORITES_ID) {
-                delegate.onShowFavorites()
-                return
-            }
             zoom.finishNow()
-            val start = tableController.getPosition(block)
-            val end = tableController.tableChars.storage.lowerBound(block.end + 1)
-            val firstFullRow = (start + spanCount - 1) / spanCount
-            tableView.scrollToPositionTop(if (firstFullRow * spanCount < end) firstFullRow else start / spanCount)
+            if (block.id == LeadingBlock.FAVORITES_ID) jumpTo(0, null) else jumpTo(grid.rowOf(tableController.getPosition(block), spanCount), block)
+            tableViewDelegate.onBlockChanged(block.name)
         }
     }
     private val charCellDelegate = object : CharRow.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
+            val sequence = grid.textOf(codePoint.value)
             when {
                 isDockEnabled -> flyToDock(codePoint, source, centerX, centerY, glyphSize)
+                sequence != null -> copyText(sequence)
                 userConfig.tapCopies -> copyItem(codePoint)
                 else -> delegate.onShowDetails(codePoint)
             }
         }
 
         override fun onLongClick(codePoint: CodePoint) {
-            if (isDockEnabled || userConfig.tapCopies) delegate.onShowDetails(codePoint) else copyText(codePoint.char)
+            val sequence = grid.textOf(codePoint.value)
+            if (sequence == null && (isDockEnabled || userConfig.tapCopies)) {
+                delegate.onShowDetails(codePoint)
+            } else {
+                copyText(sequence ?: codePoint.char)
+            }
         }
 
         override fun favoriteState(codePoint: CodePoint, source: View) = when {
             !isFavoritesEnabled -> CharRow.FavoriteState.NONE
+            isInFavorites(source) -> CharRow.FavoriteState.ON_QUIET
             favoriteRepository.contains(codePoint) -> CharRow.FavoriteState.ON
             else -> CharRow.FavoriteState.OFF
         }
 
-        override fun onToggleFavorite(codePoint: CodePoint, source: View) =
-            favoriteRepository.toggle(codePoint.char).also { if (it == FavoriteToggle.ADDED) favoriteRepository.taught = true }
+        override fun onToggleFavorite(codePoint: CodePoint, source: View): FavoriteToggle {
+            val index = if (isInFavorites(source)) grid.section.cells.indexOf(codePoint.value) else -1
+            val result = favoriteRepository.toggle(grid.textOf(codePoint.value) ?: codePoint.char)
+            if (result == FavoriteToggle.ADDED) favoriteRepository.taught = true
+            if (index >= 0 && result == FavoriteToggle.REMOVED) focusFavorite(index, source as CharRow)
+            return result
+        }
     }
     private val rowAccessibility = object : AccessibilityDelegateCompat() {
         override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
@@ -150,10 +158,16 @@ class TableScreen(
         override fun performAccessibilityAction(host: View, action: Int, args: Bundle?) =
             performZoomAction(action) || super.performAccessibilityAction(host, action, args)
     }
+    private val grid = TableGrid(tableController, context.getString(R.string.favorites_title))
+    private val favoritesListener = FavoriteRepository.Listener { refreshFavorites() }
+    private var isFavoritesInTable = true
+    private var pinnedBlock: Block? = null
+    private var pinnedRow = NO_ROW
+    private var pinnedColumns = 0
     private val blockDividers = BlockDividers(context).apply { isEnabled = userConfig.blockDividersEnabled }
     private val tableAdapter: TableAdapter = object : TableAdapter() {
-        override fun getItemCount(): Int = (tableController.tableChars.size + spanCount - 1) / spanCount
-        override fun getBlock(position: Int) = tableController.getBlock(position)
+        override fun getItemCount(): Int = grid.rowCount(spanCount)
+        override fun getBlock(position: Int) = currentBlock(position / spanCount)
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
             val charCell = CharRow(context, ladder.defaultColumns, charCellDelegate, maxColumns = ladder.maxColumns, dividers = blockDividers)
             ViewCompat.setAccessibilityDelegate(charCell, rowAccessibility)
@@ -165,13 +179,13 @@ class TableScreen(
             cell.characterScale = characterScale
             cell.enlargeSmallChars = enlargeSmallChars
             cell.setColumns(spanCount)
-            val size = tableController.fillChars(position, spanCount, cell.chars)
-            cell.bind(size, tableController, adoptFrom = if (zoom.isRevealPending) zoomOverlay.adoptRowFor(position, spanCount) else null)
-            cell.bindDividers(tableController, position)
+            val size = grid.fillChars(position, spanCount, cell.chars)
+            cell.bind(size, grid, adoptFrom = if (zoom.isRevealPending) zoomOverlay.adoptRowFor(position, spanCount) else null)
+            cell.bindDividers(grid, position)
         }
 
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int, payloads: List<Any>) {
-            if (payloads.isEmpty()) onBindViewHolder(holder, position) else (holder.itemView as CharRow).bindDividers(tableController, position)
+            if (payloads.isEmpty()) onBindViewHolder(holder, position) else (holder.itemView as CharRow).bindDividers(grid, position)
         }
 
         override fun onViewRecycled(holder: CollectionView.Cell) {
@@ -270,7 +284,7 @@ class TableScreen(
     private val matchHighlighter = SearchHighlighter(context.getColor(R.color.searchMatchHighlight))
 
     private var popup: BlockSelectorPopup? = null
-    private var popupFavorites: IntArray? = null
+    private var popupFavorites = FavoritesSection.EMPTY
     private val blankLabels = BlankLabelCache()
 
     private val rootContainer = LinearLayout(context).apply {
@@ -421,8 +435,8 @@ class TableScreen(
         })
     }
     private val zoomHost = object : TableZoom.Host {
-        override val totalChars: Int
-            get() = tableController.tableChars.size
+        override val grid: TableGrid
+            get() = this@TableScreen.grid
 
         override val characterScale: Float
             get() = this@TableScreen.characterScale
@@ -449,13 +463,12 @@ class TableScreen(
         }
 
         override fun onZoomFinished(announce: Boolean) {
-            tableViewDelegate.onBlockChanged(tableView.currentBlock()?.name)
-            tableViewDelegate.onScrollProgressChanged(tableView.getScrollProgress())
+            refreshPosition()
             updateZoomActions()
             if (announce) tableView.announceStatus(resources.getQuantityString(R.plurals.table_columns, spanCount, spanCount))
         }
     }
-    private val zoomOverlay = ZoomOverlay(context, ladder, tableController, tableView, zoomHost, blockDividers)
+    private val zoomOverlay = ZoomOverlay(context, ladder, tableView, zoomHost, blockDividers)
     private val zoom: TableZoom = TableZoom(tableView, zoomOverlay, ladder, zoomHost)
     private var isZoomEnabled = userConfig.tableZoomEnabled
     private val canZoomIn: Boolean
@@ -469,7 +482,10 @@ class TableScreen(
     private var zoomStepOffset = 0f
     private var searchProgress = 0f
     private val fastScrollDelegate = object : FastScrollView.Delegate {
-        override fun onFastScrollStart() = zoom.finishNow()
+        override fun onFastScrollStart() {
+            zoom.finishNow()
+            pinnedBlock = null
+        }
 
         override fun onFastScroll(progress: Float, precisionLevel: Int) {
             tableView.scrollToProgress(linearProgress(progress), precisionLevel)
@@ -478,8 +494,8 @@ class TableScreen(
         override fun getBlockName(progress: Float): String? {
             val itemCount = tableAdapter.itemCount
             if (itemCount <= 0) return null
-            val position = (itemCount * linearProgress(progress)).toInt().coerceIn(0, itemCount - 1)
-            return tableController.getBlock(position * spanCount)?.name
+            val row = (itemCount * linearProgress(progress)).toInt().coerceIn(0, itemCount - 1)
+            return grid.blockAt(row, spanCount)?.name
         }
 
         override fun precisionProgress(anchor: Float, delta: Float) = tableController.scrollScale?.offset(anchor, delta) ?: (anchor + delta)
@@ -487,8 +503,8 @@ class TableScreen(
     private fun linearProgress(progress: Float) = tableController.scrollScale?.toLinear(progress) ?: progress
 
     private fun loadBlocks() = tableController.loadBlocks(tasks) {
-        tableViewDelegate.onBlockChanged(tableView.currentBlock()?.name)
-        tableViewDelegate.onScrollProgressChanged(tableView.getScrollProgress())
+        pinnedBlock = null
+        refreshPosition()
         isTableScrollable = true
         updateFastScrollers()
         popup?.dismiss()
@@ -606,9 +622,9 @@ class TableScreen(
         if (BuildConfig.DEBUG && (context as? Activity)?.intent?.getBooleanExtra(DEBUG_LOADER, false) == true) {
             loader.visibility = VISIBLE
         } else if (tableController.loadCache()) {
-            tableAdapter.notifyDataSetChanged()
+            resetRows()
             prepareZoom()
-            scrollToCodePoint(userConfig.tableScrollCodePoint, userConfig.tableScrollOffset)
+            restorePlace(userConfig.tableScrollCodePoint, userConfig.tableScrollOffset)
             if (tableController.needsRevalidation()) tableController.awaitSearch(tasks) { reloadChars(background = true) }
         } else {
             val scrollCodePoint = userConfig.tableScrollCodePoint
@@ -617,14 +633,14 @@ class TableScreen(
             updateFastScrollers()
             val loaderShownAt = SystemClock.uptimeMillis()
             tableController.loadPreview(tasks, scrollCodePoint) {
-                tableAdapter.notifyDataSetChanged()
+                resetRows()
                 prepareZoom()
-                scrollToCodePoint(scrollCodePoint, userConfig.tableScrollOffset)
+                restorePlace(scrollCodePoint, userConfig.tableScrollOffset)
                 hideLoader(loaderShownAt)
                 tableController.loadChars(tasks) { result ->
                     if (result == TableController.LoadResult.ABORTED) return@loadChars
                     zoom.finishNow()
-                    tableAdapter.notifyDataSetChanged()
+                    resetRows()
                     loadBlocks()
                 }
             }
@@ -653,16 +669,85 @@ class TableScreen(
 
     private fun hideLoader(shownAt: Long) = loader.fadeOutLoader(shownAt) { loader.visibility = GONE }
 
-    private fun firstVisibleCodePoint(chars: CodePointArray = tableController.tableChars): Int {
-        val row = tableView.firstVisibleRow
-        val index = row * spanCount
-        return if (row > 0 && index < chars.size) chars[index].value else -1
+    private fun currentPlace(chars: CodePointArray = tableController.tableChars) =
+        grid.section.savedPlace(tableView.firstVisibleRow, spanCount, chars.storage)
+
+    private fun restorePlace(place: Int, offset: Int) {
+        if (place == FavoritesSection.TOP) return
+        val row = grid.section.rowOfSavedPlace(place, spanCount, tableController.tableChars.storage)
+        tableView.scrollToPositionTop(row, if (row == 0) 0 else offset)
     }
 
-    private fun scrollToCodePoint(codePoint: Int, offset: Int) {
-        if (codePoint <= 0) return
-        val position = tableController.tableChars.storage.lowerBound(codePoint)
-        tableView.scrollToPositionTop(position / spanCount, offset)
+    private fun composeSection(): FavoritesSection {
+        if (!isFavoritesEnabled || !isFavoritesInTable) return FavoritesSection.EMPTY
+        return grid.composeSection(favoriteRepository.entries(), userConfig.showUnsupportedChars)
+    }
+
+    private fun resetRows() {
+        grid.section = composeSection()
+        tableAdapter.notifyDataSetChanged()
+    }
+
+    private fun refreshFavorites(staysAtTop: Boolean = false) {
+        val old = grid.section
+        val new = composeSection()
+        if (new.cells.contentEquals(old.cells)) return
+        zoom.finishNow()
+        val columns = spanCount
+        val place = TablePlace(tableView.firstVisibleRow, tableView.firstVisibleRowOffset)
+        val oldLead = old.lead(columns)
+        val newLead = new.lead(columns)
+        grid.section = new
+        zoomStepColumns = 0
+        if (newLead > oldLead) tableAdapter.notifyItemRangeInserted(oldLead, newLead - oldLead)
+        if (newLead < oldLead) tableAdapter.notifyItemRangeRemoved(newLead, oldLead - newLead)
+        for (row in 0 until minOf(oldLead, newLead)) {
+            if (!new.hasSameRow(old, row, columns)) tableAdapter.notifyItemChanged(row)
+        }
+        if (newLead == oldLead) return
+        tableAdapter.notifyItemRangeChanged(0, newLead + 1, blockDividers)
+        if (place.row >= 0) {
+            val visibleHeight = tableView.height - tableView.paddingTop - tableView.paddingBottom
+            val kept = FavoritesSection.keepPlace(place, oldLead, newLead, tableView.rowWidth / columns, visibleHeight, staysAtTop)
+            tableView.scrollToPositionTop(kept.row, kept.offset)
+        }
+        tableView.doOnNextLayout { refreshPosition() }
+    }
+
+    private fun refreshPosition() {
+        tableViewDelegate.onBlockChanged(tableView.currentBlock()?.name)
+        tableViewDelegate.onScrollProgressChanged(tableView.getScrollProgress())
+    }
+
+    private fun isInFavorites(row: View) = tableView.getChildAdapterPosition(row) in 0 until grid.lead(spanCount)
+
+    private fun focusFavorite(index: Int, source: CharRow) {
+        tableView.doOnPreDraw {
+            val section = grid.section
+            val cell = if (section.isEmpty) 0 else minOf(index, section.cells.size - 1)
+            val row = if (section.isEmpty) tableView.firstVisibleRow else cell / spanCount
+            val target = tableView.rowAt(row) ?: return@doOnPreDraw
+            source.clearCellFocus()
+            target.focusCell(cell % spanCount)
+        }
+    }
+
+    private fun currentBlock(row: Int): Block? {
+        val pinned = pinnedBlock ?: return grid.blockAt(row, spanCount)
+        if (pinnedColumns == spanCount && (pinnedRow == NO_ROW || row - grid.lead(spanCount) == pinnedRow)) return pinned
+        pinnedBlock = null
+        return grid.blockAt(row, spanCount)
+    }
+
+    private fun jumpTo(row: Int, block: Block?) {
+        pinnedBlock = block
+        pinnedRow = NO_ROW
+        pinnedColumns = spanCount
+        tableView.scrollToPositionTop(row)
+        tableView.doOnNextLayout {
+            if (pinnedBlock === block) pinnedRow = tableView.firstVisibleRow - grid.lead(spanCount)
+            refreshPosition()
+        }
     }
 
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
@@ -686,6 +771,12 @@ class TableScreen(
     fun setFavoritesEnabled(enabled: Boolean) {
         isFavoritesEnabled = enabled
         topBar.setFavoritesShown(enabled)
+        refreshFavorites(staysAtTop = true)
+    }
+
+    fun setFavoritesInTable(enabled: Boolean) {
+        isFavoritesInTable = enabled
+        refreshFavorites(staysAtTop = true)
     }
 
     fun setBlockDividersEnabled(enabled: Boolean) {
@@ -764,7 +855,7 @@ class TableScreen(
     fun saveState() {
         zoom.finishNow(forceReveal = true)
         if (tableView.firstVisibleRow >= 0 && tableController.tableChars.isNotEmpty()) {
-            userConfig.tableScrollCodePoint = firstVisibleCodePoint()
+            userConfig.tableScrollCodePoint = currentPlace()
             userConfig.tableScrollOffset = tableView.firstVisibleRowOffset
         }
         userConfig.dockScroll = dockView.scrollPosition
@@ -879,17 +970,16 @@ class TableScreen(
         userConfig.tableZoomStep = step
         if (columns == spanCount) return
         val row = tableView.firstVisibleRow
-        val chars = tableController.tableChars
-        if (row < 0 || chars.isEmpty()) {
+        if (row < 0 || tableController.tableChars.isEmpty()) {
             zoomHost.commitColumns(columns, 0, 0)
             return
         }
         val rowOffset = tableView.firstVisibleRowOffset
         if (row != zoomStepRow || rowOffset != zoomStepRowOffset || spanCount != zoomStepColumns) {
-            zoomStepAnchor = minOf(row * spanCount, chars.size - 1)
+            zoomStepAnchor = grid.anchorAt(row, 0, spanCount)
             zoomStepOffset = rowOffset.toFloat() * spanCount
         }
-        zoomHost.commitColumns(columns, zoomStepAnchor / columns, (zoomStepOffset / columns).toInt())
+        zoomHost.commitColumns(columns, grid.rowOf(zoomStepAnchor, columns), (zoomStepOffset / columns).toInt())
         rememberZoomStepPlace()
         tableView.doOnNextLayout { rememberZoomStepPlace() }
         zoomHost.onZoomFinished(announce = false)
@@ -939,19 +1029,23 @@ class TableScreen(
         return fastScrollGestureRouter.onTouchEvent(event) || super.onTouchEvent(event)
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        favoriteRepository.addListener(favoritesListener)
+        refreshFavorites()
+    }
+
     override fun onDetachedFromWindow() {
+        favoriteRepository.removeListener(favoritesListener)
         searchController.cancel()
         fastScrollGestureRouter.cancel()
         super.onDetachedFromWindow()
     }
 
-    private fun blockSelectorFavorites(): IntArray? = if (isFavoritesEnabled) favoriteRepository.codePoints() else null
-
-    private fun leadingBlocks(favorites: IntArray?): List<LeadingBlock> {
-        if (favorites == null) return emptyList()
-        val title = context.getString(R.string.favorites_title)
-        return listOf(LeadingBlock.of(LeadingBlock.FAVORITES_ID, title, favorites, blankLabels.of(tableController.abbreviations)) {
-            tableController.tableChars.binarySearch(CodePoint(it)) >= 0
+    private fun leadingBlocks(section: FavoritesSection): List<LeadingBlock> {
+        if (section.isEmpty) return emptyList()
+        return listOf(LeadingBlock.of(LeadingBlock.FAVORITES_ID, grid.favoritesBlock.name, section.cells, blankLabels.of(tableController.abbreviations)) {
+            grid.textOf(it) == null
         })
     }
 
@@ -959,7 +1053,7 @@ class TableScreen(
         val blockList = tableController.blockList
         if (blockList.blocks.isEmpty()) return
 
-        val favorites = blockSelectorFavorites()
+        val favorites = grid.section
         if (popupFavorites !== favorites && popup?.isShowing != true) popup = null
         val popup = popup ?: run {
             val blockSelectorView = BlockSelectorView(context, blockList.withLeading(leadingBlocks(favorites)), blockSelectorDelegate)
@@ -977,7 +1071,8 @@ class TableScreen(
             return
         }
         tableView.stopScroll()
-        popup.view.showCurrent(popup.view.blocks.indexOf(tableView.currentBlock()))
+        val currentId = tableView.currentBlock()?.id
+        popup.view.showCurrent(popup.view.blocks.indexOfFirst { it.id == currentId })
         val popupWidth = popup.view.calculateWidth()
         val xOffset = if (topBar.centerTitle) {
             (topBar.width - popupWidth) / 2
@@ -1004,11 +1099,12 @@ class TableScreen(
 
     fun addToDock(codePoint: CodePoint) {
         val start = dockController.length
-        dockController.add(codePoint)
+        val sequence = grid.textOf(codePoint.value)
+        dockController.add(sequence ?: codePoint.char)
         dockView.setText(dockController.text, popFrom = start)
         updateDockTip(animate = true)
         playHaptic(frequentTick)
-        delegate.onItemAdded(codePoint)
+        if (sequence == null) delegate.onItemAdded(codePoint)
     }
 
     fun flyToDockFromSheet(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) =
@@ -1037,12 +1133,14 @@ class TableScreen(
         }
         val start = dockController.length
         val slotLeft = dockView.textWidth
-        dockController.add(codePoint)
+        val sequence = grid.textOf(codePoint.value)
+        val text = sequence ?: codePoint.char
+        dockController.add(text)
         dockView.setText(dockController.text, hiddenFrom = start)
         val slotRight = dockView.textWidth
         val abbreviation = tableController.abbreviations[codePoint]
         overlay.launch(
-            label = abbreviation ?: codePoint.char,
+            label = abbreviation ?: text,
             isAbbreviation = abbreviation != null,
             source = source,
             centerX = centerX,
@@ -1051,11 +1149,11 @@ class TableScreen(
             slotLeft = slotLeft,
             slotRight = slotRight,
             end = dockController.length,
-            key = codePoint.char,
+            key = text,
         )
         updateDockTip(animate = true)
         if (overlay === flyOverlay) playHaptic(frequentTick)
-        delegate.onItemAdded(codePoint)
+        if (sequence == null) delegate.onItemAdded(codePoint)
     }
 
     fun reloadChars(background: Boolean = false) {
@@ -1063,10 +1161,11 @@ class TableScreen(
         tableController.loadChars(tasks, background) { result ->
             if (result != TableController.LoadResult.CHANGED) return@loadChars
             zoom.finishNow()
-            val topCodePoint = firstVisibleCodePoint(chars)
-            val topOffset = tableView.firstVisibleRowOffset
-            tableAdapter.notifyDataSetChanged()
-            scrollToCodePoint(topCodePoint, topOffset)
+            pinnedBlock = null
+            val place = currentPlace(chars)
+            val offset = tableView.firstVisibleRowOffset
+            resetRows()
+            restorePlace(place, offset)
             loadBlocks()
         }
     }
@@ -1185,7 +1284,9 @@ class TableScreen(
         zoom.finishNow()
         val position = tableController.tableChars.binarySearch(codePoint)
         if (position < 0) return
-        tableView.scrollToPositionInCenter(position / spanCount, position % spanCount)
+        pinnedBlock = null
+        tableView.scrollToPositionInCenter(grid.rowOf(position, spanCount), position % spanCount)
+        tableView.doOnNextLayout { refreshPosition() }
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -1194,6 +1295,7 @@ class TableScreen(
     }
 
     private companion object {
+        const val NO_ROW = Int.MIN_VALUE
         const val VIEW_TYPE_RESULT = 0
         const val VIEW_TYPE_HEADER = 1
         const val DEBUG_LOADER = "debug.loader"

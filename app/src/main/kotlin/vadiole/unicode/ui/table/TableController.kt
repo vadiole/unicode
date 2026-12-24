@@ -279,7 +279,7 @@ class TableController(
         return size
     }
 
-    fun findBlockEdges(row: Int, columns: Int, out: BlockEdges) = out.update(blockTitles, tableChars.storage, row, columns)
+    fun findBlockEdges(row: Int, columns: Int, out: BlockEdges, namesFirst: Boolean) = out.update(blockTitles, tableChars.storage, row, columns, namesFirst)
 
     override fun isAbbreviation(codePoint: Int) = Arrays.binarySearch(abbreviationCodes, codePoint) >= 0
 
