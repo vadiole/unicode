@@ -151,8 +151,8 @@
     <string name="letter_style_monospace">Monospace</string>
     <string name="favorites_title">Favoriten</string>
     <string name="favorite">Favorit</string>
-    <string name="favorites_first_added">Favoriten stehen in Suche und Tastatur ganz oben.</string>
-    <string name="favorites_first_added_search">Favoriten stehen in der Suche ganz oben.</string>
+    <string name="favorites_first_added">Favoriten stehen in der Tastatur ganz oben.</string>
+    <string name="favorites_first_added_app">Öffne Favoriten über den Stern oben.</string>
     <string name="favorites_full_hint">Favoriten sind voll. Entferne zuerst einen.</string>
     <string name="favorites_full">Favoriten sind voll</string>
     <string name="favorite_state">Favorit</string>
@@ -161,10 +161,6 @@
     <string name="favorites_remove">Aus Favoriten entfernen</string>
     <string name="favorites_added">Zu Favoriten hinzugefügt</string>
     <string name="favorites_removed">Aus Favoriten entfernt</string>
-    <string name="favorites_edit">Bearbeiten</string>
-    <string name="favorites_edit_description">Favoriten bearbeiten</string>
-    <string name="favorites_show_all">Alle anzeigen</string>
-    <string name="favorites_show_all_description">Alle Favoriten anzeigen</string>
     <string name="favorites_hint">Tippen zum Kopieren. Ziehen zum Sortieren.</string>
     <string name="favorites_hint_single">Tippen zum Kopieren.</string>
     <string name="favorites_empty_title">Noch keine Favoriten</string>

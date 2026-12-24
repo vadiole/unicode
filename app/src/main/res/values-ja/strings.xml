@@ -149,8 +149,8 @@
     <string name="letter_style_monospace">等幅</string>
     <string name="favorites_title">お気に入り</string>
     <string name="favorite">お気に入り</string>
-    <string name="favorites_first_added">お気に入りが検索とキーボードの先頭に並びます。</string>
-    <string name="favorites_first_added_search">お気に入りが検索の先頭に並びます。</string>
+    <string name="favorites_first_added">お気に入りがキーボードの先頭に並びます。</string>
+    <string name="favorites_first_added_app">お気に入りは上部の星から開けます。</string>
     <string name="favorites_full_hint">お気に入りがいっぱいです。1つ削除してください。</string>
     <string name="favorites_full">お気に入りがいっぱい</string>
     <string name="favorite_state">お気に入り</string>
@@ -159,10 +159,6 @@
     <string name="favorites_remove">お気に入りから削除</string>
     <string name="favorites_added">お気に入りに追加しました</string>
     <string name="favorites_removed">お気に入りから削除しました</string>
-    <string name="favorites_edit">編集</string>
-    <string name="favorites_edit_description">お気に入りを編集</string>
-    <string name="favorites_show_all">すべて表示</string>
-    <string name="favorites_show_all_description">お気に入りをすべて表示</string>
     <string name="favorites_hint">タップでコピー、ドラッグで並べ替え</string>
     <string name="favorites_hint_single">タップでコピー</string>
     <string name="favorites_empty_title">お気に入りはまだありません</string>

@@ -155,8 +155,8 @@
     <string name="letter_style_monospace">Моноширинный</string>
     <string name="favorites_title">Избранное</string>
     <string name="favorite">Избранное</string>
-    <string name="favorites_first_added">Избранное — первое в поиске и на клавиатуре.</string>
-    <string name="favorites_first_added_search">Избранное — первое в поиске.</string>
+    <string name="favorites_first_added">Избранное — первое на клавиатуре.</string>
+    <string name="favorites_first_added_app">Избранное — по звёздочке вверху.</string>
     <string name="favorites_full_hint">В избранном нет места. Удалите один символ.</string>
     <string name="favorites_full">В избранном нет места</string>
     <string name="favorite_state">В избранном</string>
@@ -165,10 +165,6 @@
     <string name="favorites_remove">Удалить из избранного</string>
     <string name="favorites_added">Добавлено в избранное</string>
     <string name="favorites_removed">Удалено из избранного</string>
-    <string name="favorites_edit">Изменить</string>
-    <string name="favorites_edit_description">Изменить избранное</string>
-    <string name="favorites_show_all">Показать все</string>
-    <string name="favorites_show_all_description">Показать всё избранное</string>
     <string name="favorites_hint">Нажатие копирует, перетаскивание двигает.</string>
     <string name="favorites_hint_single">Нажатие копирует.</string>
     <string name="favorites_empty_title">Пока нет избранного</string>

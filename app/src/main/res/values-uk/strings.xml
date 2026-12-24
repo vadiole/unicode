@@ -155,8 +155,8 @@
     <string name="letter_style_monospace">Моноширинний</string>
     <string name="favorites_title">Вибране</string>
     <string name="favorite">Вибране</string>
-    <string name="favorites_first_added">Вибране йде першим у пошуку та на клавіатурі.</string>
-    <string name="favorites_first_added_search">Вибране йде першим у пошуку.</string>
+    <string name="favorites_first_added">Вибране йде першим на клавіатурі.</string>
+    <string name="favorites_first_added_app">Вибране — за зірочкою вгорі.</string>
     <string name="favorites_full_hint">У вибраному немає місця. Видаліть один.</string>
     <string name="favorites_full">У вибраному немає місця</string>
     <string name="favorite_state">У вибраному</string>
@@ -165,10 +165,6 @@
     <string name="favorites_remove">Видалити з вибраного</string>
     <string name="favorites_added">Додано до вибраного</string>
     <string name="favorites_removed">Видалено з вибраного</string>
-    <string name="favorites_edit">Змінити</string>
-    <string name="favorites_edit_description">Змінити вибране</string>
-    <string name="favorites_show_all">Показати все</string>
-    <string name="favorites_show_all_description">Показати все вибране</string>
     <string name="favorites_hint">Дотик копіює, перетягування переміщує.</string>
     <string name="favorites_hint_single">Дотик копіює.</string>
     <string name="favorites_empty_title">Поки немає вибраного</string>

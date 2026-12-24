@@ -151,8 +151,8 @@
     <string name="letter_style_monospace">Fast bredd</string>
     <string name="favorites_title">Favoriter</string>
     <string name="favorite">Favorit</string>
-    <string name="favorites_first_added">Favoriter visas först i sökning och tangentbord.</string>
-    <string name="favorites_first_added_search">Favoriter visas först i sökningen.</string>
+    <string name="favorites_first_added">Favoriter visas först på tangentbordet.</string>
+    <string name="favorites_first_added_app">Öppna favoriter med stjärnan högst upp.</string>
     <string name="favorites_full_hint">Favoriterna är fulla. Ta bort en först.</string>
     <string name="favorites_full">Favoriterna är fulla</string>
     <string name="favorite_state">Favorit</string>
@@ -161,10 +161,6 @@
     <string name="favorites_remove">Ta bort från favoriter</string>
     <string name="favorites_added">Tillagt i favoriter</string>
     <string name="favorites_removed">Borttaget från favoriter</string>
-    <string name="favorites_edit">Redigera</string>
-    <string name="favorites_edit_description">Redigera favoriter</string>
-    <string name="favorites_show_all">Visa alla</string>
-    <string name="favorites_show_all_description">Visa alla favoriter</string>
     <string name="favorites_hint">Tryck för att kopiera, dra för att flytta.</string>
     <string name="favorites_hint_single">Tryck för att kopiera.</string>
     <string name="favorites_empty_title">Inga favoriter än</string>

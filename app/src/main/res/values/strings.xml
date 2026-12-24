@@ -82,6 +82,7 @@
     <string name="keyboard_clear">Clear search</string>
     <!-- Spoken by TalkBack on the keyboard's title, which opens the block list. %1$s is the current block name -->
     <string name="keyboard_header">%1$s. Choose Unicode block</string>
+    <!-- Shown in the search results area before anything is typed, when there is nothing to list yet: in the keyboard's search with no favorites or recents, and in the app's search with no recents. No period. -->
     <string name="keyboard_search_empty">Search by name or code</string>
     <string name="keyboard_suggested">Suggested</string>
     <!-- First row of the keyboard's Favorites section while it has no favorites, next to a star icon. The keyboard title above it says Favorites. "The star" is the star-shaped icon that appears in the keyboard header while a character is held. Translate it as the shape, not as "favorite". Use the same words as the keyboard sentence of favorites_empty_body, and as "Touch &amp; hold a character, then tap" in favorites_empty_body_hold. -->
@@ -216,14 +217,14 @@
     <string name="letter_style_sans_bold_italic">Sans-serif bold italic</string>
     <!-- Fixed-width letters, like a typewriter. -->
     <string name="letter_style_monospace">Monospace</string>
-    <!-- Characters the user chose to keep at hand. Keyboard section title, first entry of the keyboard's block list, search section header, Favorites screen title, and the label and tooltip of the star button in the main screen's top bar that opens that screen. Same style as "Recents". -->
+    <!-- Characters the user chose to keep at hand. Keyboard section title, first entry of the block list in the app and the keyboard, Favorites screen title, and the label and tooltip of the star button in the main screen's top bar that opens that screen. Same style as "Recents". -->
     <string name="favorites_title">Favorites</string>
     <!-- The star toggle in the keyboard's peek, which adds the held character to favorites. TalkBack reads it with the state, for example "Favorite, on". Use the word that reads naturally before on/off. It may be the same word as favorites_title. -->
     <string name="favorite">Favorite</string>
-    <!-- Toast shown once, after the first favorite is added in the app, when the Unicode keyboard is turned on. "The keyboard" is this app's Unicode keyboard. Android cuts toasts after 2 lines, and at large text only about 45 characters fit, so keep it as short as the language allows. "Search" is the app's search before anything is typed. -->
-    <string name="favorites_first_added">Favorites show first in search and the keyboard.</string>
-    <!-- The same toast, when the Unicode keyboard is not turned on. Android cuts toasts after 2 lines. "Search" is the app's search before anything is typed. -->
-    <string name="favorites_first_added_search">Favorites show first in search.</string>
+    <!-- Toast shown once, after the first favorite is added in the app, when the Unicode keyboard is turned on. "The keyboard" is this app's Unicode keyboard. Android cuts toasts after 2 lines, and at large text only about 45 characters fit, so keep it as short as the language allows. -->
+    <string name="favorites_first_added">Favorites show first in the keyboard.</string>
+    <!-- The same toast, when the Unicode keyboard is not turned on. "The star" is the star-shaped button at the top of the main screen, which opens favorites. Translate it as the shape, as in keyboard_favorites_empty. Don't say left or right, because its side depends on a setting. Android cuts toasts after 2 lines, and at large text only about 45 characters fit. -->
+    <string name="favorites_first_added_app">Open favorites from the star at the top.</string>
     <!-- Toast in the app, and TalkBack announcement anywhere, when the limit of 200 favorites is reached. Android cuts toasts after 2 lines, and at large text only about 45 characters fit, so keep the second sentence, which tells how to get unstuck, short. -->
     <string name="favorites_full_hint">Favorites are full. Remove one to add another.</string>
     <!-- Replaces the character name in the keyboard title, next to its code, when no more favorites can be added. Keep it as short as possible. Match the grammatical number of favorites_title. -->
@@ -240,14 +241,6 @@
     <string name="favorites_added">Added to favorites</string>
     <!-- Spoken only by TalkBack, right after removing. Never shown. The implied subject is the character just acted on. In languages with gender, use the form for this app's word for character, or an impersonal form, and use the same choice in favorites_added and favorites_removed_state. -->
     <string name="favorites_removed">Removed from favorites</string>
-    <!-- Text button on the Favorites header in search. It opens the screen where favorites are reordered and removed. -->
-    <string name="favorites_edit">Edit</string>
-    <!-- Spoken by TalkBack for the Edit button above. Also a menu item in the keyboard's More options menu, shown as text. -->
-    <string name="favorites_edit_description">Edit favorites</string>
-    <!-- Text button on the Favorites header in search, shown instead of Edit when not all favorites fit in the first rows. Tapping it shows the rest of the favorites right there in the list. Then the button becomes Edit. Keep it short. -->
-    <string name="favorites_show_all">Show all</string>
-    <!-- Spoken by TalkBack for the Show all button above. -->
-    <string name="favorites_show_all_description">Show all favorites</string>
     <!-- One line of small text above the list on the Favorites screen. Tapping a row copies its character, and dragging a row moves it. Keep it as short as the language allows so it fits one line on a phone. It may wrap at large text sizes. -->
     <string name="favorites_hint">Tap to copy. Drag to reorder.</string>
     <!-- Replaces favorites_hint while only one favorite is starred, so there is nothing to reorder. Use exactly the first part of favorites_hint, without the part about dragging. -->

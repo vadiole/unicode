@@ -149,8 +149,8 @@
     <string name="letter_style_monospace">等宽</string>
     <string name="favorites_title">收藏</string>
     <string name="favorite">收藏</string>
-    <string name="favorites_first_added">收藏会显示在搜索和键盘的最前面。</string>
-    <string name="favorites_first_added_search">收藏会显示在搜索的最前面。</string>
+    <string name="favorites_first_added">收藏会显示在键盘的最前面。</string>
+    <string name="favorites_first_added_app">点按顶部的星标即可打开收藏。</string>
     <string name="favorites_full_hint">收藏已满。请先移除一个，再添加新的。</string>
     <string name="favorites_full">收藏已满</string>
     <string name="favorite_state">已收藏</string>
@@ -159,10 +159,6 @@
     <string name="favorites_remove">从收藏中移除</string>
     <string name="favorites_added">已添加到收藏</string>
     <string name="favorites_removed">已从收藏中移除</string>
-    <string name="favorites_edit">编辑</string>
-    <string name="favorites_edit_description">编辑收藏</string>
-    <string name="favorites_show_all">显示全部</string>
-    <string name="favorites_show_all_description">显示全部收藏</string>
     <string name="favorites_hint">点按可复制，拖动可排序。</string>
     <string name="favorites_hint_single">点按可复制。</string>
     <string name="favorites_empty_title">暂无收藏</string>

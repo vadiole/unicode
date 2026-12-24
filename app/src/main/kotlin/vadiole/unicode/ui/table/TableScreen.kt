@@ -30,7 +30,6 @@ import androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener
 import androidx.core.view.ViewCompat.setWindowInsetsAnimationCallback
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.doOnPreDraw
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import vadiole.unicode.BuildConfig
@@ -40,14 +39,11 @@ import vadiole.unicode.UnicodeApp.Companion.userConfig
 import vadiole.unicode.data.Block
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
-import vadiole.unicode.data.gridRow
 import vadiole.unicode.data.SearchResult
 import vadiole.unicode.data.binarySearch
-import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.FavoriteToggle
 import vadiole.unicode.data.lowerBound
 import vadiole.unicode.ui.common.CHAR_LETTER_SPACING
-import vadiole.unicode.ui.common.CollectionItemDecoration
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SearchBar
@@ -83,6 +79,8 @@ import vadiole.unicode.ui.table.search.SearchResultCell
 import vadiole.unicode.ui.table.search.SearchResultView
 import vadiole.unicode.ui.table.selector.BlockSelectorPopup
 import vadiole.unicode.ui.table.selector.BlockSelectorView
+import vadiole.unicode.ui.table.selector.LeadingBlock
+import vadiole.unicode.ui.table.selector.withLeading
 
 class TableScreen(
     context: Context,
@@ -94,8 +92,6 @@ class TableScreen(
     private val ladder = ZoomLadder(resources.configuration.isLandscape)
     private val spanCount: Int
         get() = tableView.spanCount
-    private val favoriteColumns: Int
-        get() = ladder.defaultColumns
     private var characterScale = userConfig.tableCharacterScale
     private var enlargeSmallChars = userConfig.enlargeSmallChars
     private var topInset = 0
@@ -109,6 +105,10 @@ class TableScreen(
     private val blockSelectorDelegate = object : BlockSelectorView.Delegate {
         override fun onBlockSelected(block: Block) {
             popup?.dismiss()
+            if (block.id == LeadingBlock.FAVORITES_ID) {
+                delegate.onShowFavorites()
+                return
+            }
             zoom.finishNow()
             val start = tableController.getPosition(block)
             val end = tableController.tableChars.storage.lowerBound(block.end + 1)
@@ -182,257 +182,60 @@ class TableScreen(
             }
         }
     }
-    private val favoritesRowDelegate: CharRow.Delegate = object : CharRow.Delegate {
-        override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) =
-            searchResultCellDelegate.onClick(codePoint, source, centerX, centerY, glyphSize)
-
-        override fun onLongClick(codePoint: CodePoint) = searchResultCellDelegate.onLongClick(codePoint)
-
-        override fun favoriteState(codePoint: CodePoint, source: View) = CharRow.FavoriteState.ON_QUIET
-
-        override fun onToggleFavorite(codePoint: CodePoint, source: View): FavoriteToggle {
-            val row = source as CharRow
-            pendingFocusSource = row
-            pendingFocusPosition = searchResultView.getChildLayoutPosition(row)
-            pendingFocusColumn = maxOf(0, row.indexOf(codePoint))
-            return favoriteRepository.toggle(codePoint.char).also { if (it == FavoriteToggle.NONE) clearPendingFocus() }
-        }
-    }
-    private val favoritesListener = FavoriteRepository.Listener { reloadRecentsInPlace() }
-    private var isSharpeningFavorites = false
-    private val sharpenFavorites = Runnable { sharpenNextFavoritesRow() }
-    private val favoritesSharpened = Runnable {
-        isSharpeningFavorites = false
-        scheduleSharpenFavorites()
-    }
     private var boundRecents = false
     private var isShowingRecents = false
     private var pendingRecentsScroll = false
-    private var emptySearch = SearchController.EmptySearch.EMPTY
-    private var favoritesExpanded = false
-    private var favoritesTruncated = false
-    private var favoriteRows: Array<CodePointArray> = emptyArray()
-    private val favoriteLabels = BlankLabelCache()
-    private val showAllFavorites = OnClickListener { expandFavorites() }
-    private val editFavorites = OnClickListener {
-        hideKeyboard()
-        delegate.onShowFavorites()
-    }
-    private var pendingFocusSource: CharRow? = null
-    private var pendingFocusPosition = -1
-    private var pendingFocusColumn = 0
-    private val favoriteItems: Int
-        get() = favoriteRows.size
-    private val favoritesItemCount: Int
-        get() = if (favoriteItems == 0) 0 else favoriteItems + 1
+    private var recents: Array<SearchResult> = emptyArray()
     private val recentsHeaderCount: Int
-        get() = if (emptySearch.recents.isNotEmpty() && (searchAtTop || favoriteItems > 0)) 1 else 0
-    private val areRecentsDisplayed: Boolean
-        get() = isShowingRecents && emptySearch.recents.isNotEmpty()
+        get() = if (searchAtTop && recents.isNotEmpty()) 1 else 0
     private val onMoreResults: (Int) -> Unit = { updateSearchResults() }
     private val searchAdapter = object : CollectionView.Adapter() {
         override fun getItemViewType(position: Int): Int {
-            if (!isShowingRecents) return VIEW_TYPE_RESULT
-            val favorites = favoritesItemCount
-            return when {
-                position == 0 && favorites > 0 -> VIEW_TYPE_HEADER
-                position < favorites -> VIEW_TYPE_FAVORITES
-                position == favorites && recentsHeaderCount > 0 -> VIEW_TYPE_HEADER
-                else -> VIEW_TYPE_RESULT
-            }
+            return if (isShowingRecents && position < recentsHeaderCount) VIEW_TYPE_HEADER else VIEW_TYPE_RESULT
         }
 
         override fun getItemCount(): Int {
-            if (!isShowingRecents) return searchController.resultCount
-            return favoritesItemCount + recentsHeaderCount + emptySearch.recents.size
+            return if (isShowingRecents) recentsHeaderCount + recents.size else searchController.resultCount
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
-            val view = when (viewType) {
-                VIEW_TYPE_HEADER -> SearchHeaderCell(context)
-                VIEW_TYPE_FAVORITES -> CharRow(context, favoriteColumns, favoritesRowDelegate).apply {
-                    layoutParams = RecyclerView.LayoutParams(matchParent, wrapContent).apply {
-                        leftMargin = 8.dp(context)
-                        rightMargin = 8.dp(context)
-                    }
-                }
-                else -> SearchResultCell(context, searchResultCellDelegate)
-            }
+            val view = if (viewType == VIEW_TYPE_HEADER) SearchHeaderCell(context) else SearchResultCell(context, searchResultCellDelegate)
             return CollectionView.Cell(view)
         }
 
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
-            when (holder.itemViewType) {
-                VIEW_TYPE_HEADER -> {
-                    val header = holder.itemView as SearchHeaderCell
-                    if (position == 0 && favoriteItems > 0) {
-                        header.setText(R.string.favorites_title)
-                        if (favoritesTruncated) {
-                            header.setAction(R.string.favorites_show_all, R.string.favorites_show_all_description, showAllFavorites)
-                        } else {
-                            header.setAction(R.string.favorites_edit, R.string.favorites_edit_description, editFavorites)
-                        }
-                    } else {
-                        header.setText(R.string.search_recents)
-                        header.clearAction()
-                    }
-                }
-                VIEW_TYPE_FAVORITES -> {
-                    val row = holder.itemView as CharRow
-                    row.characterScale = characterScale
-                    row.enlargeSmallChars = enlargeSmallChars
-                    row.bind(favoriteRows[position - 1], favoriteLabels.of(tableController.abbreviations))
-                    scheduleSharpenFavorites()
-                }
-                else -> {
-                    val view = holder.itemView as SearchResultCell
-                    if (isShowingRecents) {
-                        val index = position - favoritesItemCount - recentsHeaderCount
-                        view.bind(emptySearch.recents[index], tableController.abbreviations, null)
-                    } else {
-                        val result = searchController.result(position)
-                        view.bind(result, tableController.abbreviations, searchController.queryTokens)
-                        bindMatch(view, result, position)
-                        searchController.loadMore(position, onMoreResults)
-                    }
-                }
+            if (holder.itemViewType == VIEW_TYPE_HEADER) {
+                (holder.itemView as SearchHeaderCell).setText(R.string.search_recents)
+                return
+            }
+            val view = holder.itemView as SearchResultCell
+            if (isShowingRecents) {
+                view.bind(recents[position - recentsHeaderCount], tableController.abbreviations, null)
+            } else {
+                val result = searchController.result(position)
+                view.bind(result, tableController.abbreviations, searchController.queryTokens)
+                bindMatch(view, result, position)
+                searchController.loadMore(position, onMoreResults)
             }
         }
-
-        override fun onViewRecycled(holder: CollectionView.Cell) {
-            if (holder.itemViewType == VIEW_TYPE_FAVORITES) (holder.itemView as CharRow).releaseSprites()
-        }
-    }
-    private val searchDividerSkip = CollectionItemDecoration.DividerSkip { position ->
-        isShowingRecents && favoriteItems > 0 && position in 0 until searchAdapter.itemCount &&
-            when (searchAdapter.getItemViewType(position)) {
-                VIEW_TYPE_HEADER -> true
-                VIEW_TYPE_FAVORITES -> position < favoriteRows.size
-                else -> false
-            }
     }
 
-    private fun scheduleSharpenFavorites() {
-        searchResultView.removeCallbacks(sharpenFavorites)
-        searchResultView.postOnAnimation(sharpenFavorites)
-    }
-
-    private fun sharpenNextFavoritesRow() {
-        if (isSharpeningFavorites || resultsLayer.visibility != VISIBLE || windowVisibility != VISIBLE) return
-        if (searchResultView.scrollState != RecyclerView.SCROLL_STATE_IDLE) return
-        for (index in 0 until searchResultView.childCount) {
-            val row = searchResultView.getChildAt(index) as? CharRow ?: continue
-            if (!row.hasEmojiSprites || row.spriteTextSize == row.charSize) continue
-            if (row.bottom <= 0 || row.top >= searchResultView.height) continue
-            isSharpeningFavorites = true
-            row.sharpenEmoji(row.charSize, tableView.emojiSharpener, favoritesSharpened)
-            return
-        }
-    }
-
-    private fun releaseFavoritesSprites() {
-        searchResultView.removeCallbacks(sharpenFavorites)
-        for (index in 0 until searchResultView.childCount) {
-            val row = searchResultView.getChildAt(index) as? CharRow ?: continue
-            row.releaseSprites()
-            row.invalidate()
-        }
-    }
-
-    private fun restoreFavoritesSprites() {
-        for (index in 0 until searchResultView.childCount) {
-            (searchResultView.getChildAt(index) as? CharRow)?.restoreSprites()
-        }
-        scheduleSharpenFavorites()
-    }
-
-    private class EmptySearchItems(
-        val rows: Array<CodePointArray>,
-        val truncated: Boolean,
-        val recents: Array<SearchResult>,
-        val favorites: Int,
-        val recentsHeader: Int,
-    ) {
-        val count: Int
-            get() = favorites + recentsHeader + recents.size
-
-        fun isSame(position: Int, other: EmptySearchItems): Boolean {
-            if (position < favorites || position < other.favorites) {
-                if (position >= favorites || position >= other.favorites) return false
-                if (position == 0) return truncated == other.truncated
-                val index = position - 1
-                return rows.getOrNull(index)?.storage.contentEquals(other.rows.getOrNull(index)?.storage)
-            }
-            val offset = position - favorites
-            val otherOffset = position - other.favorites
-            if (offset < recentsHeader || otherOffset < other.recentsHeader) {
-                return offset < recentsHeader && otherOffset < other.recentsHeader
-            }
-            return recents[offset - recentsHeader].codePoint == other.recents[otherOffset - other.recentsHeader].codePoint
-        }
-    }
-
-    private fun emptySearchItems() = EmptySearchItems(
-        favoriteRows, favoritesTruncated, emptySearch.recents, favoritesItemCount, recentsHeaderCount,
-    )
-
-    private fun notifyEmptySearchChanged(old: EmptySearchItems, new: EmptySearchItems) {
-        val common = minOf(old.count, new.count)
+    private fun notifyRecentsChanged(old: Array<SearchResult>, new: Array<SearchResult>) {
+        val header = if (searchAtTop) 1 else 0
+        val common = minOf(old.size, new.size)
         var changedStart = -1
-        for (position in 0..common) {
-            val changed = position < common && !old.isSame(position, new)
-            if (changed && changedStart < 0) changedStart = position
+        for (index in 0..common) {
+            val changed = index < common && old[index].codePoint != new[index].codePoint
+            if (changed && changedStart < 0) changedStart = index
             if (!changed && changedStart >= 0) {
-                searchAdapter.notifyItemRangeChanged(changedStart, position - changedStart)
+                searchAdapter.notifyItemRangeChanged(header + changedStart, index - changedStart)
                 changedStart = -1
             }
         }
-        if (new.count > old.count) searchAdapter.notifyItemRangeInserted(old.count, new.count - old.count)
-        if (old.count > new.count) searchAdapter.notifyItemRangeRemoved(new.count, old.count - new.count)
-    }
-
-    private fun syncEmptySearch() {
-        val next = searchController.emptySearch
-        if (next === emptySearch) return
-        emptySearch = next
-        chunkFavorites()
-    }
-
-    private fun chunkFavorites() {
-        val favorites = emptySearch.favorites
-        val total = (favorites.size + favoriteColumns - 1) / favoriteColumns
-        favoritesTruncated = !favoritesExpanded && total > COLLAPSED_FAVORITE_ROWS
-        favoriteRows = Array(if (favoritesTruncated) COLLAPSED_FAVORITE_ROWS else total) { row -> favorites.gridRow(row, favoriteColumns) }
-    }
-
-    private fun expandFavorites() {
-        if (!isShowingRecents || !favoritesTruncated) return
-        val before = favoriteItems
-        favoritesExpanded = true
-        chunkFavorites()
-        searchAdapter.notifyItemChanged(0)
-        searchAdapter.notifyItemRangeInserted(1 + before, favoriteItems - before)
-    }
-
-    private fun clearPendingFocus() {
-        pendingFocusSource = null
-        pendingFocusPosition = -1
-    }
-
-    private fun keepPendingFocus() {
-        val source = pendingFocusSource
-        val position = pendingFocusPosition
-        val column = pendingFocusColumn
-        clearPendingFocus()
-        if (source == null || position < 1 || !isShowingRecents || favoriteRows.isEmpty()) return
-        searchResultView.doOnPreDraw {
-            val targetPosition = minOf(position, favoriteRows.size)
-            val row = searchResultView.findViewHolderForLayoutPosition(targetPosition)?.itemView as? CharRow ?: return@doOnPreDraw
-            if (row.cellCount == 0) return@doOnPreDraw
-            val targetColumn = if (targetPosition < position) row.cellCount - 1 else minOf(column, row.cellCount - 1)
-            if (row !== source) source.clearCellFocus()
-            row.focusCell(targetColumn)
-        }
+        val oldCount = if (old.isEmpty()) 0 else header + old.size
+        val newCount = if (new.isEmpty()) 0 else header + new.size
+        if (newCount > oldCount) searchAdapter.notifyItemRangeInserted(oldCount, newCount - oldCount)
+        if (oldCount > newCount) searchAdapter.notifyItemRangeRemoved(newCount, oldCount - newCount)
     }
 
     private fun bindMatch(view: SearchResultCell, result: SearchResult, index: Int) {
@@ -450,6 +253,8 @@ class TableScreen(
     private val matchHighlighter = SearchHighlighter(context.getColor(R.color.searchMatchHighlight))
 
     private var popup: BlockSelectorPopup? = null
+    private var popupFavorites: IntArray? = null
+    private val blankLabels = BlankLabelCache()
 
     private val rootContainer = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -677,20 +482,12 @@ class TableScreen(
             searchFastScrollView.visibility = if (canScroll) VISIBLE else INVISIBLE
         }
     }
-    private val searchResultView = SearchResultView(context, searchAdapter, searchResultViewDelegate, searchDividerSkip).apply {
-        recycledViewPool.setMaxRecycledViews(VIEW_TYPE_FAVORITES, 8)
-        addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) scheduleSharpenFavorites()
-            }
-        })
-    }
+    private val searchResultView = SearchResultView(context, searchAdapter, searchResultViewDelegate)
     private val noResultsView = TextView(context).apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_BODY)
         typeface = fontRegular
         setTextColor(this@TableScreen.context.getColor(R.color.windowTextSecondary))
         gravity = Gravity.CENTER
-        text = context.getString(R.string.search_no_results)
         visibility = GONE
     }
     private val fastScrollGestureRouter = FastScrollGestureRouter(this)
@@ -907,11 +704,19 @@ class TableScreen(
         val centerInset = maxOf(leftInset, rightInset)
         noResultsView.setPadding(centerInset, contentTop, centerInset, resultsBottom)
         searchFastScrollView.setPadding(leftInset, contentTop, rightInset, resultsBottom)
+        liftMessage()
     }
 
     private fun applyKeyboardLift(ime: Int) {
         keyboardLiftIme = ime
         bottomContainer.translationY = tipCollapseOffset - (ime - navigationInset).coerceAtLeast(0)
+        liftMessage()
+    }
+
+    private fun liftMessage() {
+        val target = (imeInset - navigationInset).coerceAtLeast(0)
+        val current = (keyboardLiftIme - navigationInset).coerceAtLeast(0)
+        noResultsView.translationY = (target - current) / 2f
     }
 
     private fun updateDockTip(animate: Boolean) {
@@ -940,11 +745,7 @@ class TableScreen(
         if (resultsLayer.layerType != layerType) resultsLayer.setLayerType(layerType, null)
         if (tableLayer.layerType != layerType) tableLayer.setLayerType(layerType, null)
         tableLayer.visibility = if (p >= 1f) INVISIBLE else VISIBLE
-        val resultsVisibility = if (p <= 0f) INVISIBLE else VISIBLE
-        if (resultsLayer.visibility != resultsVisibility) {
-            resultsLayer.visibility = resultsVisibility
-            if (resultsVisibility == INVISIBLE) releaseFavoritesSprites()
-        }
+        resultsLayer.visibility = if (p <= 0f) INVISIBLE else VISIBLE
     }
 
     private fun applyTopSearchProgress(p: Float) {
@@ -1003,40 +804,34 @@ class TableScreen(
         return fastScrollGestureRouter.onTouchEvent(event) || super.onTouchEvent(event)
     }
 
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        favoriteRepository.addListener(favoritesListener)
-    }
-
-    override fun onWindowVisibilityChanged(visibility: Int) {
-        super.onWindowVisibilityChanged(visibility)
-        if (resultsLayer.visibility != VISIBLE) return
-        if (visibility == VISIBLE) {
-            restoreFavoritesSprites()
-        } else {
-            releaseFavoritesSprites()
-            EmojiGlyphs.clearFree()
-        }
-    }
-
     override fun onDetachedFromWindow() {
-        favoriteRepository.removeListener(favoritesListener)
         searchController.cancel()
         fastScrollGestureRouter.cancel()
-        searchResultView.removeCallbacks(sharpenFavorites)
-        isSharpeningFavorites = false
         super.onDetachedFromWindow()
+    }
+
+    private fun blockSelectorFavorites(): IntArray? = favoriteRepository.codePoints()
+
+    private fun leadingBlocks(favorites: IntArray?): List<LeadingBlock> {
+        if (favorites == null) return emptyList()
+        val title = context.getString(R.string.favorites_title)
+        return listOf(LeadingBlock.of(LeadingBlock.FAVORITES_ID, title, favorites, blankLabels.of(tableController.abbreviations)) {
+            tableController.tableChars.binarySearch(CodePoint(it)) >= 0
+        })
     }
 
     private fun showBlockSelector() {
         val blockList = tableController.blockList
         if (blockList.blocks.isEmpty()) return
 
+        val favorites = blockSelectorFavorites()
+        if (popupFavorites !== favorites && popup?.isShowing != true) popup = null
         val popup = popup ?: run {
-            val blockSelectorView = BlockSelectorView(context, blockList, blockSelectorDelegate)
+            val blockSelectorView = BlockSelectorView(context, blockList.withLeading(leadingBlocks(favorites)), blockSelectorDelegate)
             BlockSelectorPopup(blockSelectorView, wrapContent, wrapContent).also {
                 it.setOnDismissListener { setMainScrollerHidden(false) }
                 this.popup = it
+                popupFavorites = favorites
             }
         }
 
@@ -1156,14 +951,22 @@ class TableScreen(
     }
 
     private fun updateSearchResults() {
-        val inPlace = boundRecents && isShowingRecents
-        val old = if (inPlace) emptySearchItems() else null
-        syncEmptySearch()
-        topBar.setSearchRecents(!searchAtTop && areRecentsDisplayed && favoriteItems == 0)
-        if (old != null) notifyEmptySearchChanged(old, emptySearchItems()) else searchAdapter.notifyDataSetChanged()
+        val old = recents
+        recents = searchController.emptySearch.recents
+        topBar.setSearchRecents(!searchAtTop && isShowingRecents && recents.isNotEmpty())
+        if (boundRecents && isShowingRecents) notifyRecentsChanged(old, recents) else searchAdapter.notifyDataSetChanged()
         boundRecents = isShowingRecents
-        noResultsView.visibility = if (!isShowingRecents && searchController.resultCount == 0) VISIBLE else GONE
-        if (pendingFocusSource != null) keepPendingFocus()
+        updateMessage()
+    }
+
+    private fun updateMessage() {
+        val isEmpty = if (isShowingRecents) {
+            recents.isEmpty() && searchController.emptySearch !== SearchController.EmptySearch.EMPTY
+        } else {
+            searchController.resultCount == 0
+        }
+        if (isEmpty) noResultsView.setText(if (isShowingRecents) R.string.keyboard_search_empty else R.string.search_no_results)
+        noResultsView.visibility = if (isEmpty) VISIBLE else GONE
     }
 
     private fun showSearch() {
@@ -1171,7 +974,6 @@ class TableScreen(
         isShowingRecents = true
         pendingRecentsScroll = false
         topBar.setSearchShown(!searchAtTop)
-        favoritesExpanded = false
         boundRecents = false
         searchController.reset()
         updateSearchResults()
@@ -1181,8 +983,6 @@ class TableScreen(
     }
 
     private fun hideSearchInternal() {
-        clearPendingFocus()
-        favoritesExpanded = false
         topBar.setSearchShown(false)
         searchController.cancel()
         searchResultView.stopScroll()
@@ -1237,7 +1037,6 @@ class TableScreen(
             searchController.loadRecents(tasks) { showRecents() }
         } else {
             pendingRecentsScroll = false
-            clearPendingFocus()
             searchController.search(query) {
                 isShowingRecents = false
                 searchResultView.stopScroll()
@@ -1262,8 +1061,6 @@ class TableScreen(
     private companion object {
         const val VIEW_TYPE_RESULT = 0
         const val VIEW_TYPE_HEADER = 1
-        const val VIEW_TYPE_FAVORITES = 2
-        const val COLLAPSED_FAVORITE_ROWS = 3
         const val DEBUG_LOADER = "debug.loader"
     }
 

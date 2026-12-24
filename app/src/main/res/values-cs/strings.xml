@@ -155,8 +155,8 @@
     <string name="letter_style_monospace">Neproporcionální</string>
     <string name="favorites_title">Oblíbené</string>
     <string name="favorite">Oblíbené</string>
-    <string name="favorites_first_added">Oblíbené jsou první ve vyhledávání i na klávesnici.</string>
-    <string name="favorites_first_added_search">Oblíbené se zobrazují jako první ve vyhledávání.</string>
+    <string name="favorites_first_added">Oblíbené jsou na klávesnici první.</string>
+    <string name="favorites_first_added_app">Oblíbené otevřeš hvězdičkou nahoře.</string>
     <string name="favorites_full_hint">Oblíbené jsou plné. Než přidáš další, jeden odeber.</string>
     <string name="favorites_full">Oblíbené jsou plné</string>
     <string name="favorite_state">V oblíbených</string>
@@ -165,10 +165,6 @@
     <string name="favorites_remove">Odebrat z oblíbených</string>
     <string name="favorites_added">Přidáno do oblíbených</string>
     <string name="favorites_removed">Odebráno z oblíbených</string>
-    <string name="favorites_edit">Upravit</string>
-    <string name="favorites_edit_description">Upravit oblíbené</string>
-    <string name="favorites_show_all">Zobrazit vše</string>
-    <string name="favorites_show_all_description">Zobrazit všechny oblíbené</string>
     <string name="favorites_hint">Klepnutím zkopíruješ, tažením změníš pořadí.</string>
     <string name="favorites_hint_single">Klepnutím zkopíruješ.</string>
     <string name="favorites_empty_title">Zatím žádné oblíbené</string>

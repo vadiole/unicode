@@ -155,8 +155,8 @@
     <string name="letter_style_monospace">Enakomerna širina</string>
     <string name="favorites_title">Priljubljene</string>
     <string name="favorite">Priljubljeno</string>
-    <string name="favorites_first_added">Priljubljeni znaki so prvi pri iskanju in na tipkovnici.</string>
-    <string name="favorites_first_added_search">Priljubljeni znaki so prikazani prvi pri iskanju.</string>
+    <string name="favorites_first_added">Priljubljeni znaki so prvi na tipkovnici.</string>
+    <string name="favorites_first_added_app">Priljubljene odprete z zvezdico na vrhu.</string>
     <string name="favorites_full_hint">Priljubljene so polne. Najprej odstranite enega.</string>
     <string name="favorites_full">Priljubljene so polne</string>
     <string name="favorite_state">Med priljubljenimi</string>
@@ -165,10 +165,6 @@
     <string name="favorites_remove">Odstrani iz priljubljenih</string>
     <string name="favorites_added">Dodano med priljubljene</string>
     <string name="favorites_removed">Odstranjeno iz priljubljenih</string>
-    <string name="favorites_edit">Uredi</string>
-    <string name="favorites_edit_description">Uredi priljubljene</string>
-    <string name="favorites_show_all">Pokaži vse</string>
-    <string name="favorites_show_all_description">Pokaži vse priljubljene</string>
     <string name="favorites_hint">Tapnite za kopiranje. Povlecite za razvrščanje.</string>
     <string name="favorites_hint_single">Tapnite za kopiranje.</string>
     <string name="favorites_empty_title">Še ni priljubljenih</string>

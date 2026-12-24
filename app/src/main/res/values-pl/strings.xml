@@ -155,8 +155,8 @@
     <string name="letter_style_monospace">Stałej szerokości</string>
     <string name="favorites_title">Ulubione</string>
     <string name="favorite">Ulubione</string>
-    <string name="favorites_first_added">Ulubione są na początku wyszukiwania i klawiatury.</string>
-    <string name="favorites_first_added_search">Ulubione są na początku wyszukiwania.</string>
+    <string name="favorites_first_added">Ulubione są na początku klawiatury.</string>
+    <string name="favorites_first_added_app">Ulubione otworzysz gwiazdką u góry.</string>
     <string name="favorites_full_hint">Brak miejsca w ulubionych. Usuń jeden.</string>
     <string name="favorites_full">Brak miejsca w ulubionych</string>
     <string name="favorite_state">W ulubionych</string>
@@ -165,10 +165,6 @@
     <string name="favorites_remove">Usuń z ulubionych</string>
     <string name="favorites_added">Dodano do ulubionych</string>
     <string name="favorites_removed">Usunięto z ulubionych</string>
-    <string name="favorites_edit">Edytuj</string>
-    <string name="favorites_edit_description">Edytuj ulubione</string>
-    <string name="favorites_show_all">Pokaż wszystkie</string>
-    <string name="favorites_show_all_description">Pokaż wszystkie ulubione</string>
     <string name="favorites_hint">Dotknięcie kopiuje, przeciągnięcie przenosi.</string>
     <string name="favorites_hint_single">Dotknięcie kopiuje.</string>
     <string name="favorites_empty_title">Nie masz jeszcze ulubionych</string>
