@@ -12,8 +12,8 @@ android {
         applicationId = "vadiole.unicode"
         minSdk = 23
         targetSdk = 37
-        versionCode = 178
-        versionName = "1.11.0"
+        versionCode = 179
+        versionName = "1.12.0"
         buildConfigField("String", "UNICODE_VERSION", "\"18.0.0\"")
         base.archivesName.set("unicode-v$versionName")
     }
