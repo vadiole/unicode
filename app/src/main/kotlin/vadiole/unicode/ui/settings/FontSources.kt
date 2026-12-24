@@ -1,16 +1,14 @@
 package vadiole.unicode.ui.settings
 
+import android.animation.ValueAnimator
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.graphics.RectF
-import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.text.Layout
 import android.text.SpannableString
@@ -18,7 +16,6 @@ import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextPaint
-import android.text.style.ForegroundColorSpan
 import android.text.style.URLSpan
 import android.text.style.UnderlineSpan
 import android.util.TypedValue
@@ -26,14 +23,15 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
+import androidx.core.os.ConfigurationCompat
 import kotlin.math.abs
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
-import vadiole.unicode.ui.common.rippleDrawable
 
 class FontSources(context: Context) : ViewGroup(context) {
     private class Source(val name: String, val url: String)
@@ -41,7 +39,17 @@ class FontSources(context: Context) : ViewGroup(context) {
     private inner class Link(val source: Source) : View(context) {
         var start = 0
         var end = 0
-        val mask = LinkMask(pressRadius.toFloat())
+        val area = RectF()
+        private val path = Path()
+        private var highlight = 0f
+        private val fade = ValueAnimator.ofFloat(1f, 0f).apply {
+            duration = RELEASE_MS
+            interpolator = DecelerateInterpolator()
+            addUpdateListener {
+                highlight = it.animatedValue as Float
+                invalidate()
+            }
+        }
         private var downX = 0f
         private var downY = 0f
 
@@ -50,7 +58,31 @@ class FontSources(context: Context) : ViewGroup(context) {
             isFocusable = true
             contentDescription = SpannableString(source.name).apply { setSpan(URLSpan(source.url), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
             setOnClickListener { open(source.url) }
-            background = context.rippleDrawable(mask = mask)
+        }
+
+        override fun setPressed(pressed: Boolean) {
+            if (pressed == isPressed) return
+            super.setPressed(pressed)
+            fade.cancel()
+            if (pressed) {
+                highlight = 1f
+                invalidate()
+            } else {
+                fade.start()
+            }
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            if (highlight <= 0f && !isFocused) return
+            highlightPaint.alpha = (highlightAlpha * maxOf(highlight, if (isFocused) 1f else 0f)).toInt()
+            path.rewind()
+            path.addSquircle(area, pressRadius.toFloat())
+            canvas.drawPath(path, highlightPaint)
+        }
+
+        override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
+            super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
+            invalidate()
         }
 
         override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -72,31 +104,12 @@ class FontSources(context: Context) : ViewGroup(context) {
         }
     }
 
-    private class LinkMask(private val radius: Float) : Drawable() {
-        val area = RectF()
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-        private val path = Path()
-
-        override fun draw(canvas: Canvas) {
-            path.rewind()
-            path.addSquircle(area, radius)
-            canvas.drawPath(path, paint)
-        }
-
-        override fun setAlpha(alpha: Int) = Unit
-
-        override fun setColorFilter(colorFilter: ColorFilter?) = Unit
-
-        @Deprecated("Deprecated in Java")
-        override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
-    }
-
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val side = 16.dp(context)
     private val gapAbove = GAP_ABOVE.dp(context)
     private val gapBelow = GAP_BELOW.dp(context)
     private val edgeReach = EDGE_REACH.dp(context)
-    private val pressPadX = 6.dp(context)
+    private val pressPadX = 3.dp(context)
     private val pressPadY = 3.dp(context)
     private val pressRadius = 6.dp(context)
     private val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
@@ -104,6 +117,8 @@ class FontSources(context: Context) : ViewGroup(context) {
         typeface = fontRegular
         color = context.getColor(R.color.windowTextSecondary)
     }
+    private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.ripple) }
+    private val highlightAlpha = highlightPaint.alpha
     private val links = listOf(
         Source("Google\u00A0Fonts", "https://fonts.google.com"),
         Source("Noto", "https://fonts.google.com/noto"),
@@ -118,14 +133,14 @@ class FontSources(context: Context) : ViewGroup(context) {
     init {
         setWillNotDraw(false)
         clipChildren = false
-        val linkColor = context.getColor(R.color.windowTextPrimary)
+        val language = ConfigurationCompat.getLocales(resources.configuration)[0]?.language
+        val separator = if (language == "ja" || language == "zh") "、" else ", "
         val list = SpannableStringBuilder()
         for ((index, link) in links.withIndex()) {
-            if (index > 0) list.append("\u00A0· ")
+            if (index > 0) list.append(separator)
             link.start = list.length
             list.append(link.source.name)
             link.end = list.length
-            list.setSpan(ForegroundColorSpan(linkColor), link.start, link.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             list.setSpan(UnderlineSpan(), link.start, link.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         val template = context.getString(R.string.fonts_sources, PLACEHOLDER)
@@ -178,8 +193,8 @@ class FontSources(context: Context) : ViewGroup(context) {
             val top = if (line == 0) 0 else lineTop
             val bottom = if (line == lastLine) height else lineBottom
             link.layout(left.toInt(), top, right.toInt(), bottom)
-            link.mask.area.set(textLeft - pressPadX - left.toInt(), (lineTop - pressPadY - top).toFloat(), textRight + pressPadX - left.toInt(), (lineBottom + pressPadY - top).toFloat())
-            link.mask.invalidateSelf()
+            link.area.set(textLeft - pressPadX - left.toInt(), (lineTop - pressPadY - top).toFloat(), textRight + pressPadX - left.toInt(), (lineBottom + pressPadY - top).toFloat())
+            link.invalidate()
         }
     }
 
@@ -196,5 +211,6 @@ class FontSources(context: Context) : ViewGroup(context) {
         const val GAP_ABOVE = 8
         const val GAP_BELOW = 16
         const val EDGE_REACH = 12
+        const val RELEASE_MS = 150L
     }
 }
