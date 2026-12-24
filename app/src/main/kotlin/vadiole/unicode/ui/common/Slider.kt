@@ -478,7 +478,8 @@ class Slider(context: Context, private val range: ClosedFloatingPointRange<Float
     }
 
     private fun step(direction: Int): Boolean {
-        val target = if (stops > 0) stopValue(stopIndex(value) + direction) else (value + direction * span * STEP).coerceIn(range)
+        val next = if (stops > 0) stopValue(stopIndex(value) + direction) else (value + direction * span * STEP).coerceIn(range)
+        val target = if (stops == 0 && (detent - value) * (next - detent) > 0f) detent else next
         if ((target - value) * direction <= 0f) return false
         jumpTo(target)
         return true
