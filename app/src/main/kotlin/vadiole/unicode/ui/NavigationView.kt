@@ -165,6 +165,8 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
             updateBackEnabled()
         }
 
+        override fun isInTable(codePoint: CodePoint) = tableController.isInTable(codePoint)
+
         override fun addToDock(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float): Boolean {
             if (!isDetailsOpenOrOpening) return false
             val flies = animatorsEnabled && nav.current() === tableScreen

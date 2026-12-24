@@ -242,7 +242,7 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
 
     private fun createRow(id: String?, animate: Boolean): Slot {
         val row = FontRow(context, id, rowDelegate)
-        if (id != null) row.setOnLongClickListener { lift(rows.find { it.view === row } ?: return@setOnLongClickListener false) }
+        if (id != null) row.setOnLongClickListener { pressed?.takeIf { it.view === row }?.let(::lift) ?: false }
         addView(row, indexOfChild(action))
         if (animate && animatorsEnabled) {
             row.alpha = 0f
@@ -407,7 +407,7 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
         cancel.recycle()
         parent?.requestDisallowInterceptTouchEvent(true)
         setAncestorsClip(false)
-        row.onLanded = { if (rows.none { (it.view as FontRow).isLifted }) setAncestorsClip(true) }
+        row.onLanded = { if (drag == null && rows.none { (it.view as FontRow).isLifted }) setAncestorsClip(true) }
         row.liftTo(1f)
         row.playHaptic(HapticFeedbackConstantsCompat.DRAG_START)
         updateAction(animate = true)

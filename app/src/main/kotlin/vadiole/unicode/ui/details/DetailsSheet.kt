@@ -66,6 +66,7 @@ class DetailsSheet(
 ) : Screen(context) {
     interface Delegate {
         fun findInTable(codePoint: CodePoint)
+        fun isInTable(codePoint: CodePoint): Boolean
         fun addToDock(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float): Boolean
         fun onFavoriteAdded(
             source: View,
@@ -526,9 +527,12 @@ class DetailsSheet(
     fun bind(codePoint: CodePoint, abbreviations: Map<CodePoint, String>) {
         boundCodePoint = codePoint.value
         boundAbbreviation = abbreviations[codePoint]
+        updateFindInTable()
         syncFavorite(animate = false)
         tasks.start(Threads.storage, { unicodeStorage.getCharObj(codePoint) }) { obj -> if (obj != null) bindInfo(obj, abbreviations[codePoint]) }
     }
+
+    private fun updateFindInTable() = setActionShown(actionViewInTable, delegate.isInTable(CodePoint(boundCodePoint)))
 
     fun refreshFace() {
         charView.face = delegate.faceFor(charView.text)
@@ -540,6 +544,7 @@ class DetailsSheet(
         charView.text = obj.char
         charView.abbreviation = abbreviation
         refreshFace()
+        updateFindInTable()
         infoViews.forEachIndexed { index, infoView ->
             infoView.name = infoNames[index]
             infoView.value = obj.infoValues[index]

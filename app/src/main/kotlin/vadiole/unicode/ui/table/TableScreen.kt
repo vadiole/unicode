@@ -624,6 +624,7 @@ class TableScreen(
             updateFastScrollers()
             val loaderShownAt = SystemClock.uptimeMillis()
             tableController.loadPreview(tasks, scrollCodePoint) {
+                updateDockFaces()
                 tableAdapter.notifyDataSetChanged()
                 prepareZoom()
                 scrollToCodePoint(scrollCodePoint, userConfig.tableScrollOffset)

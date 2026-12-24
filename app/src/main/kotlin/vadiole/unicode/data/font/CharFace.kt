@@ -55,7 +55,7 @@ class CharFace(val id: String, val typeface: Typeface?, val coverage: Coverage?)
 }
 
 class CharFaces(val isSystemOn: Boolean, val imported: List<CharFace>) {
-    private val order: Array<CharFace> = (if (isSystemOn) imported + CharFace.System else imported).toTypedArray()
+    private val order: Array<CharFace> = (imported.asReversed() + if (isSystemOn) listOf(CharFace.System) else emptyList()).toTypedArray()
     val charsKey = "$isSystemOn;" + imported.map { it.id }.sorted().joinToString(",")
 
     fun faceFor(codePoint: Int): CharFace {

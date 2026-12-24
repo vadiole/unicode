@@ -96,6 +96,11 @@ class TableController(
         return if (codePoint >= 0 && isAbbreviation(codePoint)) CharFace.System else faces.faceFor(text)
     }
 
+    fun isInTable(codePoint: CodePoint): Boolean {
+        if (userConfig.showUnsupportedChars || abbreviations.isEmpty() || isAbbreviation(codePoint.value)) return true
+        return (faces?.faceFor(codePoint.value) ?: CharFace.System).covers(codePoint.value)
+    }
+
     fun loadCache(): Boolean {
         val showAll = userConfig.showUnsupportedChars
         val current = fonts?.faces

@@ -140,11 +140,7 @@ class BlockSelectorCell(context: Context) : TextView(context) {
             val start = index * GLYPH_STRIDE
             var length = 0
             val isMark = blockList.iconFlags[offset + index].toInt() and BlockList.FLAG_MARK != 0
-            val face = when {
-                faces == null -> CharFace.System
-                isMark -> faces.faceFor(BlockList.MARK_BASE + CodePoint(codePoint).char)
-                else -> faces.faceFor(codePoint)
-            }
+            val face = faces?.faceFor(codePoint) ?: CharFace.System
             glyphFaces[index] = face
             if (face === CharFace.Missing) {
                 length = Character.toChars(CharFace.MISSING_CODE_POINT, glyphChars, start)

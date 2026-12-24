@@ -206,7 +206,7 @@ class FavoriteCell(context: Context, private val delegate: Delegate) : LinearLay
     }
 
     fun updateFace(faceFor: (String) -> CharFace) {
-        glyph.face = faceFor(glyph.text)
+        glyph.face = faceFor(text)
     }
 
     fun updateName(name: String?) {
