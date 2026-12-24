@@ -50,6 +50,7 @@ class EmojiAtlas private constructor(
         private const val SOFTEN = 1
         private val KERNEL = intArrayOf(1, 2, 1)
         private val atlases = WeakHashMap<CharFace, EmojiAtlas?>()
+        private val building = HashSet<CharFace>()
         private val waiting = LinkedHashSet<View>()
         private val mainHandler = Handler(Looper.getMainLooper())
         private val executor = ThreadPoolExecutor(0, 1, 5, TimeUnit.SECONDS, LinkedBlockingQueue()) { task -> Thread(task, "emoji-atlas") }
@@ -58,11 +59,16 @@ class EmojiAtlas private constructor(
             atlases[face]?.let { return it }
             if (!atlases.containsKey(face)) {
                 atlases[face] = null
+                building.add(face)
                 executor.execute {
                     Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
-                    val atlas = build(face, textSize)
+                    val atlas = try {
+                        build(face, textSize)
+                    } catch (e: OutOfMemoryError) {
+                        null
+                    }
                     mainHandler.post {
-                        atlases[face] = atlas
+                        if (building.remove(face)) atlases[face] = atlas
                         for (view in waiting) view.invalidate()
                         waiting.clear()
                     }
@@ -71,8 +77,17 @@ class EmojiAtlas private constructor(
             return null
         }
 
-        fun redrawWhenReady(view: View) {
-            waiting.add(view)
+        fun redrawWhenReady(view: View, face: CharFace) {
+            if (face in building) waiting.add(view)
+        }
+
+        fun forget(view: View) {
+            waiting.remove(view)
+        }
+
+        fun clear() {
+            atlases.clear()
+            building.clear()
         }
 
         private fun build(face: CharFace, textSize: Float): EmojiAtlas? {

@@ -137,7 +137,7 @@ class CharRow(
             val drewPaths = drawsPaths
             field = value
             updateTextSizes()
-            if (!drewPaths) loadGlyphPaths()
+            if (!drewPaths) loadGlyphPaths() else if (!drawsPaths) EmojiAtlas.clear()
             updateInkTransforms()
             if (!hasEmojiCandidates) releaseSprites() else if (!isInert) restoreSprites()
             invalidate()
@@ -824,6 +824,7 @@ class CharRow(
 
     override fun onDetachedFromWindow() {
         isHolding = false
+        EmojiAtlas.forget(this)
         if (!keepsSpritesDetached) releaseSprites()
         clearRipple()
         removeCallbacks(clearHighlightRunnable)
@@ -912,7 +913,7 @@ class CharRow(
     private fun drawAtlas(canvas: Canvas, index: Int, charCoordX: Float, alpha: Int): Boolean {
         val atlas = EmojiAtlas.of(faces[index], atlasTextSize)
         if (atlas == null) {
-            EmojiAtlas.redrawWhenReady(this)
+            EmojiAtlas.redrawWhenReady(this, faces[index])
             return false
         }
         atlasPaint.alpha = alpha

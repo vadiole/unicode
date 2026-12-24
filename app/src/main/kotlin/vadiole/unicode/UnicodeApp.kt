@@ -16,6 +16,7 @@ import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.AppHaptics
 import vadiole.unicode.ui.common.watchAnimatorScale
 import vadiole.unicode.ui.keyboard.KeyboardLessons
+import vadiole.unicode.ui.table.EmojiAtlas
 import vadiole.unicode.ui.table.TableController
 
 @SuppressLint("StaticFieldLeak")
@@ -52,6 +53,11 @@ class UnicodeApp : Application() {
             }, 1000)
         }
         isStarting = false
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_UI_HIDDEN) EmojiAtlas.clear()
     }
 
     private val activityCallbacks = object : ActivityLifecycleCallbacks {
