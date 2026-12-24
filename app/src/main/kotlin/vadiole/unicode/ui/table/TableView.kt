@@ -70,7 +70,7 @@ open class TableView(
             for (pass in 0..1) {
                 for (index in 0 until childCount) {
                     val row = getChildAt(index) as? CharRow ?: continue
-                    if (!row.hasEmojiSprites || row.spriteTextSize == row.charSize || isRowVisible(row) != (pass == 0)) continue
+                    if (!row.hasEmojiSprites || row.spriteTextSize == row.spriteSize || isRowVisible(row) != (pass == 0)) continue
                     sharpen(row)
                     return
                 }
@@ -80,7 +80,7 @@ open class TableView(
     private fun sharpen(row: CharRow) {
         isSharpening = true
         if (showsLayoutBounds) invalidate()
-        row.sharpenEmoji(row.charSize, emojiSharpener, sharpened)
+        row.sharpenEmoji(row.spriteSize, emojiSharpener, sharpened)
     }
 
     private val sharpened = Runnable {
@@ -171,7 +171,7 @@ open class TableView(
             when {
                 row.spritesDeferred -> text++
                 row.isSpritePreview -> preview++
-                row.spriteTextSize == row.charSize -> sharp++
+                row.spriteTextSize == row.spriteSize -> sharp++
                 else -> scaled++
             }
         }

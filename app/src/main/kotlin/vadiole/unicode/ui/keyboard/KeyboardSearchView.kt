@@ -377,9 +377,9 @@ class KeyboardSearchView(
         if (isSharpening || resultsView.scrollState != RecyclerView.SCROLL_STATE_IDLE || !isAttachedToWindow) return
         for (index in 0 until resultsView.childCount) {
             val cell = resultsView.getChildAt(index) as? CharRow ?: continue
-            if (!cell.hasEmojiSprites || cell.spriteTextSize == cell.charSize || cell.right <= 0 || cell.left >= resultsView.width) continue
+            if (!cell.hasEmojiSprites || cell.spriteTextSize == cell.spriteSize || cell.right <= 0 || cell.left >= resultsView.width) continue
             isSharpening = true
-            cell.sharpenEmoji(cell.charSize, sharpener ?: EmojiSharpener().also { sharpener = it }, sharpened)
+            cell.sharpenEmoji(cell.spriteSize, sharpener ?: EmojiSharpener().also { sharpener = it }, sharpened)
             return
         }
     }
