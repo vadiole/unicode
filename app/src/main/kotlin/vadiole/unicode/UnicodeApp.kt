@@ -10,6 +10,7 @@ import android.os.Looper
 import java.io.File
 import vadiole.unicode.data.UnicodeStorage
 import vadiole.unicode.data.config.FavoriteRepository
+import vadiole.unicode.data.config.FontRepository
 import vadiole.unicode.data.config.RecentRepository
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.AppHaptics
@@ -36,6 +37,7 @@ class UnicodeApp : Application() {
         AppHaptics.isOn = userConfig.hapticsEnabled
         if (isMainProcess) {
             unicodeStorageInternal = UnicodeStorage(this)
+            fontRepositoryInternal = FontRepository(this, userConfig).apply { preload() }
             TableController.preload(unicodeStorage, userConfig.showUnsupportedChars)
             recentRepositoryInternal = RecentRepository(this, userConfig)
             favoriteRepositoryInternal = FavoriteRepository(this)
@@ -105,6 +107,10 @@ class UnicodeApp : Application() {
         private var favoriteRepositoryInternal: FavoriteRepository? = null
         val favoriteRepository: FavoriteRepository
             get() = requireNotNull(favoriteRepositoryInternal)
+
+        private var fontRepositoryInternal: FontRepository? = null
+        val fontRepository: FontRepository
+            get() = requireNotNull(fontRepositoryInternal)
 
         val keyboardLessons: KeyboardLessons by lazy(LazyThreadSafetyMode.NONE) {
             KeyboardLessons(userConfig.keyboardLessons) { userConfig.keyboardLessons = it }

@@ -25,6 +25,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.Accessibilit
 import kotlin.math.abs
 import kotlin.math.ceil
 import vadiole.unicode.R
+import vadiole.unicode.data.font.CharFace
 import vadiole.unicode.ui.common.IconButton
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_CAPTION
@@ -207,6 +208,8 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
 
     val textWidth: Float
         get() = textView.textWidth
+
+    fun setFaces(faceFor: ((String) -> CharFace)?) = textView.setFaces(faceFor)
 
     fun setText(text: String, popFrom: Int = -1, hiddenFrom: Int = -1) {
         textView.setText(text, popFrom, hiddenFrom)
@@ -401,6 +404,15 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
 
         init {
             charPaint.color = charColor
+        }
+
+        fun setFaces(faceFor: ((String) -> CharFace)?) {
+            text.setFaces(faceFor)
+            popAnimator.cancel()
+            bounceSpring.cancel()
+            popProgress = 1f
+            requestLayout()
+            invalidate()
         }
 
         fun setText(value: String, popFrom: Int, hiddenFrom: Int) {

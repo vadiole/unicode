@@ -38,6 +38,40 @@
     <string name="settings_search_at_top">Search at the top</string>
     <string name="settings_show_unsupported">Show unsupported characters</string>
     <string name="settings_character_size_in_table">Character size in table</string>
+    <!-- Settings row under settings_character_size_in_table, until the first font is added. It opens the file picker. The font draws the characters, not the text of the app. "Characters" must match settings_character_size_in_table. -->
+    <string name="settings_custom_font">Custom font for characters</string>
+    <!-- First row of the font list: the font of the phone, with a switch. "Font" means a typeface file here and in all fonts_ strings, not the letter styles of keyboard_styles. -->
+    <string name="fonts_system">System font</string>
+    <!-- Last row of the font list. Opens the file picker. -->
+    <string name="fonts_add">Add font</string>
+    <!-- Replaces fonts_add while a chosen file is copied and checked. -->
+    <string name="fonts_adding">Adding font…</string>
+    <!-- Place at the end of the font list where a dragged font is dropped to delete it. Also a TalkBack action. -->
+    <string name="fonts_delete">Delete font</string>
+    <!-- Small text under the name of a font whose file is gone or can no longer be read. -->
+    <string name="fonts_missing">File is missing</string>
+    <!-- Toast after choosing a font that was added before. %1$s is the font's name. -->
+    <string name="fonts_already_added">“%1$s” is already in the list</string>
+    <!-- Toast when the font list has reached its limit. "Delete" must match fonts_delete. -->
+    <string name="fonts_limit">The font list is full. Delete one to add another.</string>
+    <!-- Toast when the chosen file is not a font or is damaged. TTF and OTF are file types. -->
+    <string name="fonts_error_unreadable">Couldn’t read this font. Choose a TTF or OTF file.</string>
+    <!-- Toast when the chosen font has no table of Unicode characters, for example an old symbol font such as Wingdings. -->
+    <string name="fonts_error_no_characters">This font has no Unicode characters</string>
+    <!-- Toast when the chosen file is too large. %1$s is the limit with its unit, for example 64 MB. -->
+    <string name="fonts_error_size">This font is larger than %1$s</string>
+    <!-- Toast when the chosen file could not be copied. -->
+    <string name="fonts_error_copy">Couldn’t add the font. Try again.</string>
+    <!-- Toast when the phone has no app that can choose a file. -->
+    <string name="fonts_error_picker">No app to choose a file</string>
+    <!-- Toast at launch when the app closed by itself several times in a row while fonts were on. "Unicode" is the name of the app. -->
+    <string name="fonts_turned_off">Fonts you added are off because Unicode kept closing</string>
+    <!-- Spoken only by TalkBack after a font is added. %1$s is the font's name. -->
+    <string name="fonts_added_status">“%1$s” added</string>
+    <!-- Spoken only by TalkBack after a font is deleted. %1$s is the font's name. -->
+    <string name="fonts_deleted_status">“%1$s” deleted</string>
+    <!-- Spoken only by TalkBack when System font (fonts_system) turns itself on because no other font is on. -->
+    <string name="fonts_system_on_status">System font turned on</string>
     <string name="settings_enlarge_small_chars">Enlarge small characters</string>
     <string name="settings_crash_reports">Crash reports</string>
     <string name="settings_save_recents">Save recent characters</string>

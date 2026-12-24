@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import vadiole.unicode.R
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.SearchResult
+import vadiole.unicode.data.font.CharFace
 import vadiole.unicode.ui.common.CharTextView
 import vadiole.unicode.ui.common.TEXT_CAPTION
 import vadiole.unicode.ui.common.TEXT_SECONDARY
@@ -92,7 +93,7 @@ class SearchResultCell(context: Context, private val delegate: Delegate) : Frame
     }
 
 
-    fun bind(data: SearchResult, abbreviations: Map<CodePoint, String>, tokens: Array<String>?) {
+    fun bind(data: SearchResult, abbreviations: Map<CodePoint, String>, tokens: Array<String>?, face: CharFace) {
         val highlightedName = highlighter.highlight(data.name, tokens)
         name.text = if (data.codeMatchLength == 0) {
             highlightedName
@@ -100,6 +101,7 @@ class SearchResultCell(context: Context, private val delegate: Delegate) : Frame
             appendCode(highlightedName, data.codePoint.value, data.codeMatchLength, data.codeMatchAtEnd)
         }
         charView.text = data.codePoint.char
+        charView.face = face
         charView.abbreviation = abbreviations[data.codePoint]
         result = data
         bindMatch(null)

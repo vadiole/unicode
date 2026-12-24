@@ -34,6 +34,7 @@ import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.Threads
 import vadiole.unicode.data.config.FavoriteList
 import vadiole.unicode.data.config.FavoriteRepository
+import vadiole.unicode.data.font.CharFace
 import vadiole.unicode.ui.common.ActionCell
 import vadiole.unicode.ui.common.CharInfoView
 import vadiole.unicode.ui.common.CharTextView
@@ -75,6 +76,8 @@ class DetailsSheet(
             isAbbreviation: Boolean,
             key: String,
         ): Boolean
+
+        fun faceFor(text: String): CharFace
     }
 
     private val mergedActions = userConfig.mergedDetailsActions
@@ -527,11 +530,16 @@ class DetailsSheet(
         tasks.start(Threads.storage, { unicodeStorage.getCharObj(codePoint) }) { obj -> if (obj != null) bindInfo(obj, abbreviations[codePoint]) }
     }
 
+    fun refreshFace() {
+        charView.face = delegate.faceFor(charView.text)
+    }
+
     private fun bindInfo(obj: CharObj, abbreviation: String?) {
         title.text = obj.name
         subtitle.text = if (obj.subhead == null) obj.blockName else obj.blockName + SEPARATOR + obj.subhead
         charView.text = obj.char
         charView.abbreviation = abbreviation
+        refreshFace()
         infoViews.forEachIndexed { index, infoView ->
             infoView.name = infoNames[index]
             infoView.value = obj.infoValues[index]

@@ -5,11 +5,17 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.view.View
 import vadiole.unicode.R
+import vadiole.unicode.data.font.CharFace
 
 internal const val CHAR_LETTER_SPACING = -0.02f
 
 class CharTextView(context: Context) : View(context) {
     var text: String = ""
+        set(value) {
+            field = value
+            postInvalidate()
+        }
+    var face = CharFace.System
         set(value) {
             field = value
             postInvalidate()
@@ -51,6 +57,7 @@ class CharTextView(context: Context) : View(context) {
     private var abbreviationY: Float = 0f
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        textPaint.typeface = null
         textPositionY = 0.5f * (h - textPaint.descent() - textPaint.ascent())
         abbreviationY = 0.5f * (h - abbreviationPaint.descent() - abbreviationPaint.ascent())
         textPositionX = (w - paddingLeft - paddingRight) / 2f + paddingLeft
@@ -61,7 +68,8 @@ class CharTextView(context: Context) : View(context) {
         if (abbreviation != null) {
             canvas.drawText(abbreviation, textPositionX, abbreviationY, abbreviationPaint)
         } else {
-            canvas.drawText(text, textPositionX, textPositionY, textPaint)
+            textPaint.typeface = face.typeface
+            canvas.drawText(face.textOf(text), textPositionX, textPositionY, textPaint)
         }
     }
 
