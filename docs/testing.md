@@ -30,7 +30,7 @@ adb install -r -i com.android.vending app/build/outputs/apk/debug/unicode-*-debu
 
 ## Emoji overlay
 
-With the developer option "Show layout bounds" on (Android 11+), the app shows an emoji readout over the table: scroll speed in rows/s, whether rows may sharpen, and how many visible emoji rows are low-res, sharp, scaled, drawn as text because the frame's time for strips ran out, or waiting for the background thread. Cells drawn from the low-res strip are tinted red, cells drawn from a strip of another size (during a size-slider drag) blue. Turn the option off when measuring frames: the readout redraws the table on every scroll.
+With the developer option "Show layout bounds" on (Android 11+), the app shows an emoji readout over the table: scroll speed in rows/s, whether rows may sharpen, and how many visible emoji rows are low-res, sharp, scaled, waiting because the frame's time for strips ran out (drawn as text, or above 200% from the blurred atlas), or waiting for the background thread. Cells drawn from the low-res strip are tinted red, cells drawn from a strip of another size (during a size-slider drag) blue. Turn the option off when measuring frames: the readout redraws the table on every scroll.
 
 ```sh
 adb shell setprop debug.layout true && adb shell service call activity 1599295570

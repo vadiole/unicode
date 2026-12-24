@@ -155,6 +155,10 @@ class CharRow(
     private val inkPivotsX = FloatArray(maxColumns)
     private val inkPivotsY = FloatArray(maxColumns)
     private val spritePaint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val atlasPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val atlasTextSize = ATLAS_TEXT_SIZE.dp(context)
+    private var drewAtlas = false
+    private var atlasFadeStart = 0L
     private val spriteSource = Rect()
     private val spriteTarget = RectF()
     private val isSprite = BooleanArray(maxColumns)
@@ -402,7 +406,9 @@ class CharRow(
                     ink.copyInto(spriteInk)
                     spriteTextSize = textSize
                     isSpritePreview = false
+                    if (deferred && drewAtlas) atlasFadeStart = SystemClock.uptimeMillis()
                 }
+                drewAtlas = false
                 spritesDeferred = false
                 invalidate()
             }
@@ -430,6 +436,8 @@ class CharRow(
 
     fun releaseSprites() {
         spriteGeneration++
+        drewAtlas = false
+        atlasFadeStart = 0L
         spriteTextSize = 0f
         spritesDeferred = false
         dropSprites()
@@ -452,7 +460,12 @@ class CharRow(
     private fun prepareSprites() {
         if (colorCandidates() == 0) {
             releaseSprites()
-        } else if (EmojiGlyphs.budget.isSpent) {
+            return
+        }
+        if (drawsPaths) {
+            for (index in 0 until cellCount) if (isColorCandidate(index)) EmojiAtlas.of(faces[index], atlasTextSize)
+        }
+        if (EmojiGlyphs.budget.isSpent) {
             releaseSprites()
             spritesDeferred = true
         } else {
@@ -856,6 +869,7 @@ class CharRow(
         if (!typing) ripple?.draw(canvas) else ripplePaint.color = KeyboardSurfaces.keyPress
         if (blockEdges != null) dividers?.draw(canvas, blockEdges, chars, width, height, columns)
         val fillIndex = if (typing) actionDownIndex else -1
+        val atlasFade = atlasFade()
         for (index in 0 until cellCount) {
             val charCoordX = charCoordsX[index]
             val isMarked = index == markIndex
@@ -869,7 +883,10 @@ class CharRow(
             }
             val scale = inkScales[index]
             val bitmap = sprites
-            if (spriteTextSize > 0f && isSprite[index] && bitmap != null && drawSprite(canvas, index, bitmap)) continue
+            if (spriteTextSize > 0f && isSprite[index] && bitmap != null && drawSprite(canvas, index, bitmap)) {
+                if (atlasFade > 0) drawAtlas(canvas, index, charCoordX, atlasFade)
+                continue
+            }
             if (scale > 1f) {
                 val save = canvas.save()
                 canvas.scale(scale, scale, inkPivotsX[index], inkPivotsY[index])
@@ -879,6 +896,27 @@ class CharRow(
                 drawChar(canvas, index, charCoordX, charCoordY)
             }
         }
+        if (atlasFade > 0) postInvalidateOnAnimation()
+    }
+
+    private fun atlasFade(): Int {
+        if (atlasFadeStart == 0L) return 0
+        val elapsed = SystemClock.uptimeMillis() - atlasFadeStart
+        if (elapsed >= ATLAS_FADE_DURATION) {
+            atlasFadeStart = 0L
+            return 0
+        }
+        return (255 * (ATLAS_FADE_DURATION - elapsed) / ATLAS_FADE_DURATION).toInt().coerceAtLeast(1)
+    }
+
+    private fun drawAtlas(canvas: Canvas, index: Int, charCoordX: Float, alpha: Int): Boolean {
+        val atlas = EmojiAtlas.of(faces[index], atlasTextSize)
+        if (atlas == null) {
+            EmojiAtlas.redrawWhenReady(this)
+            return false
+        }
+        atlasPaint.alpha = alpha
+        return atlas.draw(canvas, chars[index], charCoordX, charCoordY, charSize, atlasPaint)
     }
 
     private fun hasInk(index: Int) = !isAbbreviation[index] && !isSequence[index] && faces[index] !== CharFace.Missing
@@ -981,6 +1019,10 @@ class CharRow(
             canvas.drawPath(glyphPaths[index]!!, charPaint)
             canvas.restoreToCount(save)
         } else if (drawsPaths && spritesDeferred && isColorCandidate(index)) {
+            if (drawAtlas(canvas, index, charCoordX, 255)) {
+                drewAtlas = true
+                return
+            }
             val face = faces[index]
             if (charPaint.typeface !== face.typeface) charPaint.typeface = face.typeface
             charPaint.textSize = spriteSize
@@ -1022,6 +1064,8 @@ class CharRow(
         const val SMALL_EXTENT = 0.6f
         const val MAX_BOOST = 2f
         const val PREVIEW_SCALE = 0.5f
+        const val ATLAS_TEXT_SIZE = 9f
+        const val ATLAS_FADE_DURATION = 120L
         const val MAX_SPRITE_SCALE = 2f
         const val MAX_TEXT_SCALE = 2f
         const val PATH_SIZE = 128f
