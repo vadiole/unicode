@@ -28,20 +28,22 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import java.util.Collections
 import vadiole.unicode.ui.common.announceStatus
 import kotlin.math.E
 import kotlin.math.abs
 import kotlin.math.sign
 import kotlin.math.sqrt
-import kotlinx.coroutines.launch
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp.Companion.unicodeStorage
 import vadiole.unicode.data.CodePoint
+import vadiole.unicode.data.Threads
 import vadiole.unicode.data.config.FavoriteList
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.FavoriteText
 import vadiole.unicode.data.config.UserConfig
-import vadiole.unicode.data.worker
+import vadiole.unicode.data.font.CharFace
+import vadiole.unicode.data.singleCodePoint
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SettingsTopBar
@@ -49,15 +51,18 @@ import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.TEXT_TITLE
 import vadiole.unicode.ui.common.TickHaptic
+import vadiole.unicode.ui.common.addRawMovement
 import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.fontSemibold
 import vadiole.unicode.ui.common.formatNumber
 import vadiole.unicode.ui.common.frameParams
+import vadiole.unicode.ui.common.frequentTickInterval
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.maxContentWidth
+import vadiole.unicode.ui.common.playHaptic
 import vadiole.unicode.ui.common.systemBarsAndCutout
 import vadiole.unicode.ui.common.toClipboard
 import vadiole.unicode.ui.common.wrapContent
@@ -68,6 +73,7 @@ class FavoritesScreen(
     private val repository: FavoriteRepository,
     private val userConfig: UserConfig,
     private val abbreviations: () -> Map<CodePoint, String>,
+    private val faceFor: (String) -> CharFace,
     onBack: () -> Unit,
 ) : Screen(context) {
 
@@ -86,7 +92,6 @@ class FavoritesScreen(
     private val maxContentWidth = maxContentWidth(context)
     private val maxSettleExtra = MAX_SETTLE_EXTRA.dp(context)
     private val settleOmega = sqrt(FavoriteCell.SETTLE_STIFFNESS)
-    private val tickInterval = if (Build.VERSION.SDK_INT >= 34) 17L else 30L
     private val bottomPadding = 24.dp(context)
     private val exclusionLimit = MAX_GESTURE_EXCLUSION.dp(context).toInt()
     private val exclusionRects = ArrayList<Rect>()
@@ -178,13 +183,14 @@ class FavoritesScreen(
             val cell = holder.itemView as? FavoriteCell ?: return bindCaption(holder.itemView as TextView)
             val row = rows[position - 1]
             val abbreviation = if (row.codePoint >= 0) abbreviations()[CodePoint(row.codePoint)] else null
-            cell.bind(row.text, row.codePoint, nameOf(row), abbreviation, row.dimmed)
+            cell.bind(row.text, row.codePoint, nameOf(row), abbreviation, row.dimmed, faceFor)
         }
 
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int, payloads: MutableList<Any>) {
             val cell = holder.itemView as? FavoriteCell
-            if (cell != null && payloads.isNotEmpty() && payloads.all { it === NAME_LOADED }) {
+            if (cell != null && payloads.isNotEmpty() && payloads.all { it === NAME_LOADED || it === GLYPHS_CHANGED }) {
                 cell.updateName(nameOf(rows[position - 1]))
+                cell.updateFace(faceFor)
             } else {
                 super.onBindViewHolder(holder, position, payloads)
             }
@@ -254,7 +260,7 @@ class FavoritesScreen(
         ) {
             super.onMoved(recyclerView, viewHolder, fromPos, target, toPos, x, y)
             val now = SystemClock.uptimeMillis()
-            if (now - lastTickTime >= tickInterval) {
+            if (now - lastTickTime >= frequentTickInterval) {
                 lastTickTime = now
                 tick.perform()
             }
@@ -397,11 +403,7 @@ class FavoritesScreen(
 
     private fun track(event: MotionEvent): VelocityTracker {
         val tracker = velocityTracker ?: VelocityTracker.obtain().also { velocityTracker = it }
-        val offsetX = event.rawX - event.x
-        val offsetY = event.rawY - event.y
-        event.offsetLocation(offsetX, offsetY)
-        tracker.addMovement(event)
-        event.offsetLocation(-offsetX, -offsetY)
+        tracker.addRawMovement(event)
         return tracker
     }
 
@@ -432,8 +434,7 @@ class FavoritesScreen(
         accessibility.addTouchExplorationStateChangeListener(touchExplorationListener)
         rebuild()
         if (unicodeStorage.loadedData == null) {
-            launch {
-                worker { unicodeStorage.data() }
+            tasks.start(Threads.workers, { unicodeStorage.data() }) {
                 if (rows.isNotEmpty()) adapter.notifyItemRangeChanged(1, rows.size, NAME_LOADED)
             }
         }
@@ -456,9 +457,9 @@ class FavoritesScreen(
         moveAnimator.endAnimations()
         for (index in 0 until list.childCount) (list.getChildAt(index) as? FavoriteCell)?.reset()
         val entries = repository.entries()
-        val removed = if (keepRemoved) rows.filter { it.dimmed }.mapTo(HashSet()) { it.text } else emptySet()
+        val removed = if (keepRemoved) rows.filter { it.dimmed }.mapTo(HashSet()) { it.text } else Collections.emptySet()
         val texts = if (removed.isEmpty()) entries else FavoriteList.keepRemoved(entries, rows.map { it.text }, removed)
-        val live = if (removed.isEmpty()) emptySet() else entries.toHashSet()
+        val live = if (removed.isEmpty()) Collections.emptySet() else entries.toHashSet()
         rows.clear()
         for (text in texts) rows.add(Row(text, singleCodePoint(text)).apply { dimmed = removed.isNotEmpty() && text !in live })
         adapter.notifyDataSetChanged()
@@ -470,10 +471,10 @@ class FavoritesScreen(
         val empty = rows.isEmpty()
         emptyScroll.visibility = if (empty) VISIBLE else GONE
         if (!empty) return
-        val hold = userConfig.dockEnabled
+        val hold = userConfig.dockEnabled || userConfig.tapCopies
         val body = when {
             accessibility.isTouchExplorationEnabled -> R.string.favorites_empty_body_talkback
-            KeyboardStatus.isEnabled(context) -> if (hold) R.string.favorites_empty_body_hold else R.string.favorites_empty_body
+            KeyboardStatus.isOffered(context) -> if (hold) R.string.favorites_empty_body_hold else R.string.favorites_empty_body
             else -> if (hold) R.string.favorites_empty_body_hold_app else R.string.favorites_empty_body_app
         }
         emptyBody.setText(body)
@@ -513,6 +514,10 @@ class FavoritesScreen(
         (list.findViewHolderForAdapterPosition(0)?.itemView as? TextView)?.let(::bindCaption)
     }
 
+    fun refreshFaces() {
+        if (rows.isNotEmpty()) adapter.notifyItemRangeChanged(1, rows.size, GLYPHS_CHANGED)
+    }
+
     private fun bindCaption(caption: TextView) {
         caption.setText(if (rows.count { !it.dimmed } > 1) R.string.favorites_hint else R.string.favorites_hint_single)
     }
@@ -540,7 +545,7 @@ class FavoritesScreen(
         cell.releaseHandle()
         cell.cancelTouches()
         cell.liftTo(1f)
-        ViewCompat.performHapticFeedback(list, HapticFeedbackConstantsCompat.DRAG_START)
+        list.playHaptic(HapticFeedbackConstantsCompat.DRAG_START)
     }
 
     private fun startSettle(current: Drag) {
@@ -645,11 +650,6 @@ class FavoritesScreen(
         const val KEY_FIRST = "first"
         const val KEY_OFFSET = "offset"
         val NAME_LOADED = Any()
-
-        fun singleCodePoint(text: String): Int {
-            if (text.isEmpty()) return -1
-            val codePoint = text.codePointAt(0)
-            return if (Character.charCount(codePoint) == text.length) codePoint else -1
-        }
+        val GLYPHS_CHANGED = Any()
     }
 }

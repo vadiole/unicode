@@ -15,7 +15,6 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
-import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
@@ -26,6 +25,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.Accessibilit
 import kotlin.math.abs
 import kotlin.math.ceil
 import vadiole.unicode.R
+import vadiole.unicode.data.font.CharFace
 import vadiole.unicode.ui.common.IconButton
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_CAPTION
@@ -38,8 +38,10 @@ import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.rippleDrawable
+import vadiole.unicode.ui.common.strongEaseOut
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.common.onClick
+import vadiole.unicode.ui.common.gateSystemHaptics
 import vadiole.unicode.ui.common.onLongClick
 
 class DockView(context: Context, private val delegate: Delegate) : LinearLayout(context) {
@@ -68,7 +70,6 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
     private var leftInset = -1
     private var rightInset = -1
     private val backspaceExtraLeft = (contentHeight - buttonWidth) / 2
-    private val easeOut = PathInterpolator(0.23f, 1f, 0.32f, 1f)
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val dividerHeight = borderWidth(context)
     private val dividerPaint = Paint().apply {
@@ -179,7 +180,10 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
         isClickable = true
         contentDescription = context.getString(R.string.dock_copy_all)
         onClick = { if (hasContent) delegate.onCopyAll() }
-        setOnLongClickListener { onLongPress() }
+        setOnLongClickListener {
+            gateSystemHaptics()
+            onLongPress()
+        }
         addView(tipView, linearParams(matchParent, tipHeight))
         addView(row, linearParams(matchParent, contentHeight))
     }
@@ -204,6 +208,8 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
 
     val textWidth: Float
         get() = textView.textWidth
+
+    fun setFaces(faceFor: ((String) -> CharFace)?) = textView.setFaces(faceFor)
 
     fun setText(text: String, popFrom: Int = -1, hiddenFrom: Int = -1) {
         textView.setText(text, popFrom, hiddenFrom)
@@ -256,7 +262,7 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
             val end = if (hidden) 1f else 0f
             tipAnimator = ValueAnimator.ofFloat(start, end).apply {
                 duration = (250 * abs(end - start)).toLong()
-                interpolator = easeOut
+                interpolator = strongEaseOut
                 addUpdateListener { setTipCollapse(it.animatedValue as Float) }
                 addListener(object : AnimatorListenerAdapter() {
                     override fun onAnimationEnd(animation: Animator) {
@@ -281,7 +287,6 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
     }
 
     private fun hideTip() {
-        tipAnimator = null
         if (tipView.visibility == GONE) return
         tipView.visibility = GONE
         tipView.alpha = 1f
@@ -337,7 +342,7 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
                 .scaleX(scale)
                 .scaleY(scale)
                 .setDuration(150)
-                .setInterpolator(easeOut)
+                .setInterpolator(strongEaseOut)
                 .withEndAction { if (!hasContent) backspaceButton.visibility = INVISIBLE }
                 .start()
         } else {
@@ -356,7 +361,6 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
         super.onDetachedFromWindow()
         stopTap()
         backspaceButton.animate().cancel()
-        tipView.animate().cancel()
         tipAnimator?.end()
     }
 
@@ -391,7 +395,7 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
         )
         private val popAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = 120
-            interpolator = PathInterpolator(0.23f, 1f, 0.32f, 1f)
+            interpolator = strongEaseOut
             addUpdateListener {
                 popProgress = it.animatedValue as Float
                 invalidate()
@@ -400,6 +404,15 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
 
         init {
             charPaint.color = charColor
+        }
+
+        fun setFaces(faceFor: ((String) -> CharFace)?) {
+            text.setFaces(faceFor)
+            popAnimator.cancel()
+            bounceSpring.cancel()
+            popProgress = 1f
+            requestLayout()
+            invalidate()
         }
 
         fun setText(value: String, popFrom: Int, hiddenFrom: Int) {

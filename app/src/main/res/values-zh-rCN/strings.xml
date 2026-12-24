@@ -34,11 +34,65 @@
     <string name="settings_search_at_top">搜索栏置顶</string>
     <string name="settings_show_unsupported">显示不支持的字符</string>
     <string name="settings_character_size_in_table">表中字符大小</string>
+    <string name="settings_custom_font">字符的自定义字体</string>
+    <string name="fonts_system">系统字体</string>
+    <string name="fonts_add">添加字体</string>
+    <string name="fonts_adding">正在添加字体…</string>
+    <string name="fonts_adding_many">正在添加字体…</string>
+    <string name="fonts_delete">删除字体</string>
+    <string name="fonts_missing">文件缺失</string>
+    <string name="fonts_already_added">“%1$s”已在列表中</string>
+    <plurals name="fonts_already_added_count">
+        <item quantity="other">%1$s 个字体已在列表中</item>
+    </plurals>
+    <string name="fonts_limit">字体列表已满。请先删除一个，再添加新的。</string>
+    <string name="fonts_error_unreadable">无法读取此字体。请选择 TTF、OTF 或 ZIP 文件。</string>
+    <string name="fonts_error_no_fonts">此 ZIP 文件中没有字体</string>
+    <string name="fonts_error_archive">无法打开此 ZIP 文件</string>
+    <string name="fonts_error_no_characters">此字体没有 Unicode 字符</string>
+    <string name="fonts_error_size">此字体超过 %1$s</string>
+    <string name="fonts_error_copy">无法添加字体。请重试。</string>
+    <string name="fonts_error_picker">没有可用于选择文件的应用</string>
+    <string name="fonts_turned_off">由于 Unicode 多次关闭，已停用添加的字体</string>
+    <string name="fonts_added_status">已添加“%1$s”</string>
+    <plurals name="fonts_added_count">
+        <item quantity="other">已添加 %1$s 个字体</item>
+    </plurals>
+    <plurals name="fonts_skipped_limit">
+        <item quantity="other">%1$s 个字体未添加：列表已满</item>
+    </plurals>
+    <plurals name="fonts_skipped_not_fonts">
+        <item quantity="other">%1$s 个文件不是字体</item>
+    </plurals>
+    <plurals name="fonts_skipped_failed">
+        <item quantity="other">无法添加 %1$s 个文件</item>
+    </plurals>
+    <string name="fonts_deleted_status">已删除“%1$s”</string>
+    <string name="undo">撤消</string>
+    <string name="fonts_system_on_status">系统字体已开启</string>
+    <string name="fonts_sources">免费字体：%1$s</string>
     <string name="settings_enlarge_small_chars">放大较小的字符</string>
     <string name="settings_crash_reports">崩溃报告</string>
     <string name="settings_save_recents">保存最近使用的字符</string>
     <string name="settings_clear_recents">清除最近使用的字符</string>
     <string name="toast_recents_cleared">已清除最近使用的字符</string>
+    <string name="advanced_title">高级</string>
+    <string name="advanced_search">应用内搜索</string>
+    <string name="advanced_block_picker">应用内区块选择</string>
+    <string name="advanced_recents">最近使用的字符</string>
+    <string name="advanced_favorites_in_table">表中的收藏</string>
+    <string name="advanced_fast_scroll">快速滚动条</string>
+    <string name="advanced_pinch_to_zoom">在表中双指缩放</string>
+    <string name="advanced_columns">每行字符数</string>
+    <string name="advanced_block_dividers">区块分隔线</string>
+    <string name="advanced_tap_to_copy">点按复制</string>
+    <string name="advanced_details_zoom">在详情中双指缩放</string>
+    <string name="advanced_vibration">应用内振动</string>
+    <string name="advanced_suggested">推荐字符</string>
+    <string name="advanced_key_popup">按键时弹出显示</string>
+    <string name="advanced_space_cursor">使用空格键控制光标</string>
+    <string name="advanced_reset">恢复默认设置</string>
+    <string name="advanced_reset_done">已恢复默认设置</string>
     <string name="about_title">关于</string>
     <string name="about_app_version">应用版本</string>
     <string name="about_unicode_version">Unicode 版本</string>
@@ -76,8 +130,6 @@
     <string name="keyboard_enter">回车</string>
     <string name="keyboard_clear">清除搜索</string>
     <string name="keyboard_header">%1$s。选择 Unicode 区块</string>
-    <string name="keyboard_header_expanded">已展开</string>
-    <string name="keyboard_header_collapsed">已收起</string>
     <string name="keyboard_search_empty">按名称或编码搜索</string>
     <string name="keyboard_suggested">推荐</string>
     <string name="keyboard_favorites_empty">长按字符，然后点按星标，即可将其添加到这里。</string>
@@ -110,7 +162,7 @@
     <string name="keyboard_lesson_space">拖动空格键即可移动光标</string>
     <string name="keyboard_lesson_styles">点按 Aa 即可使用字母样式输入</string>
     <string name="keyboard_lesson_styles_talkback">使用空格键旁边的“字母样式”按钮</string>
-    <string name="keyboard_lesson_roll">向一侧拖动区块名称即可切换区块</string>
+    <string name="keyboard_lesson_roll">向上或向下拖动区块名称即可切换区块</string>
     <string name="keyboard_lesson_try_action">试试</string>
     <string name="keyboard_lesson_done">已完成</string>
     <string name="keyboard_more_options">更多选项</string>
@@ -151,8 +203,8 @@
     <string name="letter_style_monospace">等宽</string>
     <string name="favorites_title">收藏</string>
     <string name="favorite">收藏</string>
-    <string name="favorites_first_added">收藏会显示在搜索和键盘的最前面。</string>
-    <string name="favorites_first_added_search">收藏会显示在搜索的最前面。</string>
+    <string name="favorites_first_added">收藏会显示在键盘的最前面。</string>
+    <string name="favorites_first_added_app">点按顶部的星标即可打开收藏。</string>
     <string name="favorites_full_hint">收藏已满。请先移除一个，再添加新的。</string>
     <string name="favorites_full">收藏已满</string>
     <string name="favorite_state">已收藏</string>
@@ -161,10 +213,6 @@
     <string name="favorites_remove">从收藏中移除</string>
     <string name="favorites_added">已添加到收藏</string>
     <string name="favorites_removed">已从收藏中移除</string>
-    <string name="favorites_edit">编辑</string>
-    <string name="favorites_edit_description">编辑收藏</string>
-    <string name="favorites_show_all">显示全部</string>
-    <string name="favorites_show_all_description">显示全部收藏</string>
     <string name="favorites_hint">点按可复制，拖动可排序。</string>
     <string name="favorites_hint_single">点按可复制。</string>
     <string name="favorites_empty_title">暂无收藏</string>

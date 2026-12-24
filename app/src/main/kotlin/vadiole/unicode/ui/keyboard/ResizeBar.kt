@@ -58,14 +58,10 @@ internal class ResizeBar(context: Context, private val delegate: Delegate) : Vie
     private val grabberHeight = GRABBER_HEIGHT.dp(context).toFloat()
     private val grabberWidth = GRABBER_WIDTH.dp(context).toFloat()
     private val grabberDragWidth = GRABBER_DRAG_WIDTH.dp(context).toFloat()
-    private var grabberProgress = 0f
     private val grabberSpring = SpringAnimator(
         GRABBER_STIFFNESS,
         minVisibleChange = 0.005f,
-        onUpdate = {
-            grabberProgress = it
-            invalidate()
-        },
+        onUpdate = { invalidate() },
     )
     private val debugPaint = Paint().apply { color = DEBUG_BUTTON }
 
@@ -87,7 +83,7 @@ internal class ResizeBar(context: Context, private val delegate: Delegate) : Vie
         heightNode.setRows(rows, min, max)
         val canReset = rows != auto
         if (resetButton.isEnabled == canReset) return
-        val movesFocus = !canReset && resetButton.hasAccessibilityFocus
+        val movesFocus = !canReset && resetButton.isAccessibilityFocused
         resetButton.isEnabled = canReset
         resetButton.alpha = if (canReset) 1f else DISABLED_ALPHA
         if (movesFocus) focusHeight()
@@ -141,10 +137,11 @@ internal class ResizeBar(context: Context, private val delegate: Delegate) : Vie
     }
 
     override fun onDraw(canvas: Canvas) {
-        val half = (grabberWidth + (grabberDragWidth - grabberWidth) * grabberProgress) / 2f
+        val progress = grabberSpring.value
+        val half = (grabberWidth + (grabberDragWidth - grabberWidth) * progress) / 2f
         val center = width / 2f
         grabberRect.set(center - half, grabberTop, center + half, grabberTop + grabberHeight)
-        grabberPaint.alpha = ((GRABBER_ALPHA + (1f - GRABBER_ALPHA) * grabberProgress) * 255).roundToInt()
+        grabberPaint.alpha = ((GRABBER_ALPHA + (1f - GRABBER_ALPHA) * progress) * 255).roundToInt()
         canvas.drawRoundRect(grabberRect, grabberHeight / 2f, grabberHeight / 2f, grabberPaint)
     }
 
@@ -159,7 +156,6 @@ internal class ResizeBar(context: Context, private val delegate: Delegate) : Vie
         super.onDetachedFromWindow()
         grabberSpring.cancel()
         grabberSpring.value = 0f
-        grabberProgress = 0f
     }
 
     private class FittedText(var text: String, typeface: Typeface, color: Int, tabular: Boolean = false) {
@@ -201,8 +197,6 @@ internal class ResizeBar(context: Context, private val delegate: Delegate) : Vie
         private val maskInsetY = MASK_INSET_Y.dp(context)
         var fittedWidth = 0
             private set
-        var hasAccessibilityFocus = false
-            private set
 
         init {
             isClickable = true
@@ -230,14 +224,6 @@ internal class ResizeBar(context: Context, private val delegate: Delegate) : Vie
         override fun hasOverlappingRendering(): Boolean = false
 
         override fun getAccessibilityClassName(): CharSequence = Button::class.java.name
-
-        override fun onInitializeAccessibilityEvent(event: AccessibilityEvent) {
-            super.onInitializeAccessibilityEvent(event)
-            val type = event.eventType
-            if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED || type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED) {
-                hasAccessibilityFocus = type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED
-            }
-        }
     }
 
     private inner class HeightNode(context: Context) : View(context) {

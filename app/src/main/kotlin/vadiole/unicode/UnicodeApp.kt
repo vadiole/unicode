@@ -10,10 +10,13 @@ import android.os.Looper
 import java.io.File
 import vadiole.unicode.data.UnicodeStorage
 import vadiole.unicode.data.config.FavoriteRepository
+import vadiole.unicode.data.config.FontRepository
 import vadiole.unicode.data.config.RecentRepository
 import vadiole.unicode.data.config.UserConfig
+import vadiole.unicode.ui.common.AppHaptics
 import vadiole.unicode.ui.common.watchAnimatorScale
 import vadiole.unicode.ui.keyboard.KeyboardLessons
+import vadiole.unicode.ui.table.EmojiAtlas
 import vadiole.unicode.ui.table.TableController
 
 @SuppressLint("StaticFieldLeak")
@@ -26,14 +29,21 @@ class UnicodeApp : Application() {
         if (isMainProcess) {
             val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
             Thread.setDefaultUncaughtExceptionHandler(
-                UncaughtExceptionHandler(this, defaultHandler) { userConfigInternal?.crashReportDisabled == false },
+                UncaughtExceptionHandler(
+                    this,
+                    defaultHandler,
+                    reportsEnabled = { userConfigInternal?.reportsCrashes == true },
+                    hasReporter = { userConfigInternal?.canReportCrashes != false },
+                ),
             )
         }
         registerActivityLifecycleCallbacks(activityCallbacks)
         watchAnimatorScale(this)
         userConfigInternal = UserConfig(this)
+        AppHaptics.isOn = userConfig.hapticsEnabled
         if (isMainProcess) {
             unicodeStorageInternal = UnicodeStorage(this)
+            fontRepositoryInternal = FontRepository(this, userConfig).apply { preload() }
             TableController.preload(unicodeStorage, userConfig.showUnsupportedChars)
             recentRepositoryInternal = RecentRepository(this, userConfig)
             favoriteRepositoryInternal = FavoriteRepository(this)
@@ -43,6 +53,11 @@ class UnicodeApp : Application() {
             }, 1000)
         }
         isStarting = false
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_UI_HIDDEN) EmojiAtlas.clear()
     }
 
     private val activityCallbacks = object : ActivityLifecycleCallbacks {
@@ -103,6 +118,10 @@ class UnicodeApp : Application() {
         private var favoriteRepositoryInternal: FavoriteRepository? = null
         val favoriteRepository: FavoriteRepository
             get() = requireNotNull(favoriteRepositoryInternal)
+
+        private var fontRepositoryInternal: FontRepository? = null
+        val fontRepository: FontRepository
+            get() = requireNotNull(fontRepositoryInternal)
 
         val keyboardLessons: KeyboardLessons by lazy(LazyThreadSafetyMode.NONE) {
             KeyboardLessons(userConfig.keyboardLessons) { userConfig.keyboardLessons = it }

@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.text.SpannableString
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.TextUtils
 import android.text.style.LocaleSpan
 import android.view.MotionEvent
 import android.view.View
@@ -51,6 +52,7 @@ class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider
         info.className = View::class.java.name
         info.setSource(row, virtualViewId)
         info.setParent(row)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.isHeading = row.startedBlockName(virtualViewId) != null
         val favorite = row.favoriteState(virtualViewId)
         info.contentDescription = description(virtualViewId, favorite)
         if (favorite == FavoriteState.ON && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) info.stateDescription = favoriteStateText
@@ -200,7 +202,10 @@ class CharRowAccessibility(private val row: CharRow) : AccessibilityNodeProvider
     }
 
     private fun description(index: Int, favorite: FavoriteState): CharSequence {
-        val name = row.sequenceAt(index)?.let(::spokenSequence) ?: spokenName(row.codePointAt(index).value)
+        val character = row.sequenceAt(index)?.let(::spokenSequence) ?: spokenName(row.codePointAt(index).value)
+        val name = row.startedBlockName(index)?.let {
+            if (row.isStartedBlockLocalized) TextUtils.concat(it, ", ", character) else inEnglish("$it, $character")
+        } ?: character
         if (favorite != FavoriteState.ON || Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return name
         val template = resources.getString(R.string.favorite_cell_description, NAME_SLOT)
         val start = template.indexOf(NAME_SLOT)

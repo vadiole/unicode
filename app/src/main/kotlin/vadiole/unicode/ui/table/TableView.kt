@@ -7,7 +7,6 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import kotlin.math.abs
-import vadiole.unicode.BuildConfig
 import androidx.core.view.doOnNextLayout
 import androidx.recyclerview.widget.LinearLayoutManager
 import vadiole.unicode.ui.common.CollectionView
@@ -16,7 +15,7 @@ import vadiole.unicode.ui.common.showsLayoutBounds
 open class TableView(
     context: Context,
     private val adapter: TableAdapter,
-    defaultColumns: Int,
+    private val defaultColumns: Int,
     private val delegate: Delegate,
     private val maxColumns: Int = defaultColumns,
 ) : CollectionView(context) {
@@ -26,7 +25,6 @@ open class TableView(
     private var pendingRow = -1
     private var pendingRowOffset = 0
     private var wheelZoom = 0f
-    private var isReadoutPressed = false
     private val tableLayoutManager = object : LinearLayoutManager(context) {
         override fun calculateExtraLayoutSpace(state: State, extraLayoutSpace: IntArray) {
             val rowHeight = if (spanCount > 0) rowWidth / spanCount else 0
@@ -72,7 +70,7 @@ open class TableView(
             for (pass in 0..1) {
                 for (index in 0 until childCount) {
                     val row = getChildAt(index) as? CharRow ?: continue
-                    if (!row.hasEmojiSprites || row.spriteTextSize == row.charSize || isRowVisible(row) != (pass == 0)) continue
+                    if (!row.hasEmojiSprites || row.spriteTextSize == row.spriteSize || isRowVisible(row) != (pass == 0)) continue
                     sharpen(row)
                     return
                 }
@@ -81,14 +79,12 @@ open class TableView(
     }
     private fun sharpen(row: CharRow) {
         isSharpening = true
-        sharpeningRow = row
         if (showsLayoutBounds) invalidate()
-        row.sharpenEmoji(row.charSize, emojiSharpener, sharpened)
+        row.sharpenEmoji(row.spriteSize, emojiSharpener, sharpened)
     }
 
     private val sharpened = Runnable {
         isSharpening = false
-        sharpeningRow = null
         if (showsLayoutBounds) invalidate()
         if (zoom?.isSettling == true) refineEmoji.run() else scheduleRefineEmoji(0L)
     }
@@ -97,7 +93,6 @@ open class TableView(
         get() = sharpener ?: EmojiSharpener().also { sharpener = it }
     private var isWindowShown = true
     private var isSharpening = false
-    private var sharpeningRow: CharRow? = null
     private val readoutBox = DebugReadout(context)
     private val readout = StringBuilder()
     private val readoutLineEnds = IntArray(1)
@@ -110,7 +105,6 @@ open class TableView(
         sharpener?.release()
         sharpener = null
         isSharpening = false
-        sharpeningRow = null
     }
 
     private fun canSharpen() = !isAdjustingScale && zoom?.isActive != true && (scrollState == SCROLL_STATE_IDLE || rowsPerSecond <= FAST_ROWS_PER_SECOND)
@@ -147,34 +141,12 @@ open class TableView(
         zoom?.finishNow()
         super.onSizeChanged(w, h, oldw, oldh)
         val densestRow = rowWidth / maxColumns
-        if (zoom != null && densestRow > 0) recycledViewPool.setMaxRecycledViews(0, (h + densestRow - 1) / densestRow + POOL_EXTRA_ROWS)
+        if (maxColumns > defaultColumns && densestRow > 0) recycledViewPool.setMaxRecycledViews(0, (h + densestRow - 1) / densestRow + POOL_EXTRA_ROWS)
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         val zoom = zoom ?: return super.dispatchTouchEvent(event)
-        return isReadoutTap(event, zoom) || zoom.onTouchEvent(event) || super.dispatchTouchEvent(event)
-    }
-
-    private fun isReadoutTap(ev: MotionEvent, zoom: TableZoom): Boolean {
-        if (BuildConfig.BUILD_TYPE == "release") return false
-        when (ev.actionMasked) {
-            MotionEvent.ACTION_DOWN -> isReadoutPressed = showsLayoutBounds && !zoom.isActive && readoutBox.rect.contains(ev.x, ev.y)
-            MotionEvent.ACTION_UP -> {
-                if (!isReadoutPressed) return false
-                isReadoutPressed = false
-                if (readoutBox.rect.contains(ev.x, ev.y)) {
-                    ZoomSwap.variant = (ZoomSwap.variant + 1) % ZoomSwap.NAMES.size
-                    invalidate()
-                }
-                return true
-            }
-            MotionEvent.ACTION_CANCEL -> {
-                if (!isReadoutPressed) return false
-                isReadoutPressed = false
-                return true
-            }
-        }
-        return isReadoutPressed
+        return zoom.onTouchEvent(event) || super.dispatchTouchEvent(event)
     }
 
     fun dispatchToList(ev: MotionEvent) = super.dispatchTouchEvent(ev)
@@ -199,15 +171,15 @@ open class TableView(
             when {
                 row.spritesDeferred -> text++
                 row.isSpritePreview -> preview++
-                row.spriteTextSize == row.charSize -> sharp++
+                row.spriteTextSize == row.spriteSize -> sharp++
                 else -> scaled++
             }
         }
         readout.setLength(0)
         readout.append((rowsPerSecond + 0.5f).toInt()).append(if (canSharpen()) " rows/s on" else " rows/s off")
             .append("  low ").append(preview).append("  sharp ").append(sharp)
-            .append("  scaled ").append(scaled).append("  text ").append(text).append("  wait ").append(if (sharpeningRow != null) 1 else 0)
-        if (zoom != null) readout.append("  zoom ").append(ZoomSwap.NAMES[ZoomSwap.variant])
+            .append("  scaled ").append(scaled).append("  text ").append(text).append("  wait ").append(if (isSharpening) 1 else 0)
+        if (zoom != null) readout.append("  zoom")
         readoutLineEnds[0] = readout.length
         readoutBox.draw(canvas, readout, readoutLineEnds, paddingLeft + readoutBox.margin, paddingTop + readoutBox.margin)
     }

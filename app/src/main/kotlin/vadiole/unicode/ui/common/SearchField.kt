@@ -5,11 +5,8 @@ import android.text.Editable
 import android.text.InputFilter
 import android.text.InputType
 import android.text.TextWatcher
-import android.util.TypedValue
 import android.view.Choreographer
-import android.view.Gravity
 import android.view.inputmethod.EditorInfo
-import vadiole.unicode.R
 
 class SearchField(context: Context, private val onQueryChanged: (String) -> Unit) : TextField(context) {
     private var lastInput = ""
@@ -36,18 +33,10 @@ class SearchField(context: Context, private val onQueryChanged: (String) -> Unit
     }
 
     init {
-        setCursorDrawable(R.drawable.cursor)
-        setTextColor(this.context.getColor(R.color.windowTextPrimary))
-        setHintTextColor(this.context.getColor(R.color.windowTextSecondary))
-        highlightColor = this.context.getColor(R.color.windowTextSelection)
         background = null
         addTextChangedListener(textWatcher)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_BODY)
         isSingleLine = true
-        typeface = fontRegular
-        includeFontPadding = false
         isLongClickable = true
-        gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
         imeOptions = EditorInfo.IME_ACTION_SEARCH
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
         filters = arrayOf(InputFilter.LengthFilter(MAX_QUERY))

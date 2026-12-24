@@ -39,16 +39,15 @@ class KeyboardLetters(
         val edge = 5.dp(context)
         val built = ArrayList<KeyView>(CHARS.length)
         for ((index, chars) in ROWS.withIndex()) {
-            val row = LinearLayout(context).apply {
-                orientation = HORIZONTAL
-                weightSum = ROW_WEIGHT
-            }
             val isFirst = index == 0
             val isLast = index == ROWS.lastIndex
+            val row = LinearLayout(context).apply {
+                orientation = HORIZONTAL
+                weightSum = if (isLast) chars.length.toFloat() else ROW_WEIGHT
+            }
             val isShort = chars.length < ROWS[0].length && !isLast
-            if (isLast) row.addView(leading(Rect(inset + edge, insetY, inset, insetY)), linearParams(edge, matchParent, weight = WIDE_WEIGHT))
+            if (isLast) row.addView(leading(Rect(inset + edge, insetY, inset, insetY)), linearParams(0, matchParent))
             for ((position, char) in chars.withIndex()) {
-                val isDigit = isFirst
                 val isStart = position == 0 && !isLast
                 val isEnd = position == chars.lastIndex && !isLast
                 val extend = if (isShort) (ROW_WEIGHT - chars.length) / 2f else 0f
@@ -56,8 +55,8 @@ class KeyboardLetters(
                 val key = KeyView(
                     context,
                     label = char.toString(),
-                    labelColor = if (isDigit) R.color.windowTextSecondary else R.color.windowTextPrimary,
-                    flat = isDigit,
+                    labelColor = if (isFirst) R.color.windowTextSecondary else R.color.windowTextPrimary,
+                    flat = isFirst,
                     insets = Rect(if (isStart) inset + edge else inset, insetY, if (isEnd) inset + edge else inset, insetY),
                     extendLeft = if (isStart) extend else 0f,
                     extendRight = if (isEnd) extend else 0f,
@@ -89,7 +88,7 @@ class KeyboardLetters(
                 ).apply { contentDescription = context.getString(R.string.keyboard_delete) }
                 if (onKeyDown != null) delete.onDown = { onKeyDown(DELETE) }
                 if (onDeleteEnd != null) delete.onRelease = onDeleteEnd
-                row.addView(delete, linearParams(edge, matchParent, weight = WIDE_WEIGHT))
+                row.addView(delete, linearParams(0, matchParent))
             }
             rows[index] = row
             addView(row, linearParams(matchParent, 0))
@@ -97,8 +96,8 @@ class KeyboardLetters(
         keys = built.toTypedArray()
     }
 
-    fun applySizing(sizing: KeyboardSearchSizing) {
-        (layoutParams as? MarginLayoutParams)?.topMargin = sizing.slack
+    fun applySizing(sizing: KeyboardSearchSizing, slack: Int = sizing.slack) {
+        (layoutParams as? MarginLayoutParams)?.topMargin = slack
         if (keyHeight == sizing.keyHeight) return
         keyHeight = sizing.keyHeight
         for ((index, row) in rows.withIndex()) row!!.layoutParams.height = if (index == 0) sizing.digitHeight else sizing.keyHeight
@@ -109,16 +108,14 @@ class KeyboardLetters(
 
     fun setWideWidth(width: Int) {
         val row = rows[ROWS.lastIndex]!!
-        row.weightSum = ROWS.last().length.toFloat()
         setFixedWidth(row.getChildAt(0), width)
         setFixedWidth(row.getChildAt(row.childCount - 1), width)
     }
 
     private fun setFixedWidth(view: View, width: Int) {
-        val params = view.layoutParams as LayoutParams
-        if (params.width == width && params.weight == 0f) return
+        val params = view.layoutParams
+        if (params.width == width) return
         params.width = width
-        params.weight = 0f
         view.layoutParams = params
     }
 
@@ -130,7 +127,6 @@ class KeyboardLetters(
         const val FIELD_HEIGHT = 44
         const val DELETE = '\b'
         const val ROW_WEIGHT = 10f
-        const val WIDE_WEIGHT = 1.5f
         val ROWS = arrayOf("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm")
         val CHARS = ROWS.joinToString("")
         val PEEK_TIMEOUT: Long

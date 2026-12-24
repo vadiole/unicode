@@ -3,15 +3,19 @@ package vadiole.unicode.ui.table
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Region
+import android.os.Build
 import android.os.Looper
 import android.os.MessageQueue
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewGroup
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.roundToInt
+import vadiole.unicode.R
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.exactly
 import vadiole.unicode.ui.common.showsLayoutBounds
@@ -19,9 +23,9 @@ import vadiole.unicode.ui.common.showsLayoutBounds
 class ZoomOverlay(
     context: Context,
     private val ladder: ZoomLadder,
-    private val controller: TableController,
     private val list: TableView,
     private val host: TableZoom.Host,
+    private val dividers: BlockDividers,
 ) : ViewGroup(context), MessageQueue.IdleHandler {
     private val slots = Array(SLOTS) { ZoomGridLayer(context) }
     private var bandHeight = 0
@@ -32,12 +36,18 @@ class ZoomOverlay(
     private var viewportHeight = 0
     private var padTop = 0
     private var contentBottom = 0
-    private var totalChars = 0
     private var anchorIndex = 0
     private var anchorV = 0f
     private var targetY = 0f
     private var shownIndex = -1
-    private var shownAlpha = 1f
+    private var sideIndex = -1
+    private var sideLeft = 0
+    private var sideRight = 0
+    private var sideAlpha = 1f
+    private var isSideFadingIn = false
+    private var middleLeft = 0f
+    private var middleRight = 0f
+    private val coverPaint = Paint().apply { color = context.getColor(R.color.layer0) }
     private var lastVisible = -1
     private var lastPartner = -1
     private var isRendering = false
@@ -101,7 +111,7 @@ class ZoomOverlay(
         for (slot in slots) {
             while (slot.childCount < needed) {
                 if (created == limit) return true
-                slot.addRow(CharRow(context, ladder.defaultColumns, null, maxColumns = ladder.maxColumns))
+                slot.addRow(CharRow(context, ladder.defaultColumns, null, maxColumns = ladder.maxColumns, dividers = dividers))
                 created++
             }
         }
@@ -114,12 +124,11 @@ class ZoomOverlay(
         return (bandHeight + rowHeight - 1) / rowHeight + 2
     }
 
-    fun rowHeight(index: Int) = ladder.rowHeight(index, rowWidth)
+    fun rowHeight(index: Int) = rowWidth / ladder.steps[index]
 
-    fun rowCount(index: Int): Int {
-        val count = ladder.steps[index]
-        return (totalChars + count - 1) / count
-    }
+    fun rowCount(index: Int) = host.grid.rowCount(ladder.steps[index])
+
+    private fun rowOf(anchor: Int, index: Int) = host.grid.rowOf(anchor, ladder.steps[index])
 
     fun clampTop(top: Double, row: Int, rowCount: Int, pitch: Double): Double {
         val clamped = maxOf(top, contentBottom - (rowCount - row) * pitch)
@@ -142,7 +151,6 @@ class ZoomOverlay(
         viewportHeight = list.height
         padTop = list.paddingTop
         contentBottom = list.height - list.paddingBottom
-        totalChars = host.totalChars
         createRows(Int.MAX_VALUE)
         resetAnchor(index, v, targetY)
         val lower = if (startIndex > 0) startIndex - 1 else startIndex + 2
@@ -152,8 +160,7 @@ class ZoomOverlay(
         if (higher in 0..ladder.lastIndex) assign(slots[2], higher)
         lastVisible = startIndex
         lastPartner = -1
-        windowCount = 0
-        addWindow(startIndex, index / ladder.steps[startIndex], identityTop(startIndex), rowHeight(startIndex).toDouble())
+        addWindow(startIndex, rowOf(index, startIndex), identityTop(startIndex), rowHeight(startIndex).toDouble())
         addSwapWindow(lower, startIndex)
         addSwapWindow(higher, startIndex)
         alternate = true
@@ -168,7 +175,7 @@ class ZoomOverlay(
 
     private fun identityTop(index: Int) = (targetY - anchorV * rowHeight(index)).toDouble()
 
-    private fun assign(slot: ZoomGridLayer, index: Int, originRow: Int = anchorIndex / ladder.steps[index]) {
+    private fun assign(slot: ZoomGridLayer, index: Int, originRow: Int = rowOf(anchorIndex, index)) {
         val count = ladder.steps[index]
         val rowHeight = rowHeight(index)
         slot.assign(count, index, originRow, originTopFor(count, originRow), rowLeft, rowWidth, rowHeight, rowCount(index), bandHeight)
@@ -184,13 +191,13 @@ class ZoomOverlay(
 
     private fun originTopFor(count: Int, originRow: Int): Int {
         val rowHeight = rowWidth / count
-        val rowCount = (totalChars + count - 1) / count
+        val rowCount = host.grid.rowCount(count)
         val originTop = (targetY / S_MIN + panMargin - anchorV * rowHeight).roundToInt()
         return minOf(maxOf(originTop, bandHeight - (rowCount - originRow) * rowHeight), originRow * rowHeight)
     }
 
     private fun originDrift(slot: ZoomGridLayer): Int {
-        val originRow = anchorIndex / slot.count
+        val originRow = rowOf(anchorIndex, slot.index)
         return abs(originTopFor(slot.count, originRow) - slot.rowTopLocal(originRow))
     }
 
@@ -211,13 +218,13 @@ class ZoomOverlay(
             val source = list.rowAt(position) ?: continue
             if ((start.getChildAt(child) as CharRow).isBorrowStale(source)) bindRow(start, position)
         }
-        bindVisible(startIndex, index / ladder.steps[startIndex], identityTop(startIndex), rowHeight(startIndex).toDouble())
+        bindVisible(startIndex, rowOf(index, startIndex), identityTop(startIndex), rowHeight(startIndex).toDouble())
     }
 
     fun bindAhead(index: Int, from: Int) {
         val slot = slotAt(index) ?: return
         val pitch = swapPitch(index, from)
-        val row = anchorIndex / slot.count
+        val row = rowOf(anchorIndex, index)
         bindVisible(index, row, anchoredTop(row, slot.rowCount, pitch), pitch)
         val rowHeight = slot.rowHeight.toDouble()
         bindVisible(index, row, anchoredTop(row, slot.rowCount, rowHeight), rowHeight)
@@ -314,7 +321,7 @@ class ZoomOverlay(
             if (index >= 0 && index != visible && index != partner) addSwapWindow(index, visible)
         }
         queuePrepare()
-        if (showsLayoutBounds) invalidate()
+        if (sideIndex >= 0 || showsLayoutBounds) invalidate()
     }
 
     private fun place(slot: ZoomGridLayer, q: Float, columns: Double, tx: Float, row: Int, pitch: Double, top: Double) {
@@ -346,15 +353,73 @@ class ZoomOverlay(
     private fun addSwapWindow(index: Int, from: Int) {
         if (index !in 0..ladder.lastIndex) return
         val pitch = swapPitch(index, from)
-        val row = anchorIndex / ladder.steps[index]
+        val row = rowOf(anchorIndex, index)
         addWindow(index, row, anchoredTop(row, rowCount(index), pitch), pitch)
     }
 
-    fun setShown(index: Int, alpha: Float) {
+    fun setShown(index: Int) {
         shownIndex = index
-        shownAlpha = alpha
-        for (slot in slots) if (slot.visibility == VISIBLE) slot.alpha = if (slot.index == index) alpha else WARM_ALPHA
+        for (slot in slots) if (slot.visibility == VISIBLE) slot.alpha = slotAlpha(slot)
         if (showsLayoutBounds) invalidate()
+    }
+
+    fun setSides(wide: Int, leftColumns: Int, rightColumns: Int, fadeIn: Boolean, alpha: Float) {
+        sideIndex = wide
+        sideLeft = leftColumns
+        sideRight = rightColumns
+        isSideFadingIn = fadeIn
+        setSideAlpha(alpha)
+    }
+
+    fun setSideAlpha(alpha: Float) {
+        sideAlpha = alpha
+        if (!isSideFadingIn) slotAt(sideIndex)?.let { if (it.visibility == VISIBLE) it.alpha = alpha }
+        invalidate()
+    }
+
+    fun clearSides() {
+        if (sideIndex < 0) return
+        val slot = slotAt(sideIndex)
+        sideIndex = -1
+        sideAlpha = 1f
+        if (slot != null && slot.visibility == VISIBLE) slot.alpha = slotAlpha(slot)
+        invalidate()
+    }
+
+    private fun slotAlpha(slot: ZoomGridLayer) = when {
+        slot.index == shownIndex -> 1f
+        sideIndex >= 0 && slot.index == sideIndex -> sideAlpha
+        else -> WARM_ALPHA
+    }
+
+    private fun measureMiddle(slot: ZoomGridLayer) {
+        val edge = rowLeft + slot.translationX
+        val cell = rowWidth * slot.scaleX / slot.count
+        middleLeft = edge + sideLeft * cell
+        middleRight = edge + (slot.count - sideRight) * cell
+    }
+
+    override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
+        if (isSideFadingIn || sideIndex < 0 || (child as ZoomGridLayer).index != sideIndex) return super.drawChild(canvas, child, drawingTime)
+        measureMiddle(child)
+        val save = canvas.save()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            canvas.clipOutRect(middleLeft, 0f, middleRight, height.toFloat())
+        } else {
+            @Suppress("DEPRECATION")
+            canvas.clipRect(middleLeft, 0f, middleRight, height.toFloat(), Region.Op.DIFFERENCE)
+        }
+        val more = super.drawChild(canvas, child, drawingTime)
+        canvas.restoreToCount(save)
+        return more
+    }
+
+    private fun drawSideCovers(canvas: Canvas) {
+        val slot = slotAt(sideIndex) ?: return
+        measureMiddle(slot)
+        coverPaint.alpha = ((1f - sideAlpha) * 255f).roundToInt()
+        if (sideLeft > 0) canvas.drawRect(0f, 0f, middleLeft, height.toFloat(), coverPaint)
+        if (sideRight > 0) canvas.drawRect(middleRight, 0f, width.toFloat(), height.toFloat(), coverPaint)
     }
 
     fun adoptRowFor(position: Int, count: Int): CharRow? {
@@ -376,7 +441,7 @@ class ZoomOverlay(
                 if (position < slot.firstRow || position > slot.lastRow || !slot.isBound(position)) continue
                 if ((position in rangeFirst..rangeLast) != (pass == 0)) continue
                 val candidate = slot.childFor(position)
-                if (candidate.spritesDeferred || candidate.hasEmojiSprites && candidate.ownsSprites && candidate.spriteTextSize != candidate.charSize) return candidate
+                if (candidate.spritesDeferred || candidate.hasEmojiSprites && candidate.ownsSprites && candidate.spriteTextSize != candidate.spriteSize) return candidate
             }
         }
         return null
@@ -386,6 +451,8 @@ class ZoomOverlay(
         cancelPrepare()
         isRendering = false
         shownIndex = -1
+        sideIndex = -1
+        sideAlpha = 1f
         windowCount = 0
         for (slot in slots) {
             if (slot.count == 0 && slot.visibility == INVISIBLE) continue
@@ -468,9 +535,10 @@ class ZoomOverlay(
         slot.fit(row)
         row.characterScale = host.characterScale
         row.enlargeSmallChars = host.enlargeSmallChars
-        val size = controller.fillChars(position, count, row.chars)
+        val size = host.grid.fillChars(position, count, row.chars)
         val borrowFrom = if (count == list.spanCount) list.rowAt(position) else null
-        row.bind(size, controller, borrowFrom = borrowFrom, deferSprites = true)
+        row.bind(size, host.grid, borrowFrom = borrowFrom, deferSprites = true)
+        row.bindDividers(host.grid, position)
         boundColors = row.colorCandidates()
         row.offsetTopAndBottom(slot.rowTopLocal(position) - row.top)
         slot.markBound(position)
@@ -478,14 +546,19 @@ class ZoomOverlay(
         return maxOf(size, 1)
     }
 
-    private fun applySlot(slot: ZoomGridLayer) {
-        if (slot.boundCount == 0) {
-            if (slot.visibility != INVISIBLE) slot.visibility = INVISIBLE
-            return
+    fun refreshDividers() {
+        for (slot in slots) {
+            for (child in 0 until slot.childCount) {
+                val position = slot.boundRowAt(child)
+                if (position >= 0) (slot.getChildAt(child) as CharRow).bindDividers(host.grid, position)
+            }
         }
+    }
+
+    private fun applySlot(slot: ZoomGridLayer) {
         if (slot.layerType != LAYER_TYPE_HARDWARE) slot.setLayerType(LAYER_TYPE_HARDWARE, null)
-        if (slot.visibility != VISIBLE) slot.visibility = VISIBLE
-        slot.alpha = if (isRendering && slot.index == shownIndex) shownAlpha else WARM_ALPHA
+        slot.visibility = VISIBLE
+        slot.alpha = if (isRendering) slotAlpha(slot) else WARM_ALPHA
     }
 
     private fun slotAt(index: Int): ZoomGridLayer? {
@@ -514,6 +587,7 @@ class ZoomOverlay(
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
+        if (isSideFadingIn && sideIndex >= 0) drawSideCovers(canvas)
         if (showsLayoutBounds) drawReadout(canvas)
     }
 
@@ -528,7 +602,7 @@ class ZoomOverlay(
         zoom.appendReadout(text, 0)
         readoutLineEnds[0] = text.length
         zoom.appendReadout(text, 1)
-        text.append("  α ").appendFixed(shownAlpha, 2)
+        text.append("  side ").appendFixed(sideAlpha, 2)
         readoutLineEnds[1] = text.length
         for (slot in slots) {
             if (slot.count == 0) continue

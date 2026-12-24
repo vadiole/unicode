@@ -2,10 +2,8 @@ package vadiole.unicode.ui.keyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
-import android.os.Build
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -25,9 +23,6 @@ import vadiole.unicode.R
 import vadiole.unicode.data.CharObj
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.CollectionView
-import vadiole.unicode.ui.common.DISABLED_ALPHA
-import vadiole.unicode.ui.common.IconButton
-import vadiole.unicode.ui.common.ScrollEdgeDecoration
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_TITLE
 import vadiole.unicode.ui.common.cancelTouches
@@ -60,11 +55,11 @@ class KeyboardStylesView(
     private var isResolved = false
     private var pendingShown: IntArray? = null
     private var hasPendingShown = false
-    private val maps = arrayOfNulls<IntArray>(LetterStyle.entries.size)
-    private val labelSets = arrayOfNulls<LabelSet>(LetterStyle.entries.size * 2)
+    private val styles = LetterStyle.values()
+    private val maps = arrayOfNulls<IntArray>(styles.size)
+    private val labelSets = arrayOfNulls<LabelSet>(styles.size * 2)
     private var isChoosing = false
-    private var offered = LetterStyle.entries.toList()
-    private var table: IntArray? = null
+    private var offered = styles.asList()
     private val roll = KeyRoll { endPeek() }
     private var peekKey: KeyView? = null
     private var isTouchPeek = false
@@ -77,23 +72,6 @@ class KeyboardStylesView(
     private val holeKeys = BooleanArray(KeyboardLetters.CHARS.length)
 
     private val header = KeyboardHeader(context, chevron = false)
-    private val findButton = IconButton(
-        context,
-        icon = context.getDrawable(R.drawable.ic_find_in_table)!!,
-        size = 44.dp(context),
-        floating = false,
-        pressScale = false,
-    ).apply {
-        setPadding(0, 0, KeyboardView.HEADER_END.dp(context), 0)
-        contentDescription = context.getString(R.string.details_find_in_table)
-        setOnClickListener { findInTable() }
-    }
-    private val headerRow = LinearLayout(context).apply {
-        orientation = HORIZONTAL
-        addView(header, linearParams(0, matchParent, weight = 1f))
-        addView(findButton, linearParams(wrapContent, matchParent))
-    }
-
     private val chipClick = OnClickListener { cell -> select(cell as StyleChipCell) }
     private val chipsAdapter = object : CollectionView.Adapter() {
         override fun getItemCount() = offered.size
@@ -112,7 +90,7 @@ class KeyboardStylesView(
                 params.width = chipWidth
                 cell.layoutParams = params
             }
-            cell.contentDescription = context.getString(titleOf(style))
+            cell.contentDescription = context.getString(style.title)
             bindSpecimen(cell, style)
             bindSelection(cell, style)
         }
@@ -159,19 +137,7 @@ class KeyboardStylesView(
         }
     }
     private var isRevealing = false
-    private val stripEdge = ScrollEdgeDecoration(
-        horizontal = true,
-        startRamp = STRIP_EDGE.dp(context).toFloat(),
-        endRamp = STRIP_EDGE.dp(context).toFloat(),
-        blurSigma = KeyboardSurfaces.EDGE_BLUR_SIGMA.dp(context).toFloat(),
-    )
-    private val strip = object : CollectionView(context) {
-        private val drawChildren: (Canvas) -> Unit = { super.dispatchDraw(it) }
-
-        override fun shouldDelayChildPressedState() = false
-
-        override fun dispatchDraw(canvas: Canvas) = stripEdge.drawChildren(canvas, this, drawChildren)
-
+    private val strip = object : KeyboardStrip(context) {
         override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
             if (event.actionMasked == MotionEvent.ACTION_DOWN && isRevealing) stopScroll()
             return super.onInterceptTouchEvent(event)
@@ -181,23 +147,10 @@ class KeyboardStylesView(
             super.onMeasure(widthSpec, heightSpec)
             updateChipWidth(measuredWidth)
         }
-
-        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
-            super.onLayout(changed, l, t, r, b)
-            stripGestures.update()
-        }
-
-        override fun addChildrenForAccessibility(outChildren: ArrayList<View>) {
-            val start = outChildren.size
-            super.addChildrenForAccessibility(outChildren)
-            outChildren.subList(start, outChildren.size).sortBy { getChildAdapterPosition(it) }
-        }
     }.apply {
         layoutManager = stripLayout
         adapter = chipsAdapter
-        clipToPadding = false
         setPadding(stripPadding, 0, stripPadding, 0)
-        addItemDecoration(stripEdge)
         addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
             override fun onChildViewAttachedToWindow(view: View) {
                 val position = getChildAdapterPosition(view)
@@ -212,7 +165,6 @@ class KeyboardStylesView(
             }
         })
     }
-    private val stripGestures: EdgeGestureExclusion = EdgeGestureExclusion(strip)
 
     private val shiftOff = context.getDrawable(R.drawable.ic_shift)!!
     private val shiftOn = context.getDrawable(R.drawable.ic_shift_on)!!
@@ -240,17 +192,18 @@ class KeyboardStylesView(
     private lateinit var commaKey: KeyView
     private lateinit var periodKey: KeyView
     private lateinit var enterKey: KeyView
+    private lateinit var spaceKey: KeyView
+    private lateinit var spaceCursor: SpaceCursor
 
     init {
         orientation = VERTICAL
         ViewCompat.setAccessibilityPaneTitle(this, context.getString(R.string.keyboard_styles))
-        addView(headerRow, linearParams(matchParent, KeyboardLetters.FIELD_HEIGHT.dp(context)))
+        addView(header, linearParams(matchParent, KeyboardLetters.FIELD_HEIGHT.dp(context)))
         addView(strip, linearParams(matchParent, rowHeight))
         addView(letters, linearParams(matchParent, wrapContent))
         addBottomRow()
         addAccessibilityPeeks()
         addPunctuationActions()
-        refreshSurfaces()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -262,11 +215,6 @@ class KeyboardStylesView(
         letters.setWideWidth(corner)
         enterKey.layoutParams.width = corner
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(sizing.height, MeasureSpec.EXACTLY))
-    }
-
-    fun refreshSurfaces() {
-        stripEdge.setColor(KeyboardSurfaces.surface)
-        strip.invalidate()
     }
 
     private fun addAccessibilityPeeks() {
@@ -321,20 +269,19 @@ class KeyboardStylesView(
             row.addView(it, linearParams(narrow, keyHeight))
         }
         roll.addSlideKey(commaKey)
-        row.addView(
-            KeyView(
-                context,
-                label = context.getString(R.string.keyboard_space),
-                insets = Rect(half, top, half, edge),
-                roll = roll,
-                onPress = { controller.space() },
-            ).apply {
-                contentDescription = context.getString(R.string.keyboard_space_description)
-                onDown = { controller.keyDown(' ') }
-                dragTracker = SpaceCursor(this, roll, onEnter = delegate::onCursorMode) { steps -> delegate.onMoveCursor(steps) }
-            },
-            linearParams(0, keyHeight, weight = 1f),
-        )
+        spaceKey = KeyView(
+            context,
+            label = context.getString(R.string.keyboard_space),
+            insets = Rect(half, top, half, edge),
+            roll = roll,
+            onPress = { controller.space() },
+        ).apply {
+            contentDescription = context.getString(R.string.keyboard_space_description)
+            onDown = { controller.keyDown(' ') }
+        }
+        spaceCursor = SpaceCursor(spaceKey, roll, onEnter = delegate::onCursorMode) { steps -> delegate.onMoveCursor(steps) }
+        loadFeatures()
+        row.addView(spaceKey, linearParams(0, keyHeight, weight = 1f))
         periodKey = punctuationKey('.', Rect(half, top, half, edge), onHold = { openPopup() }).also { row.addView(it, linearParams(narrow, keyHeight)) }
         roll.addSlideKey(periodKey)
         enterKey = KeyView(
@@ -367,6 +314,10 @@ class KeyboardStylesView(
         onAccessibilityClick = { controller.keyAccessibility(char) }
     }
 
+    fun loadFeatures() {
+        spaceKey.dragTracker = spaceCursor.takeIf { userConfig.keyboardSpaceCursor }
+    }
+
     fun setEnterAction(description: CharSequence, icon: EnterIcon, animate: Boolean) {
         enterKey.contentDescription = description
         enterKey.setIcon(icon.drawable, animate)
@@ -379,13 +330,7 @@ class KeyboardStylesView(
         delegate.onOpenPopup(periodKey, POPUP, labels, textSize, letters.keyHeight)
     }
 
-    fun setTable(shown: IntArray?, table: IntArray?) {
-        this.table = table
-        setShown(shown)
-        refreshFind()
-    }
-
-    private fun setShown(shown: IntArray?) {
+    fun setShown(shown: IntArray?) {
         if (!isInteractive) {
             pendingShown = shown
             hasPendingShown = true
@@ -409,13 +354,8 @@ class KeyboardStylesView(
         isResolved = true
         maps.fill(null)
         labelSets.fill(null)
-        offered = LetterStyle.entries.filter { LetterStyles.isOffered(it, shown) }
+        offered = styles.filter { LetterStyles.isOffered(it, shown) }
         return true
-    }
-
-    private fun applyStoredStyle() {
-        val style = storedStyle()
-        controller.setStyle(style, mapOf(style))
     }
 
     private fun storedStyle(): LetterStyle {
@@ -434,8 +374,9 @@ class KeyboardStylesView(
     override fun open() {
         val isReversal = visibility == VISIBLE && alpha > 0f
         if (hasPendingShown) applyShown(pendingShown)
+        val style = storedStyle()
         isChoosing = true
-        applyStoredStyle()
+        controller.setStyle(style, mapOf(style))
         controller.open(keepShift = isReversal)
         isChoosing = false
         if (!isReversal || controller.style != currentStyle) snapStyle()
@@ -450,20 +391,6 @@ class KeyboardStylesView(
     override fun close() {
         endPeek()
         controller.close()
-    }
-
-    private fun findInTable() {
-        val codePoint = findTarget(controller.style)
-        roll.flush()
-        controller.finishRun()
-        delegate.onFindInTable(codePoint)
-    }
-
-    private fun refreshFind() {
-        val table = table
-        val enabled = table != null && table.binarySearch(findTarget(controller.style)) >= 0
-        findButton.isEnabled = enabled
-        findButton.alpha = if (enabled) 1f else DISABLED_ALPHA
     }
 
     private fun startPeek(key: KeyView, char: Char, isTouch: Boolean) {
@@ -520,8 +447,7 @@ class KeyboardStylesView(
     }
 
     private fun refresh(relabelsPrevious: Boolean = true) {
-        header.title = context.getString(titleOf(controller.style))
-        refreshFind()
+        header.title = context.getString(controller.style.title)
         updateShift(relabelsPrevious)
     }
 
@@ -593,7 +519,7 @@ class KeyboardStylesView(
         label(key, index, previous, previous.hasCase && (controller.isShiftHeld || controller.shift != Shift.OFF), LABEL_PREVIOUS)
     }
 
-    private fun styleOf(tag: Int): LetterStyle = if (tag < 0) currentStyle else LetterStyle.entries[tag]
+    private fun styleOf(tag: Int): LetterStyle = if (tag < 0) currentStyle else styles[tag]
 
     private fun label(key: KeyView, index: Int, style: LetterStyle, capitals: Boolean, slot: Int) {
         val labels = labelsOf(style, capitals)
@@ -793,7 +719,6 @@ class KeyboardStylesView(
         get() = commaKey
 
     interface Delegate {
-        fun onFindInTable(codePoint: Int)
         fun onMoveCursor(steps: Int): Int
         fun onCursorMode()
         fun onPeek(codePoint: Int, key: KeyView)
@@ -809,7 +734,6 @@ class KeyboardStylesView(
         private const val STRIP_PADDING = 8
         private const val MIN_CHIP_WIDTH = 64
         private const val HALF_CHIP = 0.5f
-        private const val STRIP_EDGE = 16
         private const val NARROW_KEY = 40
         private const val STYLE_STIFFNESS = 900f
         private const val STYLE_MIN_CHANGE = 0.002f
@@ -820,32 +744,5 @@ class KeyboardStylesView(
         private val PERIOD = KeyboardLetters.CHARS.length + 1
         private val PAYLOAD_SELECTION = Any()
         private val PAYLOAD_SPECIMEN = Any()
-
-        fun findTarget(style: LetterStyle): Int =
-            style.base[(if (style == LetterStyle.SMALL_CAPS) 'a' else style.sample).code]
-
-        fun titleOf(style: LetterStyle): Int = when (style) {
-            LetterStyle.PLAIN -> R.string.letter_style_plain
-            LetterStyle.BOLD -> R.string.letter_style_bold
-            LetterStyle.ITALIC -> R.string.letter_style_italic
-            LetterStyle.BOLD_ITALIC -> R.string.letter_style_bold_italic
-            LetterStyle.SCRIPT -> R.string.letter_style_script
-            LetterStyle.BOLD_SCRIPT -> R.string.letter_style_bold_script
-            LetterStyle.FRAKTUR -> R.string.letter_style_fraktur
-            LetterStyle.BOLD_FRAKTUR -> R.string.letter_style_bold_fraktur
-            LetterStyle.DOUBLE_STRUCK -> R.string.letter_style_double_struck
-            LetterStyle.SMALL_CAPS -> R.string.letter_style_small_caps
-            LetterStyle.CIRCLED -> R.string.letter_style_circled
-            LetterStyle.NEGATIVE_CIRCLED -> R.string.letter_style_negative_circled
-            LetterStyle.SQUARED -> R.string.letter_style_squared
-            LetterStyle.FULLWIDTH -> R.string.letter_style_fullwidth
-            LetterStyle.SUPERSCRIPT -> R.string.letter_style_superscript
-            LetterStyle.SUBSCRIPT -> R.string.letter_style_subscript
-            LetterStyle.SANS -> R.string.letter_style_sans
-            LetterStyle.SANS_BOLD -> R.string.letter_style_sans_bold
-            LetterStyle.SANS_ITALIC -> R.string.letter_style_sans_italic
-            LetterStyle.SANS_BOLD_ITALIC -> R.string.letter_style_sans_bold_italic
-            LetterStyle.MONOSPACE -> R.string.letter_style_monospace
-        }
     }
 }

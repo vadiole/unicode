@@ -10,7 +10,8 @@ import vadiole.unicode.ui.keyboard.KeyboardLessons.Companion.STAR
 import vadiole.unicode.ui.keyboard.KeyboardLessons.Companion.STYLES
 
 class LessonOrderTest {
-    private fun upNext(bits: Int, talkBack: Boolean = false) = LessonOrder.upNext({ bits and it != 0 }, talkBack)
+    private fun upNext(bits: Int, talkBack: Boolean = false, skipped: Int = 0) =
+        LessonOrder.upNext({ bits and it != 0 }, talkBack, skipped)
 
     @Test
     fun noneDoneStartsWithHoldAndSlide() {
@@ -36,6 +37,14 @@ class LessonOrderTest {
     @Test
     fun allDoneIsEmpty() {
         assertEquals(emptyList<Int>(), upNext(HOLD or SLIDE or STAR or STYLES or ROLL or SPACE))
+    }
+
+    @Test
+    fun lessonsOfFeaturesThatAreOffAreSkipped() {
+        assertEquals(listOf(SLIDE, STYLES), upNext(HOLD, skipped = STAR))
+        assertEquals(listOf(ROLL), upNext(HOLD or SLIDE or STYLES, skipped = STAR or SPACE))
+        assertEquals(listOf(STYLES), upNext(0, talkBack = true, skipped = STAR))
+        assertEquals(emptyList<Int>(), upNext(STYLES, talkBack = true, skipped = STAR))
     }
 
     @Test

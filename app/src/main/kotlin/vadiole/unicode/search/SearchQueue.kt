@@ -1,7 +1,11 @@
 package vadiole.unicode.search
 
+import vadiole.unicode.data.ShownChars
+
 class SearchQueue {
-    class Session internal constructor() {
+    class Session internal constructor(val shown: ShownChars) {
+        internal var bitsOf: IntArray? = null
+        internal var bits: LongArray? = null
         internal var generation = 0
         internal var active: Request? = null
     }
@@ -15,13 +19,13 @@ class SearchQueue {
         internal val generation = session.generation
     }
 
-    private val pending = ArrayDeque<Request>()
+    private val pending = ArrayList<Request>()
     private val active = ArrayList<Session>()
 
     val hasPending: Boolean
         get() = pending.isNotEmpty()
 
-    fun session() = Session()
+    fun session(shown: ShownChars = ShownChars()) = Session(shown)
 
     fun submit(session: Session, query: String, limit: Int, callback: (SearchResults) -> Unit): Request {
         session.generation++
@@ -49,6 +53,6 @@ class SearchQueue {
 
     private fun enqueue(request: Request) {
         pending.removeAll { it.session === request.session }
-        pending.addLast(request)
+        pending.add(request)
     }
 }

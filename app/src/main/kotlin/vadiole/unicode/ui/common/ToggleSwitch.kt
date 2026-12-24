@@ -15,7 +15,6 @@ import android.graphics.drawable.Drawable
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.ViewConfiguration
-import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.Switch
 import kotlin.math.abs
 import kotlin.math.cos
@@ -135,7 +134,6 @@ class ToggleSwitch(context: Context) : Switch(context) {
         }
         colorAnimator = ValueAnimator.ofFloat(progress, target).apply {
             duration = 250L
-            interpolator = ACCELERATE_DECELERATE
             addUpdateListener { applyProgress(it.animatedValue as Float) }
             start()
         }
@@ -337,6 +335,5 @@ class ToggleSwitch(context: Context) : Switch(context) {
             val t = fraction * (SPRING_DURATION / 1000f)
             1f - exp(-DECAY * t) * (cos(OMEGA * t) + DECAY / OMEGA * sin(OMEGA * t))
         }
-        val ACCELERATE_DECELERATE = AccelerateDecelerateInterpolator()
     }
 }

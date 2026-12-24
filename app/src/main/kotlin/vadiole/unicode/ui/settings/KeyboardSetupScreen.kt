@@ -1,12 +1,12 @@
 package vadiole.unicode.ui.settings
 
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.database.ContentObserver
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.MotionEvent
 import android.view.View
@@ -14,16 +14,11 @@ import android.view.ViewTreeObserver
 import android.view.accessibility.AccessibilityManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnPreDraw
 import vadiole.unicode.ui.common.DISABLED_ALPHA
 import java.text.NumberFormat
 import kotlin.math.roundToInt
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp
 import vadiole.unicode.ui.UnicodeActivity
@@ -33,6 +28,7 @@ import vadiole.unicode.ui.common.SettingsGroup
 import vadiole.unicode.ui.common.SettingsList
 import vadiole.unicode.ui.common.SettingsTopBar
 import vadiole.unicode.ui.common.SliderCell
+import vadiole.unicode.ui.common.Spring
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.StepMark
 import vadiole.unicode.ui.common.ToggleCell
@@ -48,6 +44,7 @@ import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.maxContentWidth
 import vadiole.unicode.ui.common.onClick
 import vadiole.unicode.ui.common.wrapContent
+import vadiole.unicode.ui.common.windowInsetsController
 import vadiole.unicode.ui.keyboard.KeyFeedback
 import vadiole.unicode.ui.keyboard.KeyboardLessons
 import vadiole.unicode.ui.keyboard.KeyboardVibration
@@ -57,7 +54,8 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     private val userConfig = UnicodeApp.userConfig
     private val inputMethodManager = context.getSystemService(InputMethodManager::class.java)
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
-    private var enableWatch: Job? = null
+    private var enableDeadline = 0L
+    private val enableWatch = Runnable { watchEnabled() }
     private var shown: SetupState? = null
     private var isPickerArmed = false
     private var isTryPending = false
@@ -115,7 +113,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
     private val vibrationGroup = SettingsGroup(context, listOfNotNull(vibrationCell, strengthCell.takeIf { KeyFeedback.canScale(context) }))
     private val vibrationNote = list.makeFootnote(context.getString(R.string.keyboard_vibration_note))
-    private val preview = KeyboardPreview(context, this)
+    private val preview = KeyboardPreview(context, tasks, hasStar = userConfig.favoritesEnabled)
     private val previewBox = FoldBox(context, 16.dp(context)).apply {
         addView(preview, frameParams(matchParent, wrapContent))
     }
@@ -123,7 +121,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         addView(SettingsGroup(context, listOf(enableCell, switchCell)), frameParams(matchParent, wrapContent))
     }
     private val lessons = UnicodeApp.keyboardLessons
-    private val leadings = mapOf(
+    private val leadings = hashMapOf(
         KeyboardLessons.HOLD to LessonCell.Leading.glyph(context, "\u2260", R.drawable.ic_keyboard),
         KeyboardLessons.SLIDE to LessonCell.Leading.icon(context, R.drawable.ic_slide),
         KeyboardLessons.STAR to LessonCell.Leading.icon(context, R.drawable.ic_star),
@@ -162,24 +160,9 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     private val lessonsSection = FoldBox(context, 0).apply {
         addView(readyBox, frameParams(matchParent, wrapContent))
     }
-    private val foldSpring = SpringAnimator(
-        FOLD_STIFFNESS,
-        minVisibleChange = FOLD_MIN_VISIBLE_CHANGE,
-        onUpdate = { applyFold(it) },
-        onEnd = { canceled -> if (!canceled) endFold() },
-    )
-    private val rowFoldSpring = SpringAnimator(
-        FOLD_STIFFNESS,
-        minVisibleChange = FOLD_MIN_VISIBLE_CHANGE,
-        onUpdate = { applyRowFold(it) },
-        onEnd = { canceled -> if (!canceled) endRowFold() },
-    )
-    private val sectionFoldSpring = SpringAnimator(
-        FOLD_STIFFNESS,
-        minVisibleChange = FOLD_MIN_VISIBLE_CHANGE,
-        onUpdate = { applySectionFold(it) },
-        onEnd = { canceled -> if (!canceled) endSectionFold() },
-    )
+    private val foldSpring = foldAnimator({ applyFold(it) }) { endFold() }
+    private val rowFoldSpring = foldAnimator({ applyRowFold(it) }) { endRowFold() }
+    private val sectionFoldSpring = foldAnimator({ applySectionFold(it) }) { endSectionFold() }
     private val isFolding: Boolean
         get() = foldSpring.isRunning
     private val isLessonMoving: Boolean
@@ -245,6 +228,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
 
     override fun onDetachedFromWindow() {
         cancelPicker()
+        removeCallbacks(enableWatch)
         if (isFolding) settleFold(ready = true)
         presentLessons()
         context.contentResolver.unregisterContentObserver(selectionObserver)
@@ -259,7 +243,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
             cancelPicker()
             return
         }
-        enableWatch?.cancel()
+        removeCallbacks(enableWatch)
         if (!accessibility.isTouchExplorationEnabled) presentLessons()
         updateState()
         if (isPickerArmed) {
@@ -326,10 +310,16 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         },
     )
 
+    private fun nextLessons(talkBack: Boolean): List<Int> {
+        val star = if (userConfig.favoritesEnabled) 0 else KeyboardLessons.STAR
+        val space = if (userConfig.keyboardSpaceCursor) 0 else KeyboardLessons.SPACE
+        return LessonOrder.upNext(lessons::isDone, talkBack, skipped = star or space)
+    }
+
     private fun presentLessons() {
         removeCallbacks(advanceLessons)
         val talkBack = accessibility.isTouchExplorationEnabled
-        val next = LessonOrder.upNext(lessons::isDone, talkBack)
+        val next = nextLessons(talkBack)
         if (isLessonMoving || talkBack != lessonsForTalkBack || next != activeSlots.map { it.cell.lesson }) {
             rowFoldSpring.cancel()
             sectionFoldSpring.cancel()
@@ -363,7 +353,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
 
     private fun advanceLessons() {
         if (!isAttachedToWindow || activeSlots.isEmpty()) return
-        val next = LessonOrder.upNext(lessons::isDone, lessonsForTalkBack)
+        val next = nextLessons(lessonsForTalkBack)
         holdTryField()
         if (next.isEmpty()) {
             activeSlots = emptyList()
@@ -425,28 +415,24 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
 
     private fun returnWhenEnabled() {
-        enableWatch?.cancel()
-        enableWatch = launch {
-            val enabled = withTimeoutOrNull(ENABLE_WATCH_TIMEOUT) {
-                while (!KeyboardStatus.isEnabled(context)) delay(ENABLE_POLL_INTERVAL)
-            }
-            if (enabled == null) isPickerArmed = false
-            if (enabled == null || hasWindowFocus()) return@launch
-            updateState()
-            val intent = Intent(context, UnicodeActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            context.startActivity(intent)
-        }
+        removeCallbacks(enableWatch)
+        enableDeadline = SystemClock.uptimeMillis() + ENABLE_WATCH_TIMEOUT
+        watchEnabled()
     }
 
-    private fun showKeyboard() {
-        val activity = context as? Activity
-        if (activity != null) {
-            WindowCompat.getInsetsController(activity.window, tryField).show(WindowInsetsCompat.Type.ime())
-        } else {
-            inputMethodManager.showSoftInput(tryField, 0)
+    private fun watchEnabled() {
+        if (!KeyboardStatus.isEnabled(context)) {
+            if (SystemClock.uptimeMillis() < enableDeadline) postDelayed(enableWatch, ENABLE_POLL_INTERVAL) else isPickerArmed = false
+            return
         }
+        if (hasWindowFocus()) return
+        updateState()
+        val intent = Intent(context, UnicodeActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        context.startActivity(intent)
     }
+
+    private fun showKeyboard() = tryField.windowInsetsController().show(WindowInsetsCompat.Type.ime())
 
     private fun updateState() {
         val enabled = KeyboardStatus.isEnabled(context)
@@ -507,16 +493,19 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
 
     private fun applySections(state: SetupState, fold: Boolean) {
         val ready = state == SetupState.Ready
-        if (state == SetupState.Off && tryField.hasFocus()) {
-            tryField.hideKeyboard()
-            tryField.clearFocus()
-        }
         val tries = state != SetupState.Off
         attach(vibrationGroup, tries, 24.dp(context))
         attach(tryField, tries, 16.dp(context), before = vibrationGroup)
         attach(lessonsSection, ready && activeSlots.isNotEmpty(), 0, before = tryField)
         if (fold) startFold() else settleFold(ready)
     }
+
+    private fun foldAnimator(onUpdate: Spring.UpdateListener, onEnd: () -> Unit) = SpringAnimator(
+        FOLD_STIFFNESS,
+        minVisibleChange = FOLD_MIN_VISIBLE_CHANGE,
+        onUpdate = onUpdate,
+        onEnd = { canceled -> if (!canceled) onEnd() },
+    )
 
     private fun startFold() {
         list.suppressReveal = true

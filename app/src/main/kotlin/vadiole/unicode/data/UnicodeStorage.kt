@@ -1,30 +1,17 @@
 package vadiole.unicode.data
 
 import android.content.Context
-import android.os.Process
 import android.util.SparseArray
 import java.io.File
-import java.util.concurrent.Executors
-import java.util.concurrent.LinkedBlockingQueue
-import java.util.concurrent.ThreadPoolExecutor
-import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.asCoroutineDispatcher
-import kotlinx.coroutines.withContext
 import vadiole.unicode.BuildConfig
 
 class UnicodeStorage(private val context: Context) {
-    private val dispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
-    private val backgroundDispatcher = ThreadPoolExecutor(0, 1, 5, TimeUnit.SECONDS, LinkedBlockingQueue()) { task ->
-        Thread({
-            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
-            task.run()
-        }, "revalidate")
-    }.asCoroutineDispatcher()
     private val lock = Any()
     @Volatile
     var loadedData: UnicodeData? = null
         private set
     private var loadedMeanings: TaggedTexts? = null
+    @Volatile
     private var blockIcons: SparseArray<BlockIconSource>? = null
     val cacheDir: File get() = File(context.filesDir, cacheDirName)
     val buildKey: String
@@ -35,7 +22,7 @@ class UnicodeStorage(private val context: Context) {
         loadedData?.let { return it }
         synchronized(lock) {
             loadedData?.let { return it }
-            File(context.filesDir, legacyDatabaseDir).deleteRecursively()
+            File(context.filesDir, legacyDatabaseDir).apply { listFiles()?.forEach { it.delete() } }.delete()
             return context.assets.open(dataName).buffered(1 shl 16).use { stream ->
                 val reader = UnicodeDataReader(stream)
                 val data = reader.data()
@@ -54,7 +41,7 @@ class UnicodeStorage(private val context: Context) {
         loadedMeanings = null
     }
 
-    suspend fun previewEnd(codePoint: Int, extra: Int): Int = withContext(dispatcher) {
+    fun previewEnd(codePoint: Int, extra: Int): Int {
         val data = data()
         var index = minOf(data.lowerIndex(codePoint) + extra, data.size)
         while (index < data.size) {
@@ -63,16 +50,16 @@ class UnicodeStorage(private val context: Context) {
             if (range < 0) break
             index += data.rangeLast[range] - codePoint + 1
         }
-        index
+        return index
     }
 
-    suspend fun getCodePoints(from: Int, to: Int, background: Boolean, acceptGlyph: (String) -> Boolean): CodePointArray = withContext(if (background) backgroundDispatcher else dispatcher) {
+    fun getCodePoints(from: Int, to: Int, acceptGlyph: (String) -> Boolean): CodePointArray {
         val data = data()
         val end = if (to < 0) data.size else to
         val all = data.codePoints(from, end)
         val result = IntArray(end - from)
         val size = scan(data, all, from, end, result, acceptGlyph)
-        CodePointArray(result.copyOf(size))
+        return CodePointArray(result.copyOf(size))
     }
 
     private fun scan(data: UnicodeData, all: IntArray, from: Int, to: Int, result: IntArray, acceptGlyph: (String) -> Boolean): Int {
@@ -121,7 +108,7 @@ class UnicodeStorage(private val context: Context) {
         return accepted
     }
 
-    suspend fun getAbbreviations(): Map<CodePoint, String> = withContext(dispatcher) {
+    fun getAbbreviations(): Map<CodePoint, String> {
         val data = data()
         val result = HashMap<CodePoint, String>()
         var index = 0
@@ -135,40 +122,30 @@ class UnicodeStorage(private val context: Context) {
             }
             index = end
         }
-        return@withContext result
+        return result
     }
 
-    private fun abbreviation(data: UnicodeData, codePoint: Int): String? {
-        val names = data.secondNames
-        var index = names.first(codePoint)
-        while (index < names.size && names.codePoints[index] == codePoint) {
-            if (names.tags[index].toInt() == UnicodeData.SECOND_ABBREVIATION) return names.texts[index]
-            index++
-        }
-        return null
-    }
+    private fun abbreviation(data: UnicodeData, codePoint: Int): String? =
+        data.secondNames(codePoint).find { it.kind == UnicodeData.SECOND_ABBREVIATION }?.text
 
     private fun deriveAbbreviation(name: String): String {
         val clean = name.substringBefore(" (")
         return buildString {
             var prev = ' '
             for (ch in clean) {
-                when {
-                    ch.isDigit() -> append(ch)
-                    ch.isLetter() && !prev.isLetter() -> append(ch)
-                }
+                if (ch.isDigit() || ch.isLetter() && !prev.isLetter()) append(ch)
                 prev = ch
             }
         }.ifEmpty { "?" }
     }
 
-    suspend fun getBlocks(): Array<Block> = withContext(dispatcher) {
+    fun getBlocks(): Array<Block> {
         val data = data()
-        Array(data.blockStart.size) { Block(it, data.blockStart[it], data.blockEnd[it], data.blockNames[it]) }
+        return Array(data.blockStart.size) { Block(it, data.blockStart[it], data.blockEnd[it], data.blockNames[it]) }
     }
 
-    suspend fun getBlockIcons(): SparseArray<BlockIconSource> = withContext(dispatcher) {
-        blockIcons?.let { return@withContext it }
+    fun getBlockIcons(): SparseArray<BlockIconSource> {
+        blockIcons?.let { return it }
         val result = SparseArray<BlockIconSource>(400)
         context.assets.open(blockIconsName).bufferedReader().useLines { lines ->
             lines.forEach { line ->
@@ -192,17 +169,16 @@ class UnicodeStorage(private val context: Context) {
             }
         }
         blockIcons = result
-        return@withContext result
+        return result
     }
 
-    suspend fun getCharObj(codePoint: CodePoint): CharObj? = withContext(dispatcher) { charObj(data(), codePoint) }
+    fun getCharObj(codePoint: CodePoint): CharObj? = charObj(data(), codePoint)
 
     fun loadedCharObj(codePoint: CodePoint): CharObj? = loadedData?.let { charObj(it, codePoint) }
 
     private fun charObj(data: UnicodeData, codePoint: CodePoint): CharObj? {
         val name = data.name(codePoint.value) ?: return null
         return CharObj(
-            id = data.indexOf(codePoint.value),
             codePointRaw = codePoint.value,
             name = name,
             version = data.versionOf(codePoint.value),

@@ -8,7 +8,6 @@ import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
-import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.MotionEvent
@@ -26,6 +25,7 @@ import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.setToggleState
 import vadiole.unicode.ui.common.sp
 import kotlin.math.roundToInt
 
@@ -82,8 +82,6 @@ class KeyView(
     private var previousFrom = 0f
     val label: String?
         get() = current.text
-    val currentTag: Int
-        get() = current.tag
     val previousTag: Int
         get() = previous.tag
     val isCrossfading: Boolean
@@ -112,8 +110,7 @@ class KeyView(
     private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val shadePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val shadeOffset = keyShadeOffset(context)
-    private var radius = 0f
-    private var shaded = false
+    private val radius = (if (standalone) STANDALONE_RADIUS else KeyboardSurfaces.KEY_RADIUS).dp(context)
     private var surfaceVersion = -1
     private val keyBounds = Rect()
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
@@ -237,20 +234,16 @@ class KeyView(
 
     fun refreshSurface() {
         applySurface()
-        buildShape()
         invalidate()
     }
 
     private fun applySurface() {
         if (standalone) {
-            radius = STANDALONE_RADIUS.dp(context)
             keyColor = context.getColor(R.color.keyboardKey)
             pressColor = context.getColor(R.color.keyboardKeyPress)
-            shaded = false
             return
         }
         surfaceVersion = KeyboardSurfaces.version
-        radius = KeyboardSurfaces.KEY_RADIUS.dp(context)
         keyColor = KeyboardSurfaces.key
         shadeColor = KeyboardSurfaces.keyShade
         shadePaint.color = shadeColor
@@ -258,13 +251,6 @@ class KeyView(
         selectedColor = KeyboardSurfaces.keySelected
         selectedIconColor = KeyboardSurfaces.keySelectedIcon
         selectedIcon?.setTint(selectedIconColor)
-        shaded = true
-    }
-
-    private fun buildShape() {
-        shapeRect.set(keyBounds)
-        shapePath.rewind()
-        shapePath.addSquircle(shapeRect, radius)
     }
 
     fun setLabelSize(size: Float) {
@@ -417,7 +403,9 @@ class KeyView(
             w - (unit * extendRight).toInt() - insets.right,
             h - insets.bottom,
         )
-        buildShape()
+        shapeRect.set(keyBounds)
+        shapePath.rewind()
+        shapePath.addSquircle(shapeRect, radius)
         placeIcon(icon)
         placeIcon(previousIcon)
         placeIcon(selectedIcon)
@@ -516,8 +504,7 @@ class KeyView(
     private fun lift() {
         takeTracker()?.onCommit()
         val fire = isPressed && isPending && (!isHeld || firesAfterHold)
-        preview?.hide(this, animate = true)
-        release(hidePreview = false)
+        release(animatePreview = true)
         if (fire) performClick()
     }
 
@@ -542,10 +529,7 @@ class KeyView(
         }
     }
 
-    internal fun dropPress(animate: Boolean = false) {
-        if (animate) preview?.hide(this, animate = true)
-        release(hidePreview = !animate)
-    }
+    internal fun dropPress(animate: Boolean = false) = release(animatePreview = animate)
 
     internal fun startDrag() {
         if (isDragging || !isPressed) return
@@ -591,13 +575,7 @@ class KeyView(
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
         if (!isToggle) return
-        info.isCheckable = true
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-            info.setChecked(if (isChecked) AccessibilityNodeInfo.CHECKED_STATE_TRUE else AccessibilityNodeInfo.CHECKED_STATE_FALSE)
-        } else {
-            @Suppress("DEPRECATION")
-            info.isChecked = isChecked
-        }
+        info.setToggleState(isChecked)
     }
 
     override fun onInitializeAccessibilityEvent(event: AccessibilityEvent) {
@@ -626,8 +604,7 @@ class KeyView(
             commitPending()
             if (!firesOnUp && !repeats) return
         }
-        preview?.hide(this, animate = true)
-        release(hidePreview = false)
+        release(animatePreview = true)
     }
 
     private fun commitPending() {
@@ -651,9 +628,9 @@ class KeyView(
         onHoldEnd?.invoke()
     }
 
-    private fun release(hidePreview: Boolean = true) {
+    private fun release(animatePreview: Boolean = false) {
         takeTracker()?.onCancel()
-        if (hidePreview) preview?.hide(this)
+        preview?.hide(this, animate = animatePreview)
         isPressed = false
         isPending = false
         isRepeating = false
@@ -708,7 +685,7 @@ class KeyView(
 
     private fun drawSurface(canvas: Canvas) {
         val selection = selection
-        if (shaded && selection < 1f) {
+        if (!standalone && selection < 1f) {
             shadePaint.color = shadeColor
             shadePaint.alpha = (Color.alpha(shadeColor) * (1f - selection)).toInt()
             canvas.translate(0f, shadeOffset)

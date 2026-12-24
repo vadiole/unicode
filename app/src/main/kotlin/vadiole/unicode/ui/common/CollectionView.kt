@@ -9,9 +9,7 @@ import kotlin.math.abs
 
 open class CollectionView(context: Context) : RecyclerView(context) {
 
-    var isScrollEnabled = true
     var keepsRowsUnderPadding = false
-    var underlapBottom = 0
 
     init {
         overScrollMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -28,14 +26,6 @@ open class CollectionView(context: Context) : RecyclerView(context) {
     abstract class Adapter : RecyclerView.Adapter<Cell>()
 
     class Cell(cell: View) : ViewHolder(cell)
-
-    override fun canScrollVertically(direction: Int): Boolean {
-        return isScrollEnabled && super.canScrollVertically(direction)
-    }
-
-    override fun canScrollHorizontally(direction: Int): Boolean {
-        return isScrollEnabled && super.canScrollHorizontally(direction)
-    }
 
     override fun scrollBy(x: Int, y: Int) {
         // Xiaomi scroll-to-top passes the whole distance at once and binding every row in between is an ANR: https://play.google.com/console/developers/4763171503902347202/app/4974791172247945696/vitals/crashes/9006a8236fed534a07b98b451460c48c/details
@@ -59,19 +49,6 @@ open class CollectionView(context: Context) : RecyclerView(context) {
             }
         }
         return true
-    }
-
-    override fun addChildrenForAccessibility(outChildren: ArrayList<View>) {
-        val start = outChildren.size
-        super.addChildrenForAccessibility(outChildren)
-        if (keepsRowsUnderPadding) outChildren.subList(start, outChildren.size).removeAll { isUnderPadding(it) }
-    }
-
-    private fun isUnderPadding(view: View): Boolean {
-        var child = view
-        while (child.parent !== this) child = child.parent as? View ?: return false
-        val center = child.top + child.translationY + child.height / 2f
-        return center < paddingTop || center > height - underlapBottom
     }
 
     private companion object {

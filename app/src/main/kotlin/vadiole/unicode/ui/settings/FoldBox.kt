@@ -4,7 +4,7 @@ import android.content.Context
 import android.widget.FrameLayout
 import kotlin.math.roundToInt
 
-class FoldBox(context: Context, topPadding: Int) : FrameLayout(context) {
+open class FoldBox(context: Context, topPadding: Int) : FrameLayout(context) {
     var fraction = 1f
         set(value) {
             if (field == value) return

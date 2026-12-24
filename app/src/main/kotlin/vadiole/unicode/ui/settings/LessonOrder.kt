@@ -13,6 +13,6 @@ object LessonOrder {
     )
     private val TALKBACK = listOf(KeyboardLessons.STAR, KeyboardLessons.STYLES)
 
-    fun upNext(isDone: (Int) -> Boolean, talkBack: Boolean, limit: Int = 2): List<Int> =
-        (if (talkBack) TALKBACK else ORDER).filterNot(isDone).take(limit)
+    fun upNext(isDone: (Int) -> Boolean, talkBack: Boolean, skipped: Int = 0, limit: Int = 2): List<Int> =
+        (if (talkBack) TALKBACK else ORDER).filterNot { isDone(it) || skipped and it != 0 }.take(limit)
 }

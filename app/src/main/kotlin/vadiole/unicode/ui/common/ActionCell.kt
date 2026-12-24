@@ -1,13 +1,13 @@
 package vadiole.unicode.ui.common
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.RippleDrawable
 import android.text.TextPaint
 import android.view.Gravity
 import android.widget.TextView
@@ -20,9 +20,8 @@ import vadiole.unicode.R
 open class ActionCell(
     context: Context,
     name: String,
-    topItem: Boolean = false,
-    bottomItem: Boolean = false,
-    middleItem: Boolean = false,
+    top: Boolean = true,
+    bottom: Boolean = true,
 ) : TextView(context) {
     private val radius = groupRadius(context).toFloat()
     private val valueGap = 16.dp(context)
@@ -78,10 +77,7 @@ open class ActionCell(
         setPadding(16.dp(context), 10.dp(context), 16.dp(context), 10.dp(context))
         valuePaint.set(paint)
         valuePaint.color = context.getColor(R.color.windowTextSecondary)
-        setCorners(
-            top = topItem || !bottomItem && !middleItem,
-            bottom = bottomItem || !topItem && !middleItem,
-        )
+        setCorners(top, bottom)
     }
 
     fun setCorners(top: Boolean, bottom: Boolean) {
@@ -92,11 +88,18 @@ open class ActionCell(
         radii[2] = b
         radii[3] = b
         val r = radius.toInt()
-        fun shape() = SquircleDrawable(0, if (top) r else 0, if (top) r else 0, if (bottom) r else 0, if (bottom) r else 0)
-        background = context.rippleDrawable(
-            shape().apply { colors = ColorStateList.valueOf(context.getColor(R.color.layer1)) },
-            shape().apply { colors = ColorStateList.valueOf(Color.WHITE) },
-        )
+        fun shape(color: Int) =
+            SquircleDrawable(0, if (top) r else 0, if (top) r else 0, if (bottom) r else 0, if (bottom) r else 0, color)
+        val content = shape(context.getColor(R.color.layer1))
+        val mask = shape(Color.WHITE)
+        val ripple = background as? RippleDrawable
+        if (ripple == null) {
+            background = context.rippleDrawable(content, mask)
+        } else {
+            ripple.setDrawable(0, content)
+            ripple.setDrawableByLayerId(android.R.id.mask, mask)
+            ripple.invalidateSelf()
+        }
         updateShapePath()
     }
 

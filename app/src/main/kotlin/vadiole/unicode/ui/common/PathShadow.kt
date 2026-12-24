@@ -12,26 +12,26 @@ import android.os.Handler
 import android.os.Looper
 import java.nio.ByteBuffer
 import java.util.concurrent.Executors
-import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 class PathShadow(
     context: Context,
-    private val spec: Spec = card(context),
-    private val onReady: () -> Unit = {},
+    private val onReady: () -> Unit,
 ) {
-    class Layer(val blur: Float, val dy: Float, val alpha: Float, val dx: Float = 0f, val spread: Float = 0f)
+    private class Layer(val blur: Float, val dy: Float, val alpha: Float)
 
-    class Spec(val layers: List<Layer>, val color: Int = Color.BLACK, val darkThemeAlpha: Float = 2f)
-
-    private val alphaScale = if (context.resources.configuration.isDarkMode) spec.darkThemeAlpha else 1f
-    private val padding = ceil(spec.layers.maxOf { it.blur * 1.5f + maxOf(abs(it.dx), abs(it.dy)) + it.spread })
+    private val cardLayers = listOf(
+        Layer(blur = 42f.dp(context), dy = 10f.dp(context), alpha = 0.067f),
+        Layer(blur = 6f.dp(context), dy = 2f.dp(context), alpha = 0.078f),
+    )
+    private val alphaScale = if (context.resources.configuration.isDarkMode) DARK_THEME_ALPHA else 1f
+    private val padding = ceil(cardLayers.maxOf { it.blur * 1.5f + it.dy })
     private val shape = Path()
     private val local = Path()
     private val difference = Path()
     private val bounds = RectF()
-    private val paint = Paint().apply { color = spec.color }
+    private val paint = Paint()
     private val handler = Handler(Looper.getMainLooper())
     private var bitmap: Bitmap? = null
     private var baking = false
@@ -74,7 +74,7 @@ class PathShadow(
 
     fun draw(canvas: Canvas, opacity: Float) {
         val image = bitmap ?: return
-        paint.alpha = (Color.alpha(spec.color) * opacity).roundToInt()
+        paint.alpha = (255 * opacity).roundToInt()
         canvas.drawBitmap(image, left, top, paint)
     }
 
@@ -85,9 +85,9 @@ class PathShadow(
         val canvas = Canvas(image)
         val rowBytes = image.rowBytes
         val size = rowBytes * height
-        val layers = Array(spec.layers.size) { ByteArray(size) }
-        val layerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeJoin = Paint.Join.ROUND }
-        spec.layers.forEachIndexed { index, layer ->
+        val layers = Array(cardLayers.size) { ByteArray(size) }
+        val layerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        cardLayers.forEachIndexed { index, layer ->
             image.eraseColor(Color.TRANSPARENT)
             val sigma = layer.blur / 2f
             layerPaint.maskFilter = if (sigma > 0.5f) {
@@ -95,15 +95,13 @@ class PathShadow(
             } else {
                 null
             }
-            layerPaint.style = if (layer.spread > 0f) Paint.Style.FILL_AND_STROKE else Paint.Style.FILL
-            layerPaint.strokeWidth = layer.spread * 2f
             canvas.save()
-            canvas.translate(padding + layer.dx, padding + layer.dy)
+            canvas.translate(padding, padding + layer.dy)
             canvas.drawPath(path, layerPaint)
             canvas.restore()
             image.copyPixelsToBuffer(ByteBuffer.wrap(layers[index]))
         }
-        val alphas = FloatArray(layers.size) { (spec.layers[it].alpha * alphaScale).coerceAtMost(1f) / 255f }
+        val alphas = FloatArray(layers.size) { (cardLayers[it].alpha * alphaScale).coerceAtMost(1f) / 255f }
         val output = ByteArray(size)
         for (y in 0 until height) {
             for (x in 0 until width) {
@@ -128,14 +126,8 @@ class PathShadow(
         return ((hash and 0xFFFF) + (hash ushr 16)) / 65535f - 1f
     }
 
-    companion object {
-        private val executor = Executors.newSingleThreadExecutor()
-
-        fun card(context: Context) = Spec(
-            listOf(
-                Layer(blur = 42f.dp(context), dy = 10f.dp(context), alpha = 0.067f),
-                Layer(blur = 6f.dp(context), dy = 2f.dp(context), alpha = 0.078f),
-            ),
-        )
+    private companion object {
+        const val DARK_THEME_ALPHA = 2f
+        val executor = Executors.newSingleThreadExecutor()
     }
 }

@@ -40,6 +40,13 @@ class CrashGuardTest {
         assertFalse(isKeyboardCrash(isMainThread = false, isKeyboardShowing = false, error = crash("vadiole.unicode.search.SearchIndex")))
     }
 
+    @Test
+    fun aFailedKeyboardTaskIsTheKeyboardsWhileItIsHidden() {
+        val failure = KeyboardFailure(crash("vadiole.unicode.data.UnicodeStorage"))
+        assertTrue(isKeyboardCrash(isMainThread = true, isKeyboardShowing = false, error = failure))
+        assertTrue(isKeyboardCrash(isMainThread = true, isKeyboardShowing = false, error = RuntimeException(failure)))
+    }
+
     private fun crash(className: String) = IllegalStateException().apply {
         stackTrace = arrayOf(StackTraceElement(className, "run", "File.kt", 1))
     }

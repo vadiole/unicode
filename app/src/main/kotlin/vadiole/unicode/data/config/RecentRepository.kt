@@ -32,7 +32,7 @@ class RecentRepository(private val context: Context, private val userConfig: Use
         val raw = prefs.getString(KEY_RECENTS, null)
         if (!raw.isNullOrEmpty()) {
             try {
-                raw.split(",").mapTo(recents) { it.toInt() }
+                raw.split(',').mapTo(recents) { it.toInt() }
             } catch (_: NumberFormatException) {
                 // corrupted data, start fresh
             }
@@ -40,7 +40,7 @@ class RecentRepository(private val context: Context, private val userConfig: Use
     }
 
     fun record(codePoint: CodePoint) {
-        if (!userConfig.recentsEnabled) return
+        if (!userConfig.recentsActive) return
         if (!loaded) load()
         recents.remove(codePoint.value)
         recents.add(0, codePoint.value)
@@ -58,7 +58,7 @@ class RecentRepository(private val context: Context, private val userConfig: Use
     }
 
     fun getRecents(): CodePointArray {
-        if (!userConfig.recentsEnabled) return CodePointArray(0)
+        if (!userConfig.recentsActive) return CodePointArray(0)
         if (!loaded) load()
         return CodePointArray(recents.size) { index -> CodePoint(recents[index]) }
     }

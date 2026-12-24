@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
@@ -22,7 +23,10 @@ import vadiole.unicode.R
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.config.FavoriteToggle
+import vadiole.unicode.data.font.CharFace
+import vadiole.unicode.data.font.CharFaces
 import vadiole.unicode.ui.common.animatorsEnabled
+import vadiole.unicode.ui.common.playHaptic
 import vadiole.unicode.ui.common.showsLayoutBounds
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.rippleDrawable
@@ -30,11 +34,14 @@ import vadiole.unicode.ui.keyboard.KeyRoll
 import vadiole.unicode.ui.keyboard.KeyTiming
 import vadiole.unicode.ui.keyboard.KeyboardSurfaces
 import vadiole.unicode.ui.keyboard.Rollable
+import vadiole.unicode.ui.keyboard.SequenceCells
 
 interface CharLabels {
     fun label(codePoint: Int): String
     fun isAbbreviation(codePoint: Int): Boolean
     val widestAbbreviationEm: Float
+    val faces: CharFaces?
+        get() = null
 }
 
 class CharRow(
@@ -45,10 +52,12 @@ class CharRow(
     private val longClickDuration: Long = ViewConfiguration.getLongPressTimeout().toLong(),
     private val roll: KeyRoll? = null,
     private val maxColumns: Int = defaultColumns,
+    private val dividers: BlockDividers? = null,
 ) : View(context), Rollable {
     private val isInert = delegate == null
     private val delegate: Delegate = delegate ?: InertDelegate
     val chars = IntArray(maxColumns)
+    private val blockEdges = if (dividers != null) BlockEdges() else null
     var cellCount = 0
         private set
     var columns = defaultColumns
@@ -74,7 +83,7 @@ class CharRow(
                 this@CharRow.delegate.onHoldStart(this@CharRow, index)
                 return
             }
-            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            playHaptic(HapticFeedbackConstants.LONG_PRESS)
             this@CharRow.delegate.onPressEnd(this@CharRow, committed = false)
             this@CharRow.delegate.onLongClick(CodePoint(chars[index]))
             releaseClick(index)
@@ -109,6 +118,12 @@ class CharRow(
         get() = defaultColumns.toFloat() / columns
     val charSize: Float
         get() = baseCharSize * characterScale * columnScale
+    val spriteSize: Float
+        get() = baseCharSize * minOf(characterScale, MAX_SPRITE_SCALE) * columnScale
+    private val glyphPaths = arrayOfNulls<Path>(maxColumns)
+    private val hasGlyphPath = BooleanArray(maxColumns)
+    private val drawsPaths: Boolean
+        get() = characterScale > MAX_TEXT_SCALE
     private var abbreviationEm = 0f
     private val abbreviationSize: Float
         get() {
@@ -119,8 +134,10 @@ class CharRow(
     var characterScale = 1f
         set(value) {
             if (field == value) return
+            val drewPaths = drawsPaths
             field = value
             updateTextSizes()
+            if (!drewPaths) loadGlyphPaths() else if (!drawsPaths) EmojiAtlas.clear()
             updateInkTransforms()
             if (!hasEmojiCandidates) releaseSprites() else if (!isInert) restoreSprites()
             invalidate()
@@ -137,8 +154,11 @@ class CharRow(
     private val inkScales = FloatArray(maxColumns) { 1f }
     private val inkPivotsX = FloatArray(maxColumns)
     private val inkPivotsY = FloatArray(maxColumns)
-    private val charRipples: BooleanArray = BooleanArray(maxColumns)
     private val spritePaint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val atlasPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val atlasTextSize = ATLAS_TEXT_SIZE.dp(context)
+    private var drewAtlas = false
+    private var atlasFadeStart = 0L
     private val spriteSource = Rect()
     private val spriteTarget = RectF()
     private val isSprite = BooleanArray(maxColumns)
@@ -147,6 +167,9 @@ class CharRow(
     private val isSequence = BooleanArray(maxColumns)
     private val spriteInk = IntArray(maxColumns * 4)
     private val sharpenChars = arrayOfNulls<String>(maxColumns)
+    private val faces = Array(maxColumns) { CharFace.System }
+    private val sharpenFaces = Array(maxColumns) { CharFace.System }
+    private var hasFaces = false
     private val spriteMinSize = SPRITE_MIN_SIZE.dp(context)
     private var hasEmojiChars = false
     private val hasEmojiCandidates: Boolean
@@ -202,7 +225,7 @@ class CharRow(
         if (width > 0 && height == width / value) updateGeometry(width, height)
     }
 
-    fun bind(codePoints: CodePointArray, abbreviations: Map<CodePoint, String>, sequences: CellText? = null) {
+    fun bind(codePoints: CodePointArray, abbreviations: Map<CodePoint, String>, sequences: CellText? = null, faces: CharFaces? = null) {
         val count = codePoints.size
         codePoints.storage.copyInto(chars, 0, 0, count)
         for (index in 0 until count) {
@@ -217,7 +240,7 @@ class CharRow(
             abbreviationEm = 0f
             updateTextSizes()
         }
-        onBound(count, null, null, deferSprites = false)
+        onBound(count, faces, null, null, deferSprites = false)
     }
 
     fun bind(size: Int, source: CharLabels, borrowFrom: CharRow? = null, adoptFrom: CharRow? = null, deferSprites: Boolean = false) {
@@ -227,15 +250,17 @@ class CharRow(
         }
         for (index in 0 until size) {
             val codePoint = chars[index]
-            isSequence[index] = false
+            isSequence[index] = SequenceCells.isSequence(codePoint)
             isAbbreviation[index] = source.isAbbreviation(codePoint)
             labels[index] = source.label(codePoint)
         }
-        onBound(size, borrowFrom, adoptFrom, deferSprites)
+        onBound(size, source.faces, borrowFrom, adoptFrom, deferSprites)
     }
 
-    private fun onBound(size: Int, borrowFrom: CharRow?, adoptFrom: CharRow?, deferSprites: Boolean) {
+    private fun onBound(size: Int, charFaces: CharFaces?, borrowFrom: CharRow?, adoptFrom: CharRow?, deferSprites: Boolean) {
         cellCount = size
+        resolveFaces(charFaces)
+        loadGlyphPaths()
         if (enlargeSmallChars) loadInk()
         updateInkTransforms()
         hasEmojiChars = false
@@ -259,7 +284,6 @@ class CharRow(
         if (!isInert) {
             removeCallbacks(clearHighlightRunnable)
             clearHighlight()
-            charRipples.fill(false)
             markIndex = -1
             flashIndex = -1
             clearRipple()
@@ -268,7 +292,39 @@ class CharRow(
         accessibility?.onContentChanged()
     }
 
-    private fun isColorCandidate(index: Int) = !isAbbreviation[index] && !isSequence[index] && EmojiGlyphs.mayBeColored(chars[index])
+    private fun resolveFaces(charFaces: CharFaces?) {
+        if (charFaces == null) {
+            if (hasFaces) faces.fill(CharFace.System)
+            hasFaces = false
+            return
+        }
+        hasFaces = true
+        for (index in 0 until cellCount) {
+            faces[index] = when {
+                isAbbreviation[index] -> CharFace.System
+                isSequence[index] -> charFaces.faceFor(labels[index]!!)
+                else -> charFaces.faceFor(chars[index])
+            }
+        }
+    }
+
+    fun bindDividers(source: BlockEdgeSource, position: Int) {
+        val edges = blockEdges ?: return
+        val wasEmpty = edges.isEmpty
+        if (dividers?.isEnabled == true) source.findBlockEdges(position, columns, edges) else edges.clear()
+        if (wasEmpty && edges.isEmpty) return
+        invalidate()
+        accessibility?.onContentChanged()
+    }
+
+    internal fun startedBlockName(index: Int): String? =
+        blockEdges?.let { if (it.isStart(index)) it.titles.names[it.titles.lastStartedAt(chars[index])] else null }
+
+    internal val isStartedBlockLocalized: Boolean
+        get() = blockEdges?.titles?.isLocalized == true
+
+    private fun isColorCandidate(index: Int) = !isAbbreviation[index] && !isSequence[index] &&
+        faces[index] !== CharFace.Missing && EmojiGlyphs.mayBeColored(faces[index], chars[index])
 
     fun colorCandidates(): Int {
         if (!hasEmojiChars) return 0
@@ -281,7 +337,7 @@ class CharRow(
 
     private fun hasSameChars(other: CharRow): Boolean {
         if (other.columns != columns || other.cellCount != cellCount) return false
-        for (index in 0 until cellCount) if (other.chars[index] != chars[index]) return false
+        for (index in 0 until cellCount) if (other.chars[index] != chars[index] || other.faces[index] !== faces[index]) return false
         return true
     }
 
@@ -333,14 +389,16 @@ class CharRow(
             val wanted = if (deferred) isColorCandidate(index) else isSprite[index]
             if (!wanted) continue
             sharpenChars[index] = labels[index]
+            sharpenFaces[index] = faces[index]
             hasChars = true
         }
         if (!hasChars) {
             spritesDeferred = false
+            invalidate()
             onDone.run()
             return
         }
-        sharpener.render(sharpenChars, columns, textSize) { strip, ink, colored ->
+        sharpener.render(sharpenChars, sharpenFaces, columns, textSize) { strip, ink, colored ->
             if (generation == spriteGeneration) {
                 if (!deferred || resolveSprites(ink, colored)) {
                     dropSprites()
@@ -348,9 +406,11 @@ class CharRow(
                     ink.copyInto(spriteInk)
                     spriteTextSize = textSize
                     isSpritePreview = false
-                    invalidate()
+                    if (deferred && drewAtlas) atlasFadeStart = SystemClock.uptimeMillis()
                 }
+                drewAtlas = false
                 spritesDeferred = false
+                invalidate()
             }
             onDone.run()
         }
@@ -361,9 +421,9 @@ class CharRow(
         for (index in 0 until cellCount) {
             val offset = index * 4
             val drawn = ink[offset + 2] > ink[offset] && ink[offset + 3] > ink[offset + 1]
-            isSprite[index] = drawn && EmojiGlyphs.resolveColored(chars[index], colored[index])
+            isSprite[index] = drawn && EmojiGlyphs.resolveColored(faces[index], chars[index], colored[index])
             if (!isSprite[index]) continue
-            GlyphInk.load(CodePoint(chars[index]), inkBoxes, offset)
+            GlyphInk.load(faces[index], CodePoint(chars[index]), inkBoxes, offset)
             any = true
         }
         return any
@@ -376,6 +436,8 @@ class CharRow(
 
     fun releaseSprites() {
         spriteGeneration++
+        drewAtlas = false
+        atlasFadeStart = 0L
         spriteTextSize = 0f
         spritesDeferred = false
         dropSprites()
@@ -385,6 +447,7 @@ class CharRow(
         releaseSprites()
         hasEmojiChars = false
         cellCount = 0
+        blockEdges?.clear()
     }
 
     fun restoreSprites() {
@@ -397,12 +460,17 @@ class CharRow(
     private fun prepareSprites() {
         if (colorCandidates() == 0) {
             releaseSprites()
-        } else if (EmojiGlyphs.budget.isSpent) {
+            return
+        }
+        if (drawsPaths) {
+            for (index in 0 until cellCount) if (isColorCandidate(index)) EmojiAtlas.of(faces[index], atlasTextSize)
+        }
+        if (EmojiGlyphs.budget.isSpent) {
             releaseSprites()
             spritesDeferred = true
         } else {
             val startedAt = System.nanoTime()
-            loadSprites(charSize * PREVIEW_SCALE)
+            loadSprites(spriteSize * PREVIEW_SCALE)
             EmojiGlyphs.budget.spend(startedAt)
         }
     }
@@ -420,8 +488,8 @@ class CharRow(
                 EmojiGlyphs.painter.begin(it, textSize)
                 strip = it
             }
-            if (EmojiGlyphs.draw(target, codePoint, labels[index]!!, index, spriteInk)) {
-                GlyphInk.load(CodePoint(codePoint), inkBoxes, index * 4)
+            if (EmojiGlyphs.draw(target, faces[index], codePoint, labels[index]!!, index, spriteInk)) {
+                GlyphInk.load(faces[index], CodePoint(codePoint), inkBoxes, index * 4)
                 isSprite[index] = true
                 spriteTextSize = textSize
                 isSpritePreview = true
@@ -455,7 +523,7 @@ class CharRow(
         if (showsLayoutBounds) {
             when {
                 isSpritePreview -> canvas.drawRect(spriteTarget, previewTintPaint)
-                spriteTextSize != size -> canvas.drawRect(spriteTarget, stretchedTintPaint)
+                spriteTextSize != spriteSize -> canvas.drawRect(spriteTarget, stretchedTintPaint)
             }
         }
         return true
@@ -464,7 +532,6 @@ class CharRow(
     fun highlightChar(index: Int) {
         if (index !in 0 until cellCount) return
         clearHighlight()
-        charRipples[index] = true
         highlightIndex = index
         invalidate()
         handler.postDelayed(clearHighlightRunnable, 2000)
@@ -493,7 +560,6 @@ class CharRow(
 
     private fun clearHighlight() {
         if (highlightIndex != -1) {
-            charRipples[highlightIndex] = false
             invalidate()
             highlightIndex = -1
         }
@@ -608,13 +674,15 @@ class CharRow(
 
     private fun beginPress(index: Int, x: Float, y: Float) {
         flashIndex = -1
-        if (typing) roll?.press(this)
-        startRipple(index, x, y)
         if (typing) {
+            roll?.press(this)
+            actionDownIndex = index
+            invalidate()
             delegate.onPress(this)
             previewCell(index, owner = this)
             restartTimers()
         } else {
+            startRipple(index, x, y)
             postDelayed(longClickRunnable, longClickDuration)
         }
     }
@@ -719,13 +787,6 @@ class CharRow(
     }
 
     private fun startRipple(index: Int, x: Float, y: Float) {
-        if (typing) {
-            removeCallbacks(longClickRunnable)
-            removeCallbacks(prefetchRunnable)
-            actionDownIndex = index
-            invalidate()
-            return
-        }
         val ripple = ripple ?: return
         clearRipple()
         actionDownIndex = index
@@ -763,6 +824,7 @@ class CharRow(
 
     override fun onDetachedFromWindow() {
         isHolding = false
+        EmojiAtlas.forget(this)
         if (!keepsSpritesDetached) releaseSprites()
         clearRipple()
         removeCallbacks(clearHighlightRunnable)
@@ -792,6 +854,7 @@ class CharRow(
     }
 
     private fun updateBaselines(height: Int) {
+        charPaint.typeface = null
         charCoordY = (height - charPaint.descent() - charPaint.ascent()) / 2
         abbreviationCoordY = (height - abbreviationPaint.descent() - abbreviationPaint.ascent()) / 2
     }
@@ -805,11 +868,13 @@ class CharRow(
     @SuppressLint("MissingSuperCall")
     override fun draw(canvas: Canvas) {
         if (!typing) ripple?.draw(canvas) else ripplePaint.color = KeyboardSurfaces.keyPress
+        if (blockEdges != null) dividers?.draw(canvas, blockEdges, chars, width, height, columns)
         val fillIndex = if (typing) actionDownIndex else -1
+        val atlasFade = atlasFade()
         for (index in 0 until cellCount) {
             val charCoordX = charCoordsX[index]
             val isMarked = index == markIndex
-            if (charRipples[index] || index == fillIndex || (isMarked && !isMarkRing)) {
+            if (index == highlightIndex || index == fillIndex || (isMarked && !isMarkRing)) {
                 canvas.drawCircle(charCoordX, charPivotY, rippleRadius, ripplePaint)
             }
             if (isMarked && isMarkRing) {
@@ -819,7 +884,10 @@ class CharRow(
             }
             val scale = inkScales[index]
             val bitmap = sprites
-            if (spriteTextSize > 0f && isSprite[index] && bitmap != null && drawSprite(canvas, index, bitmap)) continue
+            if (spriteTextSize > 0f && isSprite[index] && bitmap != null && drawSprite(canvas, index, bitmap)) {
+                if (atlasFade > 0) drawAtlas(canvas, index, charCoordX, atlasFade)
+                continue
+            }
             if (scale > 1f) {
                 val save = canvas.save()
                 canvas.scale(scale, scale, inkPivotsX[index], inkPivotsY[index])
@@ -829,15 +897,36 @@ class CharRow(
                 drawChar(canvas, index, charCoordX, charCoordY)
             }
         }
+        if (atlasFade > 0) postInvalidateOnAnimation()
     }
 
-    private fun hasInk(index: Int) = !isAbbreviation[index] && !isSequence[index]
+    private fun atlasFade(): Int {
+        if (atlasFadeStart == 0L) return 0
+        val elapsed = SystemClock.uptimeMillis() - atlasFadeStart
+        if (elapsed >= ATLAS_FADE_DURATION) {
+            atlasFadeStart = 0L
+            return 0
+        }
+        return (255 * (ATLAS_FADE_DURATION - elapsed) / ATLAS_FADE_DURATION).toInt().coerceAtLeast(1)
+    }
+
+    private fun drawAtlas(canvas: Canvas, index: Int, charCoordX: Float, alpha: Int): Boolean {
+        val atlas = EmojiAtlas.of(faces[index], atlasTextSize)
+        if (atlas == null) {
+            EmojiAtlas.redrawWhenReady(this, faces[index])
+            return false
+        }
+        atlasPaint.alpha = alpha
+        return atlas.draw(canvas, chars[index], charCoordX, charCoordY, charSize, atlasPaint)
+    }
+
+    private fun hasInk(index: Int) = !isAbbreviation[index] && !isSequence[index] && faces[index] !== CharFace.Missing
 
     private fun loadInk() {
         var isMissing = false
         for (index in 0 until cellCount) {
             if (hasInk(index)) {
-                if (GlyphInk.loadInBudget(codePointAt(index), inkBoxes, index * 4)) continue
+                if (GlyphInk.loadInBudget(faces[index], codePointAt(index), inkBoxes, index * 4)) continue
                 isMissing = true
             }
             inkBoxes.fill(0f, index * 4, index * 4 + 4)
@@ -845,11 +934,13 @@ class CharRow(
         if (isMissing) GlyphInk.measureLater(this)
     }
 
-    fun copyMissingInk(out: IntArray, from: Int): Int {
+    fun copyMissingInk(out: IntArray, outFaces: Array<CharFace?>, from: Int): Int {
         if (!enlargeSmallChars) return 0
         var count = 0
         for (index in 0 until cellCount) {
-            if (hasInk(index) && !GlyphInk.isMeasured(codePointAt(index))) out[from + count++] = chars[index]
+            if (!hasInk(index) || GlyphInk.isMeasured(faces[index], codePointAt(index))) continue
+            out[from + count] = chars[index]
+            outFaces[from + count++] = faces[index]
         }
         return count
     }
@@ -898,11 +989,50 @@ class CharRow(
         return if (space > 0f) start + (end - start) * before / space else (start + end) / 2f
     }
 
+    private fun loadGlyphPaths() {
+        if (!drawsPaths) return
+        charPaint.textSize = PATH_SIZE
+        for (index in 0 until cellCount) {
+            hasGlyphPath[index] = !isAbbreviation[index] && !isSequence[index] && !EmojiGlyphs.isCandidate(chars[index]) && loadGlyphPath(index)
+        }
+        charPaint.textSize = charSize
+        charPaint.typeface = null
+    }
+
+    private fun loadGlyphPath(index: Int): Boolean {
+        val path = glyphPaths[index] ?: Path().also { glyphPaths[index] = it }
+        val face = faces[index]
+        val label = face.textOf(labels[index]!!)
+        if (charPaint.typeface !== face.typeface) charPaint.typeface = face.typeface
+        path.rewind()
+        charPaint.getTextPath(label, 0, label.length, 0f, 0f, path)
+        return !path.isEmpty
+    }
+
     private fun drawChar(canvas: Canvas, index: Int, charCoordX: Float, charCoordY: Float) {
         if (isAbbreviation[index]) {
             canvas.drawText(labels[index]!!, charCoordX, abbreviationCoordY, abbreviationPaint)
+        } else if (drawsPaths && hasGlyphPath[index]) {
+            val scale = charSize / PATH_SIZE
+            val save = canvas.save()
+            canvas.translate(charCoordX, charCoordY)
+            canvas.scale(scale, scale)
+            canvas.drawPath(glyphPaths[index]!!, charPaint)
+            canvas.restoreToCount(save)
+        } else if (drawsPaths && spritesDeferred && isColorCandidate(index)) {
+            if (drawAtlas(canvas, index, charCoordX, 255)) {
+                drewAtlas = true
+                return
+            }
+            val face = faces[index]
+            if (charPaint.typeface !== face.typeface) charPaint.typeface = face.typeface
+            charPaint.textSize = spriteSize
+            canvas.drawText(labels[index]!!, charCoordX, charPivotY + (charCoordY - charPivotY) * spriteSize / charSize, charPaint)
+            charPaint.textSize = charSize
         } else {
-            canvas.drawText(labels[index]!!, charCoordX, charCoordY, charPaint)
+            val face = faces[index]
+            if (charPaint.typeface !== face.typeface) charPaint.typeface = face.typeface
+            canvas.drawText(face.textOf(labels[index]!!), charCoordX, charCoordY, charPaint)
         }
     }
 
@@ -910,7 +1040,7 @@ class CharRow(
 
     interface Delegate {
         fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float)
-        fun onLongClick(codePoint: CodePoint)
+        fun onLongClick(codePoint: CodePoint) = Unit
         fun onPress(source: View) = Unit
         fun onPreview(source: View, owner: View, label: String, isAbbreviation: Boolean, centerX: Float, charSize: Float, inkScale: Float) = Unit
         fun onPressEnd(source: View, committed: Boolean) = Unit
@@ -927,7 +1057,6 @@ class CharRow(
 
     private object InertDelegate : Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) = Unit
-        override fun onLongClick(codePoint: CodePoint) = Unit
     }
 
     private companion object {
@@ -936,6 +1065,11 @@ class CharRow(
         const val SMALL_EXTENT = 0.6f
         const val MAX_BOOST = 2f
         const val PREVIEW_SCALE = 0.5f
+        const val ATLAS_TEXT_SIZE = 9f
+        const val ATLAS_FADE_DURATION = 120L
+        const val MAX_SPRITE_SCALE = 2f
+        const val MAX_TEXT_SCALE = 2f
+        const val PATH_SIZE = 128f
         const val SPRITE_MIN_SIZE = 12f
         const val ABBREVIATION_FILL = 0.9f
         const val CELL_HYSTERESIS = 4f

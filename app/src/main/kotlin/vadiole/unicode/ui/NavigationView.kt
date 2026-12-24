@@ -1,7 +1,11 @@
 package vadiole.unicode.ui
 
+import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.graphics.Rect
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
@@ -11,25 +15,32 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowInsets
 import android.widget.FrameLayout
+import android.widget.Toast
 import android.window.BackEvent
 import androidx.annotation.RequiresApi
 import androidx.core.view.doOnLayout
+import androidx.core.view.doOnPreDraw
 import vadiole.unicode.ui.common.LiveStatus
 import vadiole.unicode.ui.common.StatusHost
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan
 import kotlin.math.hypot
-import kotlinx.coroutines.flow.MutableStateFlow
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp.Companion.favoriteRepository
+import vadiole.unicode.UnicodeApp.Companion.fontRepository
 import vadiole.unicode.UnicodeApp.Companion.recentRepository
 import vadiole.unicode.UnicodeApp.Companion.unicodeStorage
 import vadiole.unicode.UnicodeApp.Companion.userConfig
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.config.FavoriteRepository
+import vadiole.unicode.data.config.FontMessage
+import vadiole.unicode.data.config.OpenedFile
+import vadiole.unicode.data.config.FontRepository
+import vadiole.unicode.data.font.CharFaces
 import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SpringAnimator
+import vadiole.unicode.ui.common.TableReveal
 import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
@@ -39,6 +50,7 @@ import vadiole.unicode.ui.favorites.FavoritesScreen
 import androidx.core.view.isVisible
 import vadiole.unicode.ui.keyboard.UnicodeKeyboardService
 import vadiole.unicode.ui.settings.AboutScreen
+import vadiole.unicode.ui.settings.AdvancedScreen
 import vadiole.unicode.ui.settings.KeyboardSetupScreen
 import vadiole.unicode.ui.settings.SettingsScreen
 import vadiole.unicode.ui.table.FavoriteLandingView
@@ -48,7 +60,7 @@ import vadiole.unicode.ui.table.dock.DockController
 import vadiole.unicode.ui.table.dock.FlyOverlay
 import vadiole.unicode.ui.table.search.SearchController
 
-class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, StatusHost {
+class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     private val scaledTouchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val scaledMinimumFlingVelocity = ViewConfiguration.get(context).scaledMinimumFlingVelocity
     private val openAnimation = SpringAnimator(
@@ -88,17 +100,19 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
         private const val SCREEN_ABOUT = 2
         private const val SCREEN_KEYBOARD = 3
         private const val SCREEN_FAVORITES = 4
+        private const val SCREEN_ADVANCED = 5
+        private const val START_WATCH = 5000L
+        const val REQUEST_FONT = 1
     }
     private var touchDownX = -1f
     private var touchDownY = -1f
     private var touchDownTranslationY = -1f
     private var velocityTracker: VelocityTracker = VelocityTracker.obtain()
     private val maxOverdragY = 80f.dp(context)
-    private val canDismissWithTouchOutside = true
     private var pendingCodePoint = CodePoint(-1)
     private var pendingCharSkipAnimation = false
-    private val tableController = TableController(unicodeStorage, userConfig)
-    private val searchController = SearchController(unicodeStorage, recentRepository, favoriteRepository)
+    private val tableController = TableController(unicodeStorage, userConfig, fontRepository)
+    private val searchController = SearchController(unicodeStorage, recentRepository, shown = tableController.shown)
     private val dockController = DockController(userConfig)
     private val tableDelegate = object : TableScreen.Delegate {
         override fun onShowDetails(codePoint: CodePoint) {
@@ -106,40 +120,45 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
             showDetailsBottomSheet(codePoint)
         }
 
-        override fun onItemAdded(codePoint: CodePoint) {
-            recentRepository.record(codePoint)
-        }
-
-        override fun onSearchShown() {
-            updateBackEnabled()
-        }
-
-        override fun onSearchHidden() {
-            updateBackEnabled()
-        }
-
-        override fun onSettingsClick() {
-            showSettings()
-        }
-
-        override fun onShowFavorites() {
-            showFavorites()
-        }
+        override fun onItemAdded(codePoint: CodePoint) = recentRepository.record(codePoint)
+        override fun onSearchShown() = updateBackEnabled()
+        override fun onSearchHidden() = updateBackEnabled()
+        override fun onSettingsClick() = showSettings()
+        override fun onShowFavorites() = showFavorites()
     }
     private val tableScreen = TableScreen(context, tableController, searchController, dockController, tableDelegate)
     private val screenContainer = FrameLayout(context)
     private val nav = Nav(screenContainer)
-    private val settingsDelegate = object : SettingsScreen.Delegate {
+    private val revealDelegate = object : TableReveal.Delegate {
+        override fun onTableRevealStarted(onCancel: () -> Unit) = nav.peekRoot(onCancel)
+        override fun onTableRevealEnded() = nav.endPeek()
+    }
+    private val settingsDelegate = object : SettingsScreen.Delegate, TableReveal.Delegate by revealDelegate {
         override fun onBack() = hideSettings()
-        override fun onShowUnsupportedCharsChanged() = tableScreen.reloadChars()
         override fun onDockEnabledChanged() = applyDockEnabled()
         override fun onCharacterScaleChanged(value: Float) = tableScreen.setCharacterScale(value)
         override fun onCharacterScaleAdjusting(adjusting: Boolean) = tableScreen.setCharacterScaleAdjusting(adjusting)
         override fun onEnlargeSmallCharsChanged(enabled: Boolean) = tableScreen.setEnlargeSmallChars(enabled)
-        override fun onTableRevealStarted(onCancel: () -> Unit) = nav.peekPrevious(onCancel)
-        override fun onTableRevealEnded() = nav.endPeek()
+        override fun onAddFont() = openFontPicker()
+        override fun onAdvanced() = showAdvanced()
         override fun onAbout() = showAbout()
         override fun onKeyboard() = showKeyboardSetup()
+    }
+    private val advancedDelegate = object : AdvancedScreen.Delegate, TableReveal.Delegate by revealDelegate {
+        override fun onBack() = hideSettings()
+        override fun onSearchEnabledChanged() = tableScreen.setSearchEnabled(userConfig.searchEnabled)
+        override fun onBlockPickerEnabledChanged() = tableScreen.setBlockPickerEnabled(userConfig.blockPickerEnabled)
+        override fun onFavoritesEnabledChanged() = applyFavoritesEnabled()
+        override fun onFavoritesInTableChanged() = tableScreen.setFavoritesInTable(userConfig.favoritesInTable)
+        override fun onFastScrollEnabledChanged() = tableScreen.setFastScrollEnabled(userConfig.fastScrollEnabled)
+        override fun onTableZoomEnabledChanged() = tableScreen.setTableZoomEnabled(userConfig.tableZoomEnabled)
+        override fun onBlockDividersEnabledChanged() = tableScreen.setBlockDividersEnabled(userConfig.blockDividersEnabled)
+        override fun onZoomStepChanged(step: Int) = tableScreen.setZoomStep(step)
+        override fun onCharacterScaleChanged(value: Float) = tableScreen.setCharacterScale(value)
+        override fun onCharacterScaleAdjusting(adjusting: Boolean) = tableScreen.setCharacterScaleAdjusting(adjusting)
+        override fun onShowUnsupportedCharsChanged() = tableScreen.reloadChars()
+        override fun onTapCopiesChanged() = applyDockEnabled()
+        override fun onKeyboardEnabledChanged() = UnicodeKeyboardService.setAvailable(context, userConfig.keyboardEnabled)
     }
     private val dimView = View(context).apply {
         layoutParams = frameParams(matchParent, matchParent)
@@ -153,9 +172,18 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
             updateBackEnabled()
         }
 
-        override fun addToDock(codePoint: CodePoint) {
+        override fun isInTable(codePoint: CodePoint) = tableController.isInTable(codePoint)
+
+        override fun addToDock(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float): Boolean {
+            if (!isDetailsOpenOrOpening) return false
+            val flies = animatorsEnabled && nav.current() === tableScreen
+            if (flies) {
+                tableScreen.flyToDockFromSheet(codePoint, source, centerX, centerY, glyphSize)
+            } else {
+                tableScreen.addToDock(codePoint)
+            }
             hideDetailsBottomSheet()
-            tableScreen.addToDock(codePoint)
+            return flies
         }
 
         override fun onFavoriteAdded(
@@ -179,6 +207,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
             favoritesOverlay.launch(
                 label = label,
                 isAbbreviation = isAbbreviation,
+                face = faceFor(key),
                 source = source,
                 centerX = centerX,
                 centerY = centerY,
@@ -190,6 +219,8 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
             )
             return true
         }
+
+        override fun faceFor(text: String) = tableController.faceFor(text)
     }
     var detailsSheet: DetailsSheet? = null
     private val favoriteTarget = FloatArray(2)
@@ -219,7 +250,18 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
         favoritesOverlay.dismiss { favoriteRepository.indexOf(it) < 0 }
     }
 
+    private var appliedFaces: CharFaces? = tableController.faces
+    private var wereFacesPreviewed = false
+    private val fontsListener = object : FontRepository.Listener {
+        override fun onFacesChanged() = applyFonts()
+        override fun onFontMessage() = showFontMessage()
+        override fun onNoFonts() = offerOtherApps()
+    }
+    private var importScreen: SettingsScreen? = null
+    private val markFontsStarted = Runnable { fontRepository.onScreenStarted() }
+
     init {
+        fontRepository.onScreenStarting()
         clipChildren = false
         isMotionEventSplittingEnabled = false
         addView(screenContainer, frameParams(matchParent, matchParent))
@@ -231,9 +273,11 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
             detailsSheet = DetailsSheet(context, detailsDelegate).also { detailsSheet ->
                 addView(dimView)
                 addView(detailsSheet)
+                addView(tableScreen.sheetFlyOverlay, frameParams(matchParent, matchParent))
                 addView(favoritesOverlay, frameParams(matchParent, matchParent))
                 addView(favoriteLandingView, frameParams(matchParent, matchParent))
                 detailsSheet.setDockEnabled(userConfig.dockEnabled)
+                detailsSheet.setFavoritesEnabled(userConfig.favoritesEnabled)
                 detailsSheet.doOnLayout {
                     if (!isDetailsOpenOrOpening) it.translationY = it.measuredHeight.toFloat()
                 }
@@ -250,6 +294,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
     fun showDetailsBottomSheet(codePoint: CodePoint = CodePoint(-1), withVelocity: Float = 0f, skipAnimation: Boolean = false) {
         val detailsSheet = detailsSheet
         if (detailsSheet != null) {
+            endSheetFlight()
             resetBackGestureState(detailsSheet)
             if (codePoint.value >= 0) {
                 detailsSheet.bind(codePoint = codePoint, abbreviations = tableController.abbreviations)
@@ -257,6 +302,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
             dimView.visibility = VISIBLE
             isDetailsOpenOrOpening = true
             if (skipAnimation) {
+                openAnimation.cancel()
                 detailsSheet.translationY = 0f
                 doOnLayout {
                     updateDimBackground(0f, detailsSheet.measuredHeight)
@@ -288,12 +334,91 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
         tableScreen.setDockEnabled(enabled)
         val sheet = detailsSheet ?: return
         sheet.setDockEnabled(enabled)
+        settleClosedSheet(sheet)
+    }
+
+    private fun applyFavoritesEnabled() {
+        val enabled = userConfig.favoritesEnabled
+        tableScreen.setFavoritesEnabled(enabled)
+        val sheet = detailsSheet ?: return
+        sheet.setFavoritesEnabled(enabled)
+        settleClosedSheet(sheet)
+    }
+
+    private fun settleClosedSheet(sheet: DetailsSheet) {
         if (!isDetailsOpenOrOpening) sheet.doOnLayout { it.translationY = it.measuredHeight.toFloat() }
     }
 
     override fun announce(text: CharSequence) = status.say(text)
 
-    fun saveState() = tableScreen.saveState()
+    fun saveState() {
+        tableScreen.saveState()
+        fontRepository.onScreenStarted()
+    }
+
+    private fun applyFonts() {
+        val faces = fontRepository.faces
+        val isPreview = fontRepository.isPreview
+        if (faces === appliedFaces && !wereFacesPreviewed) return
+        appliedFaces = faces
+        wereFacesPreviewed = isPreview
+        tableScreen.applyFonts(faces, isPreview) {
+            detailsSheet?.refreshFace()
+            for (screen in nav.screens()) if (screen is FavoritesScreen) screen.refreshFaces()
+        }
+    }
+
+    private fun openFontPicker() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("*/*")
+            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("font/*", "application/*"))
+            .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        try {
+            (context as Activity).startActivityForResult(intent, REQUEST_FONT)
+        } catch (e: ActivityNotFoundException) {
+            fontRepository.show(FontMessage(R.string.fonts_error_picker))
+        }
+    }
+
+    private fun showFontMessage() {
+        val message = fontRepository.takeMessage() ?: return
+        val text = message.text(context)
+        val settings = nav.current() as? SettingsScreen
+        if (settings != null) settings.showMessage(text) else Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+    }
+
+    fun importFonts(uris: List<Uri>, opened: OpenedFile?, isColdStart: Boolean) {
+        hideDetailsBottomSheet()
+        val open = nav.screens().lastOrNull { it is SettingsScreen } as? SettingsScreen
+        importScreen = null
+        val settings = when {
+            open == null -> SettingsScreen(context, userConfig, settingsDelegate).also {
+                pushScreen(it, animate = !isColdStart)
+                importScreen = it
+            }
+            open !== nav.current() -> open.also {
+                dismissFlights()
+                nav.popTo(it)
+                updateBackEnabled()
+            }
+            else -> open
+        }
+        settings.revealFonts()
+        fontRepository.import(uris, opened)
+    }
+
+    private fun offerOtherApps() {
+        val file = fontRepository.takeNoFonts() ?: return
+        Toast.makeText(context, R.string.fonts_error_no_fonts, Toast.LENGTH_LONG).show()
+        val pushed = importScreen
+        importScreen = null
+        if (pushed != null && pushed === nav.current()) {
+            nav.pop()
+            updateBackEnabled()
+        }
+        (context as? UnicodeActivity)?.offerOtherApps(file)
+    }
 
     fun screenStack(): IntArray = nav.screens().mapNotNull(::screenId).toIntArray()
 
@@ -304,6 +429,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
     private fun screenId(screen: Screen): Int? = when (screen) {
         is SettingsScreen -> SCREEN_SETTINGS
         is AboutScreen -> SCREEN_ABOUT
+        is AdvancedScreen -> SCREEN_ADVANCED
         is KeyboardSetupScreen -> SCREEN_KEYBOARD
         is FavoritesScreen -> SCREEN_FAVORITES
         else -> null
@@ -314,43 +440,52 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
             when (screen) {
                 SCREEN_SETTINGS -> showSettings(animate = false)
                 SCREEN_ABOUT -> showAbout(animate = false)
-                SCREEN_KEYBOARD -> showKeyboardSetup(animate = false)
-                SCREEN_FAVORITES -> showFavorites(animate = false)
+                SCREEN_KEYBOARD -> if (hasKeyboardSetup) showKeyboardSetup(animate = false) else continue
+                SCREEN_FAVORITES -> if (userConfig.favoritesEnabled) showFavorites(animate = false) else continue
+                SCREEN_ADVANCED -> showAdvanced(animate = false)
                 else -> continue
             }
             states?.getOrNull(index)?.let { nav.current()?.restoreScreenState(it) }
         }
     }
 
-    fun onUnhandledKey(event: KeyEvent) = !isBackEnabled.value && tableScreen.onZoomKey(event)
+    fun onUnhandledKey(event: KeyEvent) = !isBackEnabled && tableScreen.onZoomKey(event)
 
     private fun showSettings(animate: Boolean = true) {
         if (nav.current() is SettingsScreen) return
         pushScreen(SettingsScreen(context, userConfig, settingsDelegate), animate)
     }
 
+    private fun showAdvanced(animate: Boolean = true) {
+        pushScreen(AdvancedScreen(context, userConfig, advancedDelegate), animate)
+    }
+
     private fun showAbout(animate: Boolean = true) {
         pushScreen(AboutScreen(context) { hideSettings() }, animate)
     }
 
+    private val hasKeyboardSetup: Boolean
+        get() = userConfig.keyboardEnabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.O
+
     fun showKeyboardSetup(animate: Boolean = true) {
-        if (nav.current() is KeyboardSetupScreen) return
+        if (!hasKeyboardSetup || nav.current() is KeyboardSetupScreen) return
         hideDetailsBottomSheet()
         pushScreen(keyboardSetupScreen(), animate)
     }
 
     fun showFavorites(animate: Boolean = true) {
-        if (nav.current() is FavoritesScreen) return
+        if (!userConfig.favoritesEnabled || nav.current() is FavoritesScreen) return
         hideDetailsBottomSheet()
         pushScreen(favoritesScreen(), animate)
     }
 
     fun showFromKeyboard(favorites: Boolean) {
+        if (favorites && !userConfig.favoritesEnabled || !favorites && !hasKeyboardSetup) return
         val open = nav.screens().lastOrNull { if (favorites) it is FavoritesScreen else it is KeyboardSetupScreen }
         if (open != null && open === nav.current()) return
         hideDetailsBottomSheet()
         if (open != null) {
-            dismissFavoriteOverlays()
+            dismissFlights()
             nav.popTo(open)
             updateBackEnabled()
         } else {
@@ -363,32 +498,46 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
         return KeyboardSetupScreen(context, { nav.isBackInProgress }) { hideSettings() }
     }
 
-    private fun favoritesScreen() = FavoritesScreen(context, favoriteRepository, userConfig, { tableController.abbreviations }) { hideSettings() }
+    private fun favoritesScreen() = FavoritesScreen(context, favoriteRepository, userConfig, { tableController.abbreviations }, tableController::faceFor) { hideSettings() }
 
     private fun onFavoriteLanded(key: String) {
         if (favoriteRepository.indexOf(key) < 0 || nav.current() !== tableScreen) return
         if (!tableScreen.onFavoriteLanded(favoriteLocation)) return
-        if (favoriteLandingView.icon == null) favoriteLandingView.icon = tableScreen.favoritesIcon() ?: return
+        if (favoriteLandingView.icon == null) favoriteLandingView.icon = tableScreen.favoritesIcon()
         favoriteLandingView.pop(favoriteLocation[0], favoriteLocation[1])
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         favoriteRepository.addListener(favoritesListener)
+        fontRepository.addListener(fontsListener)
+        if (appliedFaces !== fontRepository.faces) applyFonts()
+        post(::showFontMessage)
+        post(::offerOtherApps)
+        if (appliedFaces != null) doOnPreDraw { postDelayed(markFontsStarted, START_WATCH) }
     }
 
     override fun onDetachedFromWindow() {
         favoriteRepository.removeListener(favoritesListener)
+        fontRepository.removeListener(fontsListener)
+        if ((context as? Activity)?.isFinishing == true) fontRepository.forgetOpenedFiles()
+        removeCallbacks(markFontsStarted)
         super.onDetachedFromWindow()
     }
 
-    private fun dismissFavoriteOverlays() {
+    private fun endSheetFlight() {
+        tableScreen.dismissSheetFlight()
+        detailsSheet?.showGlyph()
+    }
+
+    private fun dismissFlights() {
+        endSheetFlight()
         favoritesOverlay.dismiss { true }
         favoriteLandingView.fade()
     }
 
     private fun pushScreen(screen: Screen, animate: Boolean, overRoot: Boolean = false) {
-        dismissFavoriteOverlays()
+        dismissFlights()
         nav.push(screen, animate, overRoot)
         screen.requestApplyInsets()
         updateBackEnabled()
@@ -425,6 +574,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
                 } else {
                     if (openAnimation.isRunning) {
                         openAnimation.cancel()
+                        endSheetFlight()
                         isDetailsOpenOrOpening = true
                         return true
                     }
@@ -458,14 +608,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 val isTouchOutside = event.rawY < content.top + content.translationY
-                if (isTouchOutside) {
-                    if (canDismissWithTouchOutside) {
-                        hideDetailsBottomSheet()
-                        return true
-                    }
-                    touchDownTranslationY = content.translationY
-                    velocityTracker.addMovement(event)
-                }
+                if (isTouchOutside) hideDetailsBottomSheet()
             }
 
             MotionEvent.ACTION_MOVE -> {
@@ -492,11 +635,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
                             hideDetailsBottomSheet(withVelocity = velocity)
                         } else {
                             val isOverdrag = content.translationY < 0
-                            if (isOverdrag) {
-                                showDetailsBottomSheet(withVelocity = 0f)
-                            } else {
-                                showDetailsBottomSheet(withVelocity = velocity)
-                            }
+                            showDetailsBottomSheet(withVelocity = if (isOverdrag) 0f else velocity)
                         }
                     } else {
                         if (content.translationY > content.measuredHeight * 0.5f) {
@@ -528,10 +667,12 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
         return super.onApplyWindowInsets(insets)
     }
 
-    override val isBackEnabled = MutableStateFlow(false)
+    var isBackEnabled = false
+        private set
+    var onBackEnabledChanged: ((Boolean) -> Unit)? = null
 
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    override fun onBackStarted(backEvent: BackEvent) {
+    fun onBackStarted(backEvent: BackEvent) {
         if (!isDetailsOpenOrOpening) {
             if (nav.canPop()) {
                 isNavBackInProgress = true
@@ -554,7 +695,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
     }
 
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    override fun onBackProgressed(backEvent: BackEvent) {
+    fun onBackProgressed(backEvent: BackEvent) {
         if (isNavBackInProgress) {
             nav.progressBack(backEvent.progress, backEvent.touchY)
             return
@@ -576,7 +717,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
         updateDimBackground(sheet.translationY, sheet.measuredHeight)
     }
 
-    override fun onBackCancelled() {
+    fun onBackCancelled() {
         if (isNavBackInProgress) {
             isNavBackInProgress = false
             nav.cancelBack()
@@ -594,7 +735,7 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
         startSpringAnimation(sheet, toPosition = 0, startVelocity = 0f)
     }
 
-    override fun onBackInvoked() {
+    fun onBackInvoked() {
         when {
             isDetailsOpenOrOpening -> {
                 isBackGestureInProgress = false
@@ -627,6 +768,9 @@ class NavigationView(context: Context) : FrameLayout(context), OnBackHandler, St
     }
 
     private fun updateBackEnabled() {
-        isBackEnabled.value = isDetailsOpenOrOpening || nav.canPop() || tableScreen.isSearchVisible()
+        val enabled = isDetailsOpenOrOpening || nav.canPop() || tableScreen.isSearchVisible()
+        if (isBackEnabled == enabled) return
+        isBackEnabled = enabled
+        onBackEnabledChanged?.invoke(enabled)
     }
 }

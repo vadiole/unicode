@@ -1,19 +1,24 @@
 package vadiole.unicode.ui.table.search
 
 import vadiole.unicode.data.CodePoint
+import vadiole.unicode.data.CodePointArray
 import vadiole.unicode.data.SearchResult
+import vadiole.unicode.data.ShownChars
+import vadiole.unicode.data.Tasks
+import vadiole.unicode.data.Threads
 import vadiole.unicode.data.UnicodeSearch
 import vadiole.unicode.data.UnicodeStorage
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.RecentRepository
 import vadiole.unicode.search.SearchKind
 import vadiole.unicode.search.SearchResults
-import vadiole.unicode.data.worker
 
 class SearchController(
     private val unicodeStorage: UnicodeStorage,
     private val recentRepository: RecentRepository,
     private val favoriteRepository: FavoriteRepository? = null,
+    shown: ShownChars = unicodeStorage.search.shown,
+    private val showsFavorites: () -> Boolean = { true },
 ) {
     class EmptySearch(val favorites: IntArray, val recents: Array<SearchResult>) {
         companion object {
@@ -22,7 +27,7 @@ class SearchController(
     }
 
     private val search = unicodeStorage.search
-    private val session = search.session()
+    private val session = search.session(shown)
     private var results = SearchResults.EMPTY
     var emptySearch = EmptySearch.EMPTY
         private set
@@ -32,30 +37,39 @@ class SearchController(
         get() = results.codePoints.size
     private var canLoadMore = false
     private var matches = arrayOfNulls<CharSequence>(0)
+    private var recentsTask: Tasks.Task? = null
 
-    suspend fun loadRecents() {
+    fun loadRecents(tasks: Tasks, onLoaded: () -> Unit) {
+        recentsTask?.cancel()
         val codePoints = recentRepository.getRecents()
-        val favorites = favoriteRepository?.codePoints() ?: EmptySearch.EMPTY.favorites
-        val sortedFavorites = favoriteRepository?.sortedCodePoints() ?: EmptySearch.EMPTY.favorites
-        emptySearch = worker {
-            val data = unicodeStorage.data()
-            val shownFavorites = IntArray(favorites.size)
-            var shownCount = 0
-            for (codePoint in favorites) {
-                if (search.isShown(codePoint)) shownFavorites[shownCount++] = codePoint
-            }
-            val found = ArrayList<SearchResult>(codePoints.size)
-            for (codePoint in codePoints) {
-                val value = codePoint.value
-                if (sortedFavorites.binarySearch(value) < 0 && search.isShown(value)) {
-                    found.add(SearchResult(codePoint, data.name(value).orEmpty()))
-                }
-            }
-            EmptySearch(shownFavorites.copyOf(shownCount), found.toTypedArray())
+        val repository = if (showsFavorites()) favoriteRepository else null
+        val favorites = repository?.codePoints() ?: IntArray(0)
+        val sortedFavorites = repository?.sortedCodePoints() ?: favorites
+        recentsTask = tasks.start(Threads.workers, { shownRecents(codePoints, favorites, sortedFavorites) }) {
+            emptySearch = it
+            onLoaded()
         }
     }
 
+    private fun shownRecents(codePoints: CodePointArray, favorites: IntArray, sortedFavorites: IntArray): EmptySearch {
+        val data = unicodeStorage.data()
+        val shownFavorites = IntArray(favorites.size)
+        var shownCount = 0
+        for (codePoint in favorites) {
+            if (search.isShown(session, codePoint)) shownFavorites[shownCount++] = codePoint
+        }
+        val found = ArrayList<SearchResult>(codePoints.size)
+        for (codePoint in codePoints) {
+            val value = codePoint.value
+            if (sortedFavorites.binarySearch(value) < 0 && search.isShown(session, value)) {
+                found.add(SearchResult(codePoint, data.name(value).orEmpty()))
+            }
+        }
+        return EmptySearch(shownFavorites.copyOf(shownCount), found.toTypedArray())
+    }
+
     fun search(query: String, onResults: () -> Unit) {
+        recentsTask?.cancel()
         canLoadMore = false
         search.search(session, query, UnicodeSearch.PAGE_SIZE) {
             canLoadMore = true
@@ -75,6 +89,7 @@ class SearchController(
     }
 
     fun cancel() {
+        recentsTask?.cancel()
         search.cancel(session)
         canLoadMore = false
     }
@@ -103,11 +118,12 @@ class SearchController(
         return resolveMatch(results, position, highlighter).also { matches[position] = it }
     }
 
-    suspend fun loadMatch(position: Int, highlighter: SearchHighlighter): CharSequence {
+    fun loadMatch(tasks: Tasks, position: Int, highlighter: SearchHighlighter, onLoaded: (CharSequence) -> Unit) {
         val current = results
-        val text = worker { resolveMatch(current, position, highlighter) }
-        if (current === results) matches[position] = text
-        return text
+        tasks.start(Threads.workers, { resolveMatch(current, position, highlighter) }) { text ->
+            if (current === results) matches[position] = text
+            onLoaded(text)
+        }
     }
 
     private fun resolveMatch(current: SearchResults, position: Int, highlighter: SearchHighlighter): CharSequence {

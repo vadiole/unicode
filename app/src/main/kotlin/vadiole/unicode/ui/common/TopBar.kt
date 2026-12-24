@@ -11,16 +11,17 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 import androidx.core.view.updateLayoutParams
 import vadiole.unicode.R
 
 class TopBar(
     context: Context,
     title: String,
-    val centerTitle: Boolean = false,
-    onTitleClick: () -> Unit = {},
-    onSettingsClick: () -> Unit = {},
-    onFavoritesClick: (() -> Unit)? = null,
+    val centerTitle: Boolean,
+    onTitleClick: () -> Unit,
+    onSettingsClick: () -> Unit,
+    onFavoritesClick: () -> Unit,
 ) : FrameLayout(context) {
     private val settingsMargin = 4.dp(context)
     private val settingsSize = 48.dp(context)
@@ -36,7 +37,6 @@ class TopBar(
         compoundDrawablePadding = 4.dp(context)
         ellipsize = TextUtils.TruncateAt.END
         text = title
-        setCompoundDrawablesRelative(null, null, chevron, null)
     }
     private val searchTitle = createTitle().apply {
         text = context.getString(R.string.search_title)
@@ -52,28 +52,28 @@ class TopBar(
         contentDescription = context.getString(R.string.settings_title)
         onClick = { onSettingsClick() }
     }
-    private val favoritesButton = onFavoritesClick?.let { onFavorites ->
-        IconButton(
-            context = context,
-            icon = starIcon(),
-            size = settingsSize,
-            floating = false,
-        ).apply {
-            contentDescription = context.getString(R.string.favorites_title)
-            onClick = { onFavorites() }
-        }
+    private val favoritesButton = IconButton(
+        context = context,
+        icon = favoritesIcon(),
+        size = settingsSize,
+        floating = false,
+    ).apply {
+        contentDescription = context.getString(R.string.favorites_title)
+        onClick = { onFavoritesClick() }
     }
     private val reservedWidth: Int
         get() = when {
             centerTitle -> slotWidth * 2
-            favoritesButton != null -> slotWidth + settingsSize
+            areFavoritesShown -> slotWidth + settingsSize
             else -> slotWidth
         }
+    private var areFavoritesShown = true
 
     private val titlePaint = Paint(titleView.paint)
     private val borderHeight = borderWidth(context).toInt().toFloat()
     private val borderPaint = Paint().apply { color = context.getColor(R.color.floatingBorder) }
     private var isSearchShown = false
+    private var isBlockPickerEnabled = false
     private var titleInsets = 0
     private var leftInset = 0
     private var rightInset = 0
@@ -82,7 +82,7 @@ class TopBar(
     init {
         setBackgroundColor(this.context.getColor(R.color.layer1))
         onClick = { if (!isSearchShown) onTitleClick() }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) tooltipText = context.getString(R.string.table_choose_block)
+        setBlockPickerEnabled(true)
         val titleGravity = (if (centerTitle) Gravity.CENTER_HORIZONTAL else Gravity.LEFT) or Gravity.CENTER_VERTICAL
         addView(titleView, frameParams(wrapContent, matchParent, gravity = titleGravity))
         addView(searchTitle, frameParams(wrapContent, matchParent, gravity = titleGravity))
@@ -95,20 +95,18 @@ class TopBar(
         get() = (titleView.layoutParams as LayoutParams).leftMargin + titleView.paddingLeft
 
     private fun placeFavorites() {
-        val button = favoritesButton ?: return
         if (centerTitle) {
-            button.setPadding(settingsMargin, 0, 0, 0)
-            addView(button, 0, frameParams(slotWidth, matchParent, Gravity.LEFT))
+            favoritesButton.setPadding(settingsMargin, 0, 0, 0)
+            addView(favoritesButton, 0, frameParams(slotWidth, matchParent, Gravity.LEFT))
         } else {
-            button.setPadding(0, 0, 0, 0)
-            addView(button, indexOfChild(settingsButton), frameParams(settingsSize, matchParent, Gravity.RIGHT))
+            favoritesButton.setPadding(0, 0, 0, 0)
+            addView(favoritesButton, indexOfChild(settingsButton), frameParams(settingsSize, matchParent, Gravity.RIGHT))
         }
         updateFavoritesMargins()
     }
 
     private fun updateFavoritesMargins() {
-        val button = favoritesButton ?: return
-        button.updateLayoutParams<LayoutParams> {
+        favoritesButton.updateLayoutParams<LayoutParams> {
             if (centerTitle) {
                 leftMargin = leftInset
                 rightMargin = 0
@@ -119,16 +117,42 @@ class TopBar(
         }
     }
 
+    override fun performLongClick(): Boolean {
+        gateSystemHaptics()
+        return super.performLongClick()
+    }
+
+    fun setBlockPickerEnabled(enabled: Boolean) {
+        if (isBlockPickerEnabled == enabled) return
+        isBlockPickerEnabled = enabled
+        isClickable = enabled
+        titleView.setCompoundDrawablesRelative(null, null, if (enabled) chevron else null, null)
+        ViewCompat.setAccessibilityHeading(titleView, !enabled)
+        updateTooltip()
+        fitTitle()
+    }
+
+    private fun updateTooltip() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        tooltipText = if (isBlockPickerEnabled && !isSearchShown) context.getString(R.string.table_choose_block) else null
+    }
+
+    fun setFavoritesShown(shown: Boolean) {
+        if (areFavoritesShown == shown) return
+        areFavoritesShown = shown
+        favoritesButton.visibility = if (shown) VISIBLE else GONE
+        updateTitleWidth()
+    }
+
     fun popFavorites() {
-        favoritesButton?.pop()
+        favoritesButton.pop()
     }
 
     fun favoritesCenterInWindow(out: IntArray): Boolean {
-        val button = favoritesButton ?: return false
-        if (!isFavoritesVisible(button)) return false
-        button.getLocationInWindow(out)
-        out[0] += button.pivotX.toInt()
-        out[1] += button.pivotY.toInt()
+        if (!isFavoritesVisible()) return false
+        favoritesButton.getLocationInWindow(out)
+        out[0] += favoritesButton.pivotX.toInt()
+        out[1] += favoritesButton.pivotY.toInt()
         return true
     }
 
@@ -139,14 +163,12 @@ class TopBar(
         return true
     }
 
-    fun favoritesIcon(): Drawable? = favoritesButton?.let { starIcon() }
-
-    private fun starIcon(): Drawable = context.getDrawable(R.drawable.ic_star)!!.mutate().apply {
+    fun favoritesIcon(): Drawable = context.getDrawable(R.drawable.ic_star)!!.mutate().apply {
         setTint(context.getColor(R.color.windowTextPrimary))
     }
 
-    private fun isFavoritesVisible(button: IconButton): Boolean =
-        button.isEnabled && button.alpha >= 1f && translationY == 0f && alpha >= 1f && button.isShown
+    private fun isFavoritesVisible(): Boolean =
+        favoritesButton.isEnabled && favoritesButton.alpha >= 1f && translationY == 0f && alpha >= 1f && favoritesButton.isShown
 
     override fun onDraw(canvas: Canvas) {
         canvas.drawRect(0f, height - borderHeight, width.toFloat(), height.toFloat(), borderPaint)
@@ -172,12 +194,9 @@ class TopBar(
     fun setSearchShown(shown: Boolean) {
         if (isSearchShown == shown) return
         isSearchShown = shown
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            tooltipText = if (shown) null else context.getString(R.string.table_choose_block)
-        }
+        updateTooltip()
         val accessibility = if (shown) IMPORTANT_FOR_ACCESSIBILITY_NO else IMPORTANT_FOR_ACCESSIBILITY_AUTO
         for (button in arrayOf(settingsButton, favoritesButton)) {
-            if (button == null) continue
             button.isEnabled = !shown
             button.importantForAccessibility = accessibility
         }
@@ -192,7 +211,7 @@ class TopBar(
         val titleAlpha = if (isSearchShown) 0f else alpha
         titleView.alpha = titleAlpha
         settingsButton.alpha = titleAlpha
-        favoritesButton?.alpha = titleAlpha
+        favoritesButton.alpha = titleAlpha
         searchTitle.alpha = if (isSearchShown) alpha else 0f
     }
 
@@ -224,8 +243,8 @@ class TopBar(
     }
 
     private fun fitTitle() {
-        val available = width - titleInsets - reservedWidth - sidePadding - titleEndPadding -
-            chevron.intrinsicWidth - titleView.compoundDrawablePadding
+        val chevronWidth = if (isBlockPickerEnabled) chevron.intrinsicWidth + titleView.compoundDrawablePadding else 0
+        val available = width - titleInsets - reservedWidth - sidePadding - titleEndPadding - chevronWidth
         if (available <= 0) return
         val text = titleView.text.toString()
         val metrics = resources.displayMetrics

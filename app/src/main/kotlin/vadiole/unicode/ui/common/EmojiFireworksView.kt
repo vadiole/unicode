@@ -8,10 +8,10 @@ import android.graphics.Paint
 import android.os.SystemClock
 import android.text.TextPaint
 import android.view.View
+import java.util.Random
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.sin
-import kotlin.random.Random
 
 class EmojiFireworksView(context: Context, private val emojis: List<String>) : View(context) {
     private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
@@ -25,6 +25,7 @@ class EmojiFireworksView(context: Context, private val emojis: List<String>) : V
     private val spin = FloatArray(COUNT)
     private val delay = LongArray(COUNT)
     private val bitmapIndex = IntArray(COUNT)
+    private val random = Random()
     @Volatile private var bitmaps: Array<Bitmap>? = null
     private var startedAt = 0L
     private var launchY = 0f
@@ -64,18 +65,18 @@ class EmojiFireworksView(context: Context, private val emojis: List<String>) : V
         launchY = height * (1f - LAUNCH_HEIGHT)
         gravity = GRAVITY * reach
         for (i in 0 until COUNT) {
-            val depth = Random.nextFloat()
-            val fromLeft = Random.nextBoolean()
-            val angle = Math.toRadians(MIN_ANGLE + Random.nextDouble() * (MAX_ANGLE - MIN_ANGLE))
-            val speed = (MIN_SPEED + Random.nextFloat() * (MAX_SPEED - MIN_SPEED)) * (0.9f + depth * 0.2f) * reach
+            val depth = random.nextFloat()
+            val fromLeft = random.nextBoolean()
+            val angle = Math.toRadians(MIN_ANGLE + random.nextDouble() * (MAX_ANGLE - MIN_ANGLE))
+            val speed = (MIN_SPEED + random.nextFloat() * (MAX_SPEED - MIN_SPEED)) * (0.9f + depth * 0.2f) * reach
             startX[i] = if (fromLeft) 0f else width.toFloat()
             vx[i] = cos(angle).toFloat() * speed * if (fromLeft) 1f else -1f
             vy[i] = sin(angle).toFloat() * speed
             scale[i] = 0.55f + depth * 0.35f
-            startRotation[i] = Random.nextFloat() * 80f - 40f
-            spin[i] = (40f + Random.nextFloat() * 60f) * if (Random.nextBoolean()) 1f else -1f
-            delay[i] = (Random.nextFloat() * SHOOTING_DURATION).toLong()
-            bitmapIndex[i] = Random.nextInt(bitmaps.size)
+            startRotation[i] = random.nextFloat() * 80f - 40f
+            spin[i] = (40f + random.nextFloat() * 60f) * if (random.nextBoolean()) 1f else -1f
+            delay[i] = (random.nextFloat() * SHOOTING_DURATION).toLong()
+            bitmapIndex[i] = random.nextInt(bitmaps.size)
         }
         startedAt = SystemClock.uptimeMillis()
         isRunning = true

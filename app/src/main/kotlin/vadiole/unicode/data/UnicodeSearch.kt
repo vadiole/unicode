@@ -22,15 +22,13 @@ class UnicodeSearch(private val storage: UnicodeStorage) {
     private val buildLock = Any()
     private val mainHandler = Handler(Looper.getMainLooper())
     private val queue = SearchQueue()
-    private var shownChanged = false
     private var unsaved: (() -> Unit)? = null
     private var readyCallbacks: ArrayList<() -> Unit>? = ArrayList()
     private var request = 0
     private var requestedKey: String? = null
     private var started = false
     private var pendingBuild: PendingBuild? = null
-    @Volatile
-    private var shown: IntArray? = null
+    val shown = ShownChars()
     @Volatile
     private var engine: CharSearch? = null
     @Volatile
@@ -121,17 +119,12 @@ class UnicodeSearch(private val storage: UnicodeStorage) {
         callback()
     }
 
-    fun setShown(codePoints: IntArray?) = synchronized(lock) {
-        shown = codePoints
-        shownChanged = true
-    }
-
-    fun isShown(codePoint: Int): Boolean {
-        val shown = shown ?: return storage.data().indexOf(codePoint) >= 0
+    fun isShown(session: SearchQueue.Session, codePoint: Int): Boolean {
+        val shown = session.shown.codePoints ?: return storage.data().indexOf(codePoint) >= 0
         return shown.binarySearch(codePoint) >= 0
     }
 
-    fun session(): SearchQueue.Session = synchronized(lock) { queue.session() }
+    fun session(shown: ShownChars = this.shown): SearchQueue.Session = synchronized(lock) { queue.session(shown) }
 
     fun search(session: SearchQueue.Session, query: String, limit: Int, callback: (SearchResults) -> Unit) {
         start()
@@ -193,20 +186,12 @@ class UnicodeSearch(private val storage: UnicodeStorage) {
     private fun run() {
         val data = storage.data()
         var engine: CharSearch? = null
-        var bits: LongArray? = null
         var warmUp = 0
         while (true) {
             var request: SearchQueue.Request? = null
-            var codePoints: IntArray? = null
-            var update = false
             val search = synchronized(lock) {
                 while (this.engine == null || (!queue.hasPending && warmUp == WARM_UP.size && this.engine === engine)) lock.wait()
                 request = queue.take()
-                if (request != null) {
-                    update = shownChanged
-                    shownChanged = false
-                    codePoints = shown
-                }
                 requireNotNull(this.engine)
             }
             if (search !== engine) {
@@ -218,17 +203,7 @@ class UnicodeSearch(private val storage: UnicodeStorage) {
                 search.search(WARM_UP[warmUp++], PAGE_SIZE)
                 continue
             }
-            if (update) {
-                bits = codePoints?.let { shown ->
-                    val bits = LongArray((data.size + 63) ushr 6)
-                    for (codePoint in shown) {
-                        val char = data.indexOf(codePoint)
-                        if (char >= 0) bits[char ushr 6] = bits[char ushr 6] or (1L shl char)
-                    }
-                    bits
-                }
-            }
-            search.shown = bits
+            search.shown = next.session.shownBits(data)
             val start = SystemClock.elapsedRealtimeNanos()
             val results = search.search(next.query, next.limit)
             if (BuildConfig.DEBUG) {
@@ -238,6 +213,21 @@ class UnicodeSearch(private val storage: UnicodeStorage) {
                 if (synchronized(lock) { queue.isCurrent(next) }) next.callback(results)
             }
         }
+    }
+
+    private fun SearchQueue.Session.shownBits(data: UnicodeData): LongArray? {
+        val codePoints = shown.codePoints
+        if (codePoints === bitsOf) return bits
+        bitsOf = codePoints
+        bits = codePoints?.let {
+            val bits = LongArray((data.size + 63) ushr 6)
+            for (codePoint in it) {
+                val char = data.indexOf(codePoint)
+                if (char >= 0) bits[char ushr 6] = bits[char ushr 6] or (1L shl char)
+            }
+            bits
+        }
+        return bits
     }
 
     companion object {

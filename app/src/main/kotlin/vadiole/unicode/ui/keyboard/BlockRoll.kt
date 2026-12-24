@@ -69,8 +69,12 @@ class BlockRoll {
         const val SETTLE_STIFFNESS = 900f
 
         private const val EPSILON = 1e-4f
+        private const val QUARTER_TURN = (Math.PI / 2).toFloat()
 
-        fun steps(dx: Float, stepWidth: Float): Float = -dx / stepWidth
+        fun steps(dy: Float, stepHeight: Float): Float = -dy / stepHeight
+
+        fun drumAngle(offset: Float, stepHeight: Float, radius: Float): Float =
+            (offset * stepHeight / radius).coerceIn(-QUARTER_TURN, QUARTER_TURN)
 
         fun rubberBand(excess: Float): Float {
             val e = abs(excess)
@@ -83,37 +87,21 @@ class BlockRoll {
             return sign(shown) * min(RUBBER_BAND * o / (RUBBER_BAND - o), MAX_EXCESS)
         }
 
-        fun unitAlpha(distance: Float, committed: Boolean): Float {
-            val shown = smoothstep(FADE_START, COMMIT_AT, distance)
-            return if (committed) 1f - shown else shown
-        }
-
-        fun neighbourOf(position: Float, index: Int, count: Int): Int {
-            val offset = position - index
-            if (abs(offset) < FADE_START) return -1
-            val neighbour = index + sign(offset).toInt()
-            return if (neighbour in 0 until count) neighbour else -1
-        }
-
-        fun leadingSections(topRows: Int, favoriteRows: Int): Int = if (topRows > favoriteRows) 2 else 1
+        fun leadingSections(topRows: Int, favoriteRows: Int, hasFavorites: Boolean): Int =
+            (if (hasFavorites) 1 else 0) + (if (topRows > favoriteRows) 1 else 0)
 
         fun shiftedSection(section: Int, oldLeading: Int, newLeading: Int): Int =
             if (section < oldLeading) section else section + newLeading - oldLeading
 
         fun rowOf(section: Int, leading: Int, favoriteRows: Int, topRows: Int, blockStart: Int, spanCount: Int): Int = when {
+            section >= leading -> topRows + blockStart / spanCount
             section <= 0 -> 0
-            section < leading -> favoriteRows
-            else -> topRows + blockStart / spanCount
+            else -> favoriteRows
         }
 
         fun landingColumn(blockStart: Int, blockEnd: Int, spanCount: Int): Int {
             val column = blockStart % spanCount
             return if (column != 0 && blockEnd - blockStart in 1 until spanCount) column else -1
-        }
-
-        private fun smoothstep(from: Float, to: Float, x: Float): Float {
-            val t = ((x - from) / (to - from)).coerceIn(0f, 1f)
-            return t * t * (3f - 2f * t)
         }
     }
 }

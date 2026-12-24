@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.drawable.InsetDrawable
-import android.os.Build
 import android.text.TextPaint
 import android.text.TextUtils
 import android.view.View
@@ -16,6 +15,7 @@ import vadiole.unicode.ui.common.SquircleDrawable
 import vadiole.unicode.ui.common.TEXT_TITLE
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.rippleDrawable
+import vadiole.unicode.ui.common.setToggleState
 import vadiole.unicode.ui.common.sp
 
 class StyleChipCell(context: Context) : View(context) {
@@ -27,7 +27,6 @@ class StyleChipCell(context: Context) : View(context) {
     private val paint = TextPaint(Paint.ANTI_ALIAS_FLAG)
     private val surface = FloatingSurfaceDrawable(context, FloatingSurfaceDrawable.squircle { KeyboardSurfaces.CHIP_RADIUS.dp(context) })
     private var surfaceVersion = -1
-    private var maskRadius = -1f
     private val source = StringBuilder(MAX_SOURCE)
     private var map = LetterStyle.PLAIN.base
     private var text: CharSequence = ""
@@ -54,22 +53,18 @@ class StyleChipCell(context: Context) : View(context) {
     init {
         isClickable = true
         isFocusable = true
+        foreground = context.rippleDrawable(mask = InsetDrawable(SquircleDrawable(KeyboardSurfaces.CHIP_RADIUS.dp(context).toInt()), inset))
         applySurface()
     }
 
     fun refreshSurface() {
         applySurface()
-        surface.rebuildPath()
         invalidate()
     }
 
     private fun applySurface() {
         surfaceVersion = KeyboardSurfaces.version
         surface.paintAsKey(context)
-        val radius = KeyboardSurfaces.CHIP_RADIUS
-        if (radius == maskRadius) return
-        maskRadius = radius
-        foreground = context.rippleDrawable(mask = InsetDrawable(SquircleDrawable(radius.dp(context).toInt()), inset))
     }
 
     override fun onAttachedToWindow() {
@@ -187,13 +182,7 @@ class StyleChipCell(context: Context) : View(context) {
 
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
-        info.isCheckable = true
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-            info.setChecked(if (isChecked) AccessibilityNodeInfo.CHECKED_STATE_TRUE else AccessibilityNodeInfo.CHECKED_STATE_FALSE)
-        } else {
-            @Suppress("DEPRECATION")
-            info.isChecked = isChecked
-        }
+        info.setToggleState(isChecked)
     }
 
     override fun onInitializeAccessibilityEvent(event: AccessibilityEvent) {

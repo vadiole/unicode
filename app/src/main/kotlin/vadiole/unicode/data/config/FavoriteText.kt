@@ -11,7 +11,7 @@ object FavoriteText {
     private const val WAVING_BLACK_FLAG = 0x1F3F4
     private const val TAG_BASE = 0xE0000
     private const val CANCEL_TAG = 0xE007F
-    private val subdivisions = mapOf("GB-ENG" to "ENGLAND", "GB-SCT" to "SCOTLAND", "GB-WLS" to "WALES")
+    private val subdivisions = hashMapOf("GB-ENG" to "ENGLAND", "GB-SCT" to "SCOTLAND", "GB-WLS" to "WALES")
 
     fun codePoints(text: String): IntArray {
         val result = IntArray(text.codePointCount(0, text.length))

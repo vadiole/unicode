@@ -474,19 +474,12 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         }
     }
 
-    private fun switchToPrevious(): Boolean {
-        if (Build.VERSION.SDK_INT >= 28) return switchToPreviousInputMethod()
-        val token = window.window?.attributes?.token ?: return false
-        @Suppress("DEPRECATION")
-        return getSystemService(InputMethodManager::class.java).switchToLastInputMethod(token)
-    }
-
     private fun switchAway(): Boolean {
-        if (switchToPrevious()) return true
-        if (Build.VERSION.SDK_INT >= 28) return switchToNextInputMethod(false)
+        if (Build.VERSION.SDK_INT >= 28) return switchToPreviousInputMethod() || switchToNextInputMethod(false)
         val token = window.window?.attributes?.token ?: return false
+        val manager = getSystemService(InputMethodManager::class.java)
         @Suppress("DEPRECATION")
-        return getSystemService(InputMethodManager::class.java).switchToNextInputMethod(token, false)
+        return manager.switchToLastInputMethod(token) || manager.switchToNextInputMethod(token, false)
     }
 
     private fun typingLocale(info: EditorInfo): Locale {
@@ -541,13 +534,22 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
         private var lastResume: KeyboardResume? = null
 
-        fun enable(context: Context) {
-            context.packageManager.setComponentEnabledSetting(
-                ComponentName(context, UnicodeKeyboardService::class.java),
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                PackageManager.DONT_KILL_APP,
-            )
+        fun enable(context: Context) = setComponentState(context, PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
+
+        fun setAvailable(context: Context, available: Boolean) {
+            // Android 6.0 and 7.x ignore component-only changes and would keep a missing keyboard selected: https://cs.android.com/android/platform/superproject/+/android-7.1.1_r1:frameworks/base/services/core/java/com/android/server/InputMethodManagerService.java
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+            val enabled = PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            val disabled = PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            val state = context.packageManager.getComponentEnabledSetting(ComponentName(context, UnicodeKeyboardService::class.java))
+            if (state == if (available) disabled else enabled) setComponentState(context, if (available) enabled else disabled)
         }
+
+        private fun setComponentState(context: Context, state: Int) = context.packageManager.setComponentEnabledSetting(
+            ComponentName(context, UnicodeKeyboardService::class.java),
+            state,
+            PackageManager.DONT_KILL_APP,
+        )
 
         fun openSetup(context: Context) {
             try {

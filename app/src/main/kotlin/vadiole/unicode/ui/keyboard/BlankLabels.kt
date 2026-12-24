@@ -1,5 +1,6 @@
 package vadiole.unicode.ui.keyboard
 
+import java.util.Collections
 import vadiole.unicode.data.CodePoint
 
 // Abbreviations from NameAliases.txt, and the code charts' dashed-box labels for spaces that have none
@@ -32,7 +33,7 @@ private fun withBlankLabels(abbreviations: Map<CodePoint, String>): Map<CodePoin
 
 class BlankLabelCache {
     private var source: Map<CodePoint, String>? = null
-    private var labels: Map<CodePoint, String> = emptyMap()
+    private var labels: Map<CodePoint, String> = Collections.emptyMap()
 
     fun of(abbreviations: Map<CodePoint, String>): Map<CodePoint, String> {
         if (abbreviations !== source) {

@@ -9,8 +9,8 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
 import android.os.Process
-import android.util.SparseBooleanArray
 import kotlin.math.ceil
+import vadiole.unicode.data.font.CharFace
 
 class EmojiPainter {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
@@ -23,8 +23,9 @@ class EmojiPainter {
         paint.textSize = textSize
     }
 
-    fun draw(strip: Bitmap, char: String, index: Int, ink: IntArray): Boolean {
+    fun draw(strip: Bitmap, face: CharFace, char: String, index: Int, ink: IntArray): Boolean {
         val cell = strip.height
+        paint.typeface = face.typeface
         val offset = index * 4
         paint.getTextBounds(char, 0, char.length, bounds)
         if (bounds.isEmpty || bounds.width() > cell || bounds.height() > cell) {
@@ -51,7 +52,6 @@ object EmojiGlyphs {
     private const val BUDGET_NANOS = 3_000_000L
     val budget = FrameBudget(BUDGET_NANOS)
     val painter = EmojiPainter()
-    private val colored = SparseBooleanArray()
     private var pixels = IntArray(0)
     private val free = arrayOfNulls<Bitmap>(MAX_FREE)
     private var freeCount = 0
@@ -112,16 +112,13 @@ object EmojiGlyphs {
 
     fun isCandidate(codePoint: Int) = codePoint in 0x1F000..0x1FAFF || codePoint in 0x2190..0x2BFF
 
-    fun mayBeColored(codePoint: Int): Boolean {
-        if (!isCandidate(codePoint)) return false
-        val known = colored.indexOfKey(codePoint)
-        return known < 0 || colored.valueAt(known)
-    }
+    fun mayBeColored(face: CharFace, codePoint: Int): Boolean = isCandidate(codePoint) && face.colored.get(codePoint, true)
 
     fun cellSize(textSize: Float) = ceil(textSize * CELL_RATIO).toInt() + 2
 
-    fun draw(strip: Bitmap, codePoint: Int, char: String, index: Int, ink: IntArray): Boolean {
-        if (!painter.draw(strip, char, index, ink)) return false
+    fun draw(strip: Bitmap, face: CharFace, codePoint: Int, char: String, index: Int, ink: IntArray): Boolean {
+        if (!painter.draw(strip, face, char, index, ink)) return false
+        val colored = face.colored
         val known = colored.indexOfKey(codePoint)
         if (known >= 0) return true
         val cell = strip.height
@@ -131,7 +128,8 @@ object EmojiGlyphs {
         return isColored
     }
 
-    fun resolveColored(codePoint: Int, measured: Boolean): Boolean {
+    fun resolveColored(face: CharFace, codePoint: Int, measured: Boolean): Boolean {
+        val colored = face.colored
         val known = colored.indexOfKey(codePoint)
         if (known >= 0) return colored.valueAt(known)
         colored.put(codePoint, measured)
@@ -157,7 +155,7 @@ class EmojiSharpener {
     private var pixels = IntArray(0)
     private var released = false
 
-    fun render(chars: Array<String?>, count: Int, textSize: Float, onReady: (Bitmap, IntArray, BooleanArray) -> Unit) {
+    fun render(chars: Array<String?>, faces: Array<CharFace>, count: Int, textSize: Float, onReady: (Bitmap, IntArray, BooleanArray) -> Unit) {
         handler.post {
             val cell = EmojiGlyphs.cellSize(textSize)
             val strip = Bitmap.createBitmap(cell * count, cell, Bitmap.Config.ARGB_8888)
@@ -167,7 +165,7 @@ class EmojiSharpener {
             painter.begin(strip, textSize)
             for (index in 0 until count) {
                 val char = chars[index] ?: continue
-                if (painter.draw(strip, char, index, ink)) colored[index] = EmojiGlyphs.hasColor(strip, cell * index, cell, pixels)
+                if (painter.draw(strip, faces[index], char, index, ink)) colored[index] = EmojiGlyphs.hasColor(strip, cell * index, cell, pixels)
             }
             painter.end()
             mainHandler.post { if (!released) onReady(strip, ink, colored) }

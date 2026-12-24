@@ -34,11 +34,65 @@
     <string name="settings_search_at_top">検索バーを上部に表示</string>
     <string name="settings_show_unsupported">非対応の文字を表示</string>
     <string name="settings_character_size_in_table">テーブルの文字サイズ</string>
+    <string name="settings_custom_font">文字のカスタムフォント</string>
+    <string name="fonts_system">システムフォント</string>
+    <string name="fonts_add">フォントを追加</string>
+    <string name="fonts_adding">フォントを追加中…</string>
+    <string name="fonts_adding_many">フォントを追加中…</string>
+    <string name="fonts_delete">フォントを削除</string>
+    <string name="fonts_missing">ファイルがありません</string>
+    <string name="fonts_already_added">「%1$s」はすでにリストにあります</string>
+    <plurals name="fonts_already_added_count">
+        <item quantity="other">%1$s個のフォントはすでにリストにあります</item>
+    </plurals>
+    <string name="fonts_limit">フォントのリストがいっぱいです。追加するには1つ削除してください。</string>
+    <string name="fonts_error_unreadable">このフォントを読み込めませんでした。TTF、OTF、ZIP のいずれかのファイルを選んでください。</string>
+    <string name="fonts_error_no_fonts">この ZIP ファイルにはフォントがありません</string>
+    <string name="fonts_error_archive">この ZIP ファイルを開けませんでした</string>
+    <string name="fonts_error_no_characters">このフォントには Unicode 文字がありません</string>
+    <string name="fonts_error_size">このフォントは %1$s を超えています</string>
+    <string name="fonts_error_copy">フォントを追加できませんでした。もう一度お試しください。</string>
+    <string name="fonts_error_picker">ファイルを選択できるアプリがありません</string>
+    <string name="fonts_turned_off">Unicode が繰り返し終了したため、追加したフォントをオフにしました</string>
+    <string name="fonts_added_status">「%1$s」を追加しました</string>
+    <plurals name="fonts_added_count">
+        <item quantity="other">%1$s個のフォントを追加しました</item>
+    </plurals>
+    <plurals name="fonts_skipped_limit">
+        <item quantity="other">リストがいっぱいのため、%1$s個のフォントを追加できませんでした</item>
+    </plurals>
+    <plurals name="fonts_skipped_not_fonts">
+        <item quantity="other">%1$s個のファイルはフォントではありません</item>
+    </plurals>
+    <plurals name="fonts_skipped_failed">
+        <item quantity="other">%1$s個のファイルを追加できませんでした</item>
+    </plurals>
+    <string name="fonts_deleted_status">「%1$s」を削除しました</string>
+    <string name="undo">元に戻す</string>
+    <string name="fonts_system_on_status">システムフォントをオンにしました</string>
+    <string name="fonts_sources">無料フォント：%1$s</string>
     <string name="settings_enlarge_small_chars">小さな文字を拡大表示</string>
     <string name="settings_crash_reports">クラッシュレポート</string>
     <string name="settings_save_recents">文字の履歴を保存</string>
     <string name="settings_clear_recents">文字の履歴を消去</string>
     <string name="toast_recents_cleared">文字の履歴を消去しました</string>
+    <string name="advanced_title">詳細設定</string>
+    <string name="advanced_search">アプリ内の検索</string>
+    <string name="advanced_block_picker">アプリ内のブロック選択</string>
+    <string name="advanced_recents">文字の履歴</string>
+    <string name="advanced_favorites_in_table">テーブルにお気に入りを表示</string>
+    <string name="advanced_fast_scroll">高速スクロールバー</string>
+    <string name="advanced_pinch_to_zoom">ピンチ操作でテーブルをズーム</string>
+    <string name="advanced_columns">1行の文字数</string>
+    <string name="advanced_block_dividers">ブロックの区切り</string>
+    <string name="advanced_tap_to_copy">タップでコピー</string>
+    <string name="advanced_details_zoom">ピンチ操作で詳細をズーム</string>
+    <string name="advanced_vibration">アプリ内のバイブレーション</string>
+    <string name="advanced_suggested">おすすめの文字</string>
+    <string name="advanced_key_popup">キー押下時ポップアップ</string>
+    <string name="advanced_space_cursor">スペースバーでカーソルを操作</string>
+    <string name="advanced_reset">デフォルトに戻す</string>
+    <string name="advanced_reset_done">デフォルトに戻しました</string>
     <string name="about_title">このアプリについて</string>
     <string name="about_app_version">アプリのバージョン</string>
     <string name="about_unicode_version">Unicode のバージョン</string>
@@ -76,8 +130,6 @@
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">検索をクリア</string>
     <string name="keyboard_header">%1$s。Unicode ブロックを選択</string>
-    <string name="keyboard_header_expanded">展開</string>
-    <string name="keyboard_header_collapsed">折りたたみ</string>
     <string name="keyboard_search_empty">名前またはコードで検索</string>
     <string name="keyboard_suggested">おすすめ</string>
     <string name="keyboard_favorites_empty">文字を長押ししてから星をタップすると、ここに追加されます。</string>
@@ -110,7 +162,7 @@
     <string name="keyboard_lesson_space">スペースバーをドラッグするとカーソルが移動します</string>
     <string name="keyboard_lesson_styles">Aa をタップすると、文字スタイルで入力できます</string>
     <string name="keyboard_lesson_styles_talkback">スペースキーの隣にある「文字スタイル」ボタンを使用します</string>
-    <string name="keyboard_lesson_roll">ブロック名を横にドラッグすると、ブロックが切り替わります</string>
+    <string name="keyboard_lesson_roll">ブロック名を上下にドラッグすると、ブロックが切り替わります</string>
     <string name="keyboard_lesson_try_action">試す</string>
     <string name="keyboard_lesson_done">完了</string>
     <string name="keyboard_more_options">その他のオプション</string>
@@ -151,8 +203,8 @@
     <string name="letter_style_monospace">等幅</string>
     <string name="favorites_title">お気に入り</string>
     <string name="favorite">お気に入り</string>
-    <string name="favorites_first_added">お気に入りが検索とキーボードの先頭に並びます。</string>
-    <string name="favorites_first_added_search">お気に入りが検索の先頭に並びます。</string>
+    <string name="favorites_first_added">お気に入りがキーボードの先頭に並びます。</string>
+    <string name="favorites_first_added_app">お気に入りは上部の星から開けます。</string>
     <string name="favorites_full_hint">お気に入りがいっぱいです。1つ削除してください。</string>
     <string name="favorites_full">お気に入りがいっぱい</string>
     <string name="favorite_state">お気に入り</string>
@@ -161,10 +213,6 @@
     <string name="favorites_remove">お気に入りから削除</string>
     <string name="favorites_added">お気に入りに追加しました</string>
     <string name="favorites_removed">お気に入りから削除しました</string>
-    <string name="favorites_edit">編集</string>
-    <string name="favorites_edit_description">お気に入りを編集</string>
-    <string name="favorites_show_all">すべて表示</string>
-    <string name="favorites_show_all_description">お気に入りをすべて表示</string>
     <string name="favorites_hint">タップでコピー、ドラッグで並べ替え</string>
     <string name="favorites_hint_single">タップでコピー</string>
     <string name="favorites_empty_title">お気に入りはまだありません</string>

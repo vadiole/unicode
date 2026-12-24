@@ -38,11 +38,114 @@
     <string name="settings_search_at_top">Search at the top</string>
     <string name="settings_show_unsupported">Show unsupported characters</string>
     <string name="settings_character_size_in_table">Character size in table</string>
+    <!-- Settings row under settings_character_size_in_table, until the first font is added. It opens the file picker. The font draws the characters, not the text of the app. "Characters" must match settings_character_size_in_table. -->
+    <string name="settings_custom_font">Custom font for characters</string>
+    <!-- First row of the font list: the font of the phone, with a switch. "Font" means a typeface file here and in all fonts_ strings, not the letter styles of keyboard_styles. -->
+    <string name="fonts_system">System font</string>
+    <!-- Last row of the font list. Opens the file picker. -->
+    <string name="fonts_add">Add font</string>
+    <!-- Replaces fonts_add while a chosen file is copied and checked. -->
+    <string name="fonts_adding">Adding font…</string>
+    <!-- Replaces fonts_add while several chosen files, or a ZIP file, are copied and checked. -->
+    <string name="fonts_adding_many">Adding fonts…</string>
+    <!-- Place at the end of the font list where a dragged font is dropped to delete it. Also a TalkBack action. -->
+    <string name="fonts_delete">Delete font</string>
+    <!-- Small text under the name of a font whose file is gone or can no longer be read. -->
+    <string name="fonts_missing">File is missing</string>
+    <!-- Message after choosing a font that was added before. %1$s is the font's name. -->
+    <string name="fonts_already_added">“%1$s” is already in the list</string>
+    <!-- One line of the message after adding several fonts at once: how many of them were added before. -->
+    <plurals name="fonts_already_added_count">
+        <item quantity="one">%1$s font is already in the list</item>
+        <item quantity="other">%1$s fonts are already in the list</item>
+    </plurals>
+    <!-- Toast when the font list has reached its limit. "Delete" must match fonts_delete. -->
+    <string name="fonts_limit">The font list is full. Delete one to add another.</string>
+    <!-- Message when the chosen file is not a font or is damaged. TTF, OTF and ZIP are file types. -->
+    <string name="fonts_error_unreadable">Couldn’t read this font. Choose a TTF, OTF or ZIP file.</string>
+    <!-- Message when the chosen or opened ZIP file holds no font files. ZIP is a file type. -->
+    <string name="fonts_error_no_fonts">This ZIP file has no fonts</string>
+    <!-- Message when the chosen ZIP file is damaged, too large or unsafe to open. ZIP is a file type. -->
+    <string name="fonts_error_archive">Couldn’t open this ZIP file</string>
+    <!-- Toast when the chosen font has no table of Unicode characters, for example an old symbol font such as Wingdings. -->
+    <string name="fonts_error_no_characters">This font has no Unicode characters</string>
+    <!-- Toast when the chosen file is too large. %1$s is the limit with its unit, for example 64 MB. -->
+    <string name="fonts_error_size">This font is larger than %1$s</string>
+    <!-- Toast when the chosen file could not be copied. -->
+    <string name="fonts_error_copy">Couldn’t add the font. Try again.</string>
+    <!-- Toast when the phone has no app that can choose a file. -->
+    <string name="fonts_error_picker">No app to choose a file</string>
+    <!-- Toast at launch when the app closed by itself several times in a row while fonts were on. "Unicode" is the name of the app. -->
+    <string name="fonts_turned_off">Fonts you added are off because Unicode kept closing</string>
+    <!-- Message in a bar at the bottom of Settings after a font is added. %1$s is the font's name. -->
+    <string name="fonts_added_status">“%1$s” added</string>
+    <!-- One line of the message after adding several fonts at once, for example from a ZIP file: how many were added. -->
+    <plurals name="fonts_added_count">
+        <item quantity="one">%1$s font added</item>
+        <item quantity="other">%1$s fonts added</item>
+    </plurals>
+    <!-- One line of the message after adding several fonts at once: how many were left out because the font list is full (20 fonts). -->
+    <plurals name="fonts_skipped_limit">
+        <item quantity="one">%1$s font not added: the list is full</item>
+        <item quantity="other">%1$s fonts not added: the list is full</item>
+    </plurals>
+    <!-- One line of the message after adding several files at once: how many chosen files are not fonts, for example a picture or a ZIP file without fonts. -->
+    <plurals name="fonts_skipped_not_fonts">
+        <item quantity="one">%1$s file isn’t a font</item>
+        <item quantity="other">%1$s files aren’t fonts</item>
+    </plurals>
+    <!-- One line of the message after adding several files at once: how many files, or fonts inside a ZIP file, were damaged, too large or couldn't be copied. -->
+    <plurals name="fonts_skipped_failed">
+        <item quantity="one">%1$s file couldn’t be added</item>
+        <item quantity="other">%1$s files couldn’t be added</item>
+    </plurals>
+    <!-- Message in a bar at the bottom of Settings after a font is deleted, next to the undo button. %1$s is the font's name. -->
+    <string name="fonts_deleted_status">“%1$s” deleted</string>
+    <!-- Button in the bar with fonts_deleted_status. It brings the deleted font back. Use the word Android uses to undo an action. -->
+    <string name="undo">Undo</string>
+    <!-- Spoken only by TalkBack when System font (fonts_system) turns itself on because no other font is on. -->
+    <string name="fonts_system_on_status">System font turned on</string>
+    <!-- Small text under the font list in Settings. %1$s is a row of links to free font websites: "Google Fonts · Noto · Unifont". The names are not translated. -->
+    <string name="fonts_sources">Free fonts: %1$s</string>
     <string name="settings_enlarge_small_chars">Enlarge small characters</string>
     <string name="settings_crash_reports">Crash reports</string>
     <string name="settings_save_recents">Save recent characters</string>
     <string name="settings_clear_recents">Clear recent characters</string>
     <string name="toast_recents_cleared">Recent characters cleared</string>
+    <!-- Row in Settings, right above About, and the title of the screen it opens: switches for people who want to change how the app and its keyboard behave. Use the word Android uses for advanced settings. -->
+    <string name="advanced_title">Advanced</string>
+    <!-- Switch on the Advanced screen. Turning it off hides search in the app only; the keyboard keeps its own search. Same word for search as in search_title. -->
+    <string name="advanced_search">Search in the app</string>
+    <!-- Switch on the Advanced screen. The block picker is the list of Unicode blocks that opens from the title of the characters table. Turning it off hides it in the app only; the keyboard keeps its list. "Block" as in table_choose_block. -->
+    <string name="advanced_block_picker">Block picker in the app</string>
+    <!-- Switch on the Advanced screen. Turning it off hides the recently used characters in the app and the keyboard and saves no new ones. Same words as in settings_save_recents. -->
+    <string name="advanced_recents">Recent characters</string>
+    <!-- Switch on the Advanced screen, under the Favorites switch (favorites_title). Shows the favorites as the first section of the characters table. Same word for the table as in details_find_in_table. -->
+    <string name="advanced_favorites_in_table">Favorites in the table</string>
+    <!-- Switch on the Advanced screen. Shows or hides the handle at the screen edge that you drag to move through the characters table quickly, in the app and in the keyboard. -->
+    <string name="advanced_fast_scroll">Fast scroll bar</string>
+    <!-- Switch on the Advanced screen. Pinching the characters table with two fingers makes its characters bigger or smaller. Use the usual name of the pinch gesture. -->
+    <string name="advanced_pinch_to_zoom">Pinch to zoom in the table</string>
+    <!-- Slider label on the Advanced screen, shown with a number such as 8: how many characters each row of the table holds. Same words as in table_columns. -->
+    <string name="advanced_columns">Characters per row</string>
+    <!-- Switch on the Advanced screen. Shows or hides the thin lines that mark where one Unicode block ends and the next starts in the characters table. "Block" as in table_choose_block. -->
+    <string name="advanced_block_dividers">Block dividers</string>
+    <!-- Switch on the Advanced screen. A tap on a character copies it, and touching and holding it opens its details. Turning it on turns Tap to collect off. Same form as settings_dock (Tap to collect). -->
+    <string name="advanced_tap_to_copy">Tap to copy</string>
+    <!-- Switch on the Advanced screen, same form as advanced_pinch_to_zoom. Details is the sheet that opens for one character, with its name and codes; pinching its big character enlarges it. -->
+    <string name="advanced_details_zoom">Pinch to zoom in details</string>
+    <!-- Switch on the Advanced screen. It covers the app only; the keyboard has its own Vibration switch (keyboard_vibration) on its own settings screen. -->
+    <string name="advanced_vibration">Vibration in the app</string>
+    <!-- Switch on the Advanced screen, under the Unicode keyboard switch. The keyboard fills its first rows with suggestions. Same word as keyboard_suggested. -->
+    <string name="advanced_suggested">Suggested characters</string>
+    <!-- Switch on the Advanced screen, under the Unicode keyboard switch. The bubble with an enlarged character above the finger while a key is pressed. Gboard has the same setting; use its name in your language. -->
+    <string name="advanced_key_popup">Popup on keypress</string>
+    <!-- Switch on the Advanced screen, under the Unicode keyboard switch. Dragging the space bar moves the text cursor. Gboard has a similar setting; use its name in your language. Same words for the space bar and cursor as in keyboard_lesson_space. -->
+    <string name="advanced_space_cursor">Cursor control with the space bar</string>
+    <!-- Last row on the Advanced screen, held for a second like settings_clear_recents. Puts every setting on that screen back to how the app came. It deletes nothing. -->
+    <string name="advanced_reset">Reset to defaults</string>
+    <!-- Spoken only, by TalkBack, after advanced_reset has run. Never shown. -->
+    <string name="advanced_reset_done">Defaults restored</string>
     <string name="about_title">About</string>
     <string name="about_app_version">App version</string>
     <string name="about_unicode_version">Unicode version</string>
@@ -82,9 +185,7 @@
     <string name="keyboard_clear">Clear search</string>
     <!-- Spoken by TalkBack on the keyboard's title, which opens the block list. %1$s is the current block name -->
     <string name="keyboard_header">%1$s. Choose Unicode block</string>
-    <!-- Spoken by TalkBack after the keyboard's title while the block list is open or closed -->
-    <string name="keyboard_header_expanded">Expanded</string>
-    <string name="keyboard_header_collapsed">Collapsed</string>
+    <!-- Shown in the search results area before anything is typed, when there is nothing to list yet: in the keyboard's search with no favorites or recents, and in the app's search with no recents. No period. -->
     <string name="keyboard_search_empty">Search by name or code</string>
     <string name="keyboard_suggested">Suggested</string>
     <!-- First row of the keyboard's Favorites section while it has no favorites, next to a star icon. The keyboard title above it says Favorites. "The star" is the star-shaped icon that appears in the keyboard header while a character is held. Translate it as the shape, not as "favorite". Use the same words as the keyboard sentence of favorites_empty_body, and as "Touch &amp; hold a character, then tap" in favorites_empty_body_hold. -->
@@ -140,13 +241,13 @@
     <string name="keyboard_lesson_styles">Tap Aa for letter styles</string>
     <!-- Replaces keyboard_lesson_styles while TalkBack is on, no period. TalkBack users hear the Aa button by its name, so this names it. "Letter styles" must match keyboard_styles exactly; put it in your language's quotation marks, as in favorites_empty_body_talkback. The button sits at the start of the keyboard's bottom row, next to the space bar. -->
     <string name="keyboard_lesson_styles_talkback">Use the Letter styles button next to the space bar</string>
-    <!-- Row in Things to try: one short line, about 30 characters, no period. The block name at the top of the keyboard can be dragged sideways to move to the next or previous Unicode block. "Block" is the same word as in table_choose_block. -->
-    <string name="keyboard_lesson_roll">Drag the block name sideways</string>
+    <!-- Row in Things to try: one short line, about 30 characters, no period. The block name at the top of the keyboard can be dragged up or down, like a small drum, to move to the next or previous Unicode block. "Block" is the same word as in table_choose_block. -->
+    <string name="keyboard_lesson_roll">Drag the block name up or down</string>
     <!-- Spoken only, by TalkBack, as the action of a row in Things to try: "double-tap to try it". It focuses the text field and opens the keyboard. -->
     <string name="keyboard_lesson_try_action">Try it</string>
     <!-- Spoken only, by TalkBack: the state of a row in Things to try once the person has done that gesture. Never shown. -->
     <string name="keyboard_lesson_done">Done</string>
-    <!-- TalkBack name and tooltip of the button at the start of the keyboard's title row. It opens a short menu: Resize, Edit favorites, Keyboard settings. Use the platform's usual words for an overflow menu button. Also the TalkBack title of that menu. -->
+    <!-- TalkBack name of the button at the start of the keyboard's title row, drawn as four small squares, and the title shown at the top of the panel it opens: Resize, Favorites, Settings. Use the platform's usual words for an overflow menu. -->
     <string name="keyboard_more_options">More options</string>
     <!-- Keyboard menu item. Opens the app's screen titled settings_keyboard ("Unicode keyboard"). A shorter form such as "Settings" is fine when the menu makes the keyboard clear. It may wrap. -->
     <!-- Keyboard menu item. A short verb: starts a mode where dragging makes the keyboard taller or shorter. It may wrap. -->
@@ -219,14 +320,14 @@
     <string name="letter_style_sans_bold_italic">Sans-serif bold italic</string>
     <!-- Fixed-width letters, like a typewriter. -->
     <string name="letter_style_monospace">Monospace</string>
-    <!-- Characters the user chose to keep at hand. Keyboard section title, first entry of the keyboard's block list, search section header, Favorites screen title, and the label and tooltip of the star button in the main screen's top bar that opens that screen. Same style as "Recents". -->
+    <!-- Characters the user chose to keep at hand. Keyboard section title, first entry of the block list in the app and the keyboard, Favorites screen title, name of the first section of the characters table (in the top bar and small in the corner of its first cell), and the label and tooltip of the star button in the main screen's top bar that opens that screen. Same style as "Recents". -->
     <string name="favorites_title">Favorites</string>
     <!-- The star toggle in the keyboard's peek, which adds the held character to favorites. TalkBack reads it with the state, for example "Favorite, on". Use the word that reads naturally before on/off. It may be the same word as favorites_title. -->
     <string name="favorite">Favorite</string>
-    <!-- Toast shown once, after the first favorite is added in the app, when the Unicode keyboard is turned on. "The keyboard" is this app's Unicode keyboard. Android cuts toasts after 2 lines, and at large text only about 45 characters fit, so keep it as short as the language allows. "Search" is the app's search before anything is typed. -->
-    <string name="favorites_first_added">Favorites show first in search and the keyboard.</string>
-    <!-- The same toast, when the Unicode keyboard is not turned on. Android cuts toasts after 2 lines. "Search" is the app's search before anything is typed. -->
-    <string name="favorites_first_added_search">Favorites show first in search.</string>
+    <!-- Toast shown once, after the first favorite is added in the app, when the Unicode keyboard is turned on. "The keyboard" is this app's Unicode keyboard. Android cuts toasts after 2 lines, and at large text only about 45 characters fit, so keep it as short as the language allows. -->
+    <string name="favorites_first_added">Favorites show first in the keyboard.</string>
+    <!-- The same toast, when the Unicode keyboard is not turned on. "The star" is the star-shaped button at the top of the main screen, which opens favorites. Translate it as the shape, as in keyboard_favorites_empty. Don't say left or right, because its side depends on a setting. Android cuts toasts after 2 lines, and at large text only about 45 characters fit. -->
+    <string name="favorites_first_added_app">Open favorites from the star at the top.</string>
     <!-- Toast in the app, and TalkBack announcement anywhere, when the limit of 200 favorites is reached. Android cuts toasts after 2 lines, and at large text only about 45 characters fit, so keep the second sentence, which tells how to get unstuck, short. -->
     <string name="favorites_full_hint">Favorites are full. Remove one to add another.</string>
     <!-- Replaces the character name in the keyboard title, next to its code, when no more favorites can be added. Keep it as short as possible. Match the grammatical number of favorites_title. -->
@@ -243,14 +344,6 @@
     <string name="favorites_added">Added to favorites</string>
     <!-- Spoken only by TalkBack, right after removing. Never shown. The implied subject is the character just acted on. In languages with gender, use the form for this app's word for character, or an impersonal form, and use the same choice in favorites_added and favorites_removed_state. -->
     <string name="favorites_removed">Removed from favorites</string>
-    <!-- Text button on the Favorites header in search. It opens the screen where favorites are reordered and removed. -->
-    <string name="favorites_edit">Edit</string>
-    <!-- Spoken by TalkBack for the Edit button above. Also a menu item in the keyboard's More options menu, shown as text. -->
-    <string name="favorites_edit_description">Edit favorites</string>
-    <!-- Text button on the Favorites header in search, shown instead of Edit when not all favorites fit in the first rows. Tapping it shows the rest of the favorites right there in the list. Then the button becomes Edit. Keep it short. -->
-    <string name="favorites_show_all">Show all</string>
-    <!-- Spoken by TalkBack for the Show all button above. -->
-    <string name="favorites_show_all_description">Show all favorites</string>
     <!-- One line of small text above the list on the Favorites screen. Tapping a row copies its character, and dragging a row moves it. Keep it as short as the language allows so it fits one line on a phone. It may wrap at large text sizes. -->
     <string name="favorites_hint">Tap to copy. Drag to reorder.</string>
     <!-- Replaces favorites_hint while only one favorite is starred, so there is nothing to reorder. Use exactly the first part of favorites_hint, without the part about dragging. -->

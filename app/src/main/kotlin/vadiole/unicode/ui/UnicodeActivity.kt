@@ -2,10 +2,15 @@ package vadiole.unicode.ui
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
+import android.content.ClipData
+import android.content.ComponentName
+import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
@@ -13,26 +18,22 @@ import android.window.BackEvent
 import android.window.OnBackAnimationCallback
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
+import androidx.core.content.IntentCompat
 import androidx.core.os.BundleCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowCompat.setDecorFitsSystemWindows
 import androidx.core.view.doOnPreDraw
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import vadiole.unicode.R
 import vadiole.unicode.UncaughtExceptionHandler
+import vadiole.unicode.UnicodeApp.Companion.fontRepository
 import vadiole.unicode.UnicodeApp.Companion.unicodeStorage
 import vadiole.unicode.UnicodeApp.Companion.userConfig
 import vadiole.unicode.data.CodePoint
+import vadiole.unicode.data.config.OpenedFile
 import vadiole.unicode.ui.common.isDarkMode
 
 class UnicodeActivity : Activity() {
     private var navigationViewNullable: NavigationView? = null
-    private val coroutineScope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
-    private var isResumed = false
     private var languageTag = ""
     private val packageReplacedReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -53,7 +54,7 @@ class UnicodeActivity : Activity() {
         navigationView.doOnPreDraw { it.post { unicodeStorage.search.start() } }
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (savedInstanceState == null && !fromHistory) route(intent, isColdStart = true)
-        if (savedInstanceState == null) UncaughtExceptionHandler.reportPendingCrash(this, userConfig.crashReportDisabled)
+        if (savedInstanceState == null) UncaughtExceptionHandler.reportPendingCrash(this) { userConfig.reportsCrashes }
         savedInstanceState?.getIntArray(KEY_SCREENS)?.let { navigationView.restoreScreenStack(it, savedInstanceState.screenStates()) }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -73,16 +74,60 @@ class UnicodeActivity : Activity() {
                 }
             }
 
-            coroutineScope.launch {
-                navigationView.isBackEnabled.collect { isEnabled ->
-                    if (isEnabled) {
-                        onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
-                    } else {
-                        onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback)
-                    }
+            val updateBackCallback = { isEnabled: Boolean ->
+                if (isEnabled) {
+                    onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
+                } else {
+                    onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback)
                 }
             }
+            updateBackCallback(navigationView.isBackEnabled)
+            navigationView.onBackEnabledChanged = updateBackCallback
         }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode != NavigationView.REQUEST_FONT || resultCode != RESULT_OK || data == null) return
+        val clip = data.clipData
+        val uris = if (clip != null) (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri } else listOfNotNull(data.data)
+        fontRepository.import(uris)
+    }
+
+    fun offerOtherApps(file: OpenedFile) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            val type = file.type ?: ZIP_TYPE
+            val target = if (file.isShared) {
+                Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, file.uri)
+            } else {
+                Intent(Intent.ACTION_VIEW).setDataAndType(file.uri, type)
+            }
+            target.clipData = ClipData.newRawUri(null, file.uri)
+            target.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            val chooser = Intent.createChooser(target, null)
+                .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(this, UnicodeActivity::class.java)))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                startActivity(chooser)
+            } catch (_: ActivityNotFoundException) {
+            } catch (_: SecurityException) {
+            }
+        }
+        moveTaskToBack(true)
+    }
+
+    private fun openedFonts(intent: Intent): List<Uri> {
+        val uris = try {
+            when (intent.action) {
+                Intent.ACTION_VIEW -> listOfNotNull(intent.data)
+                Intent.ACTION_SEND -> listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))
+                Intent.ACTION_SEND_MULTIPLE -> IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
+                else -> emptyList()
+            }
+        } catch (_: RuntimeException) {
+            emptyList()
+        }
+        return uris.filterIsInstance<Uri>().filter { it.scheme == ContentResolver.SCHEME_CONTENT }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -91,7 +136,13 @@ class UnicodeActivity : Activity() {
 
     private fun route(intent: Intent, isColdStart: Boolean) {
         val navigationView = navigationViewNullable ?: return
-        val codePointValue = intent.data?.getQueryParameter("c")?.toIntOrNull()
+        val fonts = openedFonts(intent)
+        if (fonts.isNotEmpty()) {
+            val opened = if (fonts.size == 1) OpenedFile(fonts[0], intent.type, isShared = intent.action != Intent.ACTION_VIEW) else null
+            navigationView.importFonts(fonts, opened, isColdStart)
+            return
+        }
+        val codePointValue = intent.data?.takeIf { it.isHierarchical }?.getQueryParameter("c")?.toIntOrNull()
         val isKeyboardSettings = intent.component?.className == KEYBOARD_SETTINGS
         val isFavorites = intent.action == ACTION_FAVORITES
         intent.data = null
@@ -115,7 +166,7 @@ class UnicodeActivity : Activity() {
             super.onBackPressed()
         } else {
             val navigationView = navigationViewNullable ?: return
-            if (navigationView.isBackEnabled.value) {
+            if (navigationView.isBackEnabled) {
                 navigationView.onBackInvoked()
             } else {
                 super.onBackPressed()
@@ -162,16 +213,6 @@ class UnicodeActivity : Activity() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        isResumed = true
-    }
-
-    override fun onPause() {
-        super.onPause()
-        isResumed = false
-    }
-
     private fun Bundle.screenStates(): List<Bundle>? = BundleCompat.getParcelableArrayList(this, KEY_SCREEN_STATES, Bundle::class.java)
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -190,13 +231,14 @@ class UnicodeActivity : Activity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        navigationViewNullable?.onBackEnabledChanged = null
         navigationViewNullable = null
-        coroutineScope.cancel()
     }
 
     companion object {
         const val KEYBOARD_SETTINGS = "vadiole.unicode.ui.KeyboardSettingsActivity"
         const val ACTION_FAVORITES = "vadiole.unicode.action.FAVORITES"
+        private const val ZIP_TYPE = "application/zip"
         private const val KEY_SCREENS = "screens"
         private const val KEY_SCREEN_STATES = "screenStates"
     }

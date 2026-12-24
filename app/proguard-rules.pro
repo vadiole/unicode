@@ -26,11 +26,7 @@
 
 -dontwarn kotlin.**
 -dontnote kotlin.**
--dontwarn kotlinx.atomicfu.AtomicBoolean
 # Guarded by a NoClassDefFoundError try/catch and only used when on the classpath.
 -dontwarn kotlin.Unit
 
-# ServiceLoader support
--keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
--keepnames class kotlinx.coroutines.CoroutineExceptionHandler {}
 -keepnames class vadiole.unicode.ui.keyboard.** { }

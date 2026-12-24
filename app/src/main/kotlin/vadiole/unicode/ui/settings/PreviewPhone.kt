@@ -9,6 +9,7 @@ import android.graphics.drawable.Drawable
 import android.text.TextPaint
 import android.view.View
 import android.view.ViewGroup
+import java.util.Collections
 import kotlin.math.roundToInt
 import vadiole.unicode.R
 import vadiole.unicode.data.CharObj
@@ -34,19 +35,22 @@ import vadiole.unicode.ui.settings.PreviewScript.STAR
 import vadiole.unicode.ui.table.CharRow
 
 @SuppressLint("ViewConstructor")
-internal class PreviewScreen(context: Context) : ViewGroup(context) {
-    val targets = PreviewScript.Targets().apply { density = resources.displayMetrics.density }
+internal class PreviewScreen(context: Context, hasStar: Boolean) : ViewGroup(context) {
+    val targets = PreviewScript.Targets().apply {
+        density = resources.displayMetrics.density
+        this.hasStar = hasStar
+    }
     val names = arrayOfNulls<CharObj>(PreviewScript.CODE_POINTS.size)
     private val gridInset = KeyboardView.TABLE_PADDING.dp(context)
     private val starSlot = KeyboardView.STAR_WIDTH.dp(context)
     private val header = KeyboardHeader(context, chevron = false).apply {
         title = context.getString(R.string.keyboard_suggested)
         leadingInset = MENU_INSET.dp(context).toFloat()
-        trailingInset = starSlot.toFloat()
+        trailingInset = if (hasStar) starSlot.toFloat() else 0f
     }
     private val rowCodes = arrayOf(PreviewScript.ROW_1, PreviewScript.ROW_2)
     private val rows = Array(rowCodes.size) { index ->
-        CharRow(context, SPAN, NoRowDelegate, typing = true).apply { bind(CodePointArray(rowCodes[index]), emptyMap()) }
+        CharRow(context, SPAN, NoRowDelegate, typing = true).apply { bind(CodePointArray(rowCodes[index]), Collections.emptyMap()) }
     }
 
     private val primaryText = context.getColor(R.color.windowTextPrimary)
@@ -56,16 +60,8 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
     private val placeholderColor = context.getColor(R.color.windowDivider)
     private val accentColor = context.getColor(R.color.colorPrimary)
     private val handleColor = context.getColor(R.color.windowTextSecondary)
-    private val fieldPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = TEXT_BODY.dp(context)
-        typeface = fontRegular
-        color = primaryText
-    }
-    private val bubblePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = TEXT_BODY.dp(context)
-        typeface = fontRegular
-        color = BUBBLE_TEXT
-    }
+    private val fieldPaint = textPaint(primaryText)
+    private val bubblePaint = textPaint(BUBBLE_TEXT)
     private val cursorPaint = Paint().apply { color = context.getColor(R.color.searchFieldCursor) }
     private val fieldWidths = FloatArray(PreviewScript.FIELD_TEXTS.size) { fieldPaint.measureText(PreviewScript.FIELD_TEXTS[it]) }
     private val sent = PreviewScript.FIELD_TEXTS.last()
@@ -89,7 +85,7 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
     private val starSize = STAR_SIZE.dp(context)
     private val star = icon(R.drawable.ic_star, primaryText)
     private val starFilled = icon(R.drawable.ic_star_filled, primaryText)
-    private val menu = icon(R.drawable.ic_more_horiz, primaryText)
+    private val menu = icon(R.drawable.ic_grid, primaryText)
     private val menuSpring = SpringAnimator(MENU_STIFFNESS, minVisibleChange = 0.002f, value = 1f, onUpdate = { invalidate() })
     private val rect = RectF()
     private var appliedBeat = NONE
@@ -106,6 +102,12 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
         addView(header)
         for (row in rows) addView(row)
         refreshSurfaces()
+    }
+
+    private fun textPaint(textColor: Int) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = TEXT_BODY.dp(context)
+        typeface = fontRegular
+        color = textColor
     }
 
     fun refreshSurfaces() {
@@ -323,23 +325,17 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
             appliedPeek = peek
             if (char == null) {
                 header.endPeek()
-                if (animateMenu) menuSpring.animateTo(1f) else snapMenu(1f)
+                if (animateMenu) menuSpring.animateTo(1f) else menuSpring.snapTo(1f)
             } else {
                 header.peek(char, null)
                 header.accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_NONE
-                snapMenu(0f)
+                menuSpring.snapTo(0f)
             }
         }
         if (beat.starFilled != isStarFilled) {
             isStarFilled = beat.starFilled
             invalidate()
         }
-    }
-
-    private fun snapMenu(alpha: Float) {
-        menuSpring.cancel()
-        menuSpring.value = alpha
-        invalidate()
     }
 
     private fun placeTarget(target: Int, row: Int) {
@@ -373,7 +369,6 @@ internal class PreviewScreen(context: Context) : ViewGroup(context) {
 
     private object NoRowDelegate : CharRow.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) = Unit
-        override fun onLongClick(codePoint: CodePoint) = Unit
     }
 
     companion object {

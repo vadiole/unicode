@@ -12,8 +12,8 @@ android {
         applicationId = "vadiole.unicode"
         minSdk = 23
         targetSdk = 37
-        versionCode = 178
-        versionName = "1.11.0"
+        versionCode = 179
+        versionName = "1.12.0"
         buildConfigField("String", "UNICODE_VERSION", "\"18.0.0\"")
         base.archivesName.set("unicode-v$versionName")
     }
@@ -46,9 +46,6 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             signingConfig = signingConfigs.getByName("debug")
-            isMinifyEnabled = false
-            isShrinkResources = false
-            proguardFiles("proguard-rules.pro")
         }
 
         release {
@@ -117,7 +114,6 @@ tasks.matching { it.name == "minifyReleaseWithR8" }.configureEach {
 dependencies {
     implementation("androidx.core:core-ktx:1.18.0")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     testImplementation("junit:junit:4.13.2")
     lintChecks("vadiole:android-lint")
 }

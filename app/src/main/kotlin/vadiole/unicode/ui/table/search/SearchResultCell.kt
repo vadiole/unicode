@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import vadiole.unicode.R
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.SearchResult
+import vadiole.unicode.data.font.CharFace
 import vadiole.unicode.ui.common.CharTextView
 import vadiole.unicode.ui.common.TEXT_CAPTION
 import vadiole.unicode.ui.common.TEXT_SECONDARY
@@ -39,7 +40,6 @@ class SearchResultCell(context: Context, private val delegate: Delegate) : Frame
 
     private val highlightColor = context.getColor(R.color.searchMatchHighlight)
     private val highlighter = SearchHighlighter(highlightColor)
-    private var codePoint: CodePoint? = null
     var result: SearchResult? = null
         private set
     private val glyphSize = 24f.dp(context)
@@ -81,21 +81,19 @@ class SearchResultCell(context: Context, private val delegate: Delegate) : Frame
         isFocusable = true
         clipChildren = false
         onClick = {
-            val codePoint = codePoint
-            if (codePoint != null) {
-                delegate.onClick(codePoint, charView, charView.width / 2f, charView.height / 2f, glyphSize)
+            result?.let {
+                delegate.onClick(it.codePoint, charView, charView.width / 2f, charView.height / 2f, glyphSize)
             }
         }
         onLongClick = {
-            val codePoint = codePoint
-            if (codePoint != null) {
-                delegate.onLongClick(codePoint)
+            result?.let {
+                delegate.onLongClick(it.codePoint)
             }
         }
     }
 
 
-    fun bind(data: SearchResult, abbreviations: Map<CodePoint, String>, tokens: Array<String>?) {
+    fun bind(data: SearchResult, abbreviations: Map<CodePoint, String>, tokens: Array<String>?, face: CharFace) {
         val highlightedName = highlighter.highlight(data.name, tokens)
         name.text = if (data.codeMatchLength == 0) {
             highlightedName
@@ -103,8 +101,8 @@ class SearchResultCell(context: Context, private val delegate: Delegate) : Frame
             appendCode(highlightedName, data.codePoint.value, data.codeMatchLength, data.codeMatchAtEnd)
         }
         charView.text = data.codePoint.char
+        charView.face = face
         charView.abbreviation = abbreviations[data.codePoint]
-        codePoint = data.codePoint
         result = data
         bindMatch(null)
     }

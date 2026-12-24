@@ -14,22 +14,12 @@ internal object KeyboardSurfaces {
     const val KEY_RADIUS = 8f
     const val BUBBLE_RADIUS = 11f
     const val CHIP_RADIUS = 8f
-    const val BLUR_SIGMA = 4f
-    const val EDGE_BLUR_SIGMA = 3f
 
     var version = 0
         private set
 
     @ColorInt
     var surface = 0
-        private set
-
-    @ColorInt
-    var glass = 0
-        private set
-
-    @ColorInt
-    var glassFlat = 0
         private set
 
     @ColorInt
@@ -72,42 +62,32 @@ internal object KeyboardSurfaces {
     var bubbleShadowAmbient = 0
         private set
 
+    @ColorInt
+    var scrim = 0
+        private set
+
     fun load(context: Context) {
-        val newSurface = context.getColor(R.color.keyboardSurface)
-        val newGlass = context.getColor(R.color.keyboardGlass)
-        val newGlassFlat = context.getColor(R.color.keyboardGlassFlat)
-        val newKey = context.getColor(R.color.keyboardKey)
-        val newShade = context.getColor(R.color.keyboardKeyShade)
-        val newPress = context.getColor(R.color.keyboardKeyPress)
-        val newSelected = context.getColor(R.color.keyboardKeySelected)
-        val newSelectedIcon = context.getColor(R.color.keyboardKeySelectedIcon)
-        val newFloating = context.getColor(R.color.keyboardFloating)
-        val newFloatingText = context.getColor(R.color.keyboardFloatingTextSecondary)
-        val newBorder = context.getColor(R.color.floatingBorder)
+        val before = colors()
+        surface = context.getColor(R.color.keyboardSurface)
+        key = context.getColor(R.color.keyboardKey)
+        keyShade = context.getColor(R.color.keyboardKeyShade)
+        keyPress = context.getColor(R.color.keyboardKeyPress)
+        keySelected = context.getColor(R.color.keyboardKeySelected)
+        keySelectedIcon = context.getColor(R.color.keyboardKeySelectedIcon)
+        floating = context.getColor(R.color.keyboardFloating)
+        floatingTextSecondary = context.getColor(R.color.keyboardFloatingTextSecondary)
+        border = context.getColor(R.color.floatingBorder)
         val hasShadow = Build.VERSION.SDK_INT >= SHADOW_MIN_SDK
-        val newShadowKey = if (hasShadow) context.getColor(R.color.keyboardBubbleShadowKey) else 0
-        val newShadowAmbient = if (hasShadow) context.getColor(R.color.keyboardBubbleShadowAmbient) else 0
-        val changed = newSurface != surface || newGlass != glass || newGlassFlat != glassFlat ||
-            newKey != key || newShade != keyShade || newPress != keyPress ||
-            newSelected != keySelected || newSelectedIcon != keySelectedIcon || newFloating != floating ||
-            newFloatingText != floatingTextSecondary || newBorder != border ||
-            newShadowKey != bubbleShadowKey || newShadowAmbient != bubbleShadowAmbient
-        if (!changed) return
-        surface = newSurface
-        glass = newGlass
-        glassFlat = newGlassFlat
-        key = newKey
-        keyShade = newShade
-        keyPress = newPress
-        keySelected = newSelected
-        keySelectedIcon = newSelectedIcon
-        floating = newFloating
-        floatingTextSecondary = newFloatingText
-        border = newBorder
-        bubbleShadowKey = newShadowKey
-        bubbleShadowAmbient = newShadowAmbient
-        version++
+        bubbleShadowKey = if (hasShadow) context.getColor(R.color.keyboardBubbleShadowKey) else 0
+        bubbleShadowAmbient = if (hasShadow) context.getColor(R.color.keyboardBubbleShadowAmbient) else 0
+        scrim = context.getColor(R.color.keyboardScrim)
+        if (!colors().contentEquals(before)) version++
     }
+
+    private fun colors() = intArrayOf(
+        surface, key, keyShade, keyPress, keySelected, keySelectedIcon,
+        floating, floatingTextSecondary, border, bubbleShadowKey, bubbleShadowAmbient, scrim,
+    )
 }
 
 internal fun FloatingSurfaceDrawable.paintAsKey(context: Context) {

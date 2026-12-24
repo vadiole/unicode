@@ -58,7 +58,6 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
     private var reportedStart = UNKNOWN
     private var reportedEnd = UNKNOWN
     private var wordStart = UNKNOWN
-    private var isComposed = false
     private var isTracked = false
     private var isRelative = false
     private val pendingPositions = IntArray(RING)
@@ -277,12 +276,8 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
     }
 
     private fun afterDelete(isRepeat: Boolean) {
-        if (isRepeat) {
-            isCapsDeferred = true
-        } else {
-            isCapsDeferred = false
-            autoCaps()
-        }
+        isCapsDeferred = isRepeat
+        if (!isRepeat) autoCaps()
     }
 
     fun enterKey() {
@@ -489,8 +484,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
             clearRunState()
             return false
         }
-        if (!isComposed) {
-            isComposed = true
+        if (wordStart == UNKNOWN) {
             if (selStart == UNKNOWN) {
                 isRelative = true
                 selStart = 0
@@ -554,7 +548,6 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
     private fun clearRunState() {
         runText.setLength(0)
         wordStart = UNKNOWN
-        isComposed = false
         isTracked = false
     }
 

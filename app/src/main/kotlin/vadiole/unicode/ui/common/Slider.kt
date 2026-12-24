@@ -13,8 +13,6 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -32,24 +30,26 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 import vadiole.unicode.R
 
-class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : View(context) {
+class Slider(context: Context, private val range: ClosedFloatingPointRange<Float>) : View(context) {
     var onValueChanged: ((Float) -> Unit)? = null
     var onInteractionChanged: ((Boolean) -> Unit)? = null
     var onPressedChanged: ((Boolean) -> Unit)? = null
     var formatValue: ((Float) -> String)? = null
     var detent = Float.NaN
+    var stops = 0
     var playsHaptics = true
 
     var value: Float
         get() = current
         set(value) {
-            current = value.coerceIn(range)
+            current = value
             invalidateShapes()
             updateExclusionRects()
         }
     private var current = range.start
+    private val resting get() = current.coerceIn(range)
 
-    private val span = range.endInclusive - range.start
+    private val span get() = range.endInclusive - range.start
     private val trackHeight = 8f.dp(context)
     private val gap = 2f.dp(context)
     private val pressedGap = 1f.dp(context)
@@ -100,15 +100,10 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
     private var springTarget = 0f
 
     private val click = TickHaptic(this, 0.8f)
-    private val clickIntervalMs = if (Build.VERSION.SDK_INT >= 34) 17L else 30L
     private var lastClickTime = 0L
     private var lastHumTime = 0L
     private var lastHumStep = 0
-    private val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= 33) {
-        context.getSystemService(VibratorManager::class.java)?.defaultVibrator
-    } else null
-    private val humPrimitiveSupported = Build.VERSION.SDK_INT >= 33 &&
-        vibrator?.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_LOW_TICK) == true
+    private val vibrator = lowTickVibrator(context)
     private val touchAttributes = if (Build.VERSION.SDK_INT >= 33) {
         VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH)
     } else null
@@ -153,13 +148,18 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
     private val minX get() = paddingLeft + capsuleWidth / 2f
     private val maxX get() = width - paddingRight - capsuleWidth / 2f
 
-    private fun valueX() = minX + (value - range.start) / span * (maxX - minX)
+    private fun valueX() = minX + (resting - range.start) / span * (maxX - minX)
 
     private fun valueAt(x: Float): Float {
         val fraction = ((x - minX) / (maxX - minX)).coerceIn(0f, 1f)
+        if (stops > 0) return stopValue((fraction * (stops - 1)).roundToInt())
         val raw = range.start + fraction * span
         return if (!detent.isNaN() && abs(raw - detent) <= DETENT_BAND * span / 2f) detent else raw
     }
+
+    private fun stopValue(index: Int) = range.start + index.coerceIn(0, stops - 1) * span / (stops - 1)
+
+    private fun stopIndex(value: Float) = ((value - range.start) / span * (stops - 1)).roundToInt()
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
@@ -387,7 +387,8 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
             lastMoveX = x
             lastMoveTime = time
         }
-        applyUserValue(valueAt(x + grabOffset), haptics = true)
+        val target = x + grabOffset
+        if (current in range || abs(x - downX) > touchSlop && target > minX && target < maxX) applyUserValue(valueAt(target), haptics = true)
         if (showsLayoutBounds) invalidate()
     }
 
@@ -399,27 +400,20 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
     }
 
     private fun animatePress(target: Float) {
-        if (animatorsEnabled) {
-            pressSpring.animateTo(target)
-            return
-        }
-        pressSpring.cancel()
-        pressSpring.value = target
-        press = target
-        invalidateShapes()
+        if (animatorsEnabled) pressSpring.animateTo(target) else pressSpring.snapTo(target)
     }
 
     private fun animateTo(target: Float) {
-        if (target == value) return
+        if (target == resting) return
         setInteracting(true)
-        if (!animatorsEnabled) {
+        if (!animatorsEnabled || stops > 0) {
             applyUserValue(target, haptics = false)
             setInteracting(false)
             updateExclusionRects()
             return
         }
         springTarget = target
-        valueSpring.value = (value - range.start) / span
+        valueSpring.value = (resting - range.start) / span
         valueSpring.animateTo((target - range.start) / span)
     }
 
@@ -442,8 +436,8 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
     private fun feedback(old: Float, new: Float) {
         val now = SystemClock.uptimeMillis()
         val enteredEnd = new == range.start && old != range.start || new == range.endInclusive && old != range.endInclusive
-        if (enteredEnd || new == detent) {
-            if (now - lastClickTime >= clickIntervalMs) {
+        if (enteredEnd || new == detent || stops > 0) {
+            if (now - lastClickTime >= frequentTickInterval) {
                 lastClickTime = now
                 click.perform()
             }
@@ -456,9 +450,10 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
     private fun humStepOf(value: Float) = (value * 100).roundToInt()
 
     private fun humTick(new: Float, now: Long) {
+        if (!AppHaptics.isOn) return
         val vibrator = vibrator
         val attributes = touchAttributes
-        val usePrimitive = humPrimitiveSupported && vibrator != null && attributes != null
+        val usePrimitive = vibrator != null && attributes != null
         if (!usePrimitive && Build.VERSION.SDK_INT < 34) return
         if (now - lastHumTime < HUM_INTERVAL_MS) return
         val step = humStepOf(new)
@@ -477,16 +472,15 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
     private fun humEffect(bucket: Int): VibrationEffect {
         humEffects[bucket]?.let { return it as VibrationEffect }
         val amplitude = HUM_MIN_AMPLITUDE + (HUM_MAX_AMPLITUDE - HUM_MIN_AMPLITUDE) * bucket / (HUM_BUCKETS - 1)
-        val effect = VibrationEffect.startComposition()
-            .addPrimitive(VibrationEffect.Composition.PRIMITIVE_LOW_TICK, amplitude)
-            .compose()
+        val effect = lowTickEffect(amplitude)
         humEffects[bucket] = effect
         return effect
     }
 
     private fun step(direction: Int): Boolean {
-        val target = (value + direction * span * STEP).coerceIn(range)
-        if (target == value) return false
+        val next = if (stops > 0) stopValue(stopIndex(value) + direction) else (value + direction * span * STEP).coerceIn(range)
+        val target = if (stops == 0 && (detent - value) * (next - detent) > 0f) detent else next
+        if ((target - value) * direction <= 0f) return false
         jumpTo(target)
         return true
     }
@@ -521,7 +515,7 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
         super.onInitializeAccessibilityNodeInfo(info)
         @Suppress("DEPRECATION")
         info.rangeInfo = AccessibilityNodeInfo.RangeInfo.obtain(
-            AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_FLOAT, range.start, range.endInclusive, value,
+            AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_FLOAT, range.start, range.endInclusive, resting,
         )
         if (Build.VERSION.SDK_INT >= 30) formatValue?.let { info.stateDescription = it(value) }
         if (!isEnabled) return
@@ -535,7 +529,8 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
             action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> return step(1)
             action == AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> return step(-1)
             Build.VERSION.SDK_INT >= 24 && action == android.R.id.accessibilityActionSetProgress && arguments != null -> {
-                jumpTo(arguments.getFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE).coerceIn(range))
+                val target = arguments.getFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE).coerceIn(range)
+                jumpTo(if (stops > 0) stopValue(stopIndex(target)) else target)
                 return true
             }
         }

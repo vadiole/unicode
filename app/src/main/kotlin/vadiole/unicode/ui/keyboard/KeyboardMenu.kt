@@ -10,10 +10,8 @@ import android.graphics.drawable.Drawable
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.view.accessibility.AccessibilityEvent
 import android.widget.Button
 import android.widget.ScrollView
 import androidx.annotation.DrawableRes
@@ -23,7 +21,6 @@ import vadiole.unicode.R
 import vadiole.unicode.ui.common.DISABLED_ALPHA
 import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.addSquircle
-import vadiole.unicode.ui.common.cancelTouches
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.frameParams
@@ -38,17 +35,6 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
 
     private val grid = TileGrid(context, spanCount)
     private val tiles = ArrayList<TileView>(3)
-    private var focusedTile: TileView? = null
-
-    var isInteractive = false
-        set(value) {
-            if (field == value) return
-            field = value
-            if (!value) cancelTouches()
-        }
-
-    val hasAccessibilityFocus: Boolean
-        get() = focusedTile != null
 
     val firstItem: TileView?
         get() = tiles.firstOrNull { it.visibility == VISIBLE }
@@ -63,9 +49,7 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
 
     fun setItems(items: List<Item>) {
         while (tiles.size < items.size) {
-            val tile = TileView(context) { view, focused ->
-                if (focused) focusedTile = view else if (focusedTile === view) focusedTile = null
-            }
+            val tile = TileView(context)
             tiles += tile
             grid.addView(tile)
         }
@@ -75,7 +59,6 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
             tile.visibility = if (item == null) GONE else VISIBLE
             if (item != null) tile.bind(item)
         }
-        focusedTile = null
         scrollTo(0, 0)
     }
 
@@ -84,9 +67,6 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
     }
 
     override fun shouldDelayChildPressedState(): Boolean = false
-
-    override fun dispatchTouchEvent(event: MotionEvent): Boolean =
-        (isInteractive || event.actionMasked != MotionEvent.ACTION_DOWN) && super.dispatchTouchEvent(event)
 
     private class TileGrid(context: Context, private val spanCount: Int) : ViewGroup(context) {
         private val padding = KeyboardView.TABLE_PADDING.dp(context) - BottomRow.HALF.dp(context)
@@ -138,7 +118,7 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
         }
     }
 
-    class TileView(context: Context, private val onAccessibilityFocus: (TileView, Boolean) -> Unit) : View(context) {
+    class TileView(context: Context) : View(context) {
         private val inset = BottomRow.HALF.dp(context).toFloat()
         private val iconSize = ICON_SIZE.dp(context)
         private val iconTop = ICON_TOP.dp(context)
@@ -247,14 +227,6 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
         override fun hasOverlappingRendering(): Boolean = false
 
         override fun getAccessibilityClassName(): CharSequence = Button::class.java.name
-
-        override fun onInitializeAccessibilityEvent(event: AccessibilityEvent) {
-            super.onInitializeAccessibilityEvent(event)
-            val type = event.eventType
-            if (type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED || type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED) {
-                onAccessibilityFocus(this, type == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED)
-            }
-        }
     }
 
     private companion object {

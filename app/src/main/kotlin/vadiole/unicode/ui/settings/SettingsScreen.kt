@@ -1,28 +1,24 @@
 package vadiole.unicode.ui.settings
 
 import android.content.Context
-import android.graphics.Path
-import android.graphics.Rect
-import android.graphics.RectF
-import android.os.SystemClock
+import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.Toast
 import vadiole.unicode.R
+import vadiole.unicode.UnicodeApp.Companion.fontRepository
 import vadiole.unicode.UnicodeApp.Companion.recentRepository
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.ActionCell
-import vadiole.unicode.ui.common.PathRevealLayout
 import vadiole.unicode.ui.common.SliderCell
-import vadiole.unicode.ui.common.addSquircle
-import vadiole.unicode.ui.common.dp
-import vadiole.unicode.ui.common.groupRadius
 import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.HoldActionCell
 import vadiole.unicode.ui.common.ToggleCell
 import vadiole.unicode.ui.common.SettingsTopBar
 import vadiole.unicode.ui.common.SettingsGroup
 import vadiole.unicode.ui.common.SettingsList
+import vadiole.unicode.ui.common.TableReveal
+import vadiole.unicode.ui.common.UndoBar
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
@@ -34,39 +30,31 @@ class SettingsScreen(
     private val userConfig: UserConfig,
     private val delegate: Delegate,
 ) : Screen(context) {
-    interface Delegate {
+    interface Delegate : TableReveal.Delegate {
         fun onBack()
-        fun onShowUnsupportedCharsChanged()
         fun onDockEnabledChanged()
         fun onCharacterScaleChanged(value: Float)
         fun onCharacterScaleAdjusting(adjusting: Boolean)
         fun onEnlargeSmallCharsChanged(enabled: Boolean)
-        fun onTableRevealStarted(onCancel: () -> Unit)
-        fun onTableRevealEnded()
+        fun onAddFont()
+        fun onAdvanced()
         fun onAbout()
         fun onKeyboard()
     }
 
-    private val revealLayout = PathRevealLayout(context).apply {
+    private val reveal: TableReveal = TableReveal(context, delegate) {
+        fontsCell.heldRow?.let(::listOf) ?: listOf(enlargeSmallCharsCell, characterSizeCell)
+    }.apply {
         setBackgroundColor(context.getColor(R.color.layer0))
-        onRevealChanged = { revealed ->
-            isRevealed = revealed
-            if (revealed) delegate.onTableRevealStarted(::reset) else delegate.onTableRevealEnded()
-        }
     }
     private var adjustingSize = false
-    private var isRevealed = false
-    private var revealHolds = 0
-    private var revealStart = 0L
     private var enlargeShown = false
-    private val restoreReveal = Runnable { revealLayout.restore() }
-    private val characterSizeCell = SliderCell(
+    private val characterSizeCell: SliderCell = SliderCell(
         context,
         context.getString(R.string.settings_character_size_in_table),
-        0.75f..2f,
+        UserConfig.characterScales,
         userConfig.tableCharacterScale,
     ).apply {
-        extendTouchBelow(16.dp(context))
         slider.detent = 1f
         slider.onValueChanged = { value ->
             setValue(value)
@@ -77,17 +65,17 @@ class SettingsScreen(
             adjustingSize = active
             delegate.onCharacterScaleAdjusting(active)
             if (!active) userConfig.tableCharacterScale = slider.value
-            holdReveal(active, linger = false)
+            reveal.hold(active)
         }
     }
-    private val enlargeSmallCharsCell = ToggleCell(
+    private val enlargeSmallCharsCell: ToggleCell = ToggleCell(
         context,
         context.getString(R.string.settings_enlarge_small_chars),
         userConfig.enlargeSmallChars,
     ) { checked ->
         userConfig.enlargeSmallChars = checked
         delegate.onEnlargeSmallCharsChanged(checked)
-        if (isRevealed && revealHolds == 0) lingerReveal()
+        reveal.lingerIfShown()
     }.apply {
         switch.onPreview = { checked ->
             enlargeShown = checked
@@ -98,15 +86,40 @@ class SettingsScreen(
             val toggled = !active && enlarge != enlargeShown
             enlargeShown = enlarge
             if (toggled) delegate.onEnlargeSmallCharsChanged(enlarge)
-            holdReveal(active, linger = toggled)
+            reveal.hold(active, linger = toggled)
         }
+    }
+
+    private val fontsCell: FontsCell = FontsCell(context, object : FontsCell.Delegate {
+        override fun onAddFont() {
+            undoBar.dismiss()
+            delegate.onAddFont()
+        }
+
+        override fun onFontRemoved(name: String) = undoBar.show(
+            context.getString(R.string.fonts_deleted_status, name),
+            onUndo = { fontRepository.undoRemoval()?.let(fontsCell::focusFont) },
+            onEnd = { fontRepository.finishRemoval() },
+        )
+
+        override fun onFontHeld(isHeld: Boolean, isToggled: Boolean) = reveal.hold(isHeld, linger = isToggled)
+        override fun onFontToggled() = reveal.lingerIfShown()
+    })
+
+    private val undoBar = UndoBar(context)
+    private val fontSources = FontSources(context)
+
+    private val searchAtTopCell = if (userConfig.topSearchEligible) {
+        ToggleCell(context, context.getString(R.string.settings_search_at_top), userConfig.searchAtTop) { checked ->
+            userConfig.searchAtTop = checked
+        }
+    } else {
+        null
     }
 
     private val clearRecentsCell = HoldActionCell(context, context.getString(R.string.settings_clear_recents)) {
         recentRepository.clear()
         Toast.makeText(context, R.string.toast_recents_cleared, Toast.LENGTH_SHORT).show()
-    }.apply {
-        isEnabled = userConfig.recentsEnabled
     }
 
     private val keyboardCell = ActionCell(context, context.getString(R.string.settings_keyboard)).apply {
@@ -114,35 +127,35 @@ class SettingsScreen(
         onClick = { delegate.onKeyboard() }
     }
 
+    private val dockCell = ToggleCell(context, context.getString(R.string.settings_dock), userConfig.dockEnabled) { checked ->
+        userConfig.dockEnabled = checked
+        delegate.onDockEnabledChanged()
+    }
+
+    private val keyboardGroup = SettingsGroup(context, listOf(keyboardCell))
+    private val tableGroup = SettingsGroup(context, ArrayList<View>().apply {
+        add(dockCell)
+        searchAtTopCell?.let(::add)
+        add(enlargeSmallCharsCell)
+        add(characterSizeCell)
+        add(fontsCell)
+    })
+    private val recentsGroup = SettingsGroup(context, listOf(
+        ToggleCell(context, context.getString(R.string.settings_save_recents), userConfig.recentsEnabled) { checked ->
+            userConfig.recentsEnabled = checked
+        },
+        clearRecentsCell,
+    ))
+
     private val list = SettingsList(context).apply {
-        add(SettingsGroup(context, listOf(keyboardCell)))
-        add(SettingsGroup(context, buildList {
-            add(ToggleCell(context, context.getString(R.string.settings_dock), userConfig.dockEnabled) { checked ->
-                userConfig.dockEnabled = checked
-                delegate.onDockEnabledChanged()
-            })
-            if (userConfig.topSearchEligible) {
-                add(ToggleCell(context, context.getString(R.string.settings_search_at_top), userConfig.searchAtTop) { checked ->
-                    userConfig.searchAtTop = checked
-                })
-            }
-            add(ToggleCell(context, context.getString(R.string.settings_show_unsupported), userConfig.showUnsupportedChars) { checked ->
-                userConfig.showUnsupportedChars = checked
-                delegate.onShowUnsupportedCharsChanged()
-            })
-            add(enlargeSmallCharsCell)
-            add(characterSizeCell)
-        }), marginBottom = -characterSizeCell.touchBelow)
+        add(keyboardGroup)
+        add(tableGroup)
+        add(fontSources, marginTop = 0, marginBottom = -fontSources.gapBelowPx)
+        add(recentsGroup)
         add(SettingsGroup(context, listOf(
-            ToggleCell(context, context.getString(R.string.settings_save_recents), userConfig.recentsEnabled) { checked ->
-                userConfig.recentsEnabled = checked
-                clearRecentsCell.isEnabled = checked
-            },
-            clearRecentsCell,
-        )))
-        add(SettingsGroup(context, listOf(
-            ToggleCell(context, context.getString(R.string.settings_crash_reports), !userConfig.crashReportDisabled) { checked ->
-                userConfig.crashReportDisabled = !checked
+            ActionCell(context, context.getString(R.string.advanced_title)).apply {
+                setChevron()
+                onClick = { delegate.onAdvanced() }
             },
             ActionCell(context, context.getString(R.string.about_title)).apply {
                 setChevron()
@@ -152,53 +165,37 @@ class SettingsScreen(
     }
 
     init {
-        addView(revealLayout, frameParams(matchParent, matchParent))
-        revealLayout.addView(LinearLayout(context).apply {
+        addView(reveal, frameParams(matchParent, matchParent))
+        reveal.addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             addView(SettingsTopBar(context, context.getString(R.string.settings_title)) { delegate.onBack() }, linearParams(matchParent, wrapContent))
             addView(list, linearParams(matchParent, 0, weight = 1f))
         }, frameParams(matchParent, matchParent))
-    }
-
-    private fun holdReveal(active: Boolean, linger: Boolean) {
-        removeCallbacks(restoreReveal)
-        if (active) {
-            revealHolds++
-            if (!isRevealed) revealStart = SystemClock.uptimeMillis()
-            revealAppearance()
-        } else {
-            revealHolds = maxOf(0, revealHolds - 1)
-            if (revealHolds > 0) return
-            val wait = if (linger) REVEAL_LINGER else REVEAL_MIN - (SystemClock.uptimeMillis() - revealStart)
-            if (wait > 0L) postDelayed(restoreReveal, wait) else revealLayout.restore()
-        }
-    }
-
-    private fun lingerReveal() {
-        removeCallbacks(restoreReveal)
-        postDelayed(restoreReveal, REVEAL_LINGER)
-    }
-
-    private fun revealAppearance() {
-        val bounds = Rect(0, 0, enlargeSmallCharsCell.width, enlargeSmallCharsCell.height)
-        revealLayout.offsetDescendantRectToMyCoords(enlargeSmallCharsCell, bounds)
-        val sliderBounds = Rect(0, 0, characterSizeCell.width, characterSizeCell.height - characterSizeCell.touchBelow)
-        revealLayout.offsetDescendantRectToMyCoords(characterSizeCell, sliderBounds)
-        bounds.union(sliderBounds)
-        val path = Path().apply {
-            addSquircle(RectF(bounds), groupRadius(context).toFloat())
-        }
-        revealLayout.reveal(path)
+        addView(undoBar, frameParams(wrapContent, wrapContent, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        updateKeyboardState()
+        refresh()
     }
+
+    fun showMessage(text: CharSequence) = undoBar.showMessage(text)
+
+    fun revealFonts() = fontsCell.revealAction()
 
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
         super.onVisibilityChanged(changedView, visibility)
-        if (visibility == VISIBLE && isAttachedToWindow) updateKeyboardState()
+        if (visibility == VISIBLE && isAttachedToWindow) refresh()
+        if (visibility != VISIBLE) undoBar.dismiss()
+    }
+
+    private fun refresh() {
+        updateKeyboardState()
+        keyboardGroup.visibility = if (userConfig.keyboardEnabled) VISIBLE else GONE
+        recentsGroup.visibility = if (userConfig.recentsShown) VISIBLE else GONE
+        searchAtTopCell?.let { tableGroup.setMiddleItemShown(it, userConfig.searchEnabled) }
+        dockCell.switch.setState(userConfig.dockEnabled, animate = false)
+        if (!adjustingSize) characterSizeCell.show(userConfig.tableCharacterScale)
     }
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
@@ -211,13 +208,7 @@ class SettingsScreen(
     }
 
     override fun onDetachedFromWindow() {
-        removeCallbacks(restoreReveal)
         if (adjustingSize) userConfig.tableCharacterScale = characterSizeCell.slider.value
         super.onDetachedFromWindow()
-    }
-
-    private companion object {
-        const val REVEAL_LINGER = 700L
-        const val REVEAL_MIN = 300L
     }
 }

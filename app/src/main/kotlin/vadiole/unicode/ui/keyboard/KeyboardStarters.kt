@@ -5,6 +5,7 @@ import android.icu.util.ULocale
 import android.os.Build
 import java.util.Currency
 import java.util.Locale
+import vadiole.unicode.data.singleCodePoint
 
 object KeyboardStarters {
     val FALLBACK_QUOTES = arrayOf("“", "”", "‘", "’")
@@ -31,9 +32,6 @@ object KeyboardStarters {
     }
 
     fun forLocale(locale: Locale): IntArray = byLocale.getOrPut(locale) { of(quotesOf(locale), currencyOf(locale)) }
-
-    private fun singleCodePoint(text: String?): Int =
-        if (!text.isNullOrEmpty() && text.codePointCount(0, text.length) == 1) text.codePointAt(0) else -1
 
     private fun quotesOf(locale: Locale): Array<String> {
         // LocaleData is API 28, not 24 like the rest of android.icu: https://developer.android.com/reference/android/icu/util/LocaleData

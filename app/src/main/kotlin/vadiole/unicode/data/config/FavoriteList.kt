@@ -11,7 +11,7 @@ class FavoriteList private constructor(private var items: Array<String>) {
 
     constructor() : this(emptyArray())
 
-    fun entries(): List<String> = items.toList()
+    fun entries(): List<String> = items.asList()
 
     fun codePoints(): IntArray = codePoints
 
@@ -49,17 +49,8 @@ class FavoriteList private constructor(private var items: Array<String>) {
         return true
     }
 
-    fun encode(): String = buildString {
-        items.forEachIndexed { index, text ->
-            if (index > 0) append(ENTRY_SEPARATOR)
-            var offset = 0
-            while (offset < text.length) {
-                val codePoint = text.codePointAt(offset)
-                if (offset > 0) append(CODE_POINT_SEPARATOR)
-                append(codePoint)
-                offset += Character.charCount(codePoint)
-            }
-        }
+    fun encode(): String = items.joinToString(ENTRY_SEPARATOR.toString()) { text ->
+        FavoriteText.codePoints(text).joinToString(CODE_POINT_SEPARATOR.toString())
     }
 
     private fun insertAt(text: String, index: Int): Int {
@@ -133,12 +124,8 @@ class FavoriteList private constructor(private var items: Array<String>) {
         }
 
         private fun singleCodePoints(items: Array<String>): IntArray {
-            var count = 0
-            for (text in items) if (isSingle(text)) count++
-            val result = IntArray(count)
-            var index = 0
-            for (text in items) if (isSingle(text)) result[index++] = text.codePointAt(0)
-            return result
+            val singles = items.filter(::isSingle)
+            return IntArray(singles.size) { singles[it].codePointAt(0) }
         }
 
         private fun isSingle(text: String) = text.isNotEmpty() && Character.charCount(text.codePointAt(0)) == text.length

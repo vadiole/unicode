@@ -6,6 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import vadiole.unicode.data.lowerBound
 import kotlin.math.abs
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 class BlockRollTest {
@@ -24,21 +25,30 @@ class BlockRollTest {
         return commits
     }
 
-    private fun BlockRoll.alphaOf(unit: Int): Float = when (unit) {
-        index -> BlockRoll.unitAlpha(distance, committed = true)
-        BlockRoll.neighbourOf(position, index, count) -> BlockRoll.unitAlpha(distance, committed = false)
-        else -> 0f
-    }
-
     @Test
     fun aStepIsThirtyTwoDp() {
         assertEquals(32f, BlockRoll.STEP_DP, 0f)
     }
 
     @Test
-    fun fingerLeftMovesToTheNextSection() {
-        assertEquals(1f, BlockRoll.steps(dx = -32f, stepWidth = 32f), 0f)
-        assertEquals(-0.5f, BlockRoll.steps(dx = 16f, stepWidth = 32f), 0f)
+    fun fingerUpMovesToTheNextSection() {
+        assertEquals(1f, BlockRoll.steps(dy = -32f, stepHeight = 32f), 0f)
+        assertEquals(-0.5f, BlockRoll.steps(dy = 16f, stepHeight = 32f), 0f)
+    }
+
+    @Test
+    fun drumTracksTheFingerAtItsFace() {
+        assertEquals(0f, BlockRoll.drumAngle(0f, stepHeight = 32f, radius = 22f), 0f)
+        val angle = BlockRoll.drumAngle(0.01f, stepHeight = 32f, radius = 22f)
+        assertEquals(0.32f, 22f * sin(angle), 1e-3f)
+    }
+
+    @Test
+    fun drumHidesANameAQuarterTurnAway() {
+        val quarter = (Math.PI / 2).toFloat()
+        assertEquals(quarter, BlockRoll.drumAngle(2f, stepHeight = 32f, radius = 22f), 0f)
+        assertEquals(-quarter, BlockRoll.drumAngle(-2f, stepHeight = 32f, radius = 22f), 0f)
+        assertTrue(BlockRoll.drumAngle(1f, stepHeight = 32f, radius = 22f) < quarter)
     }
 
     @Test
@@ -207,49 +217,6 @@ class BlockRollTest {
     }
 
     @Test
-    fun committedNameStaysOpaqueUntilHalfAStep() {
-        val roll = roll(start = 2)
-        roll.slide(0.45f)
-        assertEquals(1f, BlockRoll.unitAlpha(roll.distance, committed = true), 0f)
-        assertEquals(-1, BlockRoll.neighbourOf(roll.position, roll.index, roll.count))
-        assertEquals(0f, roll.alphaOf(3), 0f)
-    }
-
-    @Test
-    fun neighbourIsOpaqueAtTheCommitEdge() {
-        assertEquals(1f, BlockRoll.unitAlpha(0.6f, committed = false), 0f)
-        assertEquals(0f, BlockRoll.unitAlpha(0.6f, committed = true), 0f)
-        assertEquals(0.5f, BlockRoll.unitAlpha(0.55f, committed = false), 1e-5f)
-        assertEquals(3, BlockRoll.neighbourOf(2.55f, 2, 10))
-        assertEquals(1, BlockRoll.neighbourOf(1.45f, 2, 10))
-    }
-
-    @Test
-    fun neighbourPastTheEndIsNeverDrawn() {
-        assertEquals(-1, BlockRoll.neighbourOf(4.55f, 4, 5))
-        assertEquals(-1, BlockRoll.neighbourOf(-0.55f, 0, 5))
-        val roll = roll(count = 5, start = 4)
-        roll.drag(1f)
-        assertEquals(-1, BlockRoll.neighbourOf(roll.position, roll.index, roll.count))
-        assertEquals(1f, BlockRoll.unitAlpha(roll.distance, committed = true), 0f)
-    }
-
-    @Test
-    fun alphasAreContinuousAcrossCommits() {
-        for (direction in listOf(1f, -1f)) {
-            val roll = roll(start = 5)
-            val units = 0..9
-            var before = units.map { roll.alphaOf(it) }
-            repeat(800) {
-                roll.drag(direction / 320f)
-                val after = units.map { roll.alphaOf(it) }
-                for (unit in units) assertTrue(abs(after[unit] - before[unit]) < 0.06f)
-                before = after
-            }
-        }
-    }
-
-    @Test
     fun countOfOneNeverCommits() {
         val roll = roll(count = 1)
         assertEquals(0, roll.slide(4f, by = 0.25f))
@@ -280,9 +247,21 @@ class BlockRollTest {
 
     @Test
     fun recentsAreASectionOnlyWhileTheyShowRows() {
-        assertEquals(1, BlockRoll.leadingSections(topRows = 0, favoriteRows = 0))
-        assertEquals(1, BlockRoll.leadingSections(topRows = 2, favoriteRows = 2))
-        assertEquals(2, BlockRoll.leadingSections(topRows = 3, favoriteRows = 1))
+        assertEquals(1, BlockRoll.leadingSections(topRows = 0, favoriteRows = 0, hasFavorites = true))
+        assertEquals(1, BlockRoll.leadingSections(topRows = 2, favoriteRows = 2, hasFavorites = true))
+        assertEquals(2, BlockRoll.leadingSections(topRows = 3, favoriteRows = 1, hasFavorites = true))
+    }
+
+    @Test
+    fun withoutFavoritesTheRollStartsAtRecentsOrTheFirstBlock() {
+        assertEquals(1, BlockRoll.leadingSections(topRows = 2, favoriteRows = 0, hasFavorites = false))
+        assertEquals(0, BlockRoll.leadingSections(topRows = 0, favoriteRows = 0, hasFavorites = false))
+        assertEquals(0, BlockRoll.rowOf(0, leading = 1, favoriteRows = 0, topRows = 2, blockStart = 0, spanCount = 9))
+        assertEquals(4, BlockRoll.rowOf(1, leading = 1, favoriteRows = 0, topRows = 2, blockStart = 20, spanCount = 9))
+        assertEquals(2, BlockRoll.rowOf(0, leading = 0, favoriteRows = 0, topRows = 0, blockStart = 20, spanCount = 9))
+        assertEquals(1, BlockRoll.rowOf(1, leading = 0, favoriteRows = 0, topRows = 0, blockStart = 9, spanCount = 9))
+        assertEquals(0, BlockRoll.shiftedSection(1, oldLeading = 1, newLeading = 0))
+        assertEquals(3, BlockRoll.shiftedSection(2, oldLeading = 0, newLeading = 1))
     }
 
     @Test

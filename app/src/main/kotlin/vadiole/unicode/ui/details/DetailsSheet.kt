@@ -7,6 +7,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.text.TextUtils
 import android.util.TypedValue
@@ -19,23 +20,25 @@ import android.widget.TextView
 import android.widget.Toast
 import android.widget.Toast.LENGTH_SHORT
 import androidx.core.view.ViewCompat
+import androidx.core.view.children
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import kotlin.math.atan2
 import kotlin.math.sqrt
-import kotlinx.coroutines.launch
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp.Companion.favoriteRepository
 import vadiole.unicode.UnicodeApp.Companion.unicodeStorage
 import vadiole.unicode.UnicodeApp.Companion.userConfig
 import vadiole.unicode.data.CharObj
 import vadiole.unicode.data.CodePoint
+import vadiole.unicode.data.Threads
 import vadiole.unicode.data.config.FavoriteList
 import vadiole.unicode.data.config.FavoriteRepository
+import vadiole.unicode.data.font.CharFace
 import vadiole.unicode.ui.common.ActionCell
 import vadiole.unicode.ui.common.CharInfoView
 import vadiole.unicode.ui.common.CharTextView
 import vadiole.unicode.ui.common.Screen
-import vadiole.unicode.ui.common.SpacerDrawable
 import vadiole.unicode.ui.common.SquircleDrawable
 import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.TEXT_TITLE
@@ -63,7 +66,8 @@ class DetailsSheet(
 ) : Screen(context) {
     interface Delegate {
         fun findInTable(codePoint: CodePoint)
-        fun addToDock(codePoint: CodePoint)
+        fun isInTable(codePoint: CodePoint): Boolean
+        fun addToDock(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float): Boolean
         fun onFavoriteAdded(
             source: View,
             centerX: Float,
@@ -73,6 +77,8 @@ class DetailsSheet(
             isAbbreviation: Boolean,
             key: String,
         ): Boolean
+
+        fun faceFor(text: String): CharFace
     }
 
     private val mergedActions = userConfig.mergedDetailsActions
@@ -99,11 +105,11 @@ class DetailsSheet(
         cornerRadius = 0,
         topLeftRadius = 20.dp(context),
         topRightRadius = 20.dp(context),
+        color = context.getColor(R.color.layer0),
     )
     private val backgroundPaint = Paint()
 
     private val title = TextView(context).apply {
-        layoutParams = linearParams(matchParent, wrapContent)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_TITLE)
         minHeight = titleHeight
         gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
@@ -111,19 +117,10 @@ class DetailsSheet(
         ellipsize = TextUtils.TruncateAt.END
         typeface = fontSemibold
         isSingleLine = true
-        onLongClick = {
-            charObj?.let { value ->
-                val name = value.name
-                context.toClipboard("Unicode", name)
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                    Toast.makeText(context, context.getString(R.string.toast_copied_to_clipboard, name), LENGTH_SHORT).show()
-                }
-            }
-        }
+        onLongClick = { charObj?.let { copy(it.name) } }
     }
 
     private val subtitle = TextView(context).apply {
-        layoutParams = linearParams(matchParent, wrapContent)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_SECONDARY)
         minHeight = subtitleHeight
         gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
@@ -136,7 +133,6 @@ class DetailsSheet(
 
     private val topBlock = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        layoutParams = linearParams(matchParent, wrapContent)
         setPadding(screenPadding, screenPadding, screenPadding, 0)
         addView(title)
         addView(subtitle)
@@ -150,15 +146,7 @@ class DetailsSheet(
     private val charView = CharTextView(context).apply {
         layoutParams = if (isWide) linearParams(matchParent, 0, weight = 1f) else linearParams(matchParent, charViewHeight)
         textSize = 100f.dp(context)
-        onLongClick = {
-            charObj?.let { value ->
-                val char = value.char
-                context.toClipboard("Unicode", char)
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                    Toast.makeText(context, context.getString(R.string.toast_copied_to_clipboard, char), LENGTH_SHORT).show()
-                }
-            }
-        }
+        onLongClick = { charObj?.let { copy(it.char) } }
     }
 
     private val zoomMatrix = Matrix()
@@ -183,42 +171,36 @@ class DetailsSheet(
         val PI_F = Math.PI.toFloat()
     }
 
-    private val infoViews = List(4) {
+    private val infoViews = List(4) { index ->
         CharInfoView(context).apply {
             layoutParams = linearParams(matchParent, wrapContent, weight = 1f)
-            onLongClick = {
-                charObj?.let { value ->
-                    val info = value.infoValues[it]
-                    context.toClipboard("Unicode", info)
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                        Toast.makeText(context, context.getString(R.string.toast_copied_to_clipboard, info), LENGTH_SHORT).show()
-                    }
-                }
-            }
+            onLongClick = { charObj?.let { copy(it.infoValues[index]) } }
         }
     }
 
     private val infoViewsContainer = LinearLayout(context).apply {
-        layoutParams = linearParams(matchParent, wrapContent)
         showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
-        dividerDrawable = SpacerDrawable(width = 8.dp(context))
+        dividerDrawable = GradientDrawable().apply { setSize(8.dp(context), 0) }
         infoViews.forEach(::addView)
     }
 
-    private val actionAdd = ActionCell(
-        context, context.getString(R.string.details_add), topItem = !mergedActions, middleItem = mergedActions,
-    ).apply {
-        layoutParams = linearParams(matchParent, wrapContent)
+    private val actionAdd = ActionCell(context, context.getString(R.string.details_add)).apply {
         setIcon(R.drawable.ic_add)
         onClick = {
             charObj?.let { value ->
-                delegate.addToDock(CodePoint(value.codePointRaw))
+                val flew = delegate.addToDock(
+                    codePoint = CodePoint(value.codePointRaw),
+                    source = charView,
+                    centerX = charView.width / 2f,
+                    centerY = charView.height / 2f,
+                    glyphSize = charView.textSize,
+                )
+                if (flew) charView.alpha = 0f
             }
         }
     }
 
-    private val actionViewInTable = ActionCell(context, context.getString(R.string.details_find_in_table), bottomItem = true).apply {
-        layoutParams = linearParams(matchParent, wrapContent)
+    private val actionViewInTable = ActionCell(context, context.getString(R.string.details_find_in_table)).apply {
         setIcon(R.drawable.ic_find_in_table)
         onClick = {
             charObj?.let { value ->
@@ -227,80 +209,63 @@ class DetailsSheet(
         }
     }
 
-    private val actionCopy = ActionCell(context, context.getString(R.string.details_copy_to_clipboard), topItem = true).apply {
-        layoutParams = linearParams(matchParent, wrapContent)
+    private val actionCopy = ActionCell(context, context.getString(R.string.details_copy_to_clipboard)).apply {
         setIcon(R.drawable.ic_copy)
-        onClick = {
-            charObj?.let { value ->
-                val char = value.char
-                context.toClipboard("Unicode", char)
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                    Toast.makeText(context, context.getString(R.string.toast_copied_to_clipboard, char), LENGTH_SHORT).show()
-                }
-            }
-        }
+        onClick = { charObj?.let { copy(it.char) } }
     }
 
-    private val actionFavorite = FavoriteActionCell(context, bottomItem = !mergedActions, middleItem = mergedActions).apply {
-        layoutParams = linearParams(matchParent, wrapContent)
+    private val actionFavorite = FavoriteActionCell(context).apply {
         onClick = { toggleFavorite() }
-    }
-
-    private val actionFindInTable = ActionCell(context, context.getString(R.string.details_find_in_table)).apply {
-        layoutParams = linearParams(matchParent, wrapContent)
-        setIcon(R.drawable.ic_find_in_table)
-        visibility = GONE
-        onClick = {
-            charObj?.let { value ->
-                delegate.findInTable(CodePoint(value.codePointRaw))
-            }
-        }
-    }
-
-    private val divider2 = View(context).apply {
-        layoutParams = linearParams(matchParent, hairlinePx)
-        setBackgroundColor(context.getColor(R.color.layer0))
-    }
-
-    private val divider3 = View(context).apply {
-        layoutParams = linearParams(matchParent, hairlinePx)
-        setBackgroundColor(context.getColor(R.color.layer0))
     }
 
     private val tableActionGroup = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         layoutParams = linearParams(matchParent, wrapContent, marginTop = verticalPadding * 3)
         if (!mergedActions) {
-            addView(actionAdd)
-            addView(divider3)
-            addView(actionViewInTable)
-            addView(actionFindInTable)
+            addActions(actionAdd, actionViewInTable)
         }
     }
 
-    fun setDockEnabled(enabled: Boolean) {
-        val dockVisibility = if (enabled) VISIBLE else GONE
-        actionAdd.visibility = dockVisibility
-        actionViewInTable.visibility = if (mergedActions) VISIBLE else dockVisibility
-        divider3.visibility = dockVisibility
-        actionFindInTable.visibility = if (mergedActions || enabled) GONE else VISIBLE
+    private var zoomsGlyph = false
+
+    fun setDockEnabled(enabled: Boolean) = setActionShown(actionAdd, enabled)
+
+    fun setFavoritesEnabled(enabled: Boolean) = setActionShown(actionFavorite, enabled)
+
+    private fun setActionShown(action: ActionCell, shown: Boolean) {
+        action.visibility = if (shown) VISIBLE else GONE
+        arrangeActions(action.parent as LinearLayout)
+    }
+
+    private fun LinearLayout.addActions(vararg actions: ActionCell) {
+        for (action in actions) {
+            if (childCount > 0) addView(actionDivider())
+            addView(action)
+        }
+        arrangeActions(this)
+    }
+
+    private fun arrangeActions(group: LinearLayout) {
+        val actions = group.children.filterIsInstance<ActionCell>().toList()
+        val first = actions.firstOrNull { it.isVisible }
+        val last = actions.lastOrNull { it.isVisible }
+        actions.forEachIndexed { index, action ->
+            if (index > 0) group.getChildAt(index * 2 - 1).isVisible = action.isVisible && action !== first
+            if (action.isVisible) action.setCorners(top = action === first, bottom = action === last)
+        }
+    }
+
+    fun showGlyph() {
+        charView.alpha = 1f
     }
 
     private val actionGroup = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         layoutParams = linearParams(matchParent, wrapContent, marginTop = if (mergedActions) verticalPadding * 3 else actionGroupGap)
-        addView(actionCopy)
-        addView(divider2)
         if (mergedActions) {
-            addView(actionAdd)
-            addView(divider3)
-        }
-        addView(actionFavorite)
-        if (mergedActions) {
-            addView(View(context).apply {
-                setBackgroundColor(context.getColor(R.color.layer0))
-            }, linearParams(matchParent, hairlinePx))
-            addView(actionViewInTable)
+            addActions(actionCopy, actionAdd, actionFavorite, actionViewInTable)
+        } else {
+            addActions(actionCopy, actionFavorite)
         }
     }
 
@@ -342,7 +307,6 @@ class DetailsSheet(
     }
 
     init {
-        backgroundDrawable.colors = this.context.getColorStateList(R.color.layer0)
         backgroundPaint.color = this.context.getColor(R.color.layer0)
         charView.textColor = this.context.getColor(R.color.windowTextPrimary)
         title.setTextColor(this.context.getColor(R.color.windowTextPrimary))
@@ -352,7 +316,10 @@ class DetailsSheet(
         clipChildren = false
         setWillNotDraw(false)
         addView(content)
-        charView.setOnTouchListener(::handleZoomTouch)
+        charView.setOnTouchListener { view, event ->
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) zoomsGlyph = userConfig.detailsZoomEnabled
+            zoomsGlyph && handleZoomTouch(view, event)
+        }
         ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
             navigationInset = insets.navigationBars.bottom
             statusInset = insets.statusBars.top
@@ -495,6 +462,19 @@ class DetailsSheet(
         context.getString(R.string.details_info_css),
         context.getString(R.string.details_info_version),
     )
+
+    private fun actionDivider() = View(context).apply {
+        layoutParams = linearParams(matchParent, hairlinePx)
+        setBackgroundColor(context.getColor(R.color.layer0))
+    }
+
+    private fun copy(text: String) {
+        context.toClipboard("Unicode", text)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            Toast.makeText(context, context.getString(R.string.toast_copied_to_clipboard, text), LENGTH_SHORT).show()
+        }
+    }
+
     private fun syncFavorite(animate: Boolean) {
         val favorite = boundCodePoint >= 0 && favoriteRepository.contains(boundCodePoint)
         if (actionFavorite.isFavorite == favorite && animate) return
@@ -533,7 +513,7 @@ class DetailsSheet(
         )
         if (favoriteRepository.taught) return
         if (!flew) {
-            val hint = if (KeyboardStatus.isEnabled(context)) R.string.favorites_first_added else R.string.favorites_first_added_search
+            val hint = if (KeyboardStatus.isOffered(context)) R.string.favorites_first_added else R.string.favorites_first_added_app
             showToast(context.getString(hint))
         }
         favoriteRepository.taught = true
@@ -547,16 +527,24 @@ class DetailsSheet(
     fun bind(codePoint: CodePoint, abbreviations: Map<CodePoint, String>) {
         boundCodePoint = codePoint.value
         boundAbbreviation = abbreviations[codePoint]
+        updateFindInTable()
         syncFavorite(animate = false)
-        launch { bindInfo(codePoint, abbreviations) }
+        tasks.start(Threads.storage, { unicodeStorage.getCharObj(codePoint) }) { obj -> if (obj != null) bindInfo(obj, abbreviations[codePoint]) }
     }
 
-    private suspend fun bindInfo(codePoint: CodePoint, abbreviations: Map<CodePoint, String>) {
-        val obj: CharObj = unicodeStorage.getCharObj(codePoint) ?: return
+    private fun updateFindInTable() = setActionShown(actionViewInTable, delegate.isInTable(CodePoint(boundCodePoint)))
+
+    fun refreshFace() {
+        charView.face = delegate.faceFor(charView.text)
+    }
+
+    private fun bindInfo(obj: CharObj, abbreviation: String?) {
         title.text = obj.name
         subtitle.text = if (obj.subhead == null) obj.blockName else obj.blockName + SEPARATOR + obj.subhead
         charView.text = obj.char
-        charView.abbreviation = abbreviations[codePoint]
+        charView.abbreviation = abbreviation
+        refreshFace()
+        updateFindInTable()
         infoViews.forEachIndexed { index, infoView ->
             infoView.name = infoNames[index]
             infoView.value = obj.infoValues[index]

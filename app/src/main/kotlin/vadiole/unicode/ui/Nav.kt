@@ -213,9 +213,6 @@ class Nav(private val container: FrameLayout) {
         transition?.end()
         val top = stack.removeAt(stack.lastIndex)
         val previous = stack.last()
-        if (previous.parent == null) {
-            container.addView(previous, 0, matchParent())
-        }
         previous.visibility = View.VISIBLE
 
         val offset = offset()
@@ -255,9 +252,6 @@ class Nav(private val container: FrameLayout) {
         clearBackState()
         val top = stack.last()
         val previous = stack[stack.size - 2]
-        if (previous.parent == null) {
-            container.addView(previous, 0, matchParent())
-        }
         previous.visibility = View.VISIBLE
         previous.alpha = 1f
         top.translationX = 0f
@@ -417,11 +411,11 @@ class Nav(private val container: FrameLayout) {
         return radius
     }
 
-    fun peekPrevious(onCancel: () -> Unit) {
+    fun peekRoot(onCancel: () -> Unit) {
         if (revealedScreen != null || stack.size < 2 || backProgress >= 0f) return
         transition?.end()
         peekCancel = onCancel
-        val screen = stack[stack.lastIndex - 1]
+        val screen = stack.first()
         revealedTranslationX = screen.translationX
         revealedVisibility = screen.visibility
         revealedAccessibility = screen.importantForAccessibility

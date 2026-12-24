@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Bundle
 import java.lang.reflect.Modifier
 import vadiole.unicode.data.config.UserConfig
+import vadiole.unicode.ui.common.AppHaptics
 
 class DebugConfig : ContentProvider() {
     override fun onCreate(): Boolean {
@@ -55,6 +56,7 @@ class DebugConfig : ContentProvider() {
             }
         }
         editor.commit()
+        AppHaptics.isOn = UnicodeApp.userConfig.hapticsEnabled
         extras.getString(FAVORITES)?.let { UnicodeApp.favoriteRepository.replaceAll(it) }
     }
 
@@ -118,6 +120,7 @@ class DebugConfig : ContentProvider() {
                     "topSearchEligible" to true,
                     "searchAtTop" to true,
                     "dockEnabled" to true,
+                    "tapCopies" to false,
                     "recentsEnabled" to true,
                     "mergedDetailsActions" to true,
                     "showUnsupportedChars" to true,
@@ -128,6 +131,7 @@ class DebugConfig : ContentProvider() {
                 mapOf(
                     "topSearchEligible" to false,
                     "dockEnabled" to true,
+                    "tapCopies" to false,
                     "centerTitle" to false,
                     "mergedDetailsActions" to true,
                 ),
@@ -139,6 +143,26 @@ class DebugConfig : ContentProvider() {
                     "dockEnabled" to false,
                     "centerTitle" to true,
                     "mergedDetailsActions" to false,
+                ),
+            ),
+            Preset(
+                "bare", "every optional feature off",
+                mapOf(
+                    "searchEnabled" to false,
+                    "blockPickerEnabled" to false,
+                    "recentsShown" to false,
+                    "favoritesEnabled" to false,
+                    "fastScrollEnabled" to false,
+                    "tableZoomEnabled" to false,
+                    "blockDividersEnabled" to false,
+                    "detailsZoomEnabled" to false,
+                    "hapticsEnabled" to false,
+                    "keyboardEnabled" to false,
+                    "keyboardSuggestions" to false,
+                    "keyboardPopups" to false,
+                    "keyboardSpaceCursor" to false,
+                    "dockEnabled" to false,
+                    "recentsEnabled" to false,
                 ),
             ),
             Preset(

@@ -87,7 +87,7 @@ Rules the table follows:
 - The whole sense of a CJK meaning (row 18) is approximated by the word count: every query word is a whole word of the sense and the sense has as many words as the query.
 - A Hangul syllable part ranks in rows 4 and 7 when another query word starts `hangul` or `syllable`.
 - A text of one word of one or two characters is never an exact alias, so the alias `a` of an obscure letter does not outrank U+0041.
-- `SearchResults.meaningsStart` is the position of the first result that matched only by a CJK meaning. `CharSearch.match` gives the kind and text a result matched by.
+- `CharSearch.match` gives the kind and text a result matched by.
 
 ## Languages
 

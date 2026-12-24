@@ -19,9 +19,7 @@ class FavoriteRepository(context: Context) {
 
     var taught: Boolean
         get() = prefs.getBoolean(KEY_TAUGHT, false)
-        set(value) {
-            prefs.edit().putBoolean(KEY_TAUGHT, value).apply()
-        }
+        set(value) = prefs.edit().putBoolean(KEY_TAUGHT, value).apply()
 
     val hintDays: Int
         get() = prefs.getInt(KEY_HINT_DAYS, 0)
@@ -49,8 +47,6 @@ class FavoriteRepository(context: Context) {
     fun contains(codePoint: CodePoint): Boolean = list().contains(codePoint.value)
 
     fun indexOf(text: String): Int = list().indexOf(text)
-
-    fun add(codePoint: CodePoint): Int = add(codePoint.char)
 
     fun add(text: String): Int = list().add(text).also { if (it >= 0) changed() }
 

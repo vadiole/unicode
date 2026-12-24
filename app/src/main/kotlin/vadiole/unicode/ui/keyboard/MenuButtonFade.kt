@@ -4,7 +4,7 @@ import android.view.View
 import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.cancelTouches
 
-internal class MenuButtonFade(private val button: View, private val onProgress: (Float) -> Unit) {
+internal class MenuButtonFade(private val button: View) {
     private val spring = SpringAnimator(
         KeyboardView.SLOT_IN_STIFFNESS,
         minVisibleChange = 0.002f,
@@ -28,7 +28,6 @@ internal class MenuButtonFade(private val button: View, private val onProgress: 
     private fun applyProgress(progress: Float) {
         button.alpha = progress
         button.isEnabled = progress >= ENABLED_AT
-        onProgress(progress)
     }
 
     private fun settle() {

@@ -13,7 +13,6 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.Gravity.LEFT
 import android.view.Gravity.TOP
-import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -31,11 +30,10 @@ import androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener
 import androidx.core.view.ViewCompat.setWindowInsetsAnimationCallback
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnNextLayout
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import vadiole.unicode.BuildConfig
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp.Companion.favoriteRepository
@@ -43,13 +41,12 @@ import vadiole.unicode.UnicodeApp.Companion.userConfig
 import vadiole.unicode.data.Block
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.CodePointArray
-import vadiole.unicode.data.gridRow
 import vadiole.unicode.data.SearchResult
 import vadiole.unicode.data.binarySearch
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.FavoriteToggle
-import vadiole.unicode.data.lowerBound
-import vadiole.unicode.ui.common.CollectionItemDecoration
+import vadiole.unicode.data.font.CharFaces
+import vadiole.unicode.ui.common.CHAR_LETTER_SPACING
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SearchBar
@@ -62,11 +59,14 @@ import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fadeOutLoader
 import vadiole.unicode.ui.common.isLandscape
 import vadiole.unicode.ui.common.frameParams
+import vadiole.unicode.ui.common.frequentTick
+import vadiole.unicode.ui.common.frequentTickInterval
 import vadiole.unicode.ui.common.ime
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.navigationBars
+import vadiole.unicode.ui.common.playHaptic
 import vadiole.unicode.ui.common.systemBarsAndCutout
 import vadiole.unicode.ui.common.statusBars
 import vadiole.unicode.ui.common.toClipboard
@@ -83,6 +83,8 @@ import vadiole.unicode.ui.table.search.SearchResultCell
 import vadiole.unicode.ui.table.search.SearchResultView
 import vadiole.unicode.ui.table.selector.BlockSelectorPopup
 import vadiole.unicode.ui.table.selector.BlockSelectorView
+import vadiole.unicode.ui.table.selector.LeadingBlock
+import vadiole.unicode.ui.table.selector.withLeading
 
 class TableScreen(
     context: Context,
@@ -94,8 +96,6 @@ class TableScreen(
     private val ladder = ZoomLadder(resources.configuration.isLandscape)
     private val spanCount: Int
         get() = tableView.spanCount
-    private val favoriteColumns: Int
-        get() = ladder.defaultColumns
     private var characterScale = userConfig.tableCharacterScale
     private var enlargeSmallChars = userConfig.enlargeSmallChars
     private var topInset = 0
@@ -106,51 +106,71 @@ class TableScreen(
     private val statusBarPaint = Paint().apply {
         style = Paint.Style.FILL
     }
-    private val addHaptic = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-        HapticFeedbackConstants.SEGMENT_FREQUENT_TICK
-    } else {
-        HapticFeedbackConstants.CLOCK_TICK
-    }
     private val blockSelectorDelegate = object : BlockSelectorView.Delegate {
         override fun onBlockSelected(block: Block) {
             popup?.dismiss()
             zoom.finishNow()
-            val start = tableController.getPosition(block)
-            val end = tableController.tableChars.storage.lowerBound(block.end + 1)
-            val firstFullRow = (start + spanCount - 1) / spanCount
-            tableView.scrollToPositionTop(if (firstFullRow * spanCount < end) firstFullRow else start / spanCount)
+            if (block.id == LeadingBlock.FAVORITES_ID) jumpTo(0, null) else jumpTo(grid.rowOf(tableController.getPosition(block), spanCount), block)
+            tableViewDelegate.onBlockChanged(block.name)
         }
     }
     private val charCellDelegate = object : CharRow.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
-            if (isDockEnabled) flyToDock(codePoint, source, centerX, centerY, glyphSize) else delegate.onShowDetails(codePoint)
+            val sequence = grid.textOf(codePoint.value)
+            when {
+                isDockEnabled -> flyToDock(codePoint, source, centerX, centerY, glyphSize)
+                sequence != null -> copyText(sequence)
+                userConfig.tapCopies -> copyItem(codePoint)
+                else -> delegate.onShowDetails(codePoint)
+            }
         }
 
         override fun onLongClick(codePoint: CodePoint) {
-            if (isDockEnabled) delegate.onShowDetails(codePoint) else copyText(codePoint.char)
+            val sequence = grid.textOf(codePoint.value)
+            if (sequence == null && (isDockEnabled || userConfig.tapCopies)) {
+                delegate.onShowDetails(codePoint)
+            } else {
+                copyText(sequence ?: codePoint.char)
+            }
         }
 
-        override fun favoriteState(codePoint: CodePoint, source: View) =
-            if (favoriteRepository.contains(codePoint)) CharRow.FavoriteState.ON else CharRow.FavoriteState.OFF
+        override fun favoriteState(codePoint: CodePoint, source: View) = when {
+            !isFavoritesEnabled -> CharRow.FavoriteState.NONE
+            isInFavorites(source) -> CharRow.FavoriteState.ON_QUIET
+            favoriteRepository.contains(codePoint) -> CharRow.FavoriteState.ON
+            else -> CharRow.FavoriteState.OFF
+        }
 
-        override fun onToggleFavorite(codePoint: CodePoint, source: View) =
-            favoriteRepository.toggle(codePoint.char).also { if (it == FavoriteToggle.ADDED) favoriteRepository.taught = true }
+        override fun onToggleFavorite(codePoint: CodePoint, source: View): FavoriteToggle {
+            val index = if (isInFavorites(source)) grid.section.cells.indexOf(codePoint.value) else -1
+            val result = favoriteRepository.toggle(grid.textOf(codePoint.value) ?: codePoint.char)
+            if (result == FavoriteToggle.ADDED) favoriteRepository.taught = true
+            if (index >= 0 && result == FavoriteToggle.REMOVED) focusFavorite(index, source as CharRow)
+            return result
+        }
     }
     private val rowAccessibility = object : AccessibilityDelegateCompat() {
         override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
             super.onInitializeAccessibilityNodeInfo(host, info)
-            if (zoom.canStepIn) info.addAction(AccessibilityActionCompat(R.id.action_table_zoom_in, context.getString(R.string.table_zoom_in)))
-            if (zoom.canStepOut) info.addAction(AccessibilityActionCompat(R.id.action_table_zoom_out, context.getString(R.string.table_zoom_out)))
+            if (canZoomIn) info.addAction(AccessibilityActionCompat(R.id.action_table_zoom_in, context.getString(R.string.table_zoom_in)))
+            if (canZoomOut) info.addAction(AccessibilityActionCompat(R.id.action_table_zoom_out, context.getString(R.string.table_zoom_out)))
         }
 
         override fun performAccessibilityAction(host: View, action: Int, args: Bundle?) =
             performZoomAction(action) || super.performAccessibilityAction(host, action, args)
     }
+    private val grid = TableGrid(tableController, context.getString(R.string.favorites_title))
+    private val favoritesListener = FavoriteRepository.Listener { refreshFavorites() }
+    private var isFavoritesInTable = userConfig.favoritesInTable
+    private var pinnedBlock: Block? = null
+    private var pinnedRow = NO_ROW
+    private var pinnedColumns = 0
+    private val blockDividers = BlockDividers(context).apply { isEnabled = userConfig.blockDividersEnabled }
     private val tableAdapter: TableAdapter = object : TableAdapter() {
-        override fun getItemCount(): Int = (tableController.totalChars + spanCount - 1) / spanCount
-        override fun getBlock(position: Int) = tableController.getBlock(position)
+        override fun getItemCount(): Int = grid.rowCount(spanCount)
+        override fun getBlock(position: Int) = currentBlock(position / spanCount)
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
-            val charCell = CharRow(context, ladder.defaultColumns, charCellDelegate, maxColumns = ladder.maxColumns)
+            val charCell = CharRow(context, ladder.defaultColumns, charCellDelegate, maxColumns = ladder.maxColumns, dividers = blockDividers)
             ViewCompat.setAccessibilityDelegate(charCell, rowAccessibility)
             return CollectionView.Cell(charCell)
         }
@@ -160,8 +180,13 @@ class TableScreen(
             cell.characterScale = characterScale
             cell.enlargeSmallChars = enlargeSmallChars
             cell.setColumns(spanCount)
-            val size = tableController.fillChars(position, spanCount, cell.chars)
-            cell.bind(size, tableController, adoptFrom = if (zoom.isRevealPending) zoomOverlay.adoptRowFor(position, spanCount) else null)
+            val size = grid.fillChars(position, spanCount, cell.chars)
+            cell.bind(size, grid, adoptFrom = if (zoom.isRevealPending) zoomOverlay.adoptRowFor(position, spanCount) else null)
+            cell.bindDividers(grid, position)
+        }
+
+        override fun onBindViewHolder(holder: CollectionView.Cell, position: Int, payloads: List<Any>) {
+            if (payloads.isEmpty()) onBindViewHolder(holder, position) else (holder.itemView as CharRow).bindDividers(grid, position)
         }
 
         override fun onViewRecycled(holder: CollectionView.Cell) {
@@ -170,16 +195,18 @@ class TableScreen(
     }
     private val searchResultCellDelegate = object : SearchResultCell.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
-            if (isDockEnabled) {
-                flyToDock(codePoint, source, centerX, centerY, glyphSize)
-            } else {
-                hideKeyboard()
-                delegate.onShowDetails(codePoint)
+            when {
+                isDockEnabled -> flyToDock(codePoint, source, centerX, centerY, glyphSize)
+                userConfig.tapCopies -> copyItem(codePoint)
+                else -> {
+                    hideKeyboard()
+                    delegate.onShowDetails(codePoint)
+                }
             }
         }
 
         override fun onLongClick(codePoint: CodePoint) {
-            if (isDockEnabled) {
+            if (isDockEnabled || userConfig.tapCopies) {
                 hideKeyboard()
                 delegate.onShowDetails(codePoint)
             } else {
@@ -187,258 +214,61 @@ class TableScreen(
             }
         }
     }
-    private val favoritesRowDelegate: CharRow.Delegate = object : CharRow.Delegate {
-        override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) =
-            searchResultCellDelegate.onClick(codePoint, source, centerX, centerY, glyphSize)
-
-        override fun onLongClick(codePoint: CodePoint) = searchResultCellDelegate.onLongClick(codePoint)
-
-        override fun favoriteState(codePoint: CodePoint, source: View) = CharRow.FavoriteState.ON_QUIET
-
-        override fun onToggleFavorite(codePoint: CodePoint, source: View): FavoriteToggle {
-            val row = source as CharRow
-            pendingFocusSource = row
-            pendingFocusPosition = searchResultView.getChildLayoutPosition(row)
-            pendingFocusColumn = maxOf(0, row.indexOf(codePoint))
-            return favoriteRepository.toggle(codePoint.char).also { if (it == FavoriteToggle.NONE) clearPendingFocus() }
-        }
-    }
-    private val favoritesListener = FavoriteRepository.Listener { reloadRecentsInPlace() }
-    private var isSharpeningFavorites = false
-    private val sharpenFavorites = Runnable { sharpenNextFavoritesRow() }
-    private val favoritesSharpened = Runnable {
-        isSharpeningFavorites = false
-        scheduleSharpenFavorites()
-    }
     private var boundRecents = false
-    private var searchJob: Job? = null
     private var isShowingRecents = false
     private var pendingRecentsScroll = false
-    private var emptySearch = SearchController.EmptySearch.EMPTY
-    private var favoritesExpanded = false
-    private var favoritesTruncated = false
-    private var favoriteRows: Array<CodePointArray> = emptyArray()
-    private val favoriteLabels = BlankLabelCache()
-    private val showAllFavorites = OnClickListener { expandFavorites() }
-    private val editFavorites = OnClickListener {
-        hideKeyboard()
-        delegate.onShowFavorites()
-    }
-    private var pendingFocusSource: CharRow? = null
-    private var pendingFocusPosition = -1
-    private var pendingFocusColumn = 0
-    private val favoriteItems: Int
-        get() = favoriteRows.size
-    private val favoritesItemCount: Int
-        get() = if (favoriteItems == 0) 0 else favoriteItems + 1
+    private var recents: Array<SearchResult> = emptyArray()
     private val recentsHeaderCount: Int
-        get() = if (emptySearch.recents.isNotEmpty() && (searchAtTop || favoriteItems > 0)) 1 else 0
-    private val areRecentsDisplayed: Boolean
-        get() = isShowingRecents && emptySearch.recents.isNotEmpty()
+        get() = if (searchAtTop && recents.isNotEmpty()) 1 else 0
     private val onMoreResults: (Int) -> Unit = { updateSearchResults() }
     private val searchAdapter = object : CollectionView.Adapter() {
         override fun getItemViewType(position: Int): Int {
-            if (!isShowingRecents) return VIEW_TYPE_RESULT
-            val favorites = favoritesItemCount
-            return when {
-                position == 0 && favorites > 0 -> VIEW_TYPE_HEADER
-                position < favorites -> VIEW_TYPE_FAVORITES
-                position == favorites && recentsHeaderCount > 0 -> VIEW_TYPE_HEADER
-                else -> VIEW_TYPE_RESULT
-            }
+            return if (isShowingRecents && position < recentsHeaderCount) VIEW_TYPE_HEADER else VIEW_TYPE_RESULT
         }
 
         override fun getItemCount(): Int {
-            if (!isShowingRecents) return searchController.resultCount
-            return favoritesItemCount + recentsHeaderCount + emptySearch.recents.size
+            return if (isShowingRecents) recentsHeaderCount + recents.size else searchController.resultCount
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CollectionView.Cell {
-            val view = when (viewType) {
-                VIEW_TYPE_HEADER -> SearchHeaderCell(context)
-                VIEW_TYPE_FAVORITES -> CharRow(context, favoriteColumns, favoritesRowDelegate).apply {
-                    layoutParams = RecyclerView.LayoutParams(matchParent, wrapContent).apply {
-                        leftMargin = 8.dp(context)
-                        rightMargin = 8.dp(context)
-                    }
-                }
-                else -> SearchResultCell(context, searchResultCellDelegate)
-            }
+            val view = if (viewType == VIEW_TYPE_HEADER) SearchHeaderCell(context) else SearchResultCell(context, searchResultCellDelegate)
             return CollectionView.Cell(view)
         }
 
         override fun onBindViewHolder(holder: CollectionView.Cell, position: Int) {
-            when (holder.itemViewType) {
-                VIEW_TYPE_HEADER -> {
-                    val header = holder.itemView as SearchHeaderCell
-                    if (position == 0 && favoriteItems > 0) {
-                        header.setText(R.string.favorites_title)
-                        if (favoritesTruncated) {
-                            header.setAction(R.string.favorites_show_all, R.string.favorites_show_all_description, showAllFavorites)
-                        } else {
-                            header.setAction(R.string.favorites_edit, R.string.favorites_edit_description, editFavorites)
-                        }
-                    } else {
-                        header.setText(R.string.search_recents)
-                        header.clearAction()
-                    }
-                }
-                VIEW_TYPE_FAVORITES -> {
-                    val row = holder.itemView as CharRow
-                    row.characterScale = characterScale
-                    row.enlargeSmallChars = enlargeSmallChars
-                    row.bind(favoriteRows[position - 1], favoriteLabels.of(tableController.abbreviations))
-                    scheduleSharpenFavorites()
-                }
-                else -> {
-                    val view = holder.itemView as SearchResultCell
-                    if (isShowingRecents) {
-                        val index = position - favoritesItemCount - recentsHeaderCount
-                        view.bind(emptySearch.recents[index], tableController.abbreviations, null)
-                    } else {
-                        val result = searchController.result(position)
-                        view.bind(result, tableController.abbreviations, searchController.queryTokens)
-                        bindMatch(view, result, position)
-                        searchController.loadMore(position, onMoreResults)
-                    }
-                }
+            if (holder.itemViewType == VIEW_TYPE_HEADER) {
+                (holder.itemView as SearchHeaderCell).setText(R.string.search_recents)
+                return
+            }
+            val view = holder.itemView as SearchResultCell
+            if (isShowingRecents) {
+                val result = recents[position - recentsHeaderCount]
+                view.bind(result, tableController.abbreviations, null, tableController.faceFor(result.codePoint.char))
+            } else {
+                val result = searchController.result(position)
+                view.bind(result, tableController.abbreviations, searchController.queryTokens, tableController.faceFor(result.codePoint.char))
+                bindMatch(view, result, position)
+                searchController.loadMore(position, onMoreResults)
             }
         }
-
-        override fun onViewRecycled(holder: CollectionView.Cell) {
-            if (holder.itemViewType == VIEW_TYPE_FAVORITES) (holder.itemView as CharRow).releaseSprites()
-        }
-    }
-    private val searchDividerSkip = CollectionItemDecoration.DividerSkip { position ->
-        isShowingRecents && favoriteItems > 0 && position in 0 until searchAdapter.itemCount &&
-            when (searchAdapter.getItemViewType(position)) {
-                VIEW_TYPE_HEADER -> true
-                VIEW_TYPE_FAVORITES -> position < favoriteRows.size
-                else -> false
-            }
     }
 
-    private fun scheduleSharpenFavorites() {
-        searchResultView.removeCallbacks(sharpenFavorites)
-        searchResultView.postOnAnimation(sharpenFavorites)
-    }
-
-    private fun sharpenNextFavoritesRow() {
-        if (isSharpeningFavorites || resultsLayer.visibility != VISIBLE || windowVisibility != VISIBLE) return
-        if (searchResultView.scrollState != RecyclerView.SCROLL_STATE_IDLE) return
-        for (index in 0 until searchResultView.childCount) {
-            val row = searchResultView.getChildAt(index) as? CharRow ?: continue
-            if (!row.hasEmojiSprites || row.spriteTextSize == row.charSize) continue
-            if (row.bottom <= 0 || row.top >= searchResultView.height) continue
-            isSharpeningFavorites = true
-            row.sharpenEmoji(row.charSize, tableView.emojiSharpener, favoritesSharpened)
-            return
-        }
-    }
-
-    private fun releaseFavoritesSprites() {
-        searchResultView.removeCallbacks(sharpenFavorites)
-        for (index in 0 until searchResultView.childCount) {
-            val row = searchResultView.getChildAt(index) as? CharRow ?: continue
-            row.releaseSprites()
-            row.invalidate()
-        }
-    }
-
-    private fun restoreFavoritesSprites() {
-        for (index in 0 until searchResultView.childCount) {
-            (searchResultView.getChildAt(index) as? CharRow)?.restoreSprites()
-        }
-        scheduleSharpenFavorites()
-    }
-
-    private class EmptySearchItems(
-        val rows: Array<CodePointArray>,
-        val truncated: Boolean,
-        val recents: Array<SearchResult>,
-        val favorites: Int,
-        val recentsHeader: Int,
-    ) {
-        val count: Int
-            get() = favorites + recentsHeader + recents.size
-
-        fun isSame(position: Int, other: EmptySearchItems): Boolean {
-            if (position < favorites || position < other.favorites) {
-                if (position >= favorites || position >= other.favorites) return false
-                if (position == 0) return truncated == other.truncated
-                val index = position - 1
-                return rows.getOrNull(index)?.storage.contentEquals(other.rows.getOrNull(index)?.storage)
-            }
-            val offset = position - favorites
-            val otherOffset = position - other.favorites
-            if (offset < recentsHeader || otherOffset < other.recentsHeader) {
-                return offset < recentsHeader && otherOffset < other.recentsHeader
-            }
-            return recents[offset - recentsHeader].codePoint == other.recents[otherOffset - other.recentsHeader].codePoint
-        }
-    }
-
-    private fun emptySearchItems() = EmptySearchItems(
-        favoriteRows, favoritesTruncated, emptySearch.recents, favoritesItemCount, recentsHeaderCount,
-    )
-
-    private fun notifyEmptySearchChanged(old: EmptySearchItems, new: EmptySearchItems) {
-        val common = minOf(old.count, new.count)
+    private fun notifyRecentsChanged(old: Array<SearchResult>, new: Array<SearchResult>) {
+        val header = if (searchAtTop) 1 else 0
+        val common = minOf(old.size, new.size)
         var changedStart = -1
-        for (position in 0..common) {
-            val changed = position < common && !old.isSame(position, new)
-            if (changed && changedStart < 0) changedStart = position
+        for (index in 0..common) {
+            val changed = index < common && old[index].codePoint != new[index].codePoint
+            if (changed && changedStart < 0) changedStart = index
             if (!changed && changedStart >= 0) {
-                searchAdapter.notifyItemRangeChanged(changedStart, position - changedStart)
+                searchAdapter.notifyItemRangeChanged(header + changedStart, index - changedStart)
                 changedStart = -1
             }
         }
-        if (new.count > old.count) searchAdapter.notifyItemRangeInserted(old.count, new.count - old.count)
-        if (old.count > new.count) searchAdapter.notifyItemRangeRemoved(new.count, old.count - new.count)
-    }
-
-    private fun syncEmptySearch() {
-        val next = searchController.emptySearch
-        if (next === emptySearch) return
-        emptySearch = next
-        chunkFavorites()
-    }
-
-    private fun chunkFavorites() {
-        val favorites = emptySearch.favorites
-        val total = (favorites.size + favoriteColumns - 1) / favoriteColumns
-        favoritesTruncated = !favoritesExpanded && total > COLLAPSED_FAVORITE_ROWS
-        favoriteRows = Array(if (favoritesTruncated) COLLAPSED_FAVORITE_ROWS else total) { row -> favorites.gridRow(row, favoriteColumns) }
-    }
-
-    private fun expandFavorites() {
-        if (!isShowingRecents || !favoritesTruncated) return
-        val before = favoriteItems
-        favoritesExpanded = true
-        chunkFavorites()
-        searchAdapter.notifyItemChanged(0)
-        searchAdapter.notifyItemRangeInserted(1 + before, favoriteItems - before)
-    }
-
-    private fun clearPendingFocus() {
-        pendingFocusSource = null
-        pendingFocusPosition = -1
-    }
-
-    private fun keepPendingFocus() {
-        val source = pendingFocusSource
-        val position = pendingFocusPosition
-        val column = pendingFocusColumn
-        clearPendingFocus()
-        if (source == null || position < 1 || !isShowingRecents || favoriteRows.isEmpty()) return
-        searchResultView.doOnPreDraw {
-            val targetPosition = minOf(position, favoriteRows.size)
-            val row = searchResultView.findViewHolderForLayoutPosition(targetPosition)?.itemView as? CharRow ?: return@doOnPreDraw
-            if (row.cellCount == 0) return@doOnPreDraw
-            val targetColumn = if (targetPosition < position) row.cellCount - 1 else minOf(column, row.cellCount - 1)
-            if (row !== source) source.clearCellFocus()
-            row.focusCell(targetColumn)
-        }
+        val oldCount = if (old.isEmpty()) 0 else header + old.size
+        val newCount = if (new.isEmpty()) 0 else header + new.size
+        if (newCount > oldCount) searchAdapter.notifyItemRangeInserted(oldCount, newCount - oldCount)
+        if (oldCount > newCount) searchAdapter.notifyItemRangeRemoved(newCount, oldCount - newCount)
     }
 
     private fun bindMatch(view: SearchResultCell, result: SearchResult, index: Int) {
@@ -448,8 +278,7 @@ class TableScreen(
             view.bindMatch(match.ifEmpty { null })
             return
         }
-        launch {
-            val loaded = searchController.loadMatch(index, matchHighlighter)
+        searchController.loadMatch(tasks, index, matchHighlighter) { loaded ->
             if (view.result === result && loaded.isNotEmpty()) view.bindMatch(loaded)
         }
     }
@@ -457,6 +286,8 @@ class TableScreen(
     private val matchHighlighter = SearchHighlighter(context.getColor(R.color.searchMatchHighlight))
 
     private var popup: BlockSelectorPopup? = null
+    private var popupFavorites = FavoritesSection.EMPTY
+    private val blankLabels = BlankLabelCache()
 
     private val rootContainer = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -502,10 +333,12 @@ class TableScreen(
     private val topBarHeight = 48.dp(context)
     private val searchBarHeight = SearchBar.barHeight(context)
     private var searchAtTop = userConfig.searchAtTop
+    private var isSearchEnabled = userConfig.searchEnabled
+    private var isFavoritesEnabled = userConfig.favoritesEnabled
     private var searchBar = SearchBar(context, searchDelegate, atTop = searchAtTop)
     private val dockDelegate: DockView.Delegate = object : DockView.Delegate {
         override fun onBackspace() {
-            flyOverlay.cancelAll()
+            cancelFlights()
             if (dockController.backspace()) {
                 dockView.setText(dockController.text)
                 updateDockTip(animate = true)
@@ -513,7 +346,7 @@ class TableScreen(
         }
 
         override fun onClear() {
-            flyOverlay.cancelAll()
+            cancelFlights()
             if (dockController.clear()) {
                 dockView.setText(dockController.text)
                 updateDockTip(animate = true)
@@ -556,14 +389,20 @@ class TableScreen(
         override fun onLanded(end: Int, key: String) {
             dockView.reveal(end)
             val now = SystemClock.uptimeMillis()
-            if (now - lastLandingHaptic >= landingHapticInterval) {
+            if (now - lastLandingHaptic >= frequentTickInterval) {
                 lastLandingHaptic = now
-                performHapticFeedback(addHaptic)
+                playHaptic(frequentTick)
             }
         }
     }
     private val flyOverlay = FlyOverlay(context, flyOverlayDelegate, endGlyphSize = DockView.glyphSize(context), fadeOutFrom = 1f)
-    private val landingHapticInterval = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) 17L else 30L
+    val sheetFlyOverlay = FlyOverlay(
+        context,
+        flyOverlayDelegate,
+        endGlyphSize = DockView.glyphSize(context),
+        fadeOutFrom = 1f,
+        letterSpacing = CHAR_LETTER_SPACING,
+    )
     private var lastLandingHaptic = 0L
     private var keyboardLiftIme = 0
     private val bottomContainer = LinearLayout(context).apply {
@@ -573,6 +412,9 @@ class TableScreen(
     }
     private var fastScrollView: FastScrollView
     private var searchFastScrollView: FastScrollView
+    private var isFastScrollEnabled = userConfig.fastScrollEnabled
+    private var isTableScrollable = true
+    private var areResultsScrollable = false
     private val tableViewDelegate = object : TableView.Delegate {
         override fun onBlockChanged(name: String?) {
             topBar.setTitle(name ?: context.getString(R.string.app_name))
@@ -595,8 +437,8 @@ class TableScreen(
         })
     }
     private val zoomHost = object : TableZoom.Host {
-        override val totalChars: Int
-            get() = tableController.totalChars
+        override val grid: TableGrid
+            get() = this@TableScreen.grid
 
         override val characterScale: Float
             get() = this@TableScreen.characterScale
@@ -605,7 +447,7 @@ class TableScreen(
             get() = this@TableScreen.enlargeSmallChars
 
         override fun canZoom(): Boolean {
-            return tableController.totalChars > 0 &&
+            return tableController.tableChars.size > 0 &&
                 loader.visibility != VISIBLE &&
                 !searchBar.isExpanded() &&
                 searchProgress == 0f &&
@@ -623,39 +465,63 @@ class TableScreen(
         }
 
         override fun onZoomFinished(announce: Boolean) {
-            tableViewDelegate.onBlockChanged(tableView.currentBlock()?.name)
-            tableViewDelegate.onScrollProgressChanged(tableView.getScrollProgress())
+            refreshPosition()
             updateZoomActions()
             if (announce) tableView.announceStatus(resources.getQuantityString(R.plurals.table_columns, spanCount, spanCount))
         }
     }
-    private val zoomOverlay = ZoomOverlay(context, ladder, tableController, tableView, zoomHost)
+    private val zoomOverlay = ZoomOverlay(context, ladder, tableView, zoomHost, blockDividers)
     private val zoom: TableZoom = TableZoom(tableView, zoomOverlay, ladder, zoomHost)
+    private var isZoomEnabled = userConfig.tableZoomEnabled
+    private val canZoomIn: Boolean
+        get() = isZoomEnabled && zoom.canStepIn
+    private val canZoomOut: Boolean
+        get() = isZoomEnabled && zoom.canStepOut
+    private var zoomStepRow = -1
+    private var zoomStepRowOffset = 0
+    private var zoomStepColumns = 0
+    private var zoomStepAnchor = 0
+    private var zoomStepOffset = 0f
+    private var fontPlace = FavoritesSection.TOP
+    private var fontPlaceOffset = 0
+    private var fontPlaceRow = -1
+    private var fontPlaceRowOffset = 0
+    private var fontPlaceColumns = 0
     private var searchProgress = 0f
     private val fastScrollDelegate = object : FastScrollView.Delegate {
-        override fun onFastScrollStart() = zoom.finishNow()
+        override fun onFastScrollStart() {
+            zoom.finishNow()
+            pinnedBlock = null
+        }
 
         override fun onFastScroll(progress: Float, precisionLevel: Int) {
             tableView.scrollToProgress(linearProgress(progress), precisionLevel)
         }
 
-        override fun onFastScrollEnd() = Unit
-
         override fun getBlockName(progress: Float): String? {
             val itemCount = tableAdapter.itemCount
             if (itemCount <= 0) return null
-            val position = (itemCount * linearProgress(progress)).toInt().coerceIn(0, itemCount - 1)
-            return tableController.getBlock(position * spanCount)?.name
+            val row = (itemCount * linearProgress(progress)).toInt().coerceIn(0, itemCount - 1)
+            return grid.blockAt(row, spanCount)?.name
         }
 
         override fun precisionProgress(anchor: Float, delta: Float) = tableController.scrollScale?.offset(anchor, delta) ?: (anchor + delta)
     }
     private fun linearProgress(progress: Float) = tableController.scrollScale?.toLinear(progress) ?: progress
 
-    private suspend fun loadBlocks() {
-        tableController.loadBlocks()
-        tableViewDelegate.onBlockChanged(tableView.currentBlock()?.name)
-        tableViewDelegate.onScrollProgressChanged(tableView.getScrollProgress())
+    private fun loadBlocks() = tableController.loadBlocks(tasks) {
+        pinnedBlock = null
+        refreshPosition()
+        isTableScrollable = true
+        updateFastScrollers()
+        popup?.dismiss()
+        popup = null
+        refreshDividers()
+    }
+
+    private fun refreshDividers() {
+        tableAdapter.notifyItemRangeChanged(0, tableAdapter.itemCount, blockDividers)
+        zoomOverlay.refreshDividers()
     }
 
     private val searchFastScrollDelegate = object : FastScrollView.Delegate {
@@ -667,10 +533,6 @@ class TableScreen(
         override fun onFastScroll(progress: Float, precisionLevel: Int) {
             searchResultView.scrollToProgress(progress)
         }
-
-        override fun onFastScrollEnd() = Unit
-
-        override fun getBlockName(progress: Float): String? = null
     }
     private val searchResultViewDelegate: SearchResultView.Delegate = object : SearchResultView.Delegate {
         override fun onStartScrolling() {
@@ -679,35 +541,28 @@ class TableScreen(
 
         override fun onScrollProgressChanged(progress: Float, canScroll: Boolean) {
             searchFastScrollView.setScrollProgress(progress)
-            searchFastScrollView.visibility = if (canScroll) VISIBLE else INVISIBLE
+            areResultsScrollable = canScroll
+            updateFastScrollers()
         }
     }
-    private val searchResultView = SearchResultView(context, searchAdapter, searchResultViewDelegate, searchDividerSkip).apply {
-        recycledViewPool.setMaxRecycledViews(VIEW_TYPE_FAVORITES, 8)
-        addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) scheduleSharpenFavorites()
-            }
-        })
-    }
+    private val searchResultView = SearchResultView(context, searchAdapter, searchResultViewDelegate)
     private val noResultsView = TextView(context).apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_BODY)
         typeface = fontRegular
         setTextColor(this@TableScreen.context.getColor(R.color.windowTextSecondary))
         gravity = Gravity.CENTER
-        text = context.getString(R.string.search_no_results)
         visibility = GONE
     }
     private val fastScrollGestureRouter = FastScrollGestureRouter(this)
     private var isImeAnimationRunning = false
 
     init {
-        tableView.zoom = zoom
-        updateZoomActions()
+        applyZoomEnabled()
+        topBar.setFavoritesShown(isFavoritesEnabled)
+        topBar.setBlockPickerEnabled(userConfig.blockPickerEnabled)
         fastScrollView = FastScrollView(context, fastScrollDelegate)
-        searchFastScrollView = FastScrollView(context, searchFastScrollDelegate).apply {
-            visibility = INVISIBLE
-        }
+        searchFastScrollView = FastScrollView(context, searchFastScrollDelegate)
+        updateFastScrollers()
         clipChildren = false
         clipToPadding = true
         isFocusableInTouchMode = true
@@ -774,41 +629,142 @@ class TableScreen(
         updateContentInsets()
         if (BuildConfig.DEBUG && (context as? Activity)?.intent?.getBooleanExtra(DEBUG_LOADER, false) == true) {
             loader.visibility = VISIBLE
-        } else if (tableController.loadCache()) {
-            tableAdapter.notifyDataSetChanged()
-            zoomOverlay.scheduleRows()
-            scrollToCodePoint(userConfig.tableScrollCodePoint, userConfig.tableScrollOffset)
-            if (tableController.needsRevalidation()) reloadChars(background = true)
+        } else if (loadCache()) {
+            resetRows()
+            prepareZoom()
+            restorePlace(userConfig.tableScrollCodePoint, userConfig.tableScrollOffset)
+            if (tableController.needsRevalidation()) tableController.awaitSearch(tasks) { reloadChars(background = true) }
         } else {
-            launch {
-                val scrollCodePoint = userConfig.tableScrollCodePoint
-                loader.visibility = VISIBLE
-                val loaderShownAt = SystemClock.uptimeMillis()
-                tableController.loadPreview(scrollCodePoint)
-                tableAdapter.notifyDataSetChanged()
-                zoomOverlay.scheduleRows()
-                scrollToCodePoint(scrollCodePoint, userConfig.tableScrollOffset)
+            val scrollCodePoint = userConfig.tableScrollCodePoint
+            loader.visibility = VISIBLE
+            isTableScrollable = false
+            updateFastScrollers()
+            val loaderShownAt = SystemClock.uptimeMillis()
+            tableController.loadPreview(tasks, scrollCodePoint) {
+                updateDockFaces()
+                resetRows()
+                prepareZoom()
+                restorePlace(scrollCodePoint, userConfig.tableScrollOffset)
                 hideLoader(loaderShownAt)
-                if (tableController.loadChars() == TableController.LoadResult.ABORTED) return@launch
-                zoom.finishNow()
-                tableAdapter.notifyDataSetChanged()
-                loadBlocks()
+                tableController.loadChars(tasks) { result ->
+                    if (result == TableController.LoadResult.ABORTED) return@loadChars
+                    zoom.finishNow()
+                    resetRows()
+                    loadBlocks()
+                }
             }
         }
     }
 
-    private fun hideLoader(shownAt: Long) = loader.fadeOutLoader(shownAt) { loader.visibility = GONE }
-
-    private fun firstVisibleCodePoint(chars: CodePointArray = tableController.tableChars): Int {
-        val row = tableView.firstVisibleRow
-        val index = row * spanCount
-        return if (row > 0 && index < chars.size) chars[index].value else -1
+    private fun loadCache(): Boolean {
+        val isLoaded = tableController.loadCache()
+        updateDockFaces()
+        return isLoaded
     }
 
-    private fun scrollToCodePoint(codePoint: Int, offset: Int) {
-        if (codePoint <= 0) return
-        val position = tableController.tableChars.storage.lowerBound(codePoint)
-        tableView.scrollToPositionTop(position / spanCount, offset)
+    private fun updateDockFaces() = dockView.setFaces(if (tableController.faces == null) null else tableController::faceFor)
+
+    private fun updateFastScrollers() {
+        fastScrollView.visibility = scrollerVisibility(isTableScrollable)
+        searchFastScrollView.visibility = scrollerVisibility(areResultsScrollable)
+    }
+
+    private fun scrollerVisibility(isScrollable: Boolean) = when {
+        !isFastScrollEnabled -> GONE
+        isScrollable -> VISIBLE
+        else -> INVISIBLE
+    }
+
+    private fun prepareZoom() {
+        if (isZoomEnabled) zoomOverlay.scheduleRows()
+    }
+
+    private fun applyZoomEnabled() {
+        tableView.zoom = if (isZoomEnabled) zoom else null
+        updateZoomActions()
+    }
+
+    private fun hideLoader(shownAt: Long) = loader.fadeOutLoader(shownAt) { loader.visibility = GONE }
+
+    private fun currentPlace(chars: CodePointArray = tableController.tableChars) =
+        grid.section.savedPlace(tableView.firstVisibleRow, spanCount, chars.storage)
+
+    private fun restorePlace(place: Int, offset: Int) {
+        if (place == FavoritesSection.TOP) return
+        val row = grid.section.rowOfSavedPlace(place, spanCount, tableController.tableChars.storage)
+        tableView.scrollToPositionTop(row, if (row == 0) 0 else offset)
+    }
+
+    private fun composeSection(): FavoritesSection {
+        if (!isFavoritesEnabled || !isFavoritesInTable) return FavoritesSection.EMPTY
+        return grid.composeSection(favoriteRepository.entries(), userConfig.showUnsupportedChars)
+    }
+
+    private fun resetRows() {
+        grid.section = composeSection()
+        tableAdapter.notifyDataSetChanged()
+    }
+
+    private fun refreshFavorites(staysAtTop: Boolean = false) {
+        val old = grid.section
+        val new = composeSection()
+        if (new.cells.contentEquals(old.cells)) return
+        zoom.finishNow()
+        val columns = spanCount
+        val place = TablePlace(tableView.firstVisibleRow, tableView.firstVisibleRowOffset)
+        val oldLead = old.lead(columns)
+        val newLead = new.lead(columns)
+        grid.section = new
+        zoomStepColumns = 0
+        if (newLead > oldLead) tableAdapter.notifyItemRangeInserted(oldLead, newLead - oldLead)
+        if (newLead < oldLead) tableAdapter.notifyItemRangeRemoved(newLead, oldLead - newLead)
+        for (row in 0 until minOf(oldLead, newLead)) {
+            if (!new.hasSameRow(old, row, columns)) tableAdapter.notifyItemChanged(row)
+        }
+        if (newLead == oldLead) return
+        tableAdapter.notifyItemRangeChanged(0, newLead + 1, blockDividers)
+        if (place.row >= 0) {
+            val visibleHeight = tableView.height - tableView.paddingTop - tableView.paddingBottom
+            val kept = FavoritesSection.keepPlace(place, oldLead, newLead, tableView.rowWidth / columns, visibleHeight, staysAtTop)
+            tableView.scrollToPositionTop(kept.row, kept.offset)
+        }
+        tableView.doOnNextLayout { refreshPosition() }
+    }
+
+    private fun refreshPosition() {
+        tableViewDelegate.onBlockChanged(tableView.currentBlock()?.name)
+        tableViewDelegate.onScrollProgressChanged(tableView.getScrollProgress())
+    }
+
+    private fun isInFavorites(row: View) = tableView.getChildAdapterPosition(row) in 0 until grid.lead(spanCount)
+
+    private fun focusFavorite(index: Int, source: CharRow) {
+        tableView.doOnPreDraw {
+            val section = grid.section
+            val cell = if (section.isEmpty) 0 else minOf(index, section.cells.size - 1)
+            val row = if (section.isEmpty) tableView.firstVisibleRow else cell / spanCount
+            val target = tableView.rowAt(row) ?: return@doOnPreDraw
+            source.clearCellFocus()
+            target.focusCell(cell % spanCount)
+        }
+    }
+
+    private fun currentBlock(row: Int): Block? {
+        val pinned = pinnedBlock ?: return grid.blockAt(row, spanCount)
+        if (pinnedColumns == spanCount && (pinnedRow == NO_ROW || row - grid.lead(spanCount) == pinnedRow)) return pinned
+        pinnedBlock = null
+        return grid.blockAt(row, spanCount)
+    }
+
+    private fun jumpTo(row: Int, block: Block?) {
+        pinnedBlock = block
+        pinnedRow = NO_ROW
+        pinnedColumns = spanCount
+        tableView.scrollToPositionTop(row)
+        tableView.doOnNextLayout {
+            if (pinnedBlock === block) pinnedRow = tableView.firstVisibleRow - grid.lead(spanCount)
+            refreshPosition()
+        }
     }
 
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
@@ -826,10 +782,64 @@ class TableScreen(
         searchBar = SearchBar(context, searchDelegate, atTop = atTop)
         attachSearchBar()
         applySearchProgress(0f)
+        updateSearchInsets()
+    }
+
+    fun setFavoritesEnabled(enabled: Boolean) {
+        isFavoritesEnabled = enabled
+        topBar.setFavoritesShown(enabled)
+        refreshFavorites(staysAtTop = true)
+    }
+
+    fun setFavoritesInTable(enabled: Boolean) {
+        isFavoritesInTable = enabled
+        refreshFavorites(staysAtTop = true)
+    }
+
+    fun setBlockPickerEnabled(enabled: Boolean) {
+        topBar.setBlockPickerEnabled(enabled)
+        if (enabled) return
+        popup?.dismiss()
+        popup = null
+    }
+
+    fun setBlockDividersEnabled(enabled: Boolean) {
+        zoom.finishNow()
+        blockDividers.isEnabled = enabled
+        refreshDividers()
+    }
+
+    fun setFastScrollEnabled(enabled: Boolean) {
+        isFastScrollEnabled = enabled
+        updateFastScrollers()
+    }
+
+    fun setTableZoomEnabled(enabled: Boolean) {
+        if (isZoomEnabled == enabled) return
+        zoom.finishNow(forceReveal = true)
+        isZoomEnabled = enabled
+        applyZoomEnabled()
+        prepareZoom()
+    }
+
+    fun setSearchEnabled(enabled: Boolean) {
+        if (isSearchEnabled == enabled) return
+        hideSearch()
+        isSearchEnabled = enabled
+        searchBar.visibility = if (enabled) VISIBLE else GONE
+        updateSearchInsets()
+    }
+
+    private fun updateSearchInsets() {
+        val isAtStart = !tableView.canScrollVertically(-1)
+        val isAtEnd = !tableView.canScrollVertically(1)
         updateContentInsets()
+        if (tableView.childCount == 0) return
+        if (isAtStart) tableView.scrollToPositionTop(0) else if (isAtEnd) tableView.scrollToPositionTop(tableAdapter.itemCount - 1)
     }
 
     private fun attachSearchBar() {
+        searchBar.visibility = if (isSearchEnabled) VISIBLE else GONE
         if (searchAtTop) {
             contentContainer.addView(searchBar, frameParams(matchParent, searchBarHeight, gravity = TOP))
         } else {
@@ -844,24 +854,24 @@ class TableScreen(
 
     fun favoritesRect(out: Rect): Boolean = topBar.favoritesRectInWindow(out)
 
-    fun favoritesIcon(): Drawable? = topBar.favoritesIcon()
+    fun favoritesIcon(): Drawable = topBar.favoritesIcon()
 
     fun onFavoriteLanded(center: IntArray): Boolean {
         if (!topBar.favoritesCenterInWindow(center)) return false
         topBar.popFavorites()
-        performHapticFeedback(addHaptic)
+        playHaptic(frequentTick)
         return true
     }
 
     fun favoriteTick() {
-        performHapticFeedback(addHaptic)
+        playHaptic(frequentTick)
     }
 
     fun setDockEnabled(enabled: Boolean) {
         if (isDockEnabled == enabled) return
         zoom.finishNow()
         isDockEnabled = enabled
-        flyOverlay.cancelAll()
+        cancelFlights()
         dockView.visibility = if (enabled) VISIBLE else GONE
         updateContentInsets()
     }
@@ -869,10 +879,15 @@ class TableScreen(
     fun saveState() {
         zoom.finishNow(forceReveal = true)
         if (tableView.firstVisibleRow >= 0 && tableController.tableChars.isNotEmpty()) {
-            userConfig.tableScrollCodePoint = firstVisibleCodePoint()
+            userConfig.tableScrollCodePoint = currentPlace()
             userConfig.tableScrollOffset = tableView.firstVisibleRowOffset
         }
         userConfig.dockScroll = dockView.scrollPosition
+    }
+
+    private fun copyItem(codePoint: CodePoint) {
+        copyText(codePoint.char)
+        delegate.onItemAdded(codePoint)
     }
 
     private fun copyText(text: String) {
@@ -889,9 +904,10 @@ class TableScreen(
         val bottomPadding = if (isDockEnabled) 0 else navigationInset
         if (bottomContainer.paddingBottom != bottomPadding) bottomContainer.setPadding(0, 0, 0, bottomPadding)
         val dockHeight = dockChrome + navigationInset
-        val chromeBottom = dockHeight + if (searchAtTop) 0 else searchBarHeight
+        val searchHeight = if (isSearchEnabled) searchBarHeight else 0
+        val chromeBottom = dockHeight + if (searchAtTop) 0 else searchHeight
         val tableBottom = chromeBottom + if (searchAtTop) topBarHeight else 0
-        val contentTop = if (searchAtTop) searchBarHeight else 0
+        val contentTop = if (searchAtTop) searchHeight else 0
         val keyboardLift = (imeInset - navigationInset).coerceAtLeast(0)
         dockView.setInsets(leftInset, rightInset, navigationInset)
         val searchParams = searchBar.layoutParams as MarginLayoutParams
@@ -910,11 +926,19 @@ class TableScreen(
         val centerInset = maxOf(leftInset, rightInset)
         noResultsView.setPadding(centerInset, contentTop, centerInset, resultsBottom)
         searchFastScrollView.setPadding(leftInset, contentTop, rightInset, resultsBottom)
+        liftMessage()
     }
 
     private fun applyKeyboardLift(ime: Int) {
         keyboardLiftIme = ime
         bottomContainer.translationY = tipCollapseOffset - (ime - navigationInset).coerceAtLeast(0)
+        liftMessage()
+    }
+
+    private fun liftMessage() {
+        val target = (imeInset - navigationInset).coerceAtLeast(0)
+        val current = (keyboardLiftIme - navigationInset).coerceAtLeast(0)
+        noResultsView.translationY = (target - current) / 2f
     }
 
     private fun updateDockTip(animate: Boolean) {
@@ -943,11 +967,7 @@ class TableScreen(
         if (resultsLayer.layerType != layerType) resultsLayer.setLayerType(layerType, null)
         if (tableLayer.layerType != layerType) tableLayer.setLayerType(layerType, null)
         tableLayer.visibility = if (p >= 1f) INVISIBLE else VISIBLE
-        val resultsVisibility = if (p <= 0f) INVISIBLE else VISIBLE
-        if (resultsLayer.visibility != resultsVisibility) {
-            resultsLayer.visibility = resultsVisibility
-            if (resultsVisibility == INVISIBLE) releaseFavoritesSprites()
-        }
+        resultsLayer.visibility = if (p <= 0f) INVISIBLE else VISIBLE
     }
 
     private fun applyTopSearchProgress(p: Float) {
@@ -964,8 +984,35 @@ class TableScreen(
     }
 
     private fun updateZoomActions() {
-        setZoomAction(R.id.action_table_zoom_in, R.string.table_zoom_in, zoom.canStepIn)
-        setZoomAction(R.id.action_table_zoom_out, R.string.table_zoom_out, zoom.canStepOut)
+        setZoomAction(R.id.action_table_zoom_in, R.string.table_zoom_in, canZoomIn)
+        setZoomAction(R.id.action_table_zoom_out, R.string.table_zoom_out, canZoomOut)
+    }
+
+    fun setZoomStep(step: Int) {
+        val columns = ladder.steps[ladder.index(step)]
+        zoom.finishNow(forceReveal = true)
+        userConfig.tableZoomStep = step
+        if (columns == spanCount) return
+        val row = tableView.firstVisibleRow
+        if (row < 0 || tableController.tableChars.isEmpty()) {
+            zoomHost.commitColumns(columns, 0, 0)
+            return
+        }
+        val rowOffset = tableView.firstVisibleRowOffset
+        if (row != zoomStepRow || rowOffset != zoomStepRowOffset || spanCount != zoomStepColumns) {
+            zoomStepAnchor = grid.anchorAt(row, 0, spanCount)
+            zoomStepOffset = rowOffset.toFloat() * spanCount
+        }
+        zoomHost.commitColumns(columns, grid.rowOf(zoomStepAnchor, columns), (zoomStepOffset / columns).toInt())
+        rememberZoomStepPlace()
+        tableView.doOnNextLayout { rememberZoomStepPlace() }
+        zoomHost.onZoomFinished(announce = false)
+    }
+
+    private fun rememberZoomStepPlace() {
+        zoomStepColumns = spanCount
+        zoomStepRow = tableView.firstVisibleRow
+        zoomStepRowOffset = tableView.firstVisibleRowOffset
     }
 
     private fun setZoomAction(id: Int, label: Int, enabled: Boolean) {
@@ -991,7 +1038,7 @@ class TableScreen(
     }
 
     fun onZoomKey(event: KeyEvent): Boolean {
-        if (!event.isCtrlPressed || searchBar.isExpanded()) return false
+        if (!isZoomEnabled || !event.isCtrlPressed || searchBar.isExpanded()) return false
         val direction = when (event.keyCode) {
             KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_PLUS, KeyEvent.KEYCODE_NUMPAD_ADD -> -1
             KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_NUMPAD_SUBTRACT -> 1
@@ -1009,37 +1056,35 @@ class TableScreen(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         favoriteRepository.addListener(favoritesListener)
-    }
-
-    override fun onWindowVisibilityChanged(visibility: Int) {
-        super.onWindowVisibilityChanged(visibility)
-        if (resultsLayer.visibility != VISIBLE) return
-        if (visibility == VISIBLE) {
-            restoreFavoritesSprites()
-        } else {
-            releaseFavoritesSprites()
-            EmojiGlyphs.clearFree()
-        }
+        refreshFavorites()
     }
 
     override fun onDetachedFromWindow() {
         favoriteRepository.removeListener(favoritesListener)
         searchController.cancel()
         fastScrollGestureRouter.cancel()
-        searchResultView.removeCallbacks(sharpenFavorites)
-        isSharpeningFavorites = false
         super.onDetachedFromWindow()
+    }
+
+    private fun leadingBlocks(section: FavoritesSection): List<LeadingBlock> {
+        if (section.isEmpty) return emptyList()
+        return listOf(LeadingBlock.of(LeadingBlock.FAVORITES_ID, grid.favoritesBlock.name, section.cells, blankLabels.of(tableController.abbreviations)) {
+            grid.textOf(it) == null
+        })
     }
 
     private fun showBlockSelector() {
         val blockList = tableController.blockList
         if (blockList.blocks.isEmpty()) return
 
+        val favorites = grid.section
+        if (popupFavorites !== favorites && popup?.isShowing != true) popup = null
         val popup = popup ?: run {
-            val blockSelectorView = BlockSelectorView(context, blockList, blockSelectorDelegate)
+            val blockSelectorView = BlockSelectorView(context, blockList.withLeading(leadingBlocks(favorites)), blockSelectorDelegate, tableController.faces)
             BlockSelectorPopup(blockSelectorView, wrapContent, wrapContent).also {
                 it.setOnDismissListener { setMainScrollerHidden(false) }
                 this.popup = it
+                popupFavorites = favorites
             }
         }
 
@@ -1050,7 +1095,8 @@ class TableScreen(
             return
         }
         tableView.stopScroll()
-        popup.view.showCurrent(popup.view.blocks.indexOf(tableView.currentBlock()))
+        val currentId = tableView.currentBlock()?.id
+        popup.view.showCurrent(popup.view.blocks.indexOfFirst { it.id == currentId })
         val popupWidth = popup.view.calculateWidth()
         val xOffset = if (topBar.centerTitle) {
             (topBar.width - popupWidth) / 2
@@ -1077,27 +1123,50 @@ class TableScreen(
 
     fun addToDock(codePoint: CodePoint) {
         val start = dockController.length
-        dockController.add(codePoint)
+        val sequence = grid.textOf(codePoint.value)
+        dockController.add(sequence ?: codePoint.char)
         dockView.setText(dockController.text, popFrom = start)
         updateDockTip(animate = true)
-        performHapticFeedback(addHaptic)
-        delegate.onItemAdded(codePoint)
+        playHaptic(frequentTick)
+        if (sequence == null) delegate.onItemAdded(codePoint)
     }
 
-    private fun flyToDock(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
+    fun flyToDockFromSheet(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) =
+        flyToDock(codePoint, source, centerX, centerY, glyphSize, sheetFlyOverlay)
+
+    fun dismissSheetFlight() {
+        if (sheetFlyOverlay.dismiss { true }) dockView.reveal(dockController.length)
+    }
+
+    private fun cancelFlights() {
+        flyOverlay.cancelAll()
+        sheetFlyOverlay.cancelAll()
+    }
+
+    private fun flyToDock(
+        codePoint: CodePoint,
+        source: View,
+        centerX: Float,
+        centerY: Float,
+        glyphSize: Float,
+        overlay: FlyOverlay = flyOverlay,
+    ) {
         if (!animatorsEnabled) {
             addToDock(codePoint)
             return
         }
         val start = dockController.length
         val slotLeft = dockView.textWidth
-        dockController.add(codePoint)
+        val sequence = grid.textOf(codePoint.value)
+        val text = sequence ?: codePoint.char
+        dockController.add(text)
         dockView.setText(dockController.text, hiddenFrom = start)
         val slotRight = dockView.textWidth
         val abbreviation = tableController.abbreviations[codePoint]
-        flyOverlay.launch(
-            label = abbreviation ?: codePoint.char,
+        overlay.launch(
+            label = abbreviation ?: text,
             isAbbreviation = abbreviation != null,
+            face = tableController.faceFor(text),
             source = source,
             centerX = centerX,
             centerY = centerY,
@@ -1105,26 +1174,69 @@ class TableScreen(
             slotLeft = slotLeft,
             slotRight = slotRight,
             end = dockController.length,
-            key = codePoint.char,
+            key = text,
         )
         updateDockTip(animate = true)
-        performHapticFeedback(addHaptic)
-        delegate.onItemAdded(codePoint)
+        if (overlay === flyOverlay) playHaptic(frequentTick)
+        if (sequence == null) delegate.onItemAdded(codePoint)
     }
 
     fun reloadChars(background: Boolean = false) {
-        launch {
-            if (background) tableController.awaitSearch()
-            val chars = tableController.tableChars
-            if (tableController.loadChars(background) != TableController.LoadResult.CHANGED) return@launch
+        val chars = tableController.tableChars
+        tableController.loadChars(tasks, background) { result ->
+            if (result != TableController.LoadResult.CHANGED) return@loadChars
             zoom.finishNow()
-            val topCodePoint = firstVisibleCodePoint(chars)
-            val topOffset = tableView.firstVisibleRowOffset
-            tableAdapter.notifyDataSetChanged()
-            scrollToCodePoint(topCodePoint, topOffset)
+            pinnedBlock = null
+            val place = currentPlace(chars)
+            val offset = tableView.firstVisibleRowOffset
+            resetRows()
+            restorePlace(place, offset)
             loadBlocks()
-            popup = null
         }
+    }
+
+    fun applyFonts(faces: CharFaces?, isPreview: Boolean, onApplied: () -> Unit) {
+        tableController.loadFaces(tasks, faces) {
+            zoom.finishNow()
+            cancelFlights()
+            keepFontPlace()
+            val section = grid.section
+            pinnedBlock = null
+            resetRows()
+            val isChanged = tableController.tableChars.storage !== tableController.replacedChars.storage
+            if (isChanged || !grid.section.cells.contentEquals(section.cells)) restoreFontPlace()
+            popup?.dismiss()
+            popup = null
+            updateDockFaces()
+            refreshSearch()
+            if (!isPreview && !tableController.isCurrent()) loadBlocks()
+            onApplied()
+        }
+    }
+
+    private fun keepFontPlace() {
+        val isMoved = tableView.firstVisibleRow != fontPlaceRow || tableView.firstVisibleRowOffset != fontPlaceRowOffset || spanCount != fontPlaceColumns
+        if (!isMoved) return
+        fontPlace = currentPlace(tableController.replacedChars)
+        fontPlaceOffset = tableView.firstVisibleRowOffset
+    }
+
+    private fun restoreFontPlace() {
+        restorePlace(fontPlace, fontPlaceOffset)
+        rememberFontPlace()
+        tableView.doOnNextLayout { rememberFontPlace() }
+    }
+
+    private fun rememberFontPlace() {
+        fontPlaceRow = tableView.firstVisibleRow
+        fontPlaceRowOffset = tableView.firstVisibleRowOffset
+        fontPlaceColumns = spanCount
+    }
+
+    private fun refreshSearch() {
+        if (!searchBar.isExpanded()) return
+        if (isShowingRecents) searchController.loadRecents(tasks) { updateSearchResults() } else runSearch(searchBar.query)
+        searchAdapter.notifyDataSetChanged()
     }
 
     fun isSearchVisible(): Boolean = searchBar.isExpanded()
@@ -1142,14 +1254,22 @@ class TableScreen(
     }
 
     private fun updateSearchResults() {
-        val inPlace = boundRecents && isShowingRecents
-        val old = if (inPlace) emptySearchItems() else null
-        syncEmptySearch()
-        topBar.setSearchRecents(!searchAtTop && areRecentsDisplayed && favoriteItems == 0)
-        if (old != null) notifyEmptySearchChanged(old, emptySearchItems()) else searchAdapter.notifyDataSetChanged()
+        val old = recents
+        recents = searchController.emptySearch.recents
+        topBar.setSearchRecents(!searchAtTop && isShowingRecents && recents.isNotEmpty())
+        if (boundRecents && isShowingRecents) notifyRecentsChanged(old, recents) else searchAdapter.notifyDataSetChanged()
         boundRecents = isShowingRecents
-        noResultsView.visibility = if (!isShowingRecents && searchController.resultCount == 0) VISIBLE else GONE
-        if (pendingFocusSource != null) keepPendingFocus()
+        updateMessage()
+    }
+
+    private fun updateMessage() {
+        val isEmpty = if (isShowingRecents) {
+            recents.isEmpty() && searchController.emptySearch !== SearchController.EmptySearch.EMPTY
+        } else {
+            searchController.resultCount == 0
+        }
+        if (isEmpty) noResultsView.setText(if (isShowingRecents) R.string.keyboard_search_empty else R.string.search_no_results)
+        noResultsView.visibility = if (isEmpty) VISIBLE else GONE
     }
 
     private fun showSearch() {
@@ -1157,24 +1277,16 @@ class TableScreen(
         isShowingRecents = true
         pendingRecentsScroll = false
         topBar.setSearchShown(!searchAtTop)
-        favoritesExpanded = false
         boundRecents = false
         searchController.reset()
         updateSearchResults()
         searchResultView.scrollToPosition(0)
         delegate.onSearchShown()
-        searchJob?.cancel()
-        searchJob = launch {
-            searchController.loadRecents()
-            updateSearchResults()
-        }
+        searchController.loadRecents(tasks) { updateSearchResults() }
     }
 
     private fun hideSearchInternal() {
-        clearPendingFocus()
-        favoritesExpanded = false
         topBar.setSearchShown(false)
-        searchJob?.cancel()
         searchController.cancel()
         searchResultView.stopScroll()
         delegate.onSearchHidden()
@@ -1207,11 +1319,7 @@ class TableScreen(
 
     private fun reloadRecentsInPlace() {
         if (!searchBar.isExpanded() || !isShowingRecents && !pendingRecentsScroll || searchBar.query.isNotEmpty()) return
-        searchJob?.cancel()
-        searchJob = launch {
-            searchController.loadRecents()
-            showRecents()
-        }
+        searchController.loadRecents(tasks) { showRecents() }
     }
 
     private fun showRecents() {
@@ -1225,18 +1333,13 @@ class TableScreen(
 
     private fun runSearch(query: String) {
         if (!searchBar.isExpanded()) return
-        searchJob?.cancel()
         if (query.isEmpty()) {
             searchController.cancel()
-            searchJob = launch {
-                searchResultView.stopScroll()
-                pendingRecentsScroll = true
-                searchController.loadRecents()
-                showRecents()
-            }
+            searchResultView.stopScroll()
+            pendingRecentsScroll = true
+            searchController.loadRecents(tasks) { showRecents() }
         } else {
             pendingRecentsScroll = false
-            clearPendingFocus()
             searchController.search(query) {
                 isShowingRecents = false
                 searchResultView.stopScroll()
@@ -1250,7 +1353,9 @@ class TableScreen(
         zoom.finishNow()
         val position = tableController.tableChars.binarySearch(codePoint)
         if (position < 0) return
-        tableView.scrollToPositionInCenter(position / spanCount, position % spanCount)
+        pinnedBlock = null
+        tableView.scrollToPositionInCenter(grid.rowOf(position, spanCount), position % spanCount)
+        tableView.doOnNextLayout { refreshPosition() }
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -1259,10 +1364,9 @@ class TableScreen(
     }
 
     private companion object {
+        const val NO_ROW = Int.MIN_VALUE
         const val VIEW_TYPE_RESULT = 0
         const val VIEW_TYPE_HEADER = 1
-        const val VIEW_TYPE_FAVORITES = 2
-        const val COLLAPSED_FAVORITE_ROWS = 3
         const val DEBUG_LOADER = "debug.loader"
     }
 

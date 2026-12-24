@@ -16,6 +16,9 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import vadiole.unicode.R
 import vadiole.unicode.data.BlockList
+import vadiole.unicode.data.CodePoint
+import vadiole.unicode.data.font.CharFace
+import vadiole.unicode.data.font.CharFaces
 import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.dp
@@ -55,6 +58,7 @@ class BlockSelectorCell(context: Context) : TextView(context) {
     private val glyphOffsetsX = FloatArray(BlockList.ICON_SLOTS)
     private val glyphOffsetsY = FloatArray(BlockList.ICON_SLOTS)
     private val glyphScales = FloatArray(BlockList.ICON_SLOTS)
+    private val glyphFaces = Array(BlockList.ICON_SLOTS) { CharFace.System }
     private var glyphCount = 0
     private var glyphPaint = largePaint
     private var label: String? = null
@@ -84,7 +88,7 @@ class BlockSelectorCell(context: Context) : TextView(context) {
         )
     }
 
-    fun bind(name: String, blockList: BlockList, position: Int) {
+    fun bind(name: String, blockList: BlockList, position: Int, faces: CharFaces? = null) {
         text = name
         val type = blockList.types[position].toInt()
         val offset = position * BlockList.ICON_SLOTS
@@ -97,8 +101,8 @@ class BlockSelectorCell(context: Context) : TextView(context) {
         when {
             available == 0 && blockList.labels[position] == null && blockList.blocks[position].id == LeadingBlock.FAVORITES_ID -> bindStar()
             available == 0 -> bindLabel(blockList.labels[position])
-            available < BlockList.ICON_SLOTS || type == BlockList.TYPE_SCRIPT -> bindGlyphs(1, blockList, offset)
-            else -> bindGlyphs(BlockList.ICON_SLOTS, blockList, offset)
+            available < BlockList.ICON_SLOTS || type == BlockList.TYPE_SCRIPT -> bindGlyphs(1, blockList, offset, faces)
+            else -> bindGlyphs(BlockList.ICON_SLOTS, blockList, offset, faces)
         }
         invalidate()
     }
@@ -125,7 +129,7 @@ class BlockSelectorCell(context: Context) : TextView(context) {
         labelScale = minOf(1f, iconInner / width, iconInner / maxOf(1, glyphBounds.height()))
     }
 
-    private fun bindGlyphs(slots: Int, blockList: BlockList, offset: Int) {
+    private fun bindGlyphs(slots: Int, blockList: BlockList, offset: Int, faces: CharFaces?) {
         val single = slots == 1
         val paint = if (single) largePaint else gridPaint
         val box = if (single) iconInner else gridCell
@@ -135,14 +139,23 @@ class BlockSelectorCell(context: Context) : TextView(context) {
             val codePoint = blockList.icons[offset + index]
             val start = index * GLYPH_STRIDE
             var length = 0
-            if (blockList.iconFlags[offset + index].toInt() and BlockList.FLAG_MARK != 0) glyphChars[start + length++] = BlockList.MARK_BASE
-            length += Character.toChars(codePoint, glyphChars, start + length)
+            val isMark = blockList.iconFlags[offset + index].toInt() and BlockList.FLAG_MARK != 0
+            val face = faces?.faceFor(codePoint) ?: CharFace.System
+            glyphFaces[index] = face
+            if (face === CharFace.Missing) {
+                length = Character.toChars(CharFace.MISSING_CODE_POINT, glyphChars, start)
+            } else {
+                if (isMark) glyphChars[start + length++] = BlockList.MARK_BASE
+                length += Character.toChars(codePoint, glyphChars, start + length)
+            }
             glyphLengths[index] = length
             glyphCentersX[index] = if (single) iconSize / 2f else origin + gridCell / 2f + (index % 2) * (gridCell + gridGap)
             glyphCentersY[index] = if (single) iconSize / 2f else origin + gridCell / 2f + (index / 2) * (gridCell + gridGap)
+            paint.typeface = face.typeface
             paint.getTextBounds(glyphChars, start, length, glyphBounds)
             if (glyphBounds.isEmpty) {
                 glyphOffsetsX[index] = -paint.measureText(glyphChars, start, length) / 2f
+                paint.typeface = null
                 glyphOffsetsY[index] = -(paint.ascent() + paint.descent()) / 2f
                 glyphScales[index] = 1f
             } else {
@@ -197,6 +210,7 @@ class BlockSelectorCell(context: Context) : TextView(context) {
     }
 
     private fun drawGlyph(canvas: Canvas, index: Int, centerX: Float, centerY: Float) {
+        glyphPaint.typeface = glyphFaces[index].typeface
         canvas.drawText(glyphChars, index * GLYPH_STRIDE, glyphLengths[index], centerX + glyphOffsetsX[index], centerY + glyphOffsetsY[index], glyphPaint)
     }
 

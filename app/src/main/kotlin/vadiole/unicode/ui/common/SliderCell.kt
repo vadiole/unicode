@@ -1,19 +1,20 @@
 package vadiole.unicode.ui.common
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.graphics.drawable.InsetDrawable
 import android.view.ViewGroup
 import androidx.core.graphics.ColorUtils
 import kotlin.math.roundToInt
 import vadiole.unicode.R
 
+fun sliderPercent(value: Float): String = "${(value * 100).roundToInt()}%"
+
 class SliderCell(
     context: Context,
     name: String,
     range: ClosedFloatingPointRange<Float>,
     initialValue: Float,
-    private val formatValue: (Float) -> String = { "${(it * 100).roundToInt()}%" },
+    private val formatValue: (Float) -> String = ::sliderPercent,
 ) : ViewGroup(context) {
     val slider = Slider(context, range)
 
@@ -35,7 +36,7 @@ class SliderCell(
     private var card: SquircleDrawable? = null
     private val labelColor = context.getColor(R.color.windowTextSecondary)
     private val labelPressedColor = context.getColor(R.color.primaryControl)
-    private val labelSpring = SpringAnimator(LABEL_STIFFNESS, minVisibleChange = 0.002f, onUpdate = ::applyLabelProgress)
+    private val labelSpring = SpringAnimator(LABEL_STIFFNESS, minVisibleChange = 0.002f, onUpdate = { applyLabelProgress(it) })
 
     init {
         setCorners(top = true, bottom = true)
@@ -44,17 +45,14 @@ class SliderCell(
         slider.contentDescription = name
         slider.formatValue = formatValue
         slider.onPressedChanged = ::animateLabel
-        slider.value = initialValue
-        setValue(initialValue)
+        show(initialValue)
     }
 
     fun setCorners(top: Boolean, bottom: Boolean) {
         val radius = groupRadius(context)
         val t = if (top) radius else 0
         val b = if (bottom) radius else 0
-        card = SquircleDrawable(0, t, t, b, b).apply {
-            colors = ColorStateList.valueOf(context.getColor(R.color.layer1))
-        }
+        card = SquircleDrawable(0, t, t, b, b, context.getColor(R.color.layer1))
         updateBackground()
     }
 
@@ -90,15 +88,14 @@ class SliderCell(
         label.value = formatValue(value)
     }
 
+    fun show(value: Float) {
+        slider.value = value
+        setValue(value)
+    }
+
     private fun animateLabel(pressed: Boolean) {
         val target = if (pressed) 1f else 0f
-        if (!animatorsEnabled) {
-            labelSpring.cancel()
-            labelSpring.value = target
-            applyLabelProgress(target)
-            return
-        }
-        labelSpring.animateTo(target)
+        if (animatorsEnabled) labelSpring.animateTo(target) else labelSpring.snapTo(target)
     }
 
     private fun applyLabelProgress(progress: Float) {
@@ -108,9 +105,7 @@ class SliderCell(
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
-        labelSpring.cancel()
-        labelSpring.value = 0f
-        applyLabelProgress(0f)
+        labelSpring.snapTo(0f)
     }
 
     private companion object {
