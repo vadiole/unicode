@@ -30,6 +30,7 @@ import androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener
 import androidx.core.view.ViewCompat.setWindowInsetsAnimationCallback
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnNextLayout
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import vadiole.unicode.BuildConfig
@@ -63,6 +64,7 @@ import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.navigationBars
+import vadiole.unicode.ui.common.playHaptic
 import vadiole.unicode.ui.common.systemBarsAndCutout
 import vadiole.unicode.ui.common.statusBars
 import vadiole.unicode.ui.common.toClipboard
@@ -118,15 +120,22 @@ class TableScreen(
     }
     private val charCellDelegate = object : CharRow.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
-            if (isDockEnabled) flyToDock(codePoint, source, centerX, centerY, glyphSize) else delegate.onShowDetails(codePoint)
+            when {
+                isDockEnabled -> flyToDock(codePoint, source, centerX, centerY, glyphSize)
+                userConfig.tapCopies -> copyItem(codePoint)
+                else -> delegate.onShowDetails(codePoint)
+            }
         }
 
         override fun onLongClick(codePoint: CodePoint) {
-            if (isDockEnabled) delegate.onShowDetails(codePoint) else copyText(codePoint.char)
+            if (isDockEnabled || userConfig.tapCopies) delegate.onShowDetails(codePoint) else copyText(codePoint.char)
         }
 
-        override fun favoriteState(codePoint: CodePoint, source: View) =
-            if (favoriteRepository.contains(codePoint)) CharRow.FavoriteState.ON else CharRow.FavoriteState.OFF
+        override fun favoriteState(codePoint: CodePoint, source: View) = when {
+            !isFavoritesEnabled -> CharRow.FavoriteState.NONE
+            favoriteRepository.contains(codePoint) -> CharRow.FavoriteState.ON
+            else -> CharRow.FavoriteState.OFF
+        }
 
         override fun onToggleFavorite(codePoint: CodePoint, source: View) =
             favoriteRepository.toggle(codePoint.char).also { if (it == FavoriteToggle.ADDED) favoriteRepository.taught = true }
@@ -134,8 +143,8 @@ class TableScreen(
     private val rowAccessibility = object : AccessibilityDelegateCompat() {
         override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
             super.onInitializeAccessibilityNodeInfo(host, info)
-            if (zoom.canStepIn) info.addAction(AccessibilityActionCompat(R.id.action_table_zoom_in, context.getString(R.string.table_zoom_in)))
-            if (zoom.canStepOut) info.addAction(AccessibilityActionCompat(R.id.action_table_zoom_out, context.getString(R.string.table_zoom_out)))
+            if (canZoomIn) info.addAction(AccessibilityActionCompat(R.id.action_table_zoom_in, context.getString(R.string.table_zoom_in)))
+            if (canZoomOut) info.addAction(AccessibilityActionCompat(R.id.action_table_zoom_out, context.getString(R.string.table_zoom_out)))
         }
 
         override fun performAccessibilityAction(host: View, action: Int, args: Bundle?) =
@@ -171,16 +180,18 @@ class TableScreen(
     }
     private val searchResultCellDelegate = object : SearchResultCell.Delegate {
         override fun onClick(codePoint: CodePoint, source: View, centerX: Float, centerY: Float, glyphSize: Float) {
-            if (isDockEnabled) {
-                flyToDock(codePoint, source, centerX, centerY, glyphSize)
-            } else {
-                hideKeyboard()
-                delegate.onShowDetails(codePoint)
+            when {
+                isDockEnabled -> flyToDock(codePoint, source, centerX, centerY, glyphSize)
+                userConfig.tapCopies -> copyItem(codePoint)
+                else -> {
+                    hideKeyboard()
+                    delegate.onShowDetails(codePoint)
+                }
             }
         }
 
         override fun onLongClick(codePoint: CodePoint) {
-            if (isDockEnabled) {
+            if (isDockEnabled || userConfig.tapCopies) {
                 hideKeyboard()
                 delegate.onShowDetails(codePoint)
             } else {
@@ -306,6 +317,8 @@ class TableScreen(
     private val topBarHeight = 48.dp(context)
     private val searchBarHeight = SearchBar.barHeight(context)
     private var searchAtTop = userConfig.searchAtTop
+    private var isSearchEnabled = userConfig.searchEnabled
+    private var isFavoritesEnabled = userConfig.favoritesEnabled
     private var searchBar = SearchBar(context, searchDelegate, atTop = searchAtTop)
     private val dockDelegate: DockView.Delegate = object : DockView.Delegate {
         override fun onBackspace() {
@@ -362,7 +375,7 @@ class TableScreen(
             val now = SystemClock.uptimeMillis()
             if (now - lastLandingHaptic >= frequentTickInterval) {
                 lastLandingHaptic = now
-                performHapticFeedback(frequentTick)
+                playHaptic(frequentTick)
             }
         }
     }
@@ -383,6 +396,9 @@ class TableScreen(
     }
     private var fastScrollView: FastScrollView
     private var searchFastScrollView: FastScrollView
+    private var isFastScrollEnabled = userConfig.fastScrollEnabled
+    private var isTableScrollable = true
+    private var areResultsScrollable = false
     private val tableViewDelegate = object : TableView.Delegate {
         override fun onBlockChanged(name: String?) {
             topBar.setTitle(name ?: context.getString(R.string.app_name))
@@ -441,6 +457,16 @@ class TableScreen(
     }
     private val zoomOverlay = ZoomOverlay(context, ladder, tableController, tableView, zoomHost, blockDividers)
     private val zoom: TableZoom = TableZoom(tableView, zoomOverlay, ladder, zoomHost)
+    private var isZoomEnabled = userConfig.tableZoomEnabled
+    private val canZoomIn: Boolean
+        get() = isZoomEnabled && zoom.canStepIn
+    private val canZoomOut: Boolean
+        get() = isZoomEnabled && zoom.canStepOut
+    private var zoomStepRow = -1
+    private var zoomStepRowOffset = 0
+    private var zoomStepColumns = 0
+    private var zoomStepAnchor = 0
+    private var zoomStepOffset = 0f
     private var searchProgress = 0f
     private val fastScrollDelegate = object : FastScrollView.Delegate {
         override fun onFastScrollStart() = zoom.finishNow()
@@ -463,7 +489,8 @@ class TableScreen(
     private fun loadBlocks() = tableController.loadBlocks(tasks) {
         tableViewDelegate.onBlockChanged(tableView.currentBlock()?.name)
         tableViewDelegate.onScrollProgressChanged(tableView.getScrollProgress())
-        fastScrollView.visibility = VISIBLE
+        isTableScrollable = true
+        updateFastScrollers()
         popup?.dismiss()
         popup = null
         refreshDividers()
@@ -491,7 +518,8 @@ class TableScreen(
 
         override fun onScrollProgressChanged(progress: Float, canScroll: Boolean) {
             searchFastScrollView.setScrollProgress(progress)
-            searchFastScrollView.visibility = if (canScroll) VISIBLE else INVISIBLE
+            areResultsScrollable = canScroll
+            updateFastScrollers()
         }
     }
     private val searchResultView = SearchResultView(context, searchAdapter, searchResultViewDelegate)
@@ -506,12 +534,11 @@ class TableScreen(
     private var isImeAnimationRunning = false
 
     init {
-        tableView.zoom = zoom
-        updateZoomActions()
+        applyZoomEnabled()
+        topBar.setFavoritesShown(isFavoritesEnabled)
         fastScrollView = FastScrollView(context, fastScrollDelegate)
-        searchFastScrollView = FastScrollView(context, searchFastScrollDelegate).apply {
-            visibility = INVISIBLE
-        }
+        searchFastScrollView = FastScrollView(context, searchFastScrollDelegate)
+        updateFastScrollers()
         clipChildren = false
         clipToPadding = true
         isFocusableInTouchMode = true
@@ -580,17 +607,18 @@ class TableScreen(
             loader.visibility = VISIBLE
         } else if (tableController.loadCache()) {
             tableAdapter.notifyDataSetChanged()
-            zoomOverlay.scheduleRows()
+            prepareZoom()
             scrollToCodePoint(userConfig.tableScrollCodePoint, userConfig.tableScrollOffset)
             if (tableController.needsRevalidation()) tableController.awaitSearch(tasks) { reloadChars(background = true) }
         } else {
             val scrollCodePoint = userConfig.tableScrollCodePoint
             loader.visibility = VISIBLE
-            fastScrollView.visibility = INVISIBLE
+            isTableScrollable = false
+            updateFastScrollers()
             val loaderShownAt = SystemClock.uptimeMillis()
             tableController.loadPreview(tasks, scrollCodePoint) {
                 tableAdapter.notifyDataSetChanged()
-                zoomOverlay.scheduleRows()
+                prepareZoom()
                 scrollToCodePoint(scrollCodePoint, userConfig.tableScrollOffset)
                 hideLoader(loaderShownAt)
                 tableController.loadChars(tasks) { result ->
@@ -601,6 +629,26 @@ class TableScreen(
                 }
             }
         }
+    }
+
+    private fun updateFastScrollers() {
+        fastScrollView.visibility = scrollerVisibility(isTableScrollable)
+        searchFastScrollView.visibility = scrollerVisibility(areResultsScrollable)
+    }
+
+    private fun scrollerVisibility(isScrollable: Boolean) = when {
+        !isFastScrollEnabled -> GONE
+        isScrollable -> VISIBLE
+        else -> INVISIBLE
+    }
+
+    private fun prepareZoom() {
+        if (isZoomEnabled) zoomOverlay.scheduleRows()
+    }
+
+    private fun applyZoomEnabled() {
+        tableView.zoom = if (isZoomEnabled) zoom else null
+        updateZoomActions()
     }
 
     private fun hideLoader(shownAt: Long) = loader.fadeOutLoader(shownAt) { loader.visibility = GONE }
@@ -632,10 +680,45 @@ class TableScreen(
         searchBar = SearchBar(context, searchDelegate, atTop = atTop)
         attachSearchBar()
         applySearchProgress(0f)
+        updateSearchInsets()
+    }
+
+    fun setFavoritesEnabled(enabled: Boolean) {
+        isFavoritesEnabled = enabled
+        topBar.setFavoritesShown(enabled)
+    }
+
+    fun setFastScrollEnabled(enabled: Boolean) {
+        isFastScrollEnabled = enabled
+        updateFastScrollers()
+    }
+
+    fun setTableZoomEnabled(enabled: Boolean) {
+        if (isZoomEnabled == enabled) return
+        zoom.finishNow(forceReveal = true)
+        isZoomEnabled = enabled
+        applyZoomEnabled()
+        prepareZoom()
+    }
+
+    fun setSearchEnabled(enabled: Boolean) {
+        if (isSearchEnabled == enabled) return
+        hideSearch()
+        isSearchEnabled = enabled
+        searchBar.visibility = if (enabled) VISIBLE else GONE
+        updateSearchInsets()
+    }
+
+    private fun updateSearchInsets() {
+        val isAtStart = !tableView.canScrollVertically(-1)
+        val isAtEnd = !tableView.canScrollVertically(1)
         updateContentInsets()
+        if (tableView.childCount == 0) return
+        if (isAtStart) tableView.scrollToPositionTop(0) else if (isAtEnd) tableView.scrollToPositionTop(tableAdapter.itemCount - 1)
     }
 
     private fun attachSearchBar() {
+        searchBar.visibility = if (isSearchEnabled) VISIBLE else GONE
         if (searchAtTop) {
             contentContainer.addView(searchBar, frameParams(matchParent, searchBarHeight, gravity = TOP))
         } else {
@@ -655,12 +738,12 @@ class TableScreen(
     fun onFavoriteLanded(center: IntArray): Boolean {
         if (!topBar.favoritesCenterInWindow(center)) return false
         topBar.popFavorites()
-        performHapticFeedback(frequentTick)
+        playHaptic(frequentTick)
         return true
     }
 
     fun favoriteTick() {
-        performHapticFeedback(frequentTick)
+        playHaptic(frequentTick)
     }
 
     fun setDockEnabled(enabled: Boolean) {
@@ -681,6 +764,11 @@ class TableScreen(
         userConfig.dockScroll = dockView.scrollPosition
     }
 
+    private fun copyItem(codePoint: CodePoint) {
+        copyText(codePoint.char)
+        delegate.onItemAdded(codePoint)
+    }
+
     private fun copyText(text: String) {
         context.toClipboard("Unicode", text)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
@@ -695,9 +783,10 @@ class TableScreen(
         val bottomPadding = if (isDockEnabled) 0 else navigationInset
         if (bottomContainer.paddingBottom != bottomPadding) bottomContainer.setPadding(0, 0, 0, bottomPadding)
         val dockHeight = dockChrome + navigationInset
-        val chromeBottom = dockHeight + if (searchAtTop) 0 else searchBarHeight
+        val searchHeight = if (isSearchEnabled) searchBarHeight else 0
+        val chromeBottom = dockHeight + if (searchAtTop) 0 else searchHeight
         val tableBottom = chromeBottom + if (searchAtTop) topBarHeight else 0
-        val contentTop = if (searchAtTop) searchBarHeight else 0
+        val contentTop = if (searchAtTop) searchHeight else 0
         val keyboardLift = (imeInset - navigationInset).coerceAtLeast(0)
         dockView.setInsets(leftInset, rightInset, navigationInset)
         val searchParams = searchBar.layoutParams as MarginLayoutParams
@@ -774,8 +863,36 @@ class TableScreen(
     }
 
     private fun updateZoomActions() {
-        setZoomAction(R.id.action_table_zoom_in, R.string.table_zoom_in, zoom.canStepIn)
-        setZoomAction(R.id.action_table_zoom_out, R.string.table_zoom_out, zoom.canStepOut)
+        setZoomAction(R.id.action_table_zoom_in, R.string.table_zoom_in, canZoomIn)
+        setZoomAction(R.id.action_table_zoom_out, R.string.table_zoom_out, canZoomOut)
+    }
+
+    fun setZoomStep(step: Int) {
+        val columns = ladder.steps[ladder.index(step)]
+        zoom.finishNow(forceReveal = true)
+        userConfig.tableZoomStep = step
+        if (columns == spanCount) return
+        val row = tableView.firstVisibleRow
+        val chars = tableController.tableChars
+        if (row < 0 || chars.isEmpty()) {
+            zoomHost.commitColumns(columns, 0, 0)
+            return
+        }
+        val rowOffset = tableView.firstVisibleRowOffset
+        if (row != zoomStepRow || rowOffset != zoomStepRowOffset || spanCount != zoomStepColumns) {
+            zoomStepAnchor = minOf(row * spanCount, chars.size - 1)
+            zoomStepOffset = rowOffset.toFloat() * spanCount
+        }
+        zoomHost.commitColumns(columns, zoomStepAnchor / columns, (zoomStepOffset / columns).toInt())
+        rememberZoomStepPlace()
+        tableView.doOnNextLayout { rememberZoomStepPlace() }
+        zoomHost.onZoomFinished(announce = false)
+    }
+
+    private fun rememberZoomStepPlace() {
+        zoomStepColumns = spanCount
+        zoomStepRow = tableView.firstVisibleRow
+        zoomStepRowOffset = tableView.firstVisibleRowOffset
     }
 
     private fun setZoomAction(id: Int, label: Int, enabled: Boolean) {
@@ -801,7 +918,7 @@ class TableScreen(
     }
 
     fun onZoomKey(event: KeyEvent): Boolean {
-        if (!event.isCtrlPressed || searchBar.isExpanded()) return false
+        if (!isZoomEnabled || !event.isCtrlPressed || searchBar.isExpanded()) return false
         val direction = when (event.keyCode) {
             KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_PLUS, KeyEvent.KEYCODE_NUMPAD_ADD -> -1
             KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_NUMPAD_SUBTRACT -> 1
@@ -884,7 +1001,7 @@ class TableScreen(
         dockController.add(codePoint)
         dockView.setText(dockController.text, popFrom = start)
         updateDockTip(animate = true)
-        performHapticFeedback(frequentTick)
+        playHaptic(frequentTick)
         delegate.onItemAdded(codePoint)
     }
 
@@ -931,7 +1048,7 @@ class TableScreen(
             key = codePoint.char,
         )
         updateDockTip(animate = true)
-        if (overlay === flyOverlay) performHapticFeedback(frequentTick)
+        if (overlay === flyOverlay) playHaptic(frequentTick)
         delegate.onItemAdded(codePoint)
     }
 

@@ -33,6 +33,20 @@ class UserConfig(context: Context) {
         private const val key_keyboardVibration = "keyboardVibration"
         private const val key_keyboardVibrationStrength = "keyboardVibrationStrength"
         private const val key_tableZoomStep = "tableZoomStep"
+        private const val key_searchEnabled = "searchEnabled"
+        private const val key_favoritesEnabled = "favoritesEnabled"
+        private const val key_fastScrollEnabled = "fastScrollEnabled"
+        private const val key_tableZoomEnabled = "tableZoomEnabled"
+        private const val key_wideCharacterScale = "wideCharacterScale"
+        private const val key_tapCopies = "tapCopies"
+        private const val key_detailsZoomEnabled = "detailsZoomEnabled"
+        private const val key_hapticsEnabled = "hapticsEnabled"
+        private const val key_keyboardSuggestions = "keyboardSuggestions"
+        private const val key_keyboardPopups = "keyboardPopups"
+        private const val key_keyboardSpaceCursor = "keyboardSpaceCursor"
+
+        val characterScales = 0.75f..2f
+        val wideCharacterScales = 0.5f..2.5f
     }
 
     private val sharedPreferences = context.getSharedPreferences("unicode", Context.MODE_PRIVATE)
@@ -128,7 +142,7 @@ class UserConfig(context: Context) {
         set(value) = editor.putBoolean(key_recentsEnabled, value).apply()
 
     var tableCharacterScale: Float
-        get() = sharedPreferences.getFloat(key_tableCharacterScale, 1f)
+        get() = sharedPreferences.getFloat(key_tableCharacterScale, 1f).coerceIn(characterScaleRange)
         set(value) = editor.putFloat(key_tableCharacterScale, value).apply()
 
     var enlargeSmallChars: Boolean
@@ -182,4 +196,84 @@ class UserConfig(context: Context) {
     var dockScroll: Int
         get() = sharedPreferences.getInt(key_dockScroll, -1)
         set(value) = editor.putInt(key_dockScroll, value).apply()
+
+    var searchEnabled: Boolean
+        get() = sharedPreferences.getBoolean(key_searchEnabled, true)
+        set(value) = editor.putBoolean(key_searchEnabled, value).apply()
+
+    var favoritesEnabled: Boolean
+        get() = sharedPreferences.getBoolean(key_favoritesEnabled, true)
+        set(value) = editor.putBoolean(key_favoritesEnabled, value).apply()
+
+    var fastScrollEnabled: Boolean
+        get() = sharedPreferences.getBoolean(key_fastScrollEnabled, true)
+        set(value) = editor.putBoolean(key_fastScrollEnabled, value).apply()
+
+    var tableZoomEnabled: Boolean
+        get() = sharedPreferences.getBoolean(key_tableZoomEnabled, true)
+        set(value) = editor.putBoolean(key_tableZoomEnabled, value).apply()
+
+    var wideCharacterScale: Boolean
+        get() = sharedPreferences.getBoolean(key_wideCharacterScale, false)
+        set(value) = editor.putBoolean(key_wideCharacterScale, value).apply()
+
+    var tapCopies: Boolean
+        get() = sharedPreferences.getBoolean(key_tapCopies, false)
+        set(value) = editor.putBoolean(key_tapCopies, value).apply()
+
+    var detailsZoomEnabled: Boolean
+        get() = sharedPreferences.getBoolean(key_detailsZoomEnabled, true)
+        set(value) = editor.putBoolean(key_detailsZoomEnabled, value).apply()
+
+    var hapticsEnabled: Boolean
+        get() = sharedPreferences.getBoolean(key_hapticsEnabled, true)
+        set(value) = editor.putBoolean(key_hapticsEnabled, value).apply()
+
+    var keyboardSuggestions: Boolean
+        get() = sharedPreferences.getBoolean(key_keyboardSuggestions, true)
+        set(value) = editor.putBoolean(key_keyboardSuggestions, value).apply()
+
+    var keyboardPopups: Boolean
+        get() = sharedPreferences.getBoolean(key_keyboardPopups, true)
+        set(value) = editor.putBoolean(key_keyboardPopups, value).apply()
+
+    var keyboardSpaceCursor: Boolean
+        get() = sharedPreferences.getBoolean(key_keyboardSpaceCursor, true)
+        set(value) = editor.putBoolean(key_keyboardSpaceCursor, value).apply()
+
+    val characterScaleRange: ClosedFloatingPointRange<Float>
+        get() = if (wideCharacterScale) wideCharacterScales else characterScales
+
+    val isAdvancedDefault: Boolean
+        get() = advancedChanges().none { it }
+
+    fun advancedChanges(): BooleanArray = booleanArrayOf(
+        !searchEnabled,
+        !favoritesEnabled,
+        !fastScrollEnabled,
+        !tableZoomEnabled,
+        wideCharacterScale,
+        tapCopies,
+        !detailsZoomEnabled,
+        !hapticsEnabled,
+        !keyboardSuggestions,
+        !keyboardPopups,
+        !keyboardSpaceCursor,
+        tableZoomStep != 0,
+    )
+
+    fun resetAdvanced() = editor
+        .remove(key_searchEnabled)
+        .remove(key_favoritesEnabled)
+        .remove(key_fastScrollEnabled)
+        .remove(key_tableZoomEnabled)
+        .remove(key_wideCharacterScale)
+        .remove(key_tapCopies)
+        .remove(key_detailsZoomEnabled)
+        .remove(key_hapticsEnabled)
+        .remove(key_keyboardSuggestions)
+        .remove(key_keyboardPopups)
+        .remove(key_keyboardSpaceCursor)
+        .remove(key_tableZoomStep)
+        .apply()
 }

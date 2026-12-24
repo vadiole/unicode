@@ -127,6 +127,7 @@ class KeyboardView(
     }
     private var characterScale = userConfig.tableCharacterScale
     private var enlargeSmallChars = userConfig.enlargeSmallChars
+    private var showsFavorites = userConfig.favoritesEnabled
     private val labelCache = BlankLabelCache()
     private val labels: Map<CodePoint, String>
         get() = labelCache.of(tableController.abbreviations)
@@ -179,6 +180,7 @@ class KeyboardView(
         override fun onHoldEnd(source: CharRow, canceled: Boolean) = if (canceled) endPeek() else liftHold()
 
         override fun favoriteState(codePoint: CodePoint, source: View): CharRow.FavoriteState = when {
+            !showsFavorites -> CharRow.FavoriteState.NONE
             tableView.getChildAdapterPosition(source) in 0 until favoriteRows -> CharRow.FavoriteState.ON_QUIET
             favoriteRepository.contains(codePoint) -> CharRow.FavoriteState.ON
             else -> CharRow.FavoriteState.OFF
@@ -248,7 +250,7 @@ class KeyboardView(
 
     private val header = KeyboardHeader(context).apply {
         id = generateViewId()
-        trailingInset = STAR_WIDTH.dp(context).toFloat()
+        trailingInset = starInset()
         leadingInset = MENU_INSET.dp(context).toFloat()
         setOnClickListener {
             endEcho()
@@ -436,6 +438,7 @@ class KeyboardView(
         }
         override val characterScale: Float get() = this@KeyboardView.characterScale
         override val enlargeSmallChars: Boolean get() = this@KeyboardView.enlargeSmallChars
+        override val showsFavorites: Boolean get() = this@KeyboardView.showsFavorites
     }
     private val stylesDelegate = object : KeyboardStylesView.Delegate {
         override fun onMoveCursor(steps: Int): Int = delegate.onMoveCursor(steps)
@@ -563,8 +566,8 @@ class KeyboardView(
     ).apply {
         id = generateViewId()
         contentDescription = context.getString(R.string.keyboard_space_description)
-        dragTracker = SpaceCursor(this, roll, onEnter = { lessons.done(KeyboardLessons.SPACE) }) { steps -> delegate.onMoveCursor(steps) }
     }
+    private val spaceCursor = SpaceCursor(spaceKey, roll, onEnter = { lessons.done(KeyboardLessons.SPACE) }) { steps -> delegate.onMoveCursor(steps) }
 
     private val enterKey = KeyView(
         context,
@@ -747,10 +750,11 @@ class KeyboardView(
             starters = KeyboardStarters.forLocale(typingLocale)
         }
         loadSurfaces()
+        loadFeatures()
         loadRows()
         maxRecentRows = KeyboardRows.maxRecentRows(visibleRows)
         isHintRequested = false
-        if (KeyboardTopRows.teachesFavorites(favoriteRepository.taught, favoriteRepository.hintDays)) {
+        if (teachesFavorites()) {
             val now = System.currentTimeMillis()
             favoriteRepository.countHintDay(KeyboardTopRows.dayOf(now, TimeZone.getDefault().getOffset(now)))
         }
@@ -827,6 +831,9 @@ class KeyboardView(
     fun onInputRestarted() {
         KeyFeedback.load(context, userConfig)
         loadSurfaces()
+        if (loadFeatures()) {
+            if (isTouching) topRowsDirty = true else applyTopRowsChange()
+        }
         if (!resize.isActive && loadRows()) applyRecentRows(KeyboardRows.maxRecentRows(visibleRows))
         if (panel == Panel.STYLES) stylesController.recheckCaps()
         searchScrim.resume()
@@ -874,6 +881,23 @@ class KeyboardView(
         maxRecentRows = rows
         if (isTouching) topRowsDirty = true else applyTopRowsChange()
     }
+
+    private fun loadFeatures(): Boolean {
+        scroller.isEnabled = userConfig.fastScrollEnabled
+        keyPreview.isEnabled = userConfig.keyboardPopups
+        spaceKey.dragTracker = spaceCursor.takeIf { userConfig.keyboardSpaceCursor }
+        stylesView?.loadFeatures()
+        val shows = userConfig.favoritesEnabled
+        if (shows == showsFavorites) return false
+        showsFavorites = shows
+        header.trailingInset = starInset()
+        return true
+    }
+
+    private fun starInset(): Float = if (showsFavorites) STAR_WIDTH.dp(context).toFloat() else 0f
+
+    private fun teachesFavorites(): Boolean =
+        showsFavorites && KeyboardTopRows.teachesFavorites(favoriteRepository.taught, favoriteRepository.hintDays)
 
     private fun loadSurfaces() {
         KeyboardSurfaces.load(context)
@@ -969,7 +993,11 @@ class KeyboardView(
                 } else {
                     null
                 },
-                KeyboardMenu.Item(R.drawable.ic_star, favoritesTitle, isUnlocked) { openApp(AppDestination.FAVORITES) },
+                if (showsFavorites) {
+                    KeyboardMenu.Item(R.drawable.ic_star, favoritesTitle, isUnlocked) { openApp(AppDestination.FAVORITES) }
+                } else {
+                    null
+                },
                 KeyboardMenu.Item(R.drawable.ic_settings, context.getString(R.string.settings_title), isUnlocked) { openApp(AppDestination.KEYBOARD_SETTINGS) },
             ),
         )
@@ -988,8 +1016,10 @@ class KeyboardView(
         snapshotSections()
         val shownLabels = labels
         val leading = ArrayList<LeadingBlock>(rollLeading)
-        leading += LeadingBlock.of(LeadingBlock.FAVORITES_ID, favoritesTitle, topFavorites, shownLabels) { !SequenceCells.isSequence(it) }
-        if (rollLeading > 1) leading += LeadingBlock.of(LeadingBlock.RECENTS_ID, recentsLabel(), topRecents, shownLabels)
+        if (showsFavorites) {
+            leading += LeadingBlock.of(LeadingBlock.FAVORITES_ID, favoritesTitle, topFavorites, shownLabels) { !SequenceCells.isSequence(it) }
+        }
+        if (rollLeading > leading.size) leading += LeadingBlock.of(LeadingBlock.RECENTS_ID, recentsLabel(), topRecents, shownLabels)
         blocksView.show(blockList, leading, section, rowHeight() * visibleRows + bottomRowHeight)
         (panelView(Panel.BLOCKS) as KeyboardSheet).title = header.title
         setPanel(Panel.BLOCKS)
@@ -1257,6 +1287,7 @@ class KeyboardView(
 
     private fun revealStar() {
         menuButtonFade.hide()
+        if (!showsFavorites) return
         starSlot.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_AUTO
         syncStar(animate = false)
         starSlot.visibility = VISIBLE
@@ -1458,14 +1489,14 @@ class KeyboardView(
         filterTable = shownTable()
         filterLabels = labels
         val result = KeyboardTopRows.compose(
-            favorites = sequences.cells(favoriteRepository.entries()),
+            favorites = if (showsFavorites) sequences.cells(favoriteRepository.entries()) else IntArray(0),
             recents = recents.storage,
-            starters = starters,
+            starters = if (userConfig.keyboardSuggestions) starters else IntArray(0),
             filter = favoritesFilter,
             recentsFilter = recentsFilter,
             recentLimit = spanCount * maxRecentRows,
             recentsEnabled = userConfig.recentsEnabled,
-            favoritesHint = isHintRequested || KeyboardTopRows.teachesFavorites(favoriteRepository.taught, favoriteRepository.hintDays),
+            favoritesHint = isHintRequested || teachesFavorites(),
         )
         topFavorites = result.favorites
         topRecents = result.recents
@@ -1591,7 +1622,7 @@ class KeyboardView(
         }
     }
 
-    private fun leadingSections(): Int = BlockRoll.leadingSections(topRows, favoriteRows)
+    private fun leadingSections(): Int = BlockRoll.leadingSections(topRows, favoriteRows, showsFavorites)
 
     private fun snapshotSections() {
         rollLeading = leadingSections()
@@ -1613,9 +1644,9 @@ class KeyboardView(
     }
 
     private fun sectionName(section: Int): String = when {
-        section == 0 -> favoritesTitle
-        section < rollLeading -> recentsLabel()
-        else -> rollBlocks.getOrNull(section - rollLeading)?.name.orEmpty()
+        section >= rollLeading -> rollBlocks.getOrNull(section - rollLeading)?.name.orEmpty()
+        section == 0 && showsFavorites -> favoritesTitle
+        else -> recentsLabel()
     }
 
     private fun sectionRow(section: Int): Int {
@@ -1637,7 +1668,7 @@ class KeyboardView(
 
     private fun landOn(section: Int) {
         header.title = sectionName(section)
-        if (section == 0 && favoriteRows == 0) {
+        if (showsFavorites && section == 0 && favoriteRows == 0) {
             isHintRequested = true
             if (isTouching) topRowsDirty = true else updateTopRows(notify = true)
         }
@@ -1661,7 +1692,7 @@ class KeyboardView(
     private fun panelView(target: Panel): View = when (target) {
         Panel.SEARCH -> searchView ?: KeyboardSearchView(
             context,
-            SearchController(unicodeStorage, recentRepository, favoriteRepository),
+            SearchController(unicodeStorage, recentRepository, favoriteRepository) { showsFavorites },
             unicodeStorage,
             favoriteRepository,
             { labels },

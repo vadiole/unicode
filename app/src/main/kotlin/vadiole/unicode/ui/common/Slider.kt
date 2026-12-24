@@ -30,13 +30,16 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 import vadiole.unicode.R
 
-class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : View(context) {
+class Slider(context: Context, range: ClosedFloatingPointRange<Float>) : View(context) {
     var onValueChanged: ((Float) -> Unit)? = null
     var onInteractionChanged: ((Boolean) -> Unit)? = null
     var onPressedChanged: ((Boolean) -> Unit)? = null
     var formatValue: ((Float) -> String)? = null
     var detent = Float.NaN
+    var stops = 0
     var playsHaptics = true
+    var range = range
+        private set
 
     var value: Float
         get() = current
@@ -47,7 +50,7 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
         }
     private var current = range.start
 
-    private val span = range.endInclusive - range.start
+    private val span get() = range.endInclusive - range.start
     private val trackHeight = 8f.dp(context)
     private val gap = 2f.dp(context)
     private val pressedGap = 1f.dp(context)
@@ -138,6 +141,14 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
         minimumHeight = 48.dp(context)
     }
 
+    fun setRange(range: ClosedFloatingPointRange<Float>) {
+        if (this.range == range) return
+        require(range.endInclusive > range.start)
+        valueSpring.cancel()
+        this.range = range
+        value = current
+    }
+
     private fun invalidateShapes() {
         shapesDirty = true
         invalidate()
@@ -150,9 +161,14 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
 
     private fun valueAt(x: Float): Float {
         val fraction = ((x - minX) / (maxX - minX)).coerceIn(0f, 1f)
+        if (stops > 0) return stopValue((fraction * (stops - 1)).roundToInt())
         val raw = range.start + fraction * span
         return if (!detent.isNaN() && abs(raw - detent) <= DETENT_BAND * span / 2f) detent else raw
     }
+
+    private fun stopValue(index: Int) = range.start + index.coerceIn(0, stops - 1) * span / (stops - 1)
+
+    private fun stopIndex(value: Float) = ((value - range.start) / span * (stops - 1)).roundToInt()
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
@@ -398,7 +414,7 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
     private fun animateTo(target: Float) {
         if (target == value) return
         setInteracting(true)
-        if (!animatorsEnabled) {
+        if (!animatorsEnabled || stops > 0) {
             applyUserValue(target, haptics = false)
             setInteracting(false)
             updateExclusionRects()
@@ -428,7 +444,7 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
     private fun feedback(old: Float, new: Float) {
         val now = SystemClock.uptimeMillis()
         val enteredEnd = new == range.start && old != range.start || new == range.endInclusive && old != range.endInclusive
-        if (enteredEnd || new == detent) {
+        if (enteredEnd || new == detent || stops > 0) {
             if (now - lastClickTime >= frequentTickInterval) {
                 lastClickTime = now
                 click.perform()
@@ -442,6 +458,7 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
     private fun humStepOf(value: Float) = (value * 100).roundToInt()
 
     private fun humTick(new: Float, now: Long) {
+        if (!AppHaptics.isOn) return
         val vibrator = vibrator
         val attributes = touchAttributes
         val usePrimitive = vibrator != null && attributes != null
@@ -469,7 +486,7 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
     }
 
     private fun step(direction: Int): Boolean {
-        val target = (value + direction * span * STEP).coerceIn(range)
+        val target = if (stops > 0) stopValue(stopIndex(value) + direction) else (value + direction * span * STEP).coerceIn(range)
         if (target == value) return false
         jumpTo(target)
         return true
@@ -519,7 +536,8 @@ class Slider(context: Context, val range: ClosedFloatingPointRange<Float>) : Vie
             action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> return step(1)
             action == AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> return step(-1)
             Build.VERSION.SDK_INT >= 24 && action == android.R.id.accessibilityActionSetProgress && arguments != null -> {
-                jumpTo(arguments.getFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE).coerceIn(range))
+                val target = arguments.getFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE).coerceIn(range)
+                jumpTo(if (stops > 0) stopValue(stopIndex(target)) else target)
                 return true
             }
         }

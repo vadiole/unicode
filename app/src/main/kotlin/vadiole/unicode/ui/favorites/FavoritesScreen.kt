@@ -61,6 +61,7 @@ import vadiole.unicode.ui.common.frequentTickInterval
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.maxContentWidth
+import vadiole.unicode.ui.common.playHaptic
 import vadiole.unicode.ui.common.systemBarsAndCutout
 import vadiole.unicode.ui.common.toClipboard
 import vadiole.unicode.ui.common.wrapContent
@@ -467,7 +468,7 @@ class FavoritesScreen(
         val empty = rows.isEmpty()
         emptyScroll.visibility = if (empty) VISIBLE else GONE
         if (!empty) return
-        val hold = userConfig.dockEnabled
+        val hold = userConfig.dockEnabled || userConfig.tapCopies
         val body = when {
             accessibility.isTouchExplorationEnabled -> R.string.favorites_empty_body_talkback
             KeyboardStatus.isEnabled(context) -> if (hold) R.string.favorites_empty_body_hold else R.string.favorites_empty_body
@@ -537,7 +538,7 @@ class FavoritesScreen(
         cell.releaseHandle()
         cell.cancelTouches()
         cell.liftTo(1f)
-        ViewCompat.performHapticFeedback(list, HapticFeedbackConstantsCompat.DRAG_START)
+        list.playHaptic(HapticFeedbackConstantsCompat.DRAG_START)
     }
 
     private fun startSettle(current: Drag) {

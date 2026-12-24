@@ -12,6 +12,7 @@ import vadiole.unicode.data.UnicodeStorage
 import vadiole.unicode.data.config.FavoriteRepository
 import vadiole.unicode.data.config.RecentRepository
 import vadiole.unicode.data.config.UserConfig
+import vadiole.unicode.ui.common.AppHaptics
 import vadiole.unicode.ui.common.watchAnimatorScale
 import vadiole.unicode.ui.keyboard.KeyboardLessons
 import vadiole.unicode.ui.table.TableController
@@ -32,6 +33,7 @@ class UnicodeApp : Application() {
         registerActivityLifecycleCallbacks(activityCallbacks)
         watchAnimatorScale(this)
         userConfigInternal = UserConfig(this)
+        AppHaptics.isOn = userConfig.hapticsEnabled
         if (isMainProcess) {
             unicodeStorageInternal = UnicodeStorage(this)
             TableController.preload(unicodeStorage, userConfig.showUnsupportedChars)

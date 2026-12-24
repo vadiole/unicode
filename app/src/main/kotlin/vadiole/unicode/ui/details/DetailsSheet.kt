@@ -20,6 +20,8 @@ import android.widget.TextView
 import android.widget.Toast
 import android.widget.Toast.LENGTH_SHORT
 import androidx.core.view.ViewCompat
+import androidx.core.view.children
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import kotlin.math.atan2
 import kotlin.math.sqrt
@@ -178,9 +180,7 @@ class DetailsSheet(
         infoViews.forEach(::addView)
     }
 
-    private val actionAdd = ActionCell(
-        context, context.getString(R.string.details_add), top = !mergedActions, bottom = false,
-    ).apply {
+    private val actionAdd = ActionCell(context, context.getString(R.string.details_add)).apply {
         setIcon(R.drawable.ic_add)
         onClick = {
             charObj?.let { value ->
@@ -196,7 +196,7 @@ class DetailsSheet(
         }
     }
 
-    private val actionViewInTable = ActionCell(context, context.getString(R.string.details_find_in_table), top = false).apply {
+    private val actionViewInTable = ActionCell(context, context.getString(R.string.details_find_in_table)).apply {
         setIcon(R.drawable.ic_find_in_table)
         onClick = {
             charObj?.let { value ->
@@ -205,33 +205,50 @@ class DetailsSheet(
         }
     }
 
-    private val actionCopy = ActionCell(context, context.getString(R.string.details_copy_to_clipboard), bottom = false).apply {
+    private val actionCopy = ActionCell(context, context.getString(R.string.details_copy_to_clipboard)).apply {
         setIcon(R.drawable.ic_copy)
         onClick = { charObj?.let { copy(it.char) } }
     }
 
-    private val actionFavorite = FavoriteActionCell(context, bottom = !mergedActions).apply {
+    private val actionFavorite = FavoriteActionCell(context).apply {
         onClick = { toggleFavorite() }
     }
-
-    private val divider2 = actionDivider()
-    private val divider3 = actionDivider()
 
     private val tableActionGroup = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         layoutParams = linearParams(matchParent, wrapContent, marginTop = verticalPadding * 3)
         if (!mergedActions) {
-            addView(actionAdd)
-            addView(divider3)
-            addView(actionViewInTable)
+            addActions(actionAdd, actionViewInTable)
         }
     }
 
-    fun setDockEnabled(enabled: Boolean) {
-        val dockVisibility = if (enabled) VISIBLE else GONE
-        actionAdd.visibility = dockVisibility
-        divider3.visibility = dockVisibility
-        if (!mergedActions) actionViewInTable.setCorners(top = !enabled, bottom = true)
+    private var zoomsGlyph = false
+
+    fun setDockEnabled(enabled: Boolean) = setActionShown(actionAdd, enabled)
+
+    fun setFavoritesEnabled(enabled: Boolean) = setActionShown(actionFavorite, enabled)
+
+    private fun setActionShown(action: ActionCell, shown: Boolean) {
+        action.visibility = if (shown) VISIBLE else GONE
+        arrangeActions(action.parent as LinearLayout)
+    }
+
+    private fun LinearLayout.addActions(vararg actions: ActionCell) {
+        for (action in actions) {
+            if (childCount > 0) addView(actionDivider())
+            addView(action)
+        }
+        arrangeActions(this)
+    }
+
+    private fun arrangeActions(group: LinearLayout) {
+        val actions = group.children.filterIsInstance<ActionCell>().toList()
+        val first = actions.firstOrNull { it.isVisible }
+        val last = actions.lastOrNull { it.isVisible }
+        actions.forEachIndexed { index, action ->
+            if (index > 0) group.getChildAt(index * 2 - 1).isVisible = action.isVisible && action !== first
+            if (action.isVisible) action.setCorners(top = action === first, bottom = action === last)
+        }
     }
 
     fun showGlyph() {
@@ -241,16 +258,10 @@ class DetailsSheet(
     private val actionGroup = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         layoutParams = linearParams(matchParent, wrapContent, marginTop = if (mergedActions) verticalPadding * 3 else actionGroupGap)
-        addView(actionCopy)
-        addView(divider2)
         if (mergedActions) {
-            addView(actionAdd)
-            addView(divider3)
-        }
-        addView(actionFavorite)
-        if (mergedActions) {
-            addView(actionDivider())
-            addView(actionViewInTable)
+            addActions(actionCopy, actionAdd, actionFavorite, actionViewInTable)
+        } else {
+            addActions(actionCopy, actionFavorite)
         }
     }
 
@@ -301,7 +312,10 @@ class DetailsSheet(
         clipChildren = false
         setWillNotDraw(false)
         addView(content)
-        charView.setOnTouchListener(::handleZoomTouch)
+        charView.setOnTouchListener { view, event ->
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) zoomsGlyph = userConfig.detailsZoomEnabled
+            zoomsGlyph && handleZoomTouch(view, event)
+        }
         ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
             navigationInset = insets.navigationBars.bottom
             statusInset = insets.statusBars.top

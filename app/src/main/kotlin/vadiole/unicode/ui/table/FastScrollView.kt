@@ -29,6 +29,7 @@ import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.frequentTick
 import vadiole.unicode.ui.common.frequentTickInterval
+import vadiole.unicode.ui.common.playHaptic
 import vadiole.unicode.ui.common.sp
 
 class FastScrollView(
@@ -465,7 +466,7 @@ class FastScrollView(
                     if (newLevel != precisionLevel) {
                         precisionLevel = newLevel
                         animateThumbHeight(newLevel)
-                        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                        playHaptic(HapticFeedbackConstants.LONG_PRESS)
                         if (scrollSlopPassed) {
                             anchorY = y - (dragTouchOffset ?: 0f)
                             anchorProgress = scrollProgress
@@ -615,7 +616,7 @@ class FastScrollView(
             if (newBlockName != null && newBlockName != previousBlockName) {
                 val now = SystemClock.uptimeMillis()
                 if (now - lastHapticTime >= frequentTickInterval) {
-                    performHapticFeedback(frequentTick)
+                    playHaptic(frequentTick)
                     lastHapticTime = now
                 }
             }

@@ -42,9 +42,9 @@ import vadiole.unicode.ui.settings.PreviewScript.NOT_EQUAL
 import vadiole.unicode.ui.settings.PreviewScript.STILL_T
 
 @SuppressLint("ViewConstructor")
-class KeyboardPreview(context: Context, private val tasks: Tasks) : FrameLayout(context) {
+class KeyboardPreview(context: Context, private val tasks: Tasks, hasStar: Boolean) : FrameLayout(context) {
     private val accessibility = context.getSystemService(AccessibilityManager::class.java)
-    private val screen = PreviewScreen(context.createConfigurationContext(Configuration(context.resources.configuration).apply { fontScale = 1f }))
+    private val screen = PreviewScreen(context.createConfigurationContext(Configuration(context.resources.configuration).apply { fontScale = 1f }), hasStar)
     private val bezel = BEZEL.dp(context)
     private val fadeHeight = FADE.dp(context).toFloat()
     private val clipPath = Path()

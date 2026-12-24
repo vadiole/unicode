@@ -192,6 +192,8 @@ class KeyboardStylesView(
     private lateinit var commaKey: KeyView
     private lateinit var periodKey: KeyView
     private lateinit var enterKey: KeyView
+    private lateinit var spaceKey: KeyView
+    private lateinit var spaceCursor: SpaceCursor
 
     init {
         orientation = VERTICAL
@@ -267,20 +269,19 @@ class KeyboardStylesView(
             row.addView(it, linearParams(narrow, keyHeight))
         }
         roll.addSlideKey(commaKey)
-        row.addView(
-            KeyView(
-                context,
-                label = context.getString(R.string.keyboard_space),
-                insets = Rect(half, top, half, edge),
-                roll = roll,
-                onPress = { controller.space() },
-            ).apply {
-                contentDescription = context.getString(R.string.keyboard_space_description)
-                onDown = { controller.keyDown(' ') }
-                dragTracker = SpaceCursor(this, roll, onEnter = delegate::onCursorMode) { steps -> delegate.onMoveCursor(steps) }
-            },
-            linearParams(0, keyHeight, weight = 1f),
-        )
+        spaceKey = KeyView(
+            context,
+            label = context.getString(R.string.keyboard_space),
+            insets = Rect(half, top, half, edge),
+            roll = roll,
+            onPress = { controller.space() },
+        ).apply {
+            contentDescription = context.getString(R.string.keyboard_space_description)
+            onDown = { controller.keyDown(' ') }
+        }
+        spaceCursor = SpaceCursor(spaceKey, roll, onEnter = delegate::onCursorMode) { steps -> delegate.onMoveCursor(steps) }
+        loadFeatures()
+        row.addView(spaceKey, linearParams(0, keyHeight, weight = 1f))
         periodKey = punctuationKey('.', Rect(half, top, half, edge), onHold = { openPopup() }).also { row.addView(it, linearParams(narrow, keyHeight)) }
         roll.addSlideKey(periodKey)
         enterKey = KeyView(
@@ -311,6 +312,10 @@ class KeyboardStylesView(
     ).apply {
         onDown = { controller.keyDown(char) }
         onAccessibilityClick = { controller.keyAccessibility(char) }
+    }
+
+    fun loadFeatures() {
+        spaceKey.dragTracker = spaceCursor.takeIf { userConfig.keyboardSpaceCursor }
     }
 
     fun setEnterAction(description: CharSequence, icon: EnterIcon, animate: Boolean) {

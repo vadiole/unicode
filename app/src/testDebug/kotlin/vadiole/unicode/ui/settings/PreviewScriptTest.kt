@@ -131,6 +131,22 @@ class PreviewScriptTest {
     }
 
     @Test
+    fun withoutFavoritesTheFingerRestsInsteadOfVisitingTheStar() {
+        forEachLayout { targets ->
+            targets.hasStar = false
+            val frame = PreviewScript.Frame()
+            for (ms in 0 until PreviewScript.DURATION.toInt()) {
+                PreviewScript.frame(ms.toFloat(), false, targets, frame)
+                assertEquals(0f, frame.starAlpha, 0f)
+                if (ms !in 2700..5300) continue
+                assertEquals(targets.x[ALMOST_EQUAL], frame.dotX, 0.5f)
+                assertEquals(targets.y[ALMOST_EQUAL], frame.dotY, 0.5f)
+                if (ms in 3500 until 5300) assertEquals(0f, frame.pressed, 0f)
+            }
+        }
+    }
+
+    @Test
     fun dotMovesWhilePressedOnlyDuringTheSlide() {
         forEachLayout { targets ->
             val frame = PreviewScript.Frame()

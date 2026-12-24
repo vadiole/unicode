@@ -16,6 +16,7 @@ class SearchController(
     private val unicodeStorage: UnicodeStorage,
     private val recentRepository: RecentRepository,
     private val favoriteRepository: FavoriteRepository? = null,
+    private val showsFavorites: () -> Boolean = { true },
 ) {
     class EmptySearch(val favorites: IntArray, val recents: Array<SearchResult>) {
         companion object {
@@ -39,8 +40,9 @@ class SearchController(
     fun loadRecents(tasks: Tasks, onLoaded: () -> Unit) {
         recentsTask?.cancel()
         val codePoints = recentRepository.getRecents()
-        val favorites = favoriteRepository?.codePoints() ?: IntArray(0)
-        val sortedFavorites = favoriteRepository?.sortedCodePoints() ?: IntArray(0)
+        val repository = if (showsFavorites()) favoriteRepository else null
+        val favorites = repository?.codePoints() ?: IntArray(0)
+        val sortedFavorites = repository?.sortedCodePoints() ?: favorites
         recentsTask = tasks.start(Threads.workers, { shownRecents(codePoints, favorites, sortedFavorites) }) {
             emptySearch = it
             onLoaded()

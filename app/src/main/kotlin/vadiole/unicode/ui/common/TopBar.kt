@@ -62,7 +62,12 @@ class TopBar(
         onClick = { onFavoritesClick() }
     }
     private val reservedWidth: Int
-        get() = if (centerTitle) slotWidth * 2 else slotWidth + settingsSize
+        get() = when {
+            centerTitle -> slotWidth * 2
+            areFavoritesShown -> slotWidth + settingsSize
+            else -> slotWidth
+        }
+    private var areFavoritesShown = true
 
     private val titlePaint = Paint(titleView.paint)
     private val borderHeight = borderWidth(context).toInt().toFloat()
@@ -109,6 +114,18 @@ class TopBar(
                 rightMargin = rightInset + slotWidth
             }
         }
+    }
+
+    override fun performLongClick(): Boolean {
+        gateSystemHaptics()
+        return super.performLongClick()
+    }
+
+    fun setFavoritesShown(shown: Boolean) {
+        if (areFavoritesShown == shown) return
+        areFavoritesShown = shown
+        favoritesButton.visibility = if (shown) VISIBLE else GONE
+        updateTitleWidth()
     }
 
     fun popFavorites() {

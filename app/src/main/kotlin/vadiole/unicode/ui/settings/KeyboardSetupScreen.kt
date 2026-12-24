@@ -113,7 +113,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
     }
     private val vibrationGroup = SettingsGroup(context, listOfNotNull(vibrationCell, strengthCell.takeIf { KeyFeedback.canScale(context) }))
     private val vibrationNote = list.makeFootnote(context.getString(R.string.keyboard_vibration_note))
-    private val preview = KeyboardPreview(context, tasks)
+    private val preview = KeyboardPreview(context, tasks, hasStar = userConfig.favoritesEnabled)
     private val previewBox = FoldBox(context, 16.dp(context)).apply {
         addView(preview, frameParams(matchParent, wrapContent))
     }
@@ -310,10 +310,16 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
         },
     )
 
+    private fun nextLessons(talkBack: Boolean): List<Int> {
+        val star = if (userConfig.favoritesEnabled) 0 else KeyboardLessons.STAR
+        val space = if (userConfig.keyboardSpaceCursor) 0 else KeyboardLessons.SPACE
+        return LessonOrder.upNext(lessons::isDone, talkBack, skipped = star or space)
+    }
+
     private fun presentLessons() {
         removeCallbacks(advanceLessons)
         val talkBack = accessibility.isTouchExplorationEnabled
-        val next = LessonOrder.upNext(lessons::isDone, talkBack)
+        val next = nextLessons(talkBack)
         if (isLessonMoving || talkBack != lessonsForTalkBack || next != activeSlots.map { it.cell.lesson }) {
             rowFoldSpring.cancel()
             sectionFoldSpring.cancel()
@@ -347,7 +353,7 @@ class KeyboardSetupScreen(context: Context, private val isBackInProgress: () -> 
 
     private fun advanceLessons() {
         if (!isAttachedToWindow || activeSlots.isEmpty()) return
-        val next = LessonOrder.upNext(lessons::isDone, lessonsForTalkBack)
+        val next = nextLessons(lessonsForTalkBack)
         holdTryField()
         if (next.isEmpty()) {
             activeSlots = emptyList()

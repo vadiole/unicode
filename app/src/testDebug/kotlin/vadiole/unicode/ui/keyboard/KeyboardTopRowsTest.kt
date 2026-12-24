@@ -94,6 +94,17 @@ class KeyboardTopRowsTest {
         assertTrue(result.isSuggested)
     }
 
+    @Test
+    fun withoutStartersOnlyRecentsShow() {
+        val result = compose(recents = intArrayOf(3, 1), starters = IntArray(0))
+        assertArrayEquals(intArrayOf(3, 1), result.recents)
+        assertFalse(result.isSuggested)
+        val empty = compose(starters = IntArray(0))
+        assertArrayEquals(IntArray(0), empty.recents)
+        assertFalse(empty.isSuggested)
+        assertFalse(empty.showsHint)
+    }
+
     private val keyboardRecents = KeyboardTopRows.recentsFilter(someHidden)
 
     @Test

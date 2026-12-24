@@ -32,6 +32,7 @@ class TickHaptic(private val view: View, intensity: Float) {
     } else null
 
     fun perform() {
+        if (!AppHaptics.isOn) return
         if (Build.VERSION.SDK_INT >= 33 && effect != null && attributes != null) {
             vibrator?.vibrate(effect, attributes)
         } else {

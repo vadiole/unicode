@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.TypedValue
 import android.view.ContextMenu
 import android.view.Gravity
+import android.view.MotionEvent
 import android.widget.EditText
 import vadiole.unicode.R
 
@@ -17,6 +18,11 @@ open class TextField(context: Context) : EditText(context) {
         typeface = fontRegular
         includeFontPadding = false
         gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) gateSystemHaptics()
+        return super.onTouchEvent(event)
     }
 
     override fun onCreateContextMenu(menu: ContextMenu) {
