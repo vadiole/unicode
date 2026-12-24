@@ -41,20 +41,54 @@
     <string name="fonts_system">Systémové písmo</string>
     <string name="fonts_add">Přidat písmo</string>
     <string name="fonts_adding">Přidávání písma…</string>
+    <string name="fonts_adding_many">Přidávání písem…</string>
     <string name="fonts_delete">Smazat písmo</string>
     <string name="fonts_missing">Soubor chybí</string>
     <string name="fonts_already_added">„%1$s“ už v seznamu je</string>
+    <plurals name="fonts_already_added_count">
+        <item quantity="one">%1$s písmo už v seznamu je</item>
+        <item quantity="few">%1$s písma už v seznamu jsou</item>
+        <item quantity="many">%1$s písma už v seznamu je</item>
+        <item quantity="other">%1$s písem už v seznamu je</item>
+    </plurals>
     <string name="fonts_limit">Seznam písem je plný. Než přidáš další, jedno smaž.</string>
-    <string name="fonts_error_unreadable">Tohle písmo se nepodařilo načíst. Vyber soubor TTF nebo OTF.</string>
+    <string name="fonts_error_unreadable">Tohle písmo se nepodařilo načíst. Vyber soubor TTF, OTF nebo ZIP.</string>
+    <string name="fonts_error_no_fonts">Tenhle soubor ZIP neobsahuje žádná písma</string>
+    <string name="fonts_error_archive">Tenhle soubor ZIP se nepodařilo otevřít</string>
     <string name="fonts_error_no_characters">Tohle písmo neobsahuje žádné znaky Unicode</string>
     <string name="fonts_error_size">Tohle písmo je větší než %1$s</string>
     <string name="fonts_error_copy">Písmo se nepodařilo přidat. Zkus to znovu.</string>
     <string name="fonts_error_picker">Chybí aplikace pro výběr souboru</string>
     <string name="fonts_turned_off">Přidaná písma jsou vypnutá, protože se Unicode opakovaně zavíral</string>
     <string name="fonts_added_status">Přidáno: „%1$s“</string>
+    <plurals name="fonts_added_count">
+        <item quantity="one">Přidáno: %1$s písmo</item>
+        <item quantity="few">Přidáno: %1$s písma</item>
+        <item quantity="many">Přidáno: %1$s písma</item>
+        <item quantity="other">Přidáno: %1$s písem</item>
+    </plurals>
+    <plurals name="fonts_skipped_limit">
+        <item quantity="one">%1$s písmo nepřidáno: seznam je plný</item>
+        <item quantity="few">%1$s písma nepřidána: seznam je plný</item>
+        <item quantity="many">%1$s písma nepřidáno: seznam je plný</item>
+        <item quantity="other">%1$s písem nepřidáno: seznam je plný</item>
+    </plurals>
+    <plurals name="fonts_skipped_not_fonts">
+        <item quantity="one">%1$s soubor není písmo</item>
+        <item quantity="few">%1$s soubory nejsou písma</item>
+        <item quantity="many">%1$s souboru není písmo</item>
+        <item quantity="other">%1$s souborů není písmo</item>
+    </plurals>
+    <plurals name="fonts_skipped_failed">
+        <item quantity="one">%1$s soubor se nepodařilo přidat</item>
+        <item quantity="few">%1$s soubory se nepodařilo přidat</item>
+        <item quantity="many">%1$s souboru se nepodařilo přidat</item>
+        <item quantity="other">%1$s souborů se nepodařilo přidat</item>
+    </plurals>
     <string name="fonts_deleted_status">Smazáno: „%1$s“</string>
     <string name="undo">Vrátit zpět</string>
     <string name="fonts_system_on_status">Systémové písmo zapnuto</string>
+    <string name="fonts_sources">Písma zdarma: %1$s</string>
     <string name="settings_enlarge_small_chars">Zvětšovat malé znaky</string>
     <string name="settings_crash_reports">Hlášení o pádech</string>
     <string name="settings_save_recents">Ukládat nedávné znaky</string>

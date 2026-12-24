@@ -107,6 +107,7 @@ class SettingsScreen(
     })
 
     private val undoBar = UndoBar(context)
+    private val fontSources = FontSources(context)
 
     private val searchAtTopCell = if (userConfig.topSearchEligible) {
         ToggleCell(context, context.getString(R.string.settings_search_at_top), userConfig.searchAtTop) { checked ->
@@ -149,6 +150,7 @@ class SettingsScreen(
     private val list = SettingsList(context).apply {
         add(keyboardGroup)
         add(tableGroup)
+        add(fontSources, marginTop = 0, marginBottom = -fontSources.gapBelowPx)
         add(recentsGroup)
         add(SettingsGroup(context, listOf(
             ActionCell(context, context.getString(R.string.advanced_title)).apply {
@@ -176,6 +178,10 @@ class SettingsScreen(
         super.onAttachedToWindow()
         refresh()
     }
+
+    fun showMessage(text: CharSequence) = undoBar.showMessage(text)
+
+    fun revealFonts() = fontsCell.revealAction()
 
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
         super.onVisibilityChanged(changedView, visibility)

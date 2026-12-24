@@ -1,8 +1,12 @@
 package vadiole.unicode.data.font
 
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -198,5 +202,149 @@ class FontFileTest {
         val colorText = read(font(cmap(format12(intArrayOf(0x23, 0x23), intArrayOf(0x30, 0x39), intArrayOf(0x41, 0x5A))), Table("COLR", ByteArray(8)))).coverage
         for (codePoint in keycapBases) assertTrue(plain.contains(codePoint))
         for (codePoint in intArrayOf(0x23, 0x30, 0x39)) assertTrue(colorText.contains(codePoint))
+    }
+
+    private fun names(vararg records: Pair<Int, String>): Table {
+        val strings = records.map { it.second.toByteArray(Charsets.UTF_16BE) }
+        val header = 6 + 12 * records.size
+        val out = ByteBuffer.allocate(header + strings.sumOf { it.size })
+        out.putShort(0).putShort(records.size.toShort()).putShort(header.toShort())
+        var offset = 0
+        for ((index, record) in records.withIndex()) {
+            out.putShort(3).putShort(1).putShort(0x409).putShort(record.first.toShort()).putShort(strings[index].size.toShort()).putShort(offset.toShort())
+            offset += strings[index].size
+        }
+        for (string in strings) out.put(string)
+        return Table("name", out.array())
+    }
+
+    private fun face(family: String, style: String, marker: Int, isVariable: Boolean = false, typographic: Pair<String, String>? = null): ByteArray {
+        val records = mutableListOf(1 to family, 2 to style, 4 to "$family $style")
+        if (typographic != null) records += listOf(16 to typographic.first, 17 to typographic.second)
+        val tables = mutableListOf(cmap(format12(intArrayOf(0x41, 0x5A), intArrayOf(marker, marker))), names(*records.toTypedArray()))
+        if (isVariable) tables += Table("fvar", ByteArray(16))
+        return font(*tables.toTypedArray())
+    }
+
+    private fun zip(vararg entries: Pair<String, ByteArray>): ByteArray {
+        val bytes = ByteArrayOutputStream()
+        ZipOutputStream(bytes).use { zip ->
+            for ((name, data) in entries) {
+                zip.putNextEntry(ZipEntry(name))
+                zip.write(data)
+                zip.closeEntry()
+            }
+        }
+        return bytes.toByteArray()
+    }
+
+    private fun archive(bytes: ByteArray, limits: FontArchive.Limits = FontArchive.Limits()): FontArchive =
+        FontArchive.read(ByteArrayInputStream(bytes), folder.root, "test-", limits)
+
+    private fun FontArchive.markers() = fonts.map { entry -> (0xE000..0xE0FF).first { entry.font.coverage.contains(it) } }
+
+    @Test
+    fun readsFamilyStyleAndVariation() {
+        val font = read(face("Test Sans", "Bold", 0xE000, isVariable = true, typographic = "Test" to "Sans Bold"))
+        assertEquals("Test", font.family)
+        assertEquals("Sans Bold", font.style)
+        assertEquals("Test Sans Bold", font.name)
+        assertTrue(font.isVariable)
+        assertFalse(read(face("Test Sans", "Bold", 0xE000)).isVariable)
+    }
+
+    @Test
+    fun recognizesArchives() {
+        val bytes = zip("a.txt" to ByteArray(1))
+        assertTrue(FontArchive.isArchive(bytes, 4))
+        assertFalse(FontArchive.isArchive(face("Test", "Regular", 0xE000), 4))
+        assertFalse(FontArchive.isArchive(bytes, 3))
+    }
+
+    @Test
+    fun archiveGivesTheRegularOfEachFamily() {
+        val result = archive(zip(
+            "OFL.txt" to ByteArray(100),
+            "TestSans-VariableFont_wght.ttf" to face("Test Sans", "Regular", 0xE001, isVariable = true),
+            "TestSans-Italic-VariableFont_wght.ttf" to face("Test Sans", "Italic", 0xE002, isVariable = true),
+            "static/TestSans-Bold.ttf" to face("Test Sans", "Bold", 0xE003),
+            "static/TestSans-Thin.ttf" to face("Test Sans Thin", "Regular", 0xE004, typographic = "Test Sans" to "Thin"),
+            "static/TestSans_Condensed-Regular.ttf" to face("Test Sans Condensed", "Regular", 0xE005),
+            "static/TestSans-Regular.ttf" to face("Test Sans", "Regular", 0xE006),
+            "static/TestSans-ExtraBold.ttf" to face("Test Sans ExtraBold", "Regular", 0xE007),
+            "TestSansRunic-Bold.ttf" to face("Test Sans Runic", "Bold", 0xE008),
+            "TestSansRunic-Regular.otf" to face("Test Sans Runic", "Regular", 0xE009),
+        ))
+        assertEquals(listOf(0xE006, 0xE009), result.markers())
+        assertEquals(0, result.failed)
+        assertEquals(listOf("test-7", "test-10"), result.fonts.map { it.file.name })
+        assertEquals(setOf("test-7", "test-10"), folder.root.list()!!.filter { it.startsWith("test-") }.toSet())
+    }
+
+    @Test
+    fun archiveFallsBackToTheVariableFontThenTheFirstFace() {
+        val variable = archive(zip(
+            "static/TestSans-Bold.ttf" to face("Test Sans", "Bold", 0xE001),
+            "TestSans-Italic-VariableFont_wght.ttf" to face("Test Sans", "Italic", 0xE002, isVariable = true),
+            "TestSans-VariableFont_wght.ttf" to face("Test Sans", "Regular", 0xE003, isVariable = true),
+            "static/TestSans_Condensed-Regular.ttf" to face("Test Sans Condensed", "Regular", 0xE004),
+        ))
+        assertEquals(listOf(0xE003), variable.markers())
+        val first = archive(zip(
+            "TestSans-Black.ttf" to face("Test Sans", "Black", 0xE001),
+            "TestSans-Bold.ttf" to face("Test Sans", "Bold", 0xE002),
+        ))
+        assertEquals(listOf(0xE001), first.markers())
+    }
+
+    @Test
+    fun archiveSkipsDuplicatesAndFilesThatAreNotFonts() {
+        val same = face("Test Sans", "Regular", 0xE001)
+        val result = archive(zip(
+            "fonts/" to ByteArray(0),
+            "README.md" to ByteArray(10),
+            "nested.zip" to zip("Inner-Regular.ttf" to face("Inner", "Regular", 0xE002)),
+            "__MACOSX/._TestSans-Regular.ttf" to ByteArray(20),
+            "._Other-Regular.ttf" to ByteArray(20),
+            "TestSans-Regular.ttf" to same,
+            "copy/TestSans-Regular.ttf" to same,
+            "Broken-Regular.ttf" to ByteArray(30) { 1 },
+        ))
+        assertEquals(listOf(0xE001), result.markers())
+        assertEquals(1, result.failed)
+        assertTrue(result.hasFontFiles)
+    }
+
+    @Test
+    fun archiveWithoutFonts() {
+        val result = archive(zip("README.md" to ByteArray(10), "inner.zip" to zip("A-Regular.ttf" to face("A", "Regular", 0xE001))))
+        assertTrue(result.fonts.isEmpty())
+        assertFalse(result.hasFontFiles)
+        assertEquals(0, result.failed)
+    }
+
+    @Test
+    fun archiveRejectsPathTraversal() {
+        for (name in listOf("../Evil-Regular.ttf", "fonts/../../Evil-Regular.ttf", "/Evil-Regular.ttf", "C:\\Evil-Regular.ttf", "a\\..\\Evil.txt")) {
+            assertThrows<UnsafeArchiveException> { archive(zip("TestSans-Regular.ttf" to face("Test Sans", "Regular", 0xE001), name to face("Evil", "Regular", 0xE002))) }
+        }
+        assertTrue(folder.root.list()!!.none { it.startsWith("test-") })
+    }
+
+    @Test
+    fun archiveBoundsEntriesAndSizes() {
+        val font = face("Test Sans", "Regular", 0xE001)
+        val many = zip(*Array(11) { "file$it.txt" to ByteArray(1) })
+        assertThrows<UnsafeArchiveException> { archive(many, FontArchive.Limits(maxEntries = 10)) }
+        assertEquals(0, archive(many, FontArchive.Limits(maxEntries = 11)).failed)
+        val large = archive(zip("Big-Regular.ttf" to font + ByteArray(1000), "Small-Regular.ttf" to face("Small", "Regular", 0xE002)), FontArchive.Limits(maxEntrySize = font.size + 999L))
+        assertEquals(listOf(0xE002), large.markers())
+        assertEquals(1, large.failed)
+        for (entry in large.fonts) entry.file.delete()
+        val bomb = zip("padding.txt" to ByteArray(4000), "TestSans-Regular.ttf" to font)
+        assertThrows<UnsafeArchiveException> { archive(bomb, FontArchive.Limits(maxTotalSize = 3999)) }
+        assertThrows<UnsafeArchiveException> { archive(zip("TestSans-Regular.ttf" to font, "padding.txt" to ByteArray(4000)), FontArchive.Limits(maxTotalSize = 3999)) }
+        assertTrue(folder.root.list()!!.none { it.startsWith("test-") })
+        assertEquals(listOf(0xE001), archive(bomb, FontArchive.Limits(maxTotalSize = 4000L + font.size)).markers())
     }
 }

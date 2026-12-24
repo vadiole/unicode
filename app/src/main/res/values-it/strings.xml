@@ -40,20 +40,49 @@
     <string name="fonts_system">Font di sistema</string>
     <string name="fonts_add">Aggiungi font</string>
     <string name="fonts_adding">Aggiunta del font…</string>
+    <string name="fonts_adding_many">Aggiunta dei font…</string>
     <string name="fonts_delete">Elimina font</string>
     <string name="fonts_missing">File mancante</string>
     <string name="fonts_already_added">«%1$s» è già nell\'elenco</string>
+    <plurals name="fonts_already_added_count">
+        <item quantity="one">%1$s font è già nell\'elenco</item>
+        <item quantity="many">%1$s font sono già nell\'elenco</item>
+        <item quantity="other">%1$s font sono già nell\'elenco</item>
+    </plurals>
     <string name="fonts_limit">L\'elenco dei font è pieno. Eliminane uno per aggiungerne un altro.</string>
-    <string name="fonts_error_unreadable">Impossibile leggere questo font. Scegli un file TTF o OTF.</string>
+    <string name="fonts_error_unreadable">Impossibile leggere questo font. Scegli un file TTF, OTF o ZIP.</string>
+    <string name="fonts_error_no_fonts">Questo file ZIP non contiene font</string>
+    <string name="fonts_error_archive">Impossibile aprire questo file ZIP</string>
     <string name="fonts_error_no_characters">Questo font non contiene caratteri Unicode</string>
     <string name="fonts_error_size">Questo font supera %1$s</string>
     <string name="fonts_error_copy">Impossibile aggiungere il font. Riprova.</string>
     <string name="fonts_error_picker">Nessuna app per scegliere un file</string>
     <string name="fonts_turned_off">I font aggiunti sono disattivati perché Unicode continuava a chiudersi</string>
     <string name="fonts_added_status">«%1$s» aggiunto</string>
+    <plurals name="fonts_added_count">
+        <item quantity="one">%1$s font aggiunto</item>
+        <item quantity="many">%1$s font aggiunti</item>
+        <item quantity="other">%1$s font aggiunti</item>
+    </plurals>
+    <plurals name="fonts_skipped_limit">
+        <item quantity="one">%1$s font non aggiunto: l\'elenco è pieno</item>
+        <item quantity="many">%1$s font non aggiunti: l\'elenco è pieno</item>
+        <item quantity="other">%1$s font non aggiunti: l\'elenco è pieno</item>
+    </plurals>
+    <plurals name="fonts_skipped_not_fonts">
+        <item quantity="one">%1$s file non è un font</item>
+        <item quantity="many">%1$s file non sono font</item>
+        <item quantity="other">%1$s file non sono font</item>
+    </plurals>
+    <plurals name="fonts_skipped_failed">
+        <item quantity="one">Impossibile aggiungere %1$s file</item>
+        <item quantity="many">Impossibile aggiungere %1$s file</item>
+        <item quantity="other">Impossibile aggiungere %1$s file</item>
+    </plurals>
     <string name="fonts_deleted_status">«%1$s» eliminato</string>
     <string name="undo">Annulla</string>
     <string name="fonts_system_on_status">Font di sistema attivato</string>
+    <string name="fonts_sources">Font gratuiti: %1$s</string>
     <string name="settings_enlarge_small_chars">Ingrandisci caratteri piccoli</string>
     <string name="settings_crash_reports">Segnalazioni di arresto anomalo</string>
     <string name="settings_save_recents">Salva caratteri recenti</string>

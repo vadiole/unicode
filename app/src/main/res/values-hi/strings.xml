@@ -39,20 +39,44 @@
     <string name="fonts_system">सिस्टम फ़ॉन्ट</string>
     <string name="fonts_add">फ़ॉन्ट जोड़ें</string>
     <string name="fonts_adding">फ़ॉन्ट जोड़ा जा रहा है…</string>
+    <string name="fonts_adding_many">फ़ॉन्ट जोड़े जा रहे हैं…</string>
     <string name="fonts_delete">फ़ॉन्ट मिटाएँ</string>
     <string name="fonts_missing">फ़ाइल मौजूद नहीं है</string>
     <string name="fonts_already_added">“%1$s” पहले से सूची में है</string>
+    <plurals name="fonts_already_added_count">
+        <item quantity="one">%1$s फ़ॉन्ट पहले से सूची में है</item>
+        <item quantity="other">%1$s फ़ॉन्ट पहले से सूची में हैं</item>
+    </plurals>
     <string name="fonts_limit">फ़ॉन्ट की सूची भर गई है। नया जोड़ने के लिए कोई एक मिटाएँ।</string>
-    <string name="fonts_error_unreadable">यह फ़ॉन्ट पढ़ा नहीं जा सका। TTF या OTF फ़ाइल चुनें।</string>
+    <string name="fonts_error_unreadable">यह फ़ॉन्ट पढ़ा नहीं जा सका। TTF, OTF या ZIP फ़ाइल चुनें।</string>
+    <string name="fonts_error_no_fonts">इस ZIP फ़ाइल में कोई फ़ॉन्ट नहीं है</string>
+    <string name="fonts_error_archive">यह ZIP फ़ाइल खोली नहीं जा सकी</string>
     <string name="fonts_error_no_characters">इस फ़ॉन्ट में कोई Unicode वर्ण नहीं है</string>
     <string name="fonts_error_size">यह फ़ॉन्ट %1$s से बड़ा है</string>
     <string name="fonts_error_copy">फ़ॉन्ट जोड़ा नहीं जा सका। फिर से कोशिश करें।</string>
     <string name="fonts_error_picker">फ़ाइल चुनने के लिए कोई ऐप नहीं है</string>
     <string name="fonts_turned_off">जोड़े गए फ़ॉन्ट बंद हैं, क्योंकि Unicode बार-बार बंद हो रहा था</string>
     <string name="fonts_added_status">“%1$s” जोड़ा गया</string>
+    <plurals name="fonts_added_count">
+        <item quantity="one">%1$s फ़ॉन्ट जोड़ा गया</item>
+        <item quantity="other">%1$s फ़ॉन्ट जोड़े गए</item>
+    </plurals>
+    <plurals name="fonts_skipped_limit">
+        <item quantity="one">%1$s फ़ॉन्ट नहीं जोड़ा गया: सूची भर गई है</item>
+        <item quantity="other">%1$s फ़ॉन्ट नहीं जोड़े गए: सूची भर गई है</item>
+    </plurals>
+    <plurals name="fonts_skipped_not_fonts">
+        <item quantity="one">%1$s फ़ाइल फ़ॉन्ट नहीं है</item>
+        <item quantity="other">%1$s फ़ाइलें फ़ॉन्ट नहीं हैं</item>
+    </plurals>
+    <plurals name="fonts_skipped_failed">
+        <item quantity="one">%1$s फ़ाइल जोड़ी नहीं जा सकी</item>
+        <item quantity="other">%1$s फ़ाइलें जोड़ी नहीं जा सकीं</item>
+    </plurals>
     <string name="fonts_deleted_status">“%1$s” मिटाया गया</string>
     <string name="undo">पहले जैसा करें</string>
     <string name="fonts_system_on_status">सिस्टम फ़ॉन्ट चालू हो गया</string>
+    <string name="fonts_sources">मुफ़्त फ़ॉन्ट: %1$s</string>
     <string name="settings_enlarge_small_chars">छोटे वर्ण बड़े करें</string>
     <string name="settings_crash_reports">क्रैश रिपोर्ट</string>
     <string name="settings_save_recents">हाल के वर्ण सहेजें</string>

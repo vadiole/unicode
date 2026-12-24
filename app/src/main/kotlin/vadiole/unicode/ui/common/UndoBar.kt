@@ -18,6 +18,7 @@ import android.view.animation.LinearInterpolator
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.ViewCompat
+import androidx.core.view.doOnPreDraw
 import vadiole.unicode.R
 
 class UndoBar(context: Context) : LinearLayout(context) {
@@ -36,7 +37,7 @@ class UndoBar(context: Context) : LinearLayout(context) {
         textSize = TEXT_BODY
         typeface = fontRegular
         includeFontPadding = false
-        maxLines = 2
+        maxLines = UNDO_LINES
         ellipsize = TextUtils.TruncateAt.END
         setTextColor(context.getColor(R.color.layer0))
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -76,11 +77,35 @@ class UndoBar(context: Context) : LinearLayout(context) {
     }
 
     fun show(text: CharSequence, onUndo: () -> Unit, onEnd: () -> Unit) {
+        present(text, onUndo, onEnd)
+        if (accessibility?.isTouchExplorationEnabled == true) {
+            post { performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
+        } else {
+            startTimeout(AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS)
+        }
+    }
+
+    fun showMessage(text: CharSequence) {
+        dismiss()
+        present(text, onUndo = null, onEnd = {})
+        announceStatus(text)
+        startTimeout(AccessibilityManager.FLAG_CONTENT_TEXT)
+    }
+
+    private fun startTimeout(content: Int) {
+        val shown = onEnd
+        doOnPreDraw { if (onEnd === shown) postDelayed(timeout, timeoutMillis(content)) }
+    }
+
+    private fun present(text: CharSequence, onUndo: (() -> Unit)?, onEnd: () -> Unit) {
         removeCallbacks(timeout)
-        val wasShown = onEnd != null && visibility == VISIBLE
+        val wasShown = this.onEnd != null && visibility == VISIBLE
         this.onUndo = onUndo
         this.onEnd = onEnd
         message.text = text
+        message.maxLines = if (onUndo == null) MESSAGE_LINES else UNDO_LINES
+        undo.visibility = if (onUndo == null) GONE else VISIBLE
+        setPadding(paddingLeft, 0, if (onUndo == null) paddingLeft else 0, 0)
         contentDescription = text
         visibility = VISIBLE
         animate().cancel()
@@ -92,16 +117,11 @@ class UndoBar(context: Context) : LinearLayout(context) {
             alpha = 1f
             translationY = 0f
         }
-        if (accessibility?.isTouchExplorationEnabled == true) {
-            post { performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
-        } else {
-            postDelayed(timeout, timeoutMillis())
-        }
     }
 
-    private fun timeoutMillis(): Long {
+    private fun timeoutMillis(content: Int): Long {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || accessibility == null) return TIMEOUT
-        return accessibility.getRecommendedTimeoutMillis(TIMEOUT.toInt(), AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS).toLong()
+        return accessibility.getRecommendedTimeoutMillis(TIMEOUT.toInt(), content).toLong()
     }
 
     private fun undo() {
@@ -176,5 +196,7 @@ class UndoBar(context: Context) : LinearLayout(context) {
         const val EXIT = 150L
         const val RISE = 16f
         const val RIPPLE_ALPHA = 0x33000000
+        const val UNDO_LINES = 2
+        const val MESSAGE_LINES = 5
     }
 }

@@ -39,20 +39,44 @@
     <string name="fonts_system">Γραμματοσειρά συστήματος</string>
     <string name="fonts_add">Προσθήκη γραμματοσειράς</string>
     <string name="fonts_adding">Προσθήκη γραμματοσειράς…</string>
+    <string name="fonts_adding_many">Προσθήκη γραμματοσειρών…</string>
     <string name="fonts_delete">Διαγραφή γραμματοσειράς</string>
     <string name="fonts_missing">Το αρχείο λείπει</string>
     <string name="fonts_already_added">Η γραμματοσειρά «%1$s» είναι ήδη στη λίστα</string>
+    <plurals name="fonts_already_added_count">
+        <item quantity="one">%1$s γραμματοσειρά είναι ήδη στη λίστα</item>
+        <item quantity="other">%1$s γραμματοσειρές είναι ήδη στη λίστα</item>
+    </plurals>
     <string name="fonts_limit">Η λίστα γραμματοσειρών γέμισε. Διαγράψτε μία για να προσθέσετε άλλη.</string>
-    <string name="fonts_error_unreadable">Δεν ήταν δυνατή η ανάγνωση της γραμματοσειράς. Επιλέξτε αρχείο TTF ή OTF.</string>
+    <string name="fonts_error_unreadable">Δεν ήταν δυνατή η ανάγνωση της γραμματοσειράς. Επιλέξτε αρχείο TTF, OTF ή ZIP.</string>
+    <string name="fonts_error_no_fonts">Αυτό το αρχείο ZIP δεν έχει γραμματοσειρές</string>
+    <string name="fonts_error_archive">Δεν ήταν δυνατό το άνοιγμα αυτού του αρχείου ZIP</string>
     <string name="fonts_error_no_characters">Αυτή η γραμματοσειρά δεν έχει χαρακτήρες Unicode</string>
     <string name="fonts_error_size">Αυτή η γραμματοσειρά είναι μεγαλύτερη από %1$s</string>
     <string name="fonts_error_copy">Δεν ήταν δυνατή η προσθήκη της γραμματοσειράς. Δοκιμάστε ξανά.</string>
     <string name="fonts_error_picker">Δεν υπάρχει εφαρμογή για επιλογή αρχείου</string>
     <string name="fonts_turned_off">Οι γραμματοσειρές που προσθέσατε απενεργοποιήθηκαν, επειδή το Unicode έκλεινε συνεχώς</string>
     <string name="fonts_added_status">Η γραμματοσειρά «%1$s» προστέθηκε</string>
+    <plurals name="fonts_added_count">
+        <item quantity="one">Προστέθηκε %1$s γραμματοσειρά</item>
+        <item quantity="other">Προστέθηκαν %1$s γραμματοσειρές</item>
+    </plurals>
+    <plurals name="fonts_skipped_limit">
+        <item quantity="one">Δεν προστέθηκε %1$s γραμματοσειρά: η λίστα γέμισε</item>
+        <item quantity="other">Δεν προστέθηκαν %1$s γραμματοσειρές: η λίστα γέμισε</item>
+    </plurals>
+    <plurals name="fonts_skipped_not_fonts">
+        <item quantity="one">%1$s αρχείο δεν είναι γραμματοσειρά</item>
+        <item quantity="other">%1$s αρχεία δεν είναι γραμματοσειρές</item>
+    </plurals>
+    <plurals name="fonts_skipped_failed">
+        <item quantity="one">Δεν ήταν δυνατή η προσθήκη %1$s αρχείου</item>
+        <item quantity="other">Δεν ήταν δυνατή η προσθήκη %1$s αρχείων</item>
+    </plurals>
     <string name="fonts_deleted_status">Η γραμματοσειρά «%1$s» διαγράφηκε</string>
     <string name="undo">Αναίρεση</string>
     <string name="fonts_system_on_status">Η γραμματοσειρά συστήματος ενεργοποιήθηκε</string>
+    <string name="fonts_sources">Δωρεάν γραμματοσειρές: %1$s</string>
     <string name="settings_enlarge_small_chars">Μεγέθυνση μικρών χαρακτήρων</string>
     <string name="settings_crash_reports">Αναφορές σφαλμάτων</string>
     <string name="settings_save_recents">Αποθήκευση πρόσφατων χαρακτήρων</string>

@@ -18,6 +18,8 @@ import android.widget.ScrollView
 import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
+import androidx.core.view.doOnNextLayout
 import kotlin.math.E
 import kotlin.math.abs
 import kotlin.math.sign
@@ -144,6 +146,8 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
             updateRows(animate = isLaidOut)
             updateImporting()
         }
+
+        override fun onImportChanged() = updateAction(animate = true)
     }
 
     private val rowDelegate = object : FontRow.Delegate {
@@ -242,7 +246,7 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
         invalidate()
         val added = repository.takeAdded() ?: return
         val row = next.find { (it.view as FontRow).id == added }?.view ?: return
-        post { reveal(row) }
+        doOnNextLayout { post { reveal(row) } }
     }
 
     private fun createRow(id: String?, animate: Boolean): Slot {
@@ -270,6 +274,10 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
         row.animate().alpha(0f).scaleX(scale).scaleY(scale).setDuration(FADE).withEndAction { removeView(row) }.start()
     }
 
+    fun revealAction() = doOnLayout {
+        requestRectangleOnScreen(Rect(0, actionSlot.top, width, actionSlot.top + actionSlot.height), true)
+    }
+
     private fun reveal(row: View) {
         val slot = rows.find { it.view === row } ?: return
         requestRectangleOnScreen(Rect(0, slot.top, width, slot.top + slot.height + actionSlot.height), false)
@@ -288,7 +296,7 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
     private fun updateAction(animate: Boolean) {
         val state = when {
             drag != null -> FontActionCell.State.DELETE
-            addingSince != 0L -> FontActionCell.State.ADDING
+            addingSince != 0L -> if (repository.importsMany) FontActionCell.State.ADDING_MANY else FontActionCell.State.ADDING
             rows.isEmpty() -> FontActionCell.State.SINGLE
             else -> FontActionCell.State.ADD
         }
