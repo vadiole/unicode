@@ -26,6 +26,7 @@ class ZoomOverlay(
     private val controller: TableController,
     private val list: TableView,
     private val host: TableZoom.Host,
+    private val dividers: BlockDividers,
 ) : ViewGroup(context), MessageQueue.IdleHandler {
     private val slots = Array(SLOTS) { ZoomGridLayer(context) }
     private var bandHeight = 0
@@ -112,7 +113,7 @@ class ZoomOverlay(
         for (slot in slots) {
             while (slot.childCount < needed) {
                 if (created == limit) return true
-                slot.addRow(CharRow(context, ladder.defaultColumns, null, maxColumns = ladder.maxColumns))
+                slot.addRow(CharRow(context, ladder.defaultColumns, null, maxColumns = ladder.maxColumns, dividers = dividers))
                 created++
             }
         }
@@ -541,11 +542,21 @@ class ZoomOverlay(
         val size = controller.fillChars(position, count, row.chars)
         val borrowFrom = if (count == list.spanCount) list.rowAt(position) else null
         row.bind(size, controller, borrowFrom = borrowFrom, deferSprites = true)
+        row.bindDividers(controller, position)
         boundColors = row.colorCandidates()
         row.offsetTopAndBottom(slot.rowTopLocal(position) - row.top)
         slot.markBound(position)
         if (slot.visibility != VISIBLE) applySlot(slot)
         return maxOf(size, 1)
+    }
+
+    fun refreshDividers() {
+        for (slot in slots) {
+            for (child in 0 until slot.childCount) {
+                val position = slot.boundRowAt(child)
+                if (position >= 0) (slot.getChildAt(child) as CharRow).bindDividers(controller, position)
+            }
+        }
     }
 
     private fun applySlot(slot: ZoomGridLayer) {

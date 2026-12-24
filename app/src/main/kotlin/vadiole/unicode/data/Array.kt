@@ -19,4 +19,5 @@ fun <T> Array<T>.binarySearch(fromIndex: Int = 0, toIndex: Int = size, compariso
     return -(low + 1)  // key not found
 }
 
-fun IntArray.lowerBound(value: Int): Int = java.util.Arrays.binarySearch(this, value).let { if (it < 0) -it - 1 else it }
+fun IntArray.lowerBound(value: Int, fromIndex: Int = 0, toIndex: Int = size): Int =
+    java.util.Arrays.binarySearch(this, fromIndex, toIndex, value).let { if (it < 0) -it - 1 else it }
