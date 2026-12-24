@@ -109,7 +109,7 @@ object GlyphInk {
     private fun slot(codePoint: Int) = (codePoint and PAGE_SIZE - 1) * BOX
 }
 
-private class InkRuler {
+class InkRuler {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = SIZE }
     private val bounds = Rect()
 
