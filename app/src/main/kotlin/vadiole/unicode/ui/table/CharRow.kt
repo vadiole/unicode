@@ -360,6 +360,7 @@ class CharRow(
         }
         if (!hasChars) {
             spritesDeferred = false
+            invalidate()
             onDone.run()
             return
         }
@@ -371,9 +372,9 @@ class CharRow(
                     ink.copyInto(spriteInk)
                     spriteTextSize = textSize
                     isSpritePreview = false
-                    invalidate()
                 }
                 spritesDeferred = false
+                invalidate()
             }
             onDone.run()
         }
@@ -948,6 +949,10 @@ class CharRow(
             canvas.scale(scale, scale)
             canvas.drawPath(glyphPaths[index]!!, charPaint)
             canvas.restoreToCount(save)
+        } else if (drawsPaths && spritesDeferred && isColorCandidate(index)) {
+            charPaint.textSize = spriteSize
+            canvas.drawText(labels[index]!!, charCoordX, charPivotY + (charCoordY - charPivotY) * spriteSize / charSize, charPaint)
+            charPaint.textSize = charSize
         } else {
             canvas.drawText(labels[index]!!, charCoordX, charCoordY, charPaint)
         }
