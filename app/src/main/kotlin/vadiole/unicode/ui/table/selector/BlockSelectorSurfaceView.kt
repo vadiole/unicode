@@ -68,7 +68,7 @@ internal class BlockSelectorSurfaceView(
     init {
         clipChildren = false
         clipToPadding = false
-        background = surfaceDrawable
+        setWillNotDraw(false)
         alpha = 0f
         addView(listView, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
         addView(fastScrollView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -111,6 +111,8 @@ internal class BlockSelectorSurfaceView(
         super.onSizeChanged(w, h, oldw, oldh)
         setShowProgress(showProgress, isDismissAnimation)
     }
+
+    override fun onDraw(canvas: Canvas) = surfaceDrawable.draw(canvas)
 
     override fun dispatchDraw(canvas: Canvas) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
