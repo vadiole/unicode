@@ -255,7 +255,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     private val fontsListener = object : FontRepository.Listener {
         override fun onFacesChanged() = applyFonts()
         override fun onFontMessage() = showFontMessage()
-        override fun onNoFonts(file: OpenedFile) = offerOtherApps(file)
+        override fun onNoFonts() = offerOtherApps()
     }
     private var importScreen: SettingsScreen? = null
     private val markFontsStarted = Runnable { fontRepository.onScreenStarted() }
@@ -408,7 +408,8 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         fontRepository.import(uris, opened)
     }
 
-    private fun offerOtherApps(file: OpenedFile) {
+    private fun offerOtherApps() {
+        val file = fontRepository.takeNoFonts() ?: return
         Toast.makeText(context, R.string.fonts_error_no_fonts, Toast.LENGTH_LONG).show()
         val pushed = importScreen
         importScreen = null
@@ -512,12 +513,14 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         fontRepository.addListener(fontsListener)
         if (appliedFaces !== fontRepository.faces) applyFonts()
         post(::showFontMessage)
+        post(::offerOtherApps)
         if (appliedFaces != null) doOnPreDraw { postDelayed(markFontsStarted, START_WATCH) }
     }
 
     override fun onDetachedFromWindow() {
         favoriteRepository.removeListener(favoritesListener)
         fontRepository.removeListener(fontsListener)
+        if ((context as? Activity)?.isFinishing == true) fontRepository.forgetOpenedFiles()
         removeCallbacks(markFontsStarted)
         super.onDetachedFromWindow()
     }

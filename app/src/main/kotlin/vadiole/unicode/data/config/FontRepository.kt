@@ -11,6 +11,7 @@ import android.text.format.Formatter
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.IOException
+import java.util.ArrayDeque
 import java.util.concurrent.CancellationException
 import java.util.concurrent.Executor
 import java.util.concurrent.FutureTask
@@ -75,7 +76,7 @@ class FontRepository(private val context: Context, private val userConfig: UserC
         fun onFacesChanged() = Unit
         fun onFontMessage() = Unit
         fun onImportChanged() = Unit
-        fun onNoFonts(file: OpenedFile) = Unit
+        fun onNoFonts() = Unit
     }
 
     private class Loaded(val faces: Map<String, CharFace>, val broken: Set<String>)
@@ -87,6 +88,8 @@ class FontRepository(private val context: Context, private val userConfig: UserC
     private class Batch(val found: List<Found>, val notFonts: Int, val failed: Int, val overflow: Int, val error: Int?, val isEmptyArchive: Boolean)
 
     private class Removal(val entry: FontEntry, val index: Int, val before: FontList)
+
+    private class Import(val uris: List<Uri>, var opened: OpenedFile?)
 
     private val directory = File(context.filesDir, "fonts")
     private val listeners = ArrayList<Listener>()
@@ -105,6 +108,9 @@ class FontRepository(private val context: Context, private val userConfig: UserC
     private var message: FontMessage? = null
     private var added: String? = null
     private var removal: Removal? = null
+    private val queued = ArrayDeque<Import>()
+    private var opened: OpenedFile? = null
+    private var noFonts: OpenedFile? = null
     private var isStarting = false
 
     var isImporting = false
@@ -298,6 +304,10 @@ class FontRepository(private val context: Context, private val userConfig: UserC
 
     fun import(uris: List<Uri>, opened: OpenedFile? = null) {
         if (uris.isEmpty()) return
+        if (isImporting) {
+            queued.add(Import(uris, opened))
+            return
+        }
         finishRemoval()
         val list = list
         val ids = list.fonts.map { it.id }
@@ -306,10 +316,11 @@ class FontRepository(private val context: Context, private val userConfig: UserC
         val request = ++importRequest
         isImporting = true
         importsMany = uris.size > 1
+        this.opened = opened
         notifyListeners { it.onFontListChanged() }
         Thread({
             val result = runCatching { readImport(uris, request, ids, known, room) }
-            Threads.main.execute { finishImport(request, result, opened) }
+            Threads.main.execute { finishImport(request, result) }
         }, "font-import").start()
     }
 
@@ -429,17 +440,25 @@ class FontRepository(private val context: Context, private val userConfig: UserC
         return FontFile.cleanName(name.orEmpty().substringBeforeLast('.')) ?: "Font"
     }
 
-    private fun finishImport(request: Int, result: Result<Batch>, opened: OpenedFile?) {
+    private fun finishImport(request: Int, result: Result<Batch>) {
         if (request != importRequest) return
         isImporting = false
+        val opened = opened
+        this.opened = null
+        applyImport(result, opened)
+        queued.poll()?.let { import(it.uris, it.opened) }
+    }
+
+    private fun applyImport(result: Result<Batch>, opened: OpenedFile?) {
         val batch = result.getOrElse {
             notifyListeners { it.onFontListChanged() }
             show(FontMessage(R.string.fonts_error_copy))
             return
         }
         if (opened != null && batch.isEmptyArchive) {
+            noFonts = opened
             notifyListeners { it.onFontListChanged() }
-            notifyListeners { it.onNoFonts(opened) }
+            notifyListeners { it.onNoFonts() }
             return
         }
         val list = list
@@ -449,6 +468,7 @@ class FontRepository(private val context: Context, private val userConfig: UserC
         var limited = batch.overflow
         for (font in batch.found) {
             val index = next.indexOf(font.id)
+            if (index < 0 && font.face == null) continue
             if (index < 0 && next.fonts.size >= FontList.MAX_SIZE) {
                 if (font.face != null) fileOf(font.id).delete()
                 limited++
@@ -485,6 +505,14 @@ class FontRepository(private val context: Context, private val userConfig: UserC
     fun takeMessage(): FontMessage? = message.also { message = null }
 
     fun takeAdded(): String? = added.also { added = null }
+
+    fun takeNoFonts(): OpenedFile? = noFonts.also { noFonts = null }
+
+    fun forgetOpenedFiles() {
+        opened = null
+        noFonts = null
+        for (import in queued) import.opened = null
+    }
 
     fun onScreenStarting() {
         if (faces == null) return
