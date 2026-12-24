@@ -868,7 +868,7 @@ class TableScreen(
         searchBar = SearchBar(context, searchDelegate, atTop = atTop)
         attachSearchBar()
         applySearchProgress(0f)
-        updateContentInsets()
+        updateSearchInsets()
     }
 
     fun setFavoritesEnabled(enabled: Boolean) {
@@ -894,7 +894,15 @@ class TableScreen(
         hideSearch()
         isSearchEnabled = enabled
         searchBar.visibility = if (enabled) VISIBLE else GONE
+        updateSearchInsets()
+    }
+
+    private fun updateSearchInsets() {
+        val isAtStart = !tableView.canScrollVertically(-1)
+        val isAtEnd = !tableView.canScrollVertically(1)
         updateContentInsets()
+        if (tableView.childCount == 0) return
+        if (isAtStart) tableView.scrollToPositionTop(0) else if (isAtEnd) tableView.scrollToPositionTop(tableAdapter.itemCount - 1)
     }
 
     private fun attachSearchBar() {
