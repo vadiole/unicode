@@ -950,11 +950,6 @@ class CharRow(
         return if (space > 0f) start + (end - start) * before / space else (start + end) / 2f
     }
 
-    fun invalidateGlyphs() {
-        loadGlyphPaths()
-        invalidate()
-    }
-
     private fun loadGlyphPaths() {
         if (!drawsPaths) return
         charPaint.textSize = PATH_SIZE
@@ -962,11 +957,14 @@ class CharRow(
             hasGlyphPath[index] = !isAbbreviation[index] && !isSequence[index] && !EmojiGlyphs.isCandidate(chars[index]) && loadGlyphPath(index)
         }
         charPaint.textSize = charSize
+        charPaint.typeface = null
     }
 
     private fun loadGlyphPath(index: Int): Boolean {
         val path = glyphPaths[index] ?: Path().also { glyphPaths[index] = it }
-        val label = labels[index]!!
+        val face = faces[index]
+        val label = face.textOf(labels[index]!!)
+        if (charPaint.typeface !== face.typeface) charPaint.typeface = face.typeface
         path.rewind()
         charPaint.getTextPath(label, 0, label.length, 0f, 0f, path)
         return !path.isEmpty
@@ -983,6 +981,8 @@ class CharRow(
             canvas.drawPath(glyphPaths[index]!!, charPaint)
             canvas.restoreToCount(save)
         } else if (drawsPaths && spritesDeferred && isColorCandidate(index)) {
+            val face = faces[index]
+            if (charPaint.typeface !== face.typeface) charPaint.typeface = face.typeface
             charPaint.textSize = spriteSize
             canvas.drawText(labels[index]!!, charCoordX, charPivotY + (charCoordY - charPivotY) * spriteSize / charSize, charPaint)
             charPaint.textSize = charSize
