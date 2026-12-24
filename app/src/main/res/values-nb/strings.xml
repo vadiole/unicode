@@ -48,6 +48,8 @@
     <string name="advanced_fast_scroll">Hurtigrullefelt</string>
     <string name="advanced_pinch_to_zoom">Knip for å zoome</string>
     <string name="advanced_columns">Tegn per rad</string>
+    <string name="advanced_block_dividers">Blokkskiller</string>
+    <string name="advanced_block_dividers_note">Linjer og navn mellom Unicode-blokker</string>
     <string name="advanced_wide_size">Større størrelsesområde</string>
     <string name="advanced_wide_size_note">Tegnstørrelse i Innstillinger går fra %1$s til %2$s</string>
     <string name="advanced_touch">Berøring</string>

@@ -49,6 +49,8 @@
     <string name="advanced_fast_scroll">Barra di scorrimento rapido</string>
     <string name="advanced_pinch_to_zoom">Pizzica per lo zoom</string>
     <string name="advanced_columns">Caratteri per riga</string>
+    <string name="advanced_block_dividers">Separatori dei blocchi</string>
+    <string name="advanced_block_dividers_note">Linee e nomi tra i blocchi Unicode</string>
     <string name="advanced_wide_size">Intervallo di dimensioni più ampio</string>
     <string name="advanced_wide_size_note">La dimensione dei caratteri in Impostazioni va da %1$s a %2$s</string>
     <string name="advanced_touch">Tocco</string>

@@ -48,6 +48,8 @@
     <string name="advanced_fast_scroll">Schnelle Bildlaufleiste</string>
     <string name="advanced_pinch_to_zoom">Zoomen mit zwei Fingern</string>
     <string name="advanced_columns">Zeichen pro Zeile</string>
+    <string name="advanced_block_dividers">Blocktrenner</string>
+    <string name="advanced_block_dividers_note">Linien und Namen zwischen Unicode-Blöcken</string>
     <string name="advanced_wide_size">Größerer Größenbereich</string>
     <string name="advanced_wide_size_note">Die Zeichengröße in den Einstellungen reicht von %1$s bis %2$s</string>
     <string name="advanced_touch">Berührung</string>

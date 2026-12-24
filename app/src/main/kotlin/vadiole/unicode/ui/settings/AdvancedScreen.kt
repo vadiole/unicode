@@ -40,6 +40,7 @@ class AdvancedScreen(
         fun onFavoritesEnabledChanged()
         fun onFastScrollEnabledChanged()
         fun onTableZoomEnabledChanged()
+        fun onBlockDividersEnabledChanged()
         fun onZoomStepChanged(step: Int)
         fun onWideCharacterScaleChanged()
     }
@@ -82,6 +83,7 @@ class AdvancedScreen(
             toggle(R.string.advanced_fast_scroll, userConfig::fastScrollEnabled) { delegate.onFastScrollEnabledChanged() },
             toggle(R.string.advanced_pinch_to_zoom, userConfig::tableZoomEnabled) { delegate.onTableZoomEnabledChanged() },
             columnsCell,
+            toggle(R.string.advanced_block_dividers, userConfig::blockDividersEnabled, context.getString(R.string.advanced_block_dividers_note)) { delegate.onBlockDividersEnabledChanged() },
             toggle(R.string.advanced_wide_size, userConfig::wideCharacterScale, wideSizeNote()) { delegate.onWideCharacterScaleChanged() },
         )
         addGroup(

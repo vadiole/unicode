@@ -48,6 +48,8 @@
     <string name="advanced_fast_scroll">Snelle schuifbalk</string>
     <string name="advanced_pinch_to_zoom">Knijpen om te zoomen</string>
     <string name="advanced_columns">Tekens per rij</string>
+    <string name="advanced_block_dividers">Blokscheidingen</string>
+    <string name="advanced_block_dividers_note">Lijnen en namen tussen Unicode-blokken</string>
     <string name="advanced_wide_size">Groter bereik voor grootte</string>
     <string name="advanced_wide_size_note">Tekengrootte in Instellingen loopt van %1$s tot %2$s</string>
     <string name="advanced_touch">Aanraken</string>

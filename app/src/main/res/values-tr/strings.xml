@@ -48,6 +48,8 @@
     <string name="advanced_fast_scroll">Hızlı kaydırma çubuğu</string>
     <string name="advanced_pinch_to_zoom">Sıkıştırarak yakınlaştırma</string>
     <string name="advanced_columns">Satır başına karakter</string>
+    <string name="advanced_block_dividers">Blok ayırıcıları</string>
+    <string name="advanced_block_dividers_note">Unicode blokları arasında çizgiler ve adlar</string>
     <string name="advanced_wide_size">Daha geniş boyut aralığı</string>
     <string name="advanced_wide_size_note">Ayarlar’daki karakter boyutu %1$s ile %2$s arasında değişir</string>
     <string name="advanced_touch">Dokunma</string>

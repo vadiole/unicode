@@ -50,6 +50,8 @@
     <string name="advanced_fast_scroll">Смуга швидкого прокручування</string>
     <string name="advanced_pinch_to_zoom">Масштаб двома пальцями</string>
     <string name="advanced_columns">Символів у рядку</string>
+    <string name="advanced_block_dividers">Розділювачі блоків</string>
+    <string name="advanced_block_dividers_note">Лінії та назви між блоками Unicode</string>
     <string name="advanced_wide_size">Ширший діапазон розміру</string>
     <string name="advanced_wide_size_note">Розмір символів у Налаштуваннях — від %1$s до %2$s</string>
     <string name="advanced_touch">Дотик</string>

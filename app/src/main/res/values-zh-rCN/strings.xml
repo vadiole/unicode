@@ -47,6 +47,8 @@
     <string name="advanced_fast_scroll">快速滚动条</string>
     <string name="advanced_pinch_to_zoom">双指缩放</string>
     <string name="advanced_columns">每行字符数</string>
+    <string name="advanced_block_dividers">区块分隔线</string>
+    <string name="advanced_block_dividers_note">在 Unicode 区块之间显示线条和名称</string>
     <string name="advanced_wide_size">更大的大小范围</string>
     <string name="advanced_wide_size_note">设置中的字符大小范围为 %1$s 至 %2$s</string>
     <string name="advanced_touch">触摸</string>

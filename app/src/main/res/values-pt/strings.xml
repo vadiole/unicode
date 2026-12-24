@@ -49,6 +49,8 @@
     <string name="advanced_fast_scroll">Barra de deslocamento rápido</string>
     <string name="advanced_pinch_to_zoom">Juntar os dedos para ampliar</string>
     <string name="advanced_columns">Carateres por linha</string>
+    <string name="advanced_block_dividers">Separadores de blocos</string>
+    <string name="advanced_block_dividers_note">Linhas e nomes entre blocos Unicode</string>
     <string name="advanced_wide_size">Intervalo de tamanhos maior</string>
     <string name="advanced_wide_size_note">O tamanho dos carateres nas Definições vai de %1$s a %2$s</string>
     <string name="advanced_touch">Toque</string>

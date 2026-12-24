@@ -48,6 +48,8 @@
     <string name="advanced_fast_scroll">तेज़ स्क्रोल बार</string>
     <string name="advanced_pinch_to_zoom">पिंच करके ज़ूम करें</string>
     <string name="advanced_columns">प्रति पंक्ति वर्ण</string>
+    <string name="advanced_block_dividers">ब्लॉक डिवाइडर</string>
+    <string name="advanced_block_dividers_note">Unicode ब्लॉक के बीच लाइनें और नाम</string>
     <string name="advanced_wide_size">आकार की ज़्यादा रेंज</string>
     <string name="advanced_wide_size_note">सेटिंग में वर्णों का आकार %1$s से %2$s तक रहता है</string>
     <string name="advanced_touch">टच</string>

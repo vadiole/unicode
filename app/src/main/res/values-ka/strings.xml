@@ -48,6 +48,8 @@
     <string name="advanced_fast_scroll">სწრაფი გადაადგილების ზოლი</string>
     <string name="advanced_pinch_to_zoom">თითების მოჭერით მასშტაბირება</string>
     <string name="advanced_columns">სიმბოლოები მწკრივში</string>
+    <string name="advanced_block_dividers">ბლოკების გამყოფები</string>
+    <string name="advanced_block_dividers_note">ხაზები და სახელები Unicode-ის ბლოკებს შორის</string>
     <string name="advanced_wide_size">ზომის უფრო ფართო დიაპაზონი</string>
     <string name="advanced_wide_size_note">სიმბოლოების ზომა პარამეტრებში იცვლება %1$s-დან %2$s-მდე</string>
     <string name="advanced_touch">შეხება</string>

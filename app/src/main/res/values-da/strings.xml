@@ -48,6 +48,8 @@
     <string name="advanced_fast_scroll">Hurtig rullepanel</string>
     <string name="advanced_pinch_to_zoom">Knib for at zoome</string>
     <string name="advanced_columns">Tegn per række</string>
+    <string name="advanced_block_dividers">Blokadskillere</string>
+    <string name="advanced_block_dividers_note">Linjer og navne mellem Unicode-blokke</string>
     <string name="advanced_wide_size">Større størrelsesinterval</string>
     <string name="advanced_wide_size_note">Tegnstørrelse i Indstillinger går fra %1$s til %2$s</string>
     <string name="advanced_touch">Berøring</string>

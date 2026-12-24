@@ -150,7 +150,7 @@ class TableScreen(
         override fun performAccessibilityAction(host: View, action: Int, args: Bundle?) =
             performZoomAction(action) || super.performAccessibilityAction(host, action, args)
     }
-    private val blockDividers = BlockDividers(context)
+    private val blockDividers = BlockDividers(context).apply { isEnabled = userConfig.blockDividersEnabled }
     private val tableAdapter: TableAdapter = object : TableAdapter() {
         override fun getItemCount(): Int = (tableController.tableChars.size + spanCount - 1) / spanCount
         override fun getBlock(position: Int) = tableController.getBlock(position)
@@ -688,6 +688,12 @@ class TableScreen(
         topBar.setFavoritesShown(enabled)
     }
 
+    fun setBlockDividersEnabled(enabled: Boolean) {
+        zoom.finishNow()
+        blockDividers.isEnabled = enabled
+        refreshDividers()
+    }
+
     fun setFastScrollEnabled(enabled: Boolean) {
         isFastScrollEnabled = enabled
         updateFastScrollers()
@@ -939,7 +945,7 @@ class TableScreen(
         super.onDetachedFromWindow()
     }
 
-    private fun blockSelectorFavorites(): IntArray? = favoriteRepository.codePoints()
+    private fun blockSelectorFavorites(): IntArray? = if (isFavoritesEnabled) favoriteRepository.codePoints() else null
 
     private fun leadingBlocks(favorites: IntArray?): List<LeadingBlock> {
         if (favorites == null) return emptyList()

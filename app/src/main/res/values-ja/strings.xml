@@ -47,6 +47,8 @@
     <string name="advanced_fast_scroll">高速スクロールバー</string>
     <string name="advanced_pinch_to_zoom">ピンチ操作でズーム</string>
     <string name="advanced_columns">1行の文字数</string>
+    <string name="advanced_block_dividers">ブロックの区切り</string>
+    <string name="advanced_block_dividers_note">Unicode ブロックの間に線と名前を表示</string>
     <string name="advanced_wide_size">文字サイズの範囲を広げる</string>
     <string name="advanced_wide_size_note">設定の文字サイズを %1$s～%2$s の範囲で調整できます</string>
     <string name="advanced_touch">タッチ操作</string>

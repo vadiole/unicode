@@ -37,6 +37,7 @@ class UserConfig(context: Context) {
         private const val key_favoritesEnabled = "favoritesEnabled"
         private const val key_fastScrollEnabled = "fastScrollEnabled"
         private const val key_tableZoomEnabled = "tableZoomEnabled"
+        private const val key_blockDividersEnabled = "blockDividersEnabled"
         private const val key_wideCharacterScale = "wideCharacterScale"
         private const val key_tapCopies = "tapCopies"
         private const val key_detailsZoomEnabled = "detailsZoomEnabled"
@@ -213,6 +214,10 @@ class UserConfig(context: Context) {
         get() = sharedPreferences.getBoolean(key_tableZoomEnabled, true)
         set(value) = editor.putBoolean(key_tableZoomEnabled, value).apply()
 
+    var blockDividersEnabled: Boolean
+        get() = sharedPreferences.getBoolean(key_blockDividersEnabled, true)
+        set(value) = editor.putBoolean(key_blockDividersEnabled, value).apply()
+
     var wideCharacterScale: Boolean
         get() = sharedPreferences.getBoolean(key_wideCharacterScale, false)
         set(value) = editor.putBoolean(key_wideCharacterScale, value).apply()
@@ -260,6 +265,7 @@ class UserConfig(context: Context) {
         !keyboardPopups,
         !keyboardSpaceCursor,
         tableZoomStep != 0,
+        !blockDividersEnabled,
     )
 
     fun resetAdvanced() = editor
@@ -267,6 +273,7 @@ class UserConfig(context: Context) {
         .remove(key_favoritesEnabled)
         .remove(key_fastScrollEnabled)
         .remove(key_tableZoomEnabled)
+        .remove(key_blockDividersEnabled)
         .remove(key_wideCharacterScale)
         .remove(key_tapCopies)
         .remove(key_detailsZoomEnabled)

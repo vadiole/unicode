@@ -150,6 +150,7 @@ class DebugConfig : ContentProvider() {
                     "favoritesEnabled" to false,
                     "fastScrollEnabled" to false,
                     "tableZoomEnabled" to false,
+                    "blockDividersEnabled" to false,
                     "detailsZoomEnabled" to false,
                     "hapticsEnabled" to false,
                     "keyboardSuggestions" to false,
