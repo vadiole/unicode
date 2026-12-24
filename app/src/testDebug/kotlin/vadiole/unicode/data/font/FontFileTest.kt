@@ -332,17 +332,40 @@ class FontFileTest {
     }
 
     @Test
+    fun archiveCutOffKeepsTheFontsBeforeIt() {
+        val bytes = zip(
+            "TestSans-Regular.ttf" to face("Test Sans", "Regular", 0xE001),
+            "Other-Regular.ttf" to face("Other", "Regular", 0xE002),
+        )
+        var second = 4
+        while (!FontArchive.isArchive(bytes.copyOfRange(second, second + 4), 4)) second++
+        val result = archive(bytes.copyOf(second + 30 + "Other-Regular.ttf".length + 10))
+        assertEquals(listOf(0xE001), result.markers())
+        assertEquals(1, result.failed)
+        assertTrue(result.hasFontFiles)
+        assertEquals(listOf("test-1"), folder.root.list()!!.filter { it.startsWith("test-") })
+    }
+
+    @Test
+    fun archiveBrokenBeforeAnyFontHasNoFonts() {
+        val result = archive(zip("../README.md" to ByteArray(10), "TestSans-Regular.ttf" to face("Test Sans", "Regular", 0xE001)))
+        assertTrue(result.fonts.isEmpty())
+        assertFalse(result.hasFontFiles)
+        assertTrue(folder.root.list()!!.none { it.startsWith("test-") })
+    }
+
+    @Test
     fun archiveBoundsEntriesAndSizes() {
         val font = face("Test Sans", "Regular", 0xE001)
         val many = zip(*Array(11) { "file$it.txt" to ByteArray(1) })
-        assertThrows<UnsafeArchiveException> { archive(many, FontArchive.Limits(maxEntries = 10)) }
+        assertFalse(archive(many, FontArchive.Limits(maxEntries = 10)).hasFontFiles)
         assertEquals(0, archive(many, FontArchive.Limits(maxEntries = 11)).failed)
         val large = archive(zip("Big-Regular.ttf" to font + ByteArray(1000), "Small-Regular.ttf" to face("Small", "Regular", 0xE002)), FontArchive.Limits(maxEntrySize = font.size + 999L))
         assertEquals(listOf(0xE002), large.markers())
         assertEquals(1, large.failed)
         for (entry in large.fonts) entry.file.delete()
         val bomb = zip("padding.txt" to ByteArray(4000), "TestSans-Regular.ttf" to font)
-        assertThrows<UnsafeArchiveException> { archive(bomb, FontArchive.Limits(maxTotalSize = 3999)) }
+        assertFalse(archive(bomb, FontArchive.Limits(maxTotalSize = 3999)).hasFontFiles)
         assertThrows<UnsafeArchiveException> { archive(zip("TestSans-Regular.ttf" to font, "padding.txt" to ByteArray(4000)), FontArchive.Limits(maxTotalSize = 3999)) }
         assertTrue(folder.root.list()!!.none { it.startsWith("test-") })
         assertEquals(listOf(0xE001), archive(bomb, FontArchive.Limits(maxTotalSize = 4000L + font.size)).markers())

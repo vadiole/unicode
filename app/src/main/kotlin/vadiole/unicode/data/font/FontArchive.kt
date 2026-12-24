@@ -1,9 +1,11 @@
 package vadiole.unicode.data.font
 
+import android.os.Build
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 
@@ -49,7 +51,7 @@ class FontArchive private constructor(val fonts: List<Entry>, val failed: Int, v
             var count = 0
             var hasFontFiles = false
             try {
-                val zip = ZipInputStream(input)
+                val zip = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) ZipInputStream(input, StandardCharsets.ISO_8859_1) else ZipInputStream(input)
                 while (true) {
                     val entry = zip.nextEntry ?: break
                     check()
@@ -62,19 +64,22 @@ class FontArchive private constructor(val fonts: List<Entry>, val failed: Int, v
                     }
                     hasFontFiles = true
                     val file = File(directory, "$prefix$count")
-                    val candidate = try {
-                        val digest = MessageDigest.getInstance("SHA-256")
+                    val digest = MessageDigest.getInstance("SHA-256")
+                    try {
                         file.outputStream().use { drain(zip, it, digest, limits.maxEntrySize, budget, buffer, check) }
+                    } catch (e: FontTooLargeException) {
+                        file.delete()
+                        drain(zip, null, null, limits.maxEntrySize, budget, buffer, check)
+                        failed++
+                        continue
+                    } catch (e: Throwable) {
+                        file.delete()
+                        throw e
+                    }
+                    val candidate = try {
                         val id = idOf(digest)
                         val font = FontFile.read(file)
                         if (groups.values.any { it.entry.id == id }) null else Candidate(Entry(file, id, font), rank(font))
-                    } catch (e: UnsafeArchiveException) {
-                        file.delete()
-                        throw e
-                    } catch (e: FontTooLargeException) {
-                        drain(zip, null, null, limits.maxEntrySize, budget, buffer, check)
-                        failed++
-                        null
                     } catch (e: IOException) {
                         failed++
                         null
@@ -92,6 +97,12 @@ class FontArchive private constructor(val fonts: List<Entry>, val failed: Int, v
                         file.delete()
                     }
                 }
+            } catch (e: IOException) {
+                if (e is UnsafeArchiveException && hasFontFiles) {
+                    for (candidate in groups.values) candidate.entry.file.delete()
+                    throw e
+                }
+                if (hasFontFiles) failed++
             } catch (e: Throwable) {
                 for (candidate in groups.values) candidate.entry.file.delete()
                 throw e
