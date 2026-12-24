@@ -51,6 +51,7 @@
     <string name="fonts_turned_off">Dine tilføjede skrifttyper er slået fra, fordi Unicode blev ved med at lukke</string>
     <string name="fonts_added_status">»%1$s« er tilføjet</string>
     <string name="fonts_deleted_status">»%1$s« er slettet</string>
+    <string name="undo">Fortryd</string>
     <string name="fonts_system_on_status">Systemets skrifttype er slået til</string>
     <string name="settings_enlarge_small_chars">Forstør små tegn</string>
     <string name="settings_crash_reports">Fejlrapporter</string>

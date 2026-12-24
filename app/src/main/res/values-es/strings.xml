@@ -52,6 +52,7 @@
     <string name="fonts_turned_off">Las fuentes que añadiste están desactivadas porque Unicode se cerraba una y otra vez</string>
     <string name="fonts_added_status">«%1$s» añadida</string>
     <string name="fonts_deleted_status">«%1$s» eliminada</string>
+    <string name="undo">Deshacer</string>
     <string name="fonts_system_on_status">Fuente del sistema activada</string>
     <string name="settings_enlarge_small_chars">Ampliar caracteres pequeños</string>
     <string name="settings_crash_reports">Informes de errores</string>

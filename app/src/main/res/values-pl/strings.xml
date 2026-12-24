@@ -53,6 +53,7 @@
     <string name="fonts_turned_off">Dodane czcionki są wyłączone, bo aplikacja Unicode wciąż się zamykała</string>
     <string name="fonts_added_status">Dodano czcionkę „%1$s”</string>
     <string name="fonts_deleted_status">Usunięto czcionkę „%1$s”</string>
+    <string name="undo">Cofnij</string>
     <string name="fonts_system_on_status">Włączono czcionkę systemową</string>
     <string name="settings_enlarge_small_chars">Powiększaj małe znaki</string>
     <string name="settings_crash_reports">Raporty o awariach</string>

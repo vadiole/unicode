@@ -51,6 +51,7 @@
     <string name="fonts_turned_off">Οι γραμματοσειρές που προσθέσατε απενεργοποιήθηκαν, επειδή το Unicode έκλεινε συνεχώς</string>
     <string name="fonts_added_status">Η γραμματοσειρά «%1$s» προστέθηκε</string>
     <string name="fonts_deleted_status">Η γραμματοσειρά «%1$s» διαγράφηκε</string>
+    <string name="undo">Αναίρεση</string>
     <string name="fonts_system_on_status">Η γραμματοσειρά συστήματος ενεργοποιήθηκε</string>
     <string name="settings_enlarge_small_chars">Μεγέθυνση μικρών χαρακτήρων</string>
     <string name="settings_crash_reports">Αναφορές σφαλμάτων</string>

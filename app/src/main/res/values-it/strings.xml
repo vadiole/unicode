@@ -52,6 +52,7 @@
     <string name="fonts_turned_off">I font aggiunti sono disattivati perché Unicode continuava a chiudersi</string>
     <string name="fonts_added_status">«%1$s» aggiunto</string>
     <string name="fonts_deleted_status">«%1$s» eliminato</string>
+    <string name="undo">Annulla</string>
     <string name="fonts_system_on_status">Font di sistema attivato</string>
     <string name="settings_enlarge_small_chars">Ingrandisci caratteri piccoli</string>
     <string name="settings_crash_reports">Segnalazioni di arresto anomalo</string>

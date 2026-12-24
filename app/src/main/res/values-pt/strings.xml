@@ -52,6 +52,7 @@
     <string name="fonts_turned_off">Os tipos de letra adicionados estão desativados porque o Unicode fechava repetidamente</string>
     <string name="fonts_added_status">«%1$s» adicionado</string>
     <string name="fonts_deleted_status">«%1$s» eliminado</string>
+    <string name="undo">Anular</string>
     <string name="fonts_system_on_status">Tipo de letra do sistema ativado</string>
     <string name="settings_enlarge_small_chars">Ampliar carateres pequenos</string>
     <string name="settings_crash_reports">Relatórios de erro</string>

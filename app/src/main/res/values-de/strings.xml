@@ -51,6 +51,7 @@
     <string name="fonts_turned_off">Deine Schriftarten sind aus, weil Unicode wiederholt beendet wurde</string>
     <string name="fonts_added_status">„%1$s“ hinzugefügt</string>
     <string name="fonts_deleted_status">„%1$s“ gelöscht</string>
+    <string name="undo">Rückgängig</string>
     <string name="fonts_system_on_status">Systemschriftart eingeschaltet</string>
     <string name="settings_enlarge_small_chars">Kleine Zeichen vergrößern</string>
     <string name="settings_crash_reports">Absturzberichte</string>

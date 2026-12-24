@@ -50,6 +50,7 @@
     <string name="fonts_turned_off">Unicode が繰り返し終了したため、追加したフォントをオフにしました</string>
     <string name="fonts_added_status">「%1$s」を追加しました</string>
     <string name="fonts_deleted_status">「%1$s」を削除しました</string>
+    <string name="undo">元に戻す</string>
     <string name="fonts_system_on_status">システムフォントをオンにしました</string>
     <string name="settings_enlarge_small_chars">小さな文字を拡大表示</string>
     <string name="settings_crash_reports">クラッシュレポート</string>

@@ -47,6 +47,8 @@ class FontRepository(private val context: Context, private val userConfig: UserC
 
     private class Imported(val id: String, val name: String, val face: CharFace)
 
+    private class Removal(val entry: FontEntry, val index: Int, val before: FontList)
+
     private val directory = File(context.filesDir, "fonts")
     private val listeners = ArrayList<Listener>()
     private val executor: Executor = ThreadPoolExecutor(0, 1, 5, TimeUnit.SECONDS, LinkedBlockingQueue()) { task -> Thread(task, "fonts") }
@@ -63,6 +65,7 @@ class FontRepository(private val context: Context, private val userConfig: UserC
     private var startup: FutureTask<Loaded>? = null
     private var message: FontMessage? = null
     private var added: String? = null
+    private var removal: Removal? = null
     private var isStarting = false
 
     var isImporting = false
@@ -85,6 +88,11 @@ class FontRepository(private val context: Context, private val userConfig: UserC
     }
 
     fun preload() {
+        val removed = userConfig.removedFont
+        if (removed != null) {
+            userConfig.removedFont = null
+            if (current.indexOf(removed) < 0) executor.execute { fileOf(removed).delete() }
+        }
         val fonts = current.fonts
         if (fonts.isEmpty()) return
         val task = FutureTask {
@@ -163,10 +171,34 @@ class FontRepository(private val context: Context, private val userConfig: UserC
     fun move(id: String, to: Int) = change(list.move(id, to))
 
     fun remove(id: String) {
+        finishRemoval()
+        val list = list
+        val index = list.indexOf(id)
+        if (index < 0) return
+        removal = Removal(list.fonts[index], index, list)
+        userConfig.removedFont = id
         change(list.remove(id))
-        loaded.remove(id)
-        broken.remove(id)
-        fileOf(id).delete()
+    }
+
+    fun undoRemoval(): String? {
+        val removal = removal ?: return null
+        this.removal = null
+        userConfig.removedFont = null
+        val id = removal.entry.id
+        val list = list
+        if (list.indexOf(id) < 0) change(if (list.encode() == removal.before.remove(id).encode()) removal.before else list.insert(removal.index, removal.entry))
+        return id
+    }
+
+    fun finishRemoval() {
+        val id = removal?.entry?.id ?: return
+        removal = null
+        if (list.indexOf(id) < 0) {
+            loaded.remove(id)
+            broken.remove(id)
+            fileOf(id).delete()
+        }
+        userConfig.removedFont = null
     }
 
     fun preview(list: FontList?) {
@@ -224,6 +256,7 @@ class FontRepository(private val context: Context, private val userConfig: UserC
     }
 
     fun import(uri: Uri) {
+        finishRemoval()
         val ids = list.fonts.map { it.id }
         val request = ++importRequest
         isImporting = true

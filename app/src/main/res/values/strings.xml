@@ -68,8 +68,10 @@
     <string name="fonts_turned_off">Fonts you added are off because Unicode kept closing</string>
     <!-- Spoken only by TalkBack after a font is added. %1$s is the font's name. -->
     <string name="fonts_added_status">“%1$s” added</string>
-    <!-- Spoken only by TalkBack after a font is deleted. %1$s is the font's name. -->
+    <!-- Message in a bar at the bottom of Settings after a font is deleted, next to the undo button. %1$s is the font's name. -->
     <string name="fonts_deleted_status">“%1$s” deleted</string>
+    <!-- Button in the bar with fonts_deleted_status. It brings the deleted font back. Use the word Android uses to undo an action. -->
+    <string name="undo">Undo</string>
     <!-- Spoken only by TalkBack when System font (fonts_system) turns itself on because no other font is on. -->
     <string name="fonts_system_on_status">System font turned on</string>
     <string name="settings_enlarge_small_chars">Enlarge small characters</string>

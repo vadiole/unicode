@@ -1,10 +1,12 @@
 package vadiole.unicode.ui.settings
 
 import android.content.Context
+import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.Toast
 import vadiole.unicode.R
+import vadiole.unicode.UnicodeApp.Companion.fontRepository
 import vadiole.unicode.UnicodeApp.Companion.recentRepository
 import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.ActionCell
@@ -16,6 +18,7 @@ import vadiole.unicode.ui.common.SettingsTopBar
 import vadiole.unicode.ui.common.SettingsGroup
 import vadiole.unicode.ui.common.SettingsList
 import vadiole.unicode.ui.common.TableReveal
+import vadiole.unicode.ui.common.UndoBar
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
@@ -88,10 +91,22 @@ class SettingsScreen(
     }
 
     private val fontsCell: FontsCell = FontsCell(context, object : FontsCell.Delegate {
-        override fun onAddFont() = delegate.onAddFont()
+        override fun onAddFont() {
+            undoBar.dismiss()
+            delegate.onAddFont()
+        }
+
+        override fun onFontRemoved(name: String) = undoBar.show(
+            context.getString(R.string.fonts_deleted_status, name),
+            onUndo = { fontRepository.undoRemoval()?.let(fontsCell::focusFont) },
+            onEnd = { fontRepository.finishRemoval() },
+        )
+
         override fun onFontHeld(isHeld: Boolean, isToggled: Boolean) = reveal.hold(isHeld, linger = isToggled)
         override fun onFontToggled() = reveal.lingerIfShown()
     })
+
+    private val undoBar = UndoBar(context)
 
     private val searchAtTopCell = if (userConfig.topSearchEligible) {
         ToggleCell(context, context.getString(R.string.settings_search_at_top), userConfig.searchAtTop) { checked ->
@@ -154,6 +169,7 @@ class SettingsScreen(
             addView(SettingsTopBar(context, context.getString(R.string.settings_title)) { delegate.onBack() }, linearParams(matchParent, wrapContent))
             addView(list, linearParams(matchParent, 0, weight = 1f))
         }, frameParams(matchParent, matchParent))
+        addView(undoBar, frameParams(wrapContent, wrapContent, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
     }
 
     override fun onAttachedToWindow() {
@@ -164,6 +180,7 @@ class SettingsScreen(
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
         super.onVisibilityChanged(changedView, visibility)
         if (visibility == VISIBLE && isAttachedToWindow) refresh()
+        if (visibility != VISIBLE) undoBar.dismiss()
     }
 
     private fun refresh() {

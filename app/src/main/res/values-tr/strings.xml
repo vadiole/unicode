@@ -51,6 +51,7 @@
     <string name="fonts_turned_off">Unicode sürekli kapandığı için eklediğiniz yazı tipleri kapatıldı</string>
     <string name="fonts_added_status">“%1$s” eklendi</string>
     <string name="fonts_deleted_status">“%1$s” silindi</string>
+    <string name="undo">Geri al</string>
     <string name="fonts_system_on_status">Sistem yazı tipi açıldı</string>
     <string name="settings_enlarge_small_chars">Küçük karakterleri büyüt</string>
     <string name="settings_crash_reports">Çökme raporları</string>

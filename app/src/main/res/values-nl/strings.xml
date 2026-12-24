@@ -51,6 +51,7 @@
     <string name="fonts_turned_off">Toegevoegde lettertypen staan uit omdat Unicode steeds werd gesloten</string>
     <string name="fonts_added_status">‘%1$s’ toegevoegd</string>
     <string name="fonts_deleted_status">‘%1$s’ verwijderd</string>
+    <string name="undo">Ongedaan maken</string>
     <string name="fonts_system_on_status">Systeemlettertype ingeschakeld</string>
     <string name="settings_enlarge_small_chars">Kleine tekens vergroten</string>
     <string name="settings_crash_reports">Crashrapporten</string>

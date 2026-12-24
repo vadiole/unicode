@@ -50,6 +50,7 @@
     <string name="fonts_turned_off">由于 Unicode 多次关闭，已停用添加的字体</string>
     <string name="fonts_added_status">已添加“%1$s”</string>
     <string name="fonts_deleted_status">已删除“%1$s”</string>
+    <string name="undo">撤消</string>
     <string name="fonts_system_on_status">系统字体已开启</string>
     <string name="settings_enlarge_small_chars">放大较小的字符</string>
     <string name="settings_crash_reports">崩溃报告</string>

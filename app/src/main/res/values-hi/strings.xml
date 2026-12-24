@@ -51,6 +51,7 @@
     <string name="fonts_turned_off">जोड़े गए फ़ॉन्ट बंद हैं, क्योंकि Unicode बार-बार बंद हो रहा था</string>
     <string name="fonts_added_status">“%1$s” जोड़ा गया</string>
     <string name="fonts_deleted_status">“%1$s” मिटाया गया</string>
+    <string name="undo">पहले जैसा करें</string>
     <string name="fonts_system_on_status">सिस्टम फ़ॉन्ट चालू हो गया</string>
     <string name="settings_enlarge_small_chars">छोटे वर्ण बड़े करें</string>
     <string name="settings_crash_reports">क्रैश रिपोर्ट</string>

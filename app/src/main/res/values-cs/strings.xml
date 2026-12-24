@@ -53,6 +53,7 @@
     <string name="fonts_turned_off">Přidaná písma jsou vypnutá, protože se Unicode opakovaně zavíral</string>
     <string name="fonts_added_status">Přidáno: „%1$s“</string>
     <string name="fonts_deleted_status">Smazáno: „%1$s“</string>
+    <string name="undo">Vrátit zpět</string>
     <string name="fonts_system_on_status">Systémové písmo zapnuto</string>
     <string name="settings_enlarge_small_chars">Zvětšovat malé znaky</string>
     <string name="settings_crash_reports">Hlášení o pádech</string>

@@ -53,6 +53,7 @@
     <string name="fonts_turned_off">Добавленные шрифты выключены, потому что Unicode постоянно закрывался</string>
     <string name="fonts_added_status">Шрифт «%1$s» добавлен</string>
     <string name="fonts_deleted_status">Шрифт «%1$s» удалён</string>
+    <string name="undo">Отменить</string>
     <string name="fonts_system_on_status">Системный шрифт включён</string>
     <string name="settings_enlarge_small_chars">Увеличивать мелкие символы</string>
     <string name="settings_crash_reports">Отчёты о сбоях</string>

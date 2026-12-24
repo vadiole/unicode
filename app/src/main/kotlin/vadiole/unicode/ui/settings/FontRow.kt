@@ -52,6 +52,7 @@ class FontRow(context: Context, val id: String?, private val delegate: Delegate)
     private val radius = groupRadius(context).toFloat()
     private val liftZ = 6f.dp(context)
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.layer1) }
+    private val veilPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fillPaint.color }
     private val fillRect = RectF()
     private val fillPath = Path()
     private var lift = 0f
@@ -223,6 +224,13 @@ class FontRow(context: Context, val id: String?, private val delegate: Delegate)
         if (lift > 0f) canvas.drawPath(fillPath, fillPaint)
     }
 
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        if (press <= 0f) return
+        veilPaint.alpha = (255 * ARMED_VEIL * press.coerceIn(0f, 1f)).toInt()
+        canvas.drawPath(fillPath, veilPaint)
+    }
+
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         stopSprings()
@@ -235,5 +243,6 @@ class FontRow(context: Context, val id: String?, private val delegate: Delegate)
         const val LIFT_STIFFNESS = 800f
         const val LIFT_SCALE = 1.015f
         const val ARMED_SCALE = 0.96f
+        const val ARMED_VEIL = 0.5f
     }
 }

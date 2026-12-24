@@ -27,6 +27,7 @@ class UserConfig(context: Context) {
         private const val key_tableCharacterScale = "tableCharacterScale"
         private const val key_enlargeSmallChars = "enlargeSmallChars"
         private const val key_characterFonts = "characterFonts"
+        private const val key_removedFont = "removedFont"
         private const val key_keyboardStyle = "keyboardStyle"
         private const val key_keyboardUsed = "keyboardUsed"
         private const val key_keyboardLessons = "keyboardLessons"
@@ -179,6 +180,10 @@ class UserConfig(context: Context) {
     var characterFonts: String?
         get() = sharedPreferences.getString(key_characterFonts, null)
         set(value) = editor.putString(key_characterFonts, value).apply()
+
+    var removedFont: String?
+        get() = sharedPreferences.getString(key_removedFont, null)
+        set(value) = editor.putString(key_removedFont, value).apply()
 
     var keyboardStyle: String
         get() = sharedPreferences.getString(key_keyboardStyle, "bold") ?: "bold"

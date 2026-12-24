@@ -51,6 +51,7 @@
     <string name="fonts_turned_off">დამატებული შრიფტები გამორთულია, რადგან Unicode განმეორებით იხურებოდა</string>
     <string name="fonts_added_status">„%1$s“ დაემატა</string>
     <string name="fonts_deleted_status">„%1$s“ წაიშალა</string>
+    <string name="undo">დაბრუნება</string>
     <string name="fonts_system_on_status">სისტემის შრიფტი ჩაირთო</string>
     <string name="settings_enlarge_small_chars">პატარა სიმბოლოების გადიდება</string>
     <string name="settings_crash_reports">შეცდომის ანგარიშები</string>

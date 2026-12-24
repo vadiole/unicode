@@ -16,6 +16,8 @@ class FontList private constructor(val isSystemOn: Boolean, val fonts: List<Font
 
     fun remove(id: String) = of(isSystemOn, fonts.filter { it.id != id })
 
+    fun insert(index: Int, entry: FontEntry) = if (indexOf(entry.id) >= 0) this else of(isSystemOn, ArrayList(fonts).apply { add(index.coerceIn(0, size), entry) })
+
     fun move(id: String, to: Int): FontList {
         val from = indexOf(id)
         if (from < 0 || from == to || to !in fonts.indices) return this

@@ -13,6 +13,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ScrollView
 import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
@@ -46,6 +47,7 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
         fun onAddFont()
         fun onFontHeld(isHeld: Boolean, isToggled: Boolean)
         fun onFontToggled()
+        fun onFontRemoved(name: String)
     }
 
     private inner class Slot(val view: View) {
@@ -106,7 +108,6 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
     private val tick = TickHaptic(this, 0.8f)
 
     private val action = FontActionCell(context).apply {
-        translationZ = ZONE_Z.dp(context)
         onClick = { if (drag == null) addFont() }
     }
     private val actionSlot = Slot(action)
@@ -212,7 +213,11 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
 
     private fun delete(id: String, label: String) {
         repository.remove(id)
-        announceStatus(context.getString(R.string.fonts_deleted_status, label))
+        delegate.onFontRemoved(label)
+    }
+
+    fun focusFont(id: String) {
+        post { rows.find { (it.view as FontRow).id == id }?.view?.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
     }
 
     private fun updateRows(animate: Boolean) {
@@ -618,7 +623,6 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
         const val MAX_SETTLE_EXTRA = 8f
         const val RESISTANCE = 0.15f
         const val DISARM_GAP = 8f
-        const val ZONE_Z = 8f
         const val SCROLL_ZONE = 56f
         const val SCROLL_SPEED = 720f
         const val MAX_FRAME = 0.05f
