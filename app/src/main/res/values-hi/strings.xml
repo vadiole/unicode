@@ -76,6 +76,7 @@
     <string name="fonts_deleted_status">“%1$s” मिटाया गया</string>
     <string name="undo">पहले जैसा करें</string>
     <string name="fonts_system_on_status">सिस्टम फ़ॉन्ट चालू हो गया</string>
+    <string name="fonts_sources">मुफ़्त फ़ॉन्ट: %1$s</string>
     <string name="settings_enlarge_small_chars">छोटे वर्ण बड़े करें</string>
     <string name="settings_crash_reports">क्रैश रिपोर्ट</string>
     <string name="settings_save_recents">हाल के वर्ण सहेजें</string>

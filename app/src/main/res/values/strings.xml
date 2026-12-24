@@ -105,6 +105,8 @@
     <string name="undo">Undo</string>
     <!-- Spoken only by TalkBack when System font (fonts_system) turns itself on because no other font is on. -->
     <string name="fonts_system_on_status">System font turned on</string>
+    <!-- Small text under the font list in Settings. %1$s is a row of links to free font websites: "Google Fonts · Noto · Unifont". The names are not translated. -->
+    <string name="fonts_sources">Free fonts: %1$s</string>
     <string name="settings_enlarge_small_chars">Enlarge small characters</string>
     <string name="settings_crash_reports">Crash reports</string>
     <string name="settings_save_recents">Save recent characters</string>

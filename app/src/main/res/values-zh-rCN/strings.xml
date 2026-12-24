@@ -70,6 +70,7 @@
     <string name="fonts_deleted_status">已删除“%1$s”</string>
     <string name="undo">撤消</string>
     <string name="fonts_system_on_status">系统字体已开启</string>
+    <string name="fonts_sources">免费字体：%1$s</string>
     <string name="settings_enlarge_small_chars">放大较小的字符</string>
     <string name="settings_crash_reports">崩溃报告</string>
     <string name="settings_save_recents">保存最近使用的字符</string>

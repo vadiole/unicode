@@ -70,6 +70,7 @@
     <string name="fonts_deleted_status">「%1$s」を削除しました</string>
     <string name="undo">元に戻す</string>
     <string name="fonts_system_on_status">システムフォントをオンにしました</string>
+    <string name="fonts_sources">無料フォント：%1$s</string>
     <string name="settings_enlarge_small_chars">小さな文字を拡大表示</string>
     <string name="settings_crash_reports">クラッシュレポート</string>
     <string name="settings_save_recents">文字の履歴を保存</string>

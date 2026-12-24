@@ -76,6 +76,7 @@
     <string name="fonts_deleted_status">“%1$s” silindi</string>
     <string name="undo">Geri al</string>
     <string name="fonts_system_on_status">Sistem yazı tipi açıldı</string>
+    <string name="fonts_sources">Ücretsiz yazı tipleri: %1$s</string>
     <string name="settings_enlarge_small_chars">Küçük karakterleri büyüt</string>
     <string name="settings_crash_reports">Çökme raporları</string>
     <string name="settings_save_recents">Son karakterleri kaydet</string>

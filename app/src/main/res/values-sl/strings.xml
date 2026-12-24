@@ -88,6 +88,7 @@
     <string name="fonts_deleted_status">Pisava »%1$s« je izbrisana</string>
     <string name="undo">Razveljavi</string>
     <string name="fonts_system_on_status">Sistemska pisava je vklopljena</string>
+    <string name="fonts_sources">Brezplačne pisave: %1$s</string>
     <string name="settings_enlarge_small_chars">Povečaj majhne znake</string>
     <string name="settings_crash_reports">Poročila o napakah</string>
     <string name="settings_save_recents">Shranjuj nedavne znake</string>

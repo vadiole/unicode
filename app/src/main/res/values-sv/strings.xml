@@ -76,6 +76,7 @@
     <string name="fonts_deleted_status">”%1$s” har raderats</string>
     <string name="undo">Ångra</string>
     <string name="fonts_system_on_status">Systemets typsnitt är på</string>
+    <string name="fonts_sources">Gratis typsnitt: %1$s</string>
     <string name="settings_enlarge_small_chars">Förstora små tecken</string>
     <string name="settings_crash_reports">Felrapporter</string>
     <string name="settings_save_recents">Spara senaste tecken</string>

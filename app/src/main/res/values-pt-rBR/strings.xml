@@ -82,6 +82,7 @@
     <string name="fonts_deleted_status">“%1$s” excluída</string>
     <string name="undo">Desfazer</string>
     <string name="fonts_system_on_status">Fonte do sistema ativada</string>
+    <string name="fonts_sources">Fontes gratuitas: %1$s</string>
     <string name="settings_enlarge_small_chars">Ampliar caracteres pequenos</string>
     <string name="settings_crash_reports">Relatórios de erro</string>
     <string name="settings_save_recents">Salvar caracteres recentes</string>

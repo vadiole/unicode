@@ -82,6 +82,7 @@
     <string name="fonts_deleted_status">«%1$s» eliminato</string>
     <string name="undo">Annulla</string>
     <string name="fonts_system_on_status">Font di sistema attivato</string>
+    <string name="fonts_sources">Font gratuiti: %1$s</string>
     <string name="settings_enlarge_small_chars">Ingrandisci caratteri piccoli</string>
     <string name="settings_crash_reports">Segnalazioni di arresto anomalo</string>
     <string name="settings_save_recents">Salva caratteri recenti</string>

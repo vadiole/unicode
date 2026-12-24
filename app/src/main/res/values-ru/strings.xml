@@ -88,6 +88,7 @@
     <string name="fonts_deleted_status">Шрифт «%1$s» удалён</string>
     <string name="undo">Отменить</string>
     <string name="fonts_system_on_status">Системный шрифт включён</string>
+    <string name="fonts_sources">Бесплатные шрифты: %1$s</string>
     <string name="settings_enlarge_small_chars">Увеличивать мелкие символы</string>
     <string name="settings_crash_reports">Отчёты о сбоях</string>
     <string name="settings_save_recents">Сохранять недавние символы</string>
