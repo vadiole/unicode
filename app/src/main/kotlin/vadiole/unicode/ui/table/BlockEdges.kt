@@ -11,6 +11,8 @@ class BlockEdges {
         private set
     var nextReach = 0
         private set
+    var nextStart = NONE
+        private set
     var carriedStart = NONE
         private set
     var carriedBlock = NONE
@@ -18,9 +20,9 @@ class BlockEdges {
     var carriedReach = 0
         private set
     val isEmpty: Boolean
-        get() = startMask == 0L && carriedStart == NONE
-    val firstStart: Int
-        get() = if (startMask == 0L) NONE else java.lang.Long.numberOfTrailingZeros(startMask)
+        get() = startMask == 0L && nextStart == NONE && carriedStart == NONE
+    val lastStart: Int
+        get() = 63 - java.lang.Long.numberOfLeadingZeros(startMask)
 
     fun isStart(column: Int) = startMask ushr column and 1L != 0L
 
@@ -28,6 +30,7 @@ class BlockEdges {
         startMask = 0L
         lastBlock = NONE
         nextReach = 0
+        nextStart = NONE
         carriedStart = NONE
         carriedBlock = NONE
         carriedReach = 0
@@ -42,10 +45,15 @@ class BlockEdges {
         var position = maxOf(from, 1)
         var block = titles.lastStartedAt(chars[position - 1])
         if (from > 0 && block >= 0) findCarried(chars, from, columns, block)
-        while (position < to && block + 1 < titles.size && chars[to - 1] >= titles.starts[block + 1]) {
+        val nextTo = minOf(to + columns, chars.size)
+        while (position < nextTo && block + 1 < titles.size && chars[nextTo - 1] >= titles.starts[block + 1]) {
             while (chars[position] < titles.starts[block + 1]) position++
             while (block + 1 < titles.size && titles.starts[block + 1] <= chars[position]) block++
             if (chars[position] <= titles.ends[block]) {
+                if (position >= to) {
+                    nextStart = position - to
+                    break
+                }
                 startMask = startMask or (1L shl position - from)
                 lastBlock = block
             }

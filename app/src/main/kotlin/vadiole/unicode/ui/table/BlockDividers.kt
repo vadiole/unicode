@@ -31,15 +31,17 @@ class BlockDividers(context: Context) {
 
     fun draw(canvas: Canvas, edges: BlockEdges, chars: IntArray, width: Int, height: Int, columns: Int) {
         if (edges.isEmpty) return
-        val firstStart = edges.firstStart
-        val carriedStart = edges.carriedStart
-        if (firstStart != BlockEdges.NONE && firstStart <= carriedStart) {
-            canvas.drawRect(0f, 0f, width.toFloat(), thickness, linePaint)
+        val lastStart = edges.lastStart
+        val nextStart = edges.nextStart
+        val lineTop = height - thickness
+        if (nextStart != BlockEdges.NONE && nextStart <= lastStart) {
+            canvas.drawRect(0f, lineTop, width.toFloat(), height.toFloat(), linePaint)
         } else {
-            if (carriedStart > 0) canvas.drawRect(0f, 0f, edge(carriedStart, width, columns) + thickness, thickness, linePaint)
-            if (firstStart != BlockEdges.NONE) canvas.drawRect(edge(firstStart, width, columns), 0f, width.toFloat(), thickness, linePaint)
+            if (lastStart > 0) canvas.drawRect(0f, lineTop, edge(lastStart, width, columns) + thickness, height.toFloat(), linePaint)
+            if (nextStart != BlockEdges.NONE) canvas.drawRect(edge(nextStart, width, columns), lineTop, width.toFloat(), height.toFloat(), linePaint)
         }
         val titleSize = minOf(maxTitleSize, MAX_TITLE_FILL * height)
+        val carriedStart = edges.carriedStart
         if (carriedStart > 0) {
             drawTitle(canvas, edges.titles, edges.carriedBlock, carriedStart, columns, edges.carriedReach, true, titleSize, width, columns)
         }
@@ -49,7 +51,7 @@ class BlockDividers(context: Context) {
             mask = mask and mask - 1
             if (start > 0) {
                 val left = edge(start, width, columns)
-                canvas.drawRect(left, thickness, left + thickness, height.toFloat(), linePaint)
+                canvas.drawRect(left, 0f, left + thickness, lineTop, linePaint)
             }
             val block = edges.titles.lastStartedAt(chars[start])
             val end = if (mask == 0L) columns else java.lang.Long.numberOfTrailingZeros(mask)
@@ -79,7 +81,7 @@ class BlockDividers(context: Context) {
         val size = minOf(maxSize, (if (isLower) lowerSpace else upperSpace) / widthEm)
         if (size < minTitleSize) return
         titlePaint.textSize = size
-        canvas.drawText(titles.names[block], if (isLower) 0f else left, thickness + (TITLE_GAP_EM + capHeightEm) * size, titlePaint)
+        canvas.drawText(titles.names[block], if (isLower) 0f else left, (TITLE_GAP_EM + capHeightEm) * size, titlePaint)
     }
 
     private fun edge(column: Int, width: Int, columns: Int) = (column * width / columns.toFloat()).roundToInt().toFloat()
