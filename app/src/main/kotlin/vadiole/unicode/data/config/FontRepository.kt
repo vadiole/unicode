@@ -12,7 +12,6 @@ import java.io.BufferedInputStream
 import java.io.File
 import java.io.IOException
 import java.util.ArrayDeque
-import java.util.concurrent.CancellationException
 import java.util.concurrent.Executor
 import java.util.concurrent.FutureTask
 import java.util.concurrent.LinkedBlockingQueue
@@ -102,8 +101,6 @@ class FontRepository(private val context: Context, private val userConfig: UserC
     private var previewed: FontList? = null
     private var currentFaces: CharFaces? = null
     private var faceRequest = 0
-    @Volatile
-    private var importRequest = 0
     private var startup: FutureTask<Loaded>? = null
     private var message: FontMessage? = null
     private var added: String? = null
@@ -313,21 +310,19 @@ class FontRepository(private val context: Context, private val userConfig: UserC
         val ids = list.fonts.map { it.id }
         val known = ids.filterNot { it in broken }.toSet()
         val room = FontList.MAX_SIZE - ids.size
-        val request = ++importRequest
         isImporting = true
         importsMany = uris.size > 1
         this.opened = opened
         notifyListeners { it.onFontListChanged() }
         Thread({
-            val result = runCatching { readImport(uris, request, ids, known, room) }
-            Threads.main.execute { finishImport(request, result) }
+            val result = runCatching { readImport(uris, ids, known, room) }
+            Threads.main.execute { finishImport(result) }
         }, "font-import").start()
     }
 
-    private fun readImport(uris: List<Uri>, request: Int, ids: List<String>, known: Set<String>, room: Int): Batch {
+    private fun readImport(uris: List<Uri>, ids: List<String>, known: Set<String>, room: Int): Batch {
         deleteStrays(ids)
         directory.mkdirs()
-        val check = { if (request != importRequest) throw CancellationException() }
         val found = ArrayList<Found>()
         var left = room
         var notFonts = 0
@@ -351,7 +346,6 @@ class FontRepository(private val context: Context, private val userConfig: UserC
             left--
         }
         for (uri in uris) {
-            check()
             try {
                 val input = context.contentResolver.openInputStream(uri) ?: throw IOException()
                 BufferedInputStream(input, 1 shl 16).use { stream ->
@@ -365,8 +359,8 @@ class FontRepository(private val context: Context, private val userConfig: UserC
                     }
                     stream.reset()
                     if (FontArchive.isArchive(header, size)) {
-                        if (uris.size == 1) Threads.main.execute { onArchiveFound(request) }
-                        val archive = FontArchive.read(stream, directory, "$TEMP_PREFIX$request-", check = check)
+                        if (uris.size == 1) Threads.main.execute(::onArchiveFound)
+                        val archive = FontArchive.read(stream, directory, TEMP_PREFIX)
                         try {
                             failed += archive.failed
                             if (!archive.hasFontFiles) {
@@ -376,7 +370,6 @@ class FontRepository(private val context: Context, private val userConfig: UserC
                             }
                             val archiveName = if (archive.fonts.any { it.font.name == null }) fileName(uri) else ""
                             for (entry in archive.fonts) {
-                                check()
                                 try {
                                     accept(entry.file, entry.id, entry.font, archiveName)
                                 } catch (e: IOException) {
@@ -387,17 +380,15 @@ class FontRepository(private val context: Context, private val userConfig: UserC
                             for (entry in archive.fonts) entry.file.delete()
                         }
                     } else {
-                        val temp = File(directory, "$TEMP_PREFIX$request")
+                        val temp = File(directory, TEMP_PREFIX)
                         try {
-                            val id = temp.outputStream().use { FontArchive.copy(stream, it, FontArchive.MAX_FONT_SIZE, check) }
+                            val id = temp.outputStream().use { FontArchive.copy(stream, it, FontArchive.MAX_FONT_SIZE) }
                             accept(temp, id, FontFile.read(temp), fileName(uri))
                         } finally {
                             temp.delete()
                         }
                     }
                 }
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
                 if (e is NotAFontException) notFonts++ else failed++
                 error = when (e) {
@@ -414,8 +405,8 @@ class FontRepository(private val context: Context, private val userConfig: UserC
         return Batch(found, notFonts, failed, overflow, if (isSingle) error else null, isSingle && hasEmptyArchive)
     }
 
-    private fun onArchiveFound(request: Int) {
-        if (request != importRequest || importsMany) return
+    private fun onArchiveFound() {
+        if (importsMany) return
         importsMany = true
         notifyListeners { it.onImportChanged() }
     }
@@ -440,8 +431,7 @@ class FontRepository(private val context: Context, private val userConfig: UserC
         return FontFile.cleanName(name.orEmpty().substringBeforeLast('.')) ?: "Font"
     }
 
-    private fun finishImport(request: Int, result: Result<Batch>) {
-        if (request != importRequest) return
+    private fun finishImport(result: Result<Batch>) {
         isImporting = false
         val opened = opened
         this.opened = null

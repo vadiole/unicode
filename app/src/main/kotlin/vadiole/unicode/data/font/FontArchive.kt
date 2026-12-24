@@ -43,7 +43,7 @@ class FontArchive private constructor(val fonts: List<Entry>, val failed: Int, v
         fun isArchive(header: ByteArray, size: Int): Boolean =
             size >= 4 && header[0] == 'P'.code.toByte() && header[1] == 'K'.code.toByte() && header[2] == 3.toByte() && header[3] == 4.toByte()
 
-        fun read(input: InputStream, directory: File, prefix: String, limits: Limits = Limits(), check: () -> Unit = {}): FontArchive {
+        fun read(input: InputStream, directory: File, prefix: String, limits: Limits = Limits()): FontArchive {
             val groups = LinkedHashMap<String, Candidate>()
             val budget = Budget(limits.maxTotalSize)
             val buffer = ByteArray(1 shl 16)
@@ -54,22 +54,21 @@ class FontArchive private constructor(val fonts: List<Entry>, val failed: Int, v
                 val zip = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) ZipInputStream(input, StandardCharsets.ISO_8859_1) else ZipInputStream(input)
                 while (true) {
                     val entry = zip.nextEntry ?: break
-                    check()
                     if (++count > limits.maxEntries) throw UnsafeArchiveException("too many entries")
                     val path = entry.name
                     if (isUnsafe(path)) throw UnsafeArchiveException("unsafe path")
                     if (entry.isDirectory || !isFontPath(path)) {
-                        drain(zip, null, null, limits.maxEntrySize, budget, buffer, check)
+                        drain(zip, null, null, limits.maxEntrySize, budget, buffer)
                         continue
                     }
                     hasFontFiles = true
                     val file = File(directory, "$prefix$count")
                     val digest = MessageDigest.getInstance("SHA-256")
                     try {
-                        file.outputStream().use { drain(zip, it, digest, limits.maxEntrySize, budget, buffer, check) }
+                        file.outputStream().use { drain(zip, it, digest, limits.maxEntrySize, budget, buffer) }
                     } catch (e: FontTooLargeException) {
                         file.delete()
-                        drain(zip, null, null, limits.maxEntrySize, budget, buffer, check)
+                        drain(zip, null, null, limits.maxEntrySize, budget, buffer)
                         failed++
                         continue
                     } catch (e: Throwable) {
@@ -110,18 +109,17 @@ class FontArchive private constructor(val fonts: List<Entry>, val failed: Int, v
             return FontArchive(groups.values.map { it.entry }, failed, hasFontFiles)
         }
 
-        fun copy(input: InputStream, output: OutputStream, maxSize: Long, check: () -> Unit = {}): String {
+        fun copy(input: InputStream, output: OutputStream, maxSize: Long): String {
             val digest = MessageDigest.getInstance("SHA-256")
-            drain(input, output, digest, maxSize, Budget(maxSize), ByteArray(1 shl 16), check)
+            drain(input, output, digest, maxSize, Budget(maxSize), ByteArray(1 shl 16))
             return idOf(digest)
         }
 
-        private fun drain(input: InputStream, output: OutputStream?, digest: MessageDigest?, maxSize: Long, budget: Budget, buffer: ByteArray, check: () -> Unit) {
+        private fun drain(input: InputStream, output: OutputStream?, digest: MessageDigest?, maxSize: Long, budget: Budget, buffer: ByteArray) {
             var size = 0L
             while (true) {
                 val read = input.read(buffer)
                 if (read < 0) break
-                check()
                 budget.left -= read
                 if (budget.left < 0) throw UnsafeArchiveException("too large")
                 size += read
