@@ -1,6 +1,7 @@
 package vadiole.unicode.ui.common
 
 import android.content.Context
+import android.text.Layout
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.AbsoluteSizeSpan
@@ -51,6 +52,7 @@ class ToggleCell(
 
     fun setDescription(description: String) {
         cell.setLineSpacing(2f.dp(context), 1f)
+        cell.hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NORMAL
         cell.text = SpannableStringBuilder(label).append('\n').append(description).apply {
             val start = label.length + 1
             val size = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, TEXT_SECONDARY, resources.displayMetrics)
