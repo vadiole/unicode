@@ -1,9 +1,10 @@
 package vadiole.unicode.ui.table
 
-import android.graphics.Paint
 import vadiole.unicode.data.Block
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.binarySearch
+import vadiole.unicode.data.font.CharFace
+import vadiole.unicode.data.font.CharFaces
 import vadiole.unicode.ui.keyboard.SequenceCells
 import vadiole.unicode.ui.table.selector.LeadingBlock
 
@@ -16,18 +17,22 @@ class TableGrid(private val controller: TableController, favoritesTitle: String)
     var section = FavoritesSection.EMPTY
     private val sectionTitles = BlockTitles.localized(favoritesTitle)
     private val sequences = SequenceCells()
-    private val glyphPaint = Paint()
     private val chars: IntArray
         get() = controller.tableChars.storage
     override val widestAbbreviationEm: Float
         get() = controller.widestAbbreviationEm
+    override val faces: CharFaces?
+        get() = controller.faces
 
     fun composeSection(favorites: List<String>, showUnsupported: Boolean): FavoritesSection {
         val chars = chars
         if (chars.isEmpty() || favorites.isEmpty()) return FavoritesSection.EMPTY
         return FavoritesSection.of(sequences.cells(favorites)) { cell ->
-            SequenceCells.isSequence(cell) || chars.binarySearch(cell) >= 0 ||
-                cell > chars.last() && (showUnsupported || controller.isAbbreviation(cell) || glyphPaint.hasGlyph(CodePoint(cell).char))
+            if (SequenceCells.isSequence(cell)) {
+                showUnsupported || controller.faceFor(sequences.textOf(cell)!!) !== CharFace.Missing
+            } else {
+                chars.binarySearch(cell) >= 0 || cell > chars.last() && controller.isInTable(CodePoint(cell))
+            }
         }
     }
 

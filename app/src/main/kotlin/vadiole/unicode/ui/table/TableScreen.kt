@@ -1166,7 +1166,7 @@ class TableScreen(
         overlay.launch(
             label = abbreviation ?: text,
             isAbbreviation = abbreviation != null,
-            face = tableController.faceFor(codePoint.char),
+            face = tableController.faceFor(text),
             source = source,
             centerX = centerX,
             centerY = centerY,
