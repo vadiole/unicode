@@ -110,19 +110,24 @@ class UnicodeActivity : Activity() {
             try {
                 startActivity(chooser)
             } catch (_: ActivityNotFoundException) {
+            } catch (_: SecurityException) {
             }
         }
         moveTaskToBack(true)
     }
 
     private fun openedFonts(intent: Intent): List<Uri> {
-        val uris = when (intent.action) {
-            Intent.ACTION_VIEW -> listOfNotNull(intent.data)
-            Intent.ACTION_SEND -> listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))
-            Intent.ACTION_SEND_MULTIPLE -> IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
-            else -> emptyList()
+        val uris = try {
+            when (intent.action) {
+                Intent.ACTION_VIEW -> listOfNotNull(intent.data)
+                Intent.ACTION_SEND -> listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))
+                Intent.ACTION_SEND_MULTIPLE -> IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
+                else -> emptyList()
+            }
+        } catch (_: RuntimeException) {
+            emptyList()
         }
-        return uris.filter { it.scheme == ContentResolver.SCHEME_CONTENT }
+        return uris.filterIsInstance<Uri>().filter { it.scheme == ContentResolver.SCHEME_CONTENT }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -137,7 +142,7 @@ class UnicodeActivity : Activity() {
             navigationView.importFonts(fonts, opened, isColdStart)
             return
         }
-        val codePointValue = intent.data?.getQueryParameter("c")?.toIntOrNull()
+        val codePointValue = intent.data?.takeIf { it.isHierarchical }?.getQueryParameter("c")?.toIntOrNull()
         val isKeyboardSettings = intent.component?.className == KEYBOARD_SETTINGS
         val isFavorites = intent.action == ACTION_FAVORITES
         intent.data = null
