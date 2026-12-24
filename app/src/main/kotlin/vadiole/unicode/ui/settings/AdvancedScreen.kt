@@ -5,6 +5,9 @@ import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
 import androidx.core.view.doOnPreDraw
+import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.ln
 import kotlin.math.roundToInt
 import kotlin.reflect.KMutableProperty0
 import vadiole.unicode.R
@@ -37,18 +40,24 @@ class AdvancedScreen(
     interface Delegate : TableReveal.Delegate {
         fun onBack()
         fun onSearchEnabledChanged()
+        fun onBlockPickerEnabledChanged()
         fun onFavoritesEnabledChanged()
+        fun onFavoritesInTableChanged()
         fun onFastScrollEnabledChanged()
         fun onTableZoomEnabledChanged()
         fun onBlockDividersEnabledChanged()
         fun onZoomStepChanged(step: Int)
-        fun onWideCharacterScaleChanged()
+        fun onCharacterScaleChanged(value: Float)
+        fun onCharacterScaleAdjusting(adjusting: Boolean)
+        fun onShowUnsupportedCharsChanged()
+        fun onTapCopiesChanged()
+        fun onKeyboardEnabledChanged()
     }
 
     private class Toggle(val cell: ToggleCell, val setting: KMutableProperty0<Boolean>, val onChanged: () -> Unit)
 
     private val ladder = ZoomLadder(resources.configuration.isLandscape)
-    private val reveal: TableReveal = TableReveal(context, delegate) { listOf(columnsCell) }.apply {
+    private val reveal: TableReveal = TableReveal(context, delegate) { listOf(columnsCell, characterSizeCell) }.apply {
         setBackgroundColor(context.getColor(R.color.layer0))
     }
     private val columnsCell: SliderCell = SliderCell(
@@ -66,39 +75,72 @@ class AdvancedScreen(
         }
         slider.onInteractionChanged = { active -> reveal.hold(active) }
     }
+    private var adjustingSize = false
+    private val characterSizeCell: SliderCell = SliderCell(
+        context,
+        context.getString(R.string.settings_character_size_in_table),
+        SIZE_START..SIZE_END,
+        ln(userConfig.tableCharacterScale),
+        formatValue = { sliderPercent(scaleAt(it)) },
+    ).apply {
+        slider.detent = SIZE_DEFAULT
+        slider.onValueChanged = { value ->
+            setValue(value)
+            delegate.onCharacterScaleChanged(scaleAt(value))
+            if (!adjustingSize) saveCharacterScale(value)
+        }
+        slider.onInteractionChanged = { active ->
+            adjustingSize = active
+            delegate.onCharacterScaleAdjusting(active)
+            if (!active) saveCharacterScale(slider.value)
+            reveal.hold(active)
+        }
+    }
     private val toggles = ArrayList<Toggle>()
     private val resetCell = HoldActionCell(context, context.getString(R.string.advanced_reset)) { reset() }
-    private val copyCell = toggle(
-        R.string.advanced_tap_to_copy, userConfig::tapCopies,
-        context.getString(if (userConfig.dockEnabled) R.string.advanced_tap_to_copy_blocked else R.string.advanced_tap_to_copy_note),
-    ).apply { setCellEnabled(!userConfig.dockEnabled) }
+    private val favoritesCell = toggle(R.string.favorites_title, userConfig::favoritesEnabled) {
+        delegate.onFavoritesEnabledChanged()
+        favoritesFold.setOpen(userConfig.favoritesEnabled)
+    }
+    private val keyboardCell = toggle(R.string.settings_keyboard, userConfig::keyboardEnabled) {
+        delegate.onKeyboardEnabledChanged()
+        keyboardFold.setOpen(userConfig.keyboardEnabled)
+    }
+    private val features = SettingsGroup(context, listOf(
+        toggle(R.string.advanced_search, userConfig::searchEnabled) { delegate.onSearchEnabledChanged() },
+        toggle(R.string.advanced_block_picker, userConfig::blockPickerEnabled) { delegate.onBlockPickerEnabledChanged() },
+        toggle(R.string.advanced_recents, userConfig::recentsShown),
+        favoritesCell,
+    ))
+    private val keyboard = SettingsGroup(context, listOf(keyboardCell))
+    private val favoritesFold: SettingsFold = SettingsFold(favoritesCell, isHeadFirst = false, listOf(
+        toggle(R.string.advanced_favorites_in_table, userConfig::favoritesInTable) { delegate.onFavoritesInTableChanged() },
+    ), userConfig.favoritesEnabled)
+    private val keyboardFold: SettingsFold = SettingsFold(keyboardCell, isHeadFirst = true, listOf(
+        toggle(R.string.advanced_suggested, userConfig::keyboardSuggestions),
+        toggle(R.string.advanced_key_popup, userConfig::keyboardPopups),
+        toggle(R.string.advanced_space_cursor, userConfig::keyboardSpaceCursor),
+    ), userConfig.keyboardEnabled)
     private val list = SettingsList(context).apply {
-        addGroup(
-            R.string.advanced_features, 16,
-            toggle(R.string.search_title, userConfig::searchEnabled, context.getString(R.string.advanced_search_note)) { delegate.onSearchEnabledChanged() },
-            toggle(R.string.favorites_title, userConfig::favoritesEnabled, context.getString(R.string.advanced_favorites_note)) { delegate.onFavoritesEnabledChanged() },
-        )
-        addGroup(
-            R.string.advanced_table, 24,
-            toggle(R.string.advanced_fast_scroll, userConfig::fastScrollEnabled) { delegate.onFastScrollEnabledChanged() },
+        add(features.apply { addView(favoritesFold, linearParams(matchParent, wrapContent)) })
+        add(SettingsGroup(context, listOf(
             toggle(R.string.advanced_pinch_to_zoom, userConfig::tableZoomEnabled) { delegate.onTableZoomEnabledChanged() },
             columnsCell,
-            toggle(R.string.advanced_block_dividers, userConfig::blockDividersEnabled, context.getString(R.string.advanced_block_dividers_note)) { delegate.onBlockDividersEnabledChanged() },
-            toggle(R.string.advanced_wide_size, userConfig::wideCharacterScale, wideSizeNote()) { delegate.onWideCharacterScaleChanged() },
-        )
-        addGroup(
-            R.string.advanced_touch, 24,
-            copyCell,
-            toggle(R.string.advanced_details_zoom, userConfig::detailsZoomEnabled, context.getString(R.string.advanced_details_zoom_note)),
-            toggle(R.string.keyboard_vibration, userConfig::hapticsEnabled, context.getString(R.string.advanced_vibration_note)) { AppHaptics.isOn = userConfig.hapticsEnabled },
-        )
-        addGroup(
-            R.string.settings_keyboard, 24,
-            toggle(R.string.advanced_suggested, userConfig::keyboardSuggestions, context.getString(R.string.advanced_suggested_note)),
-            toggle(R.string.advanced_key_popup, userConfig::keyboardPopups),
-            toggle(R.string.advanced_space_cursor, userConfig::keyboardSpaceCursor, context.getString(R.string.advanced_space_cursor_note)),
-        )
-        add(SettingsGroup(context, listOf(resetCell)), marginTop = 24.dp(context))
+            characterSizeCell,
+            toggle(R.string.advanced_block_dividers, userConfig::blockDividersEnabled) { delegate.onBlockDividersEnabledChanged() },
+            toggle(R.string.advanced_fast_scroll, userConfig::fastScrollEnabled) { delegate.onFastScrollEnabledChanged() },
+            toggle(R.string.settings_show_unsupported, userConfig::showUnsupportedChars) { delegate.onShowUnsupportedCharsChanged() },
+        )))
+        add(SettingsGroup(context, listOf(
+            toggle(R.string.advanced_tap_to_copy, userConfig::tapCopies) { delegate.onTapCopiesChanged() },
+            toggle(R.string.advanced_details_zoom, userConfig::detailsZoomEnabled),
+            toggle(R.string.advanced_vibration, userConfig::hapticsEnabled) { AppHaptics.isOn = userConfig.hapticsEnabled },
+        )))
+        add(keyboard.apply { addView(keyboardFold, linearParams(matchParent, wrapContent)) })
+        if (userConfig.canReportCrashes) {
+            add(SettingsGroup(context, listOf(toggle(R.string.settings_crash_reports, userConfig::crashReportsEnabled))))
+        }
+        add(SettingsGroup(context, listOf(resetCell)))
     }
 
     init {
@@ -111,13 +153,8 @@ class AdvancedScreen(
         updateReset()
     }
 
-    private fun SettingsList.addGroup(title: Int, marginTop: Int, vararg cells: View) {
-        add(makeHeader(context.getString(title)), marginTop = marginTop.dp(context), marginBottom = 8.dp(context))
-        add(SettingsGroup(context, cells.asList()), marginTop = 0)
-    }
-
-    private fun toggle(label: Int, setting: KMutableProperty0<Boolean>, note: String? = null, onChanged: () -> Unit = {}): ToggleCell =
-        ToggleCell(context, context.getString(label), setting.get(), note) { checked ->
+    private fun toggle(label: Int, setting: KMutableProperty0<Boolean>, onChanged: () -> Unit = {}): ToggleCell =
+        ToggleCell(context, context.getString(label), setting.get()) { checked ->
             setting.set(checked)
             onChanged()
             updateReset()
@@ -125,9 +162,18 @@ class AdvancedScreen(
 
     private fun zoomIndex() = ladder.index(userConfig.tableZoomStep).toFloat()
 
-    private fun wideSizeNote(): String {
-        val range = UserConfig.wideCharacterScales
-        return context.getString(R.string.advanced_wide_size_note, sliderPercent(range.start), sliderPercent(range.endInclusive))
+    private fun scaleAt(value: Float): Float = when {
+        value <= SIZE_START -> UserConfig.allCharacterScales.start
+        value >= SIZE_END -> UserConfig.allCharacterScales.endInclusive
+        abs(value - SIZE_DEFAULT) < SIZE_EPSILON -> 1f
+        else -> exp(value)
+    }
+
+    private fun saveCharacterScale(value: Float) {
+        val scale = scaleAt(value)
+        if (scale == userConfig.tableCharacterScale) return
+        userConfig.tableCharacterScale = scale
+        updateReset()
     }
 
     private fun reset() {
@@ -140,9 +186,12 @@ class AdvancedScreen(
         }
         val index = zoomIndex()
         if (columnsCell.slider.value != index) {
-            columnsCell.slider.value = index
-            columnsCell.setValue(index)
+            columnsCell.show(index)
             delegate.onZoomStepChanged(userConfig.tableZoomStep)
+        }
+        if (characterSizeCell.slider.value != SIZE_DEFAULT) {
+            characterSizeCell.show(SIZE_DEFAULT)
+            delegate.onCharacterScaleChanged(userConfig.tableCharacterScale)
         }
         updateReset()
         announceStatus(context.getString(R.string.advanced_reset_done))
@@ -150,6 +199,11 @@ class AdvancedScreen(
 
     private fun updateReset() {
         resetCell.isEnabled = !userConfig.isAdvancedDefault
+    }
+
+    override fun onDetachedFromWindow() {
+        if (adjustingSize) saveCharacterScale(characterSizeCell.slider.value)
+        super.onDetachedFromWindow()
     }
 
     override fun saveScreenState(out: Bundle) {
@@ -164,6 +218,10 @@ class AdvancedScreen(
     }
 
     private companion object {
+        val SIZE_START = ln(UserConfig.allCharacterScales.start)
+        val SIZE_END = ln(UserConfig.allCharacterScales.endInclusive)
+        const val SIZE_DEFAULT = 0f
+        const val SIZE_EPSILON = 1e-4f
         const val KEY_SCROLL_CHILD = "scroll.child"
         const val KEY_SCROLL_OFFSET = "scroll.offset"
     }

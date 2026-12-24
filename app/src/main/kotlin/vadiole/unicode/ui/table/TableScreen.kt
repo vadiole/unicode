@@ -552,6 +552,7 @@ class TableScreen(
     init {
         applyZoomEnabled()
         topBar.setFavoritesShown(isFavoritesEnabled)
+        topBar.setBlockPickerEnabled(userConfig.blockPickerEnabled)
         fastScrollView = FastScrollView(context, fastScrollDelegate)
         searchFastScrollView = FastScrollView(context, searchFastScrollDelegate)
         updateFastScrollers()
@@ -777,6 +778,13 @@ class TableScreen(
     fun setFavoritesInTable(enabled: Boolean) {
         isFavoritesInTable = enabled
         refreshFavorites(staysAtTop = true)
+    }
+
+    fun setBlockPickerEnabled(enabled: Boolean) {
+        topBar.setBlockPickerEnabled(enabled)
+        if (enabled) return
+        popup?.dismiss()
+        popup = null
     }
 
     fun setBlockDividersEnabled(enabled: Boolean) {

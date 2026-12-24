@@ -441,7 +441,7 @@ class ZoomOverlay(
                 if (position < slot.firstRow || position > slot.lastRow || !slot.isBound(position)) continue
                 if ((position in rangeFirst..rangeLast) != (pass == 0)) continue
                 val candidate = slot.childFor(position)
-                if (candidate.spritesDeferred || candidate.hasEmojiSprites && candidate.ownsSprites && candidate.spriteTextSize != candidate.charSize) return candidate
+                if (candidate.spritesDeferred || candidate.hasEmojiSprites && candidate.ownsSprites && candidate.spriteTextSize != candidate.spriteSize) return candidate
             }
         }
         return null

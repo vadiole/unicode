@@ -30,7 +30,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 import vadiole.unicode.R
 
-class Slider(context: Context, range: ClosedFloatingPointRange<Float>) : View(context) {
+class Slider(context: Context, private val range: ClosedFloatingPointRange<Float>) : View(context) {
     var onValueChanged: ((Float) -> Unit)? = null
     var onInteractionChanged: ((Boolean) -> Unit)? = null
     var onPressedChanged: ((Boolean) -> Unit)? = null
@@ -38,17 +38,16 @@ class Slider(context: Context, range: ClosedFloatingPointRange<Float>) : View(co
     var detent = Float.NaN
     var stops = 0
     var playsHaptics = true
-    var range = range
-        private set
 
     var value: Float
         get() = current
         set(value) {
-            current = value.coerceIn(range)
+            current = value
             invalidateShapes()
             updateExclusionRects()
         }
     private var current = range.start
+    private val resting get() = current.coerceIn(range)
 
     private val span get() = range.endInclusive - range.start
     private val trackHeight = 8f.dp(context)
@@ -141,14 +140,6 @@ class Slider(context: Context, range: ClosedFloatingPointRange<Float>) : View(co
         minimumHeight = 48.dp(context)
     }
 
-    fun setRange(range: ClosedFloatingPointRange<Float>) {
-        if (this.range == range) return
-        require(range.endInclusive > range.start)
-        valueSpring.cancel()
-        this.range = range
-        value = current
-    }
-
     private fun invalidateShapes() {
         shapesDirty = true
         invalidate()
@@ -157,7 +148,7 @@ class Slider(context: Context, range: ClosedFloatingPointRange<Float>) : View(co
     private val minX get() = paddingLeft + capsuleWidth / 2f
     private val maxX get() = width - paddingRight - capsuleWidth / 2f
 
-    private fun valueX() = minX + (value - range.start) / span * (maxX - minX)
+    private fun valueX() = minX + (resting - range.start) / span * (maxX - minX)
 
     private fun valueAt(x: Float): Float {
         val fraction = ((x - minX) / (maxX - minX)).coerceIn(0f, 1f)
@@ -396,7 +387,8 @@ class Slider(context: Context, range: ClosedFloatingPointRange<Float>) : View(co
             lastMoveX = x
             lastMoveTime = time
         }
-        applyUserValue(valueAt(x + grabOffset), haptics = true)
+        val target = x + grabOffset
+        if (current in range || abs(x - downX) > touchSlop && target > minX && target < maxX) applyUserValue(valueAt(target), haptics = true)
         if (showsLayoutBounds) invalidate()
     }
 
@@ -412,7 +404,7 @@ class Slider(context: Context, range: ClosedFloatingPointRange<Float>) : View(co
     }
 
     private fun animateTo(target: Float) {
-        if (target == value) return
+        if (target == resting) return
         setInteracting(true)
         if (!animatorsEnabled || stops > 0) {
             applyUserValue(target, haptics = false)
@@ -421,7 +413,7 @@ class Slider(context: Context, range: ClosedFloatingPointRange<Float>) : View(co
             return
         }
         springTarget = target
-        valueSpring.value = (value - range.start) / span
+        valueSpring.value = (resting - range.start) / span
         valueSpring.animateTo((target - range.start) / span)
     }
 
@@ -486,8 +478,9 @@ class Slider(context: Context, range: ClosedFloatingPointRange<Float>) : View(co
     }
 
     private fun step(direction: Int): Boolean {
-        val target = if (stops > 0) stopValue(stopIndex(value) + direction) else (value + direction * span * STEP).coerceIn(range)
-        if (target == value) return false
+        val next = if (stops > 0) stopValue(stopIndex(value) + direction) else (value + direction * span * STEP).coerceIn(range)
+        val target = if (stops == 0 && (detent - value) * (next - detent) > 0f) detent else next
+        if ((target - value) * direction <= 0f) return false
         jumpTo(target)
         return true
     }
@@ -522,7 +515,7 @@ class Slider(context: Context, range: ClosedFloatingPointRange<Float>) : View(co
         super.onInitializeAccessibilityNodeInfo(info)
         @Suppress("DEPRECATION")
         info.rangeInfo = AccessibilityNodeInfo.RangeInfo.obtain(
-            AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_FLOAT, range.start, range.endInclusive, value,
+            AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_FLOAT, range.start, range.endInclusive, resting,
         )
         if (Build.VERSION.SDK_INT >= 30) formatValue?.let { info.stateDescription = it(value) }
         if (!isEnabled) return

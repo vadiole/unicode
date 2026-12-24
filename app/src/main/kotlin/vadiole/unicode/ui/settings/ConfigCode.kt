@@ -11,7 +11,7 @@ object ConfigCode {
         return if (config.isAdvancedDefault) base else base + "-" + encodeAdvanced(config)
     }
 
-    private fun encodeAdvanced(config: UserConfig): String = encodeBits(bitsOf(config.advancedChanges()), 3)
+    private fun encodeAdvanced(config: UserConfig): String = encodeBits(bitsOf(config.advancedChanges()), 4)
 
     private fun encodeBase(config: UserConfig): String {
         val flags = booleanArrayOf(
@@ -21,7 +21,7 @@ object ConfigCode {
             config.topSearchEverEnabled,
             config.showUnsupportedChars,
             config.recentsEnabled,
-            !config.crashReportDisabled,
+            config.reportsCrashes,
             config.mergedDetailsActions,
             config.centerTitle,
             config.usedCollect,

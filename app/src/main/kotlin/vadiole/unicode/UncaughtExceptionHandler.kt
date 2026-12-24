@@ -13,6 +13,7 @@ class UncaughtExceptionHandler(
     private val context: Context,
     private val defaultHandler: UncaughtExceptionHandler?,
     private val reportsEnabled: () -> Boolean,
+    private val hasReporter: () -> Boolean,
 ) : UncaughtExceptionHandler {
 
     override fun uncaughtException(t: Thread, e: Throwable) {
@@ -29,6 +30,10 @@ class UncaughtExceptionHandler(
         }
         when (kind) {
             CrashKind.Keyboard -> {
+                if (!hasReporter()) {
+                    defaultHandler?.uncaughtException(t, e)
+                    return
+                }
                 if (report) runCatching { writeTrace(PENDING_TRACE, e, kind) }
                 android.os.Process.killProcess(android.os.Process.myPid())
             }
@@ -83,11 +88,11 @@ class UncaughtExceptionHandler(
             return isFreshCrash(crashedAt, System.currentTimeMillis())
         }
 
-        fun reportPendingCrash(context: Context, reportsDisabled: Boolean) {
+        fun reportPendingCrash(context: Context, reportsEnabled: () -> Boolean) {
             val pending = File(stackTraceDir(context), PENDING_TRACE)
             if (!pending.exists()) return
             val stackTraceFile = File(pending.parentFile, APP_TRACE)
-            if (reportsDisabled || !pending.renameTo(stackTraceFile)) {
+            if (!reportsEnabled() || !pending.renameTo(stackTraceFile)) {
                 pending.delete()
                 return
             }

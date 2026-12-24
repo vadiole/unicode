@@ -45,52 +45,34 @@
     <string name="toast_recents_cleared">Recent characters cleared</string>
     <!-- Row in Settings, right above About, and the title of the screen it opens: switches for people who want to change how the app and its keyboard behave. Use the word Android uses for advanced settings. -->
     <string name="advanced_title">Advanced</string>
-    <!-- Header on the Advanced screen above switches that turn whole parts of the app off, such as Search and Favorites. -->
-    <string name="advanced_features">Features</string>
-    <!-- Small text under the Search switch (search_title) on the Advanced screen. Turning it off hides search in the app only. "Unicode keyboard" must match settings_keyboard. -->
-    <string name="advanced_search_note">In the app. The Unicode keyboard keeps its search.</string>
-    <!-- Small text under the Favorites switch (favorites_title) on the Advanced screen. Turning it off hides favorites everywhere but deletes nothing. "Unicode keyboard" must match settings_keyboard. -->
-    <string name="advanced_favorites_note">In the app and the Unicode keyboard. Saved favorites stay when this is off.</string>
-    <!-- Header on the Advanced screen above settings of the characters table, the main screen. Same word as in details_find_in_table. -->
-    <string name="advanced_table">Table</string>
+    <!-- Switch on the Advanced screen. Turning it off hides search in the app only; the keyboard keeps its own search. Same word for search as in search_title. -->
+    <string name="advanced_search">Search in the app</string>
+    <!-- Switch on the Advanced screen. The block picker is the list of Unicode blocks that opens from the title of the characters table. Turning it off hides it in the app only; the keyboard keeps its list. "Block" as in table_choose_block. -->
+    <string name="advanced_block_picker">Block picker in the app</string>
+    <!-- Switch on the Advanced screen. Turning it off hides the recently used characters in the app and the keyboard and saves no new ones. Same words as in settings_save_recents. -->
+    <string name="advanced_recents">Recent characters</string>
+    <!-- Switch on the Advanced screen, under the Favorites switch (favorites_title). Shows the favorites as the first section of the characters table. Same word for the table as in details_find_in_table. -->
+    <string name="advanced_favorites_in_table">Favorites in the table</string>
     <!-- Switch on the Advanced screen. Shows or hides the handle at the screen edge that you drag to move through the characters table quickly, in the app and in the keyboard. -->
     <string name="advanced_fast_scroll">Fast scroll bar</string>
-    <!-- Switch on the Advanced screen, under the Table header. Pinching the characters table with two fingers makes its characters bigger or smaller. Use the usual name of the pinch gesture. -->
-    <string name="advanced_pinch_to_zoom">Pinch to zoom</string>
+    <!-- Switch on the Advanced screen. Pinching the characters table with two fingers makes its characters bigger or smaller. Use the usual name of the pinch gesture. -->
+    <string name="advanced_pinch_to_zoom">Pinch to zoom in the table</string>
     <!-- Slider label on the Advanced screen, shown with a number such as 8: how many characters each row of the table holds. Same words as in table_columns. -->
     <string name="advanced_columns">Characters per row</string>
-    <!-- Switch on the Advanced screen, under the Table header. Shows or hides the thin lines that mark where one Unicode block ends and the next starts in the characters table. "Block" as in table_choose_block. -->
+    <!-- Switch on the Advanced screen. Shows or hides the thin lines that mark where one Unicode block ends and the next starts in the characters table. "Block" as in table_choose_block. -->
     <string name="advanced_block_dividers">Block dividers</string>
-    <!-- Small text under the Block dividers switch: what it shows. The names are the names of the Unicode blocks. -->
-    <string name="advanced_block_dividers_note">Lines and names between Unicode blocks</string>
-    <!-- Switch on the Advanced screen. Makes the range of the Character size in table slider wider. -->
-    <string name="advanced_wide_size">Wider size range</string>
-    <!-- Small text under Wider size range. "Character size" means the slider settings_character_size_in_table, and "Settings" must match settings_title. %1$s and %2$s are the smallest and largest size, for example 50% and 250%. -->
-    <string name="advanced_wide_size_note">Character size in Settings goes from %1$s to %2$s</string>
-    <!-- Header on the Advanced screen above switches about tapping, pinching and vibration in the app. -->
-    <string name="advanced_touch">Touch</string>
-    <!-- Switch on the Advanced screen. A tap on a character copies it, instead of opening its details. Same form as settings_dock (Tap to collect). -->
+    <!-- Switch on the Advanced screen. A tap on a character copies it, and touching and holding it opens its details. Turning it on turns Tap to collect off. Same form as settings_dock (Tap to collect). -->
     <string name="advanced_tap_to_copy">Tap to copy</string>
-    <!-- Small text under Tap to copy: with it on, touching and holding a character opens its details. "Touch &amp; hold" is the gesture name, as in favorites_empty_body_hold. -->
-    <string name="advanced_tap_to_copy_note">Touch &amp; hold opens details</string>
-    <!-- Replaces advanced_tap_to_copy_note while the row is off limits because Tap to collect is on. "Tap to collect" must match settings_dock, in your language's quotation marks, and "Settings" must match settings_title. -->
-    <string name="advanced_tap_to_copy_blocked">To use this, turn off Tap to collect in Settings</string>
-    <!-- Switch on the Advanced screen. Details is the sheet that opens for one character, with its name and codes. Same word for details as in advanced_tap_to_copy_note. -->
-    <string name="advanced_details_zoom">Zoom in details</string>
-    <!-- Small text under Zoom in details. The gesture is a pinch with two fingers on the big character. -->
-    <string name="advanced_details_zoom_note">Pinch a character to enlarge it</string>
-    <!-- Small text under the Vibration switch (keyboard_vibration) on the Advanced screen. It covers the app; the keyboard has a Vibration switch on its own settings screen. "Unicode keyboard" must match settings_keyboard. -->
-    <string name="advanced_vibration_note">In the app. The Unicode keyboard has its own setting.</string>
-    <!-- Switch on the Advanced screen, under the Unicode keyboard header. The keyboard fills its first rows with suggestions. Same word as keyboard_suggested. -->
+    <!-- Switch on the Advanced screen, same form as advanced_pinch_to_zoom. Details is the sheet that opens for one character, with its name and codes; pinching its big character enlarges it. -->
+    <string name="advanced_details_zoom">Pinch to zoom in details</string>
+    <!-- Switch on the Advanced screen. It covers the app only; the keyboard has its own Vibration switch (keyboard_vibration) on its own settings screen. -->
+    <string name="advanced_vibration">Vibration in the app</string>
+    <!-- Switch on the Advanced screen, under the Unicode keyboard switch. The keyboard fills its first rows with suggestions. Same word as keyboard_suggested. -->
     <string name="advanced_suggested">Suggested characters</string>
-    <!-- Small text under Suggested characters: what the suggestions are. "Recents" are the recently used characters, as in search_recents. -->
-    <string name="advanced_suggested_note">Quotes and currency signs next to your recents</string>
-    <!-- Switch on the Advanced screen, under the Unicode keyboard header. The bubble with an enlarged character above the finger while a key is pressed. Gboard has the same setting; use its name in your language. -->
+    <!-- Switch on the Advanced screen, under the Unicode keyboard switch. The bubble with an enlarged character above the finger while a key is pressed. Gboard has the same setting; use its name in your language. -->
     <string name="advanced_key_popup">Popup on keypress</string>
-    <!-- Switch on the Advanced screen, under the Unicode keyboard header. Dragging the space bar moves the text cursor. Gboard has a similar setting; use its name in your language. -->
-    <string name="advanced_space_cursor">Cursor control</string>
-    <!-- Small text under Cursor control. Same words for the space bar and cursor as in keyboard_lesson_space. -->
-    <string name="advanced_space_cursor_note">Drag the space bar to move the cursor</string>
+    <!-- Switch on the Advanced screen, under the Unicode keyboard switch. Dragging the space bar moves the text cursor. Gboard has a similar setting; use its name in your language. Same words for the space bar and cursor as in keyboard_lesson_space. -->
+    <string name="advanced_space_cursor">Cursor control with the space bar</string>
     <!-- Last row on the Advanced screen, held for a second like settings_clear_recents. Puts every setting on that screen back to how the app came. It deletes nothing. -->
     <string name="advanced_reset">Reset to defaults</string>
     <!-- Spoken only, by TalkBack, after advanced_reset has run. Never shown. -->

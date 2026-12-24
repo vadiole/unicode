@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
@@ -113,6 +114,12 @@ class CharRow(
         get() = defaultColumns.toFloat() / columns
     val charSize: Float
         get() = baseCharSize * characterScale * columnScale
+    val spriteSize: Float
+        get() = baseCharSize * minOf(characterScale, MAX_SPRITE_SCALE) * columnScale
+    private val glyphPaths = arrayOfNulls<Path>(maxColumns)
+    private val hasGlyphPath = BooleanArray(maxColumns)
+    private val drawsPaths: Boolean
+        get() = characterScale > MAX_TEXT_SCALE
     private var abbreviationEm = 0f
     private val abbreviationSize: Float
         get() {
@@ -123,8 +130,10 @@ class CharRow(
     var characterScale = 1f
         set(value) {
             if (field == value) return
+            val drewPaths = drawsPaths
             field = value
             updateTextSizes()
+            if (!drewPaths) loadGlyphPaths()
             updateInkTransforms()
             if (!hasEmojiCandidates) releaseSprites() else if (!isInert) restoreSprites()
             invalidate()
@@ -239,6 +248,7 @@ class CharRow(
 
     private fun onBound(size: Int, borrowFrom: CharRow?, adoptFrom: CharRow?, deferSprites: Boolean) {
         cellCount = size
+        loadGlyphPaths()
         if (enlargeSmallChars) loadInk()
         updateInkTransforms()
         hasEmojiChars = false
@@ -354,6 +364,7 @@ class CharRow(
         }
         if (!hasChars) {
             spritesDeferred = false
+            invalidate()
             onDone.run()
             return
         }
@@ -365,9 +376,9 @@ class CharRow(
                     ink.copyInto(spriteInk)
                     spriteTextSize = textSize
                     isSpritePreview = false
-                    invalidate()
                 }
                 spritesDeferred = false
+                invalidate()
             }
             onDone.run()
         }
@@ -420,7 +431,7 @@ class CharRow(
             spritesDeferred = true
         } else {
             val startedAt = System.nanoTime()
-            loadSprites(charSize * PREVIEW_SCALE)
+            loadSprites(spriteSize * PREVIEW_SCALE)
             EmojiGlyphs.budget.spend(startedAt)
         }
     }
@@ -473,7 +484,7 @@ class CharRow(
         if (showsLayoutBounds) {
             when {
                 isSpritePreview -> canvas.drawRect(spriteTarget, previewTintPaint)
-                spriteTextSize != size -> canvas.drawRect(spriteTarget, stretchedTintPaint)
+                spriteTextSize != spriteSize -> canvas.drawRect(spriteTarget, stretchedTintPaint)
             }
         }
         return true
@@ -910,9 +921,42 @@ class CharRow(
         return if (space > 0f) start + (end - start) * before / space else (start + end) / 2f
     }
 
+    fun invalidateGlyphs() {
+        loadGlyphPaths()
+        invalidate()
+    }
+
+    private fun loadGlyphPaths() {
+        if (!drawsPaths) return
+        charPaint.textSize = PATH_SIZE
+        for (index in 0 until cellCount) {
+            hasGlyphPath[index] = !isAbbreviation[index] && !isSequence[index] && !EmojiGlyphs.isCandidate(chars[index]) && loadGlyphPath(index)
+        }
+        charPaint.textSize = charSize
+    }
+
+    private fun loadGlyphPath(index: Int): Boolean {
+        val path = glyphPaths[index] ?: Path().also { glyphPaths[index] = it }
+        val label = labels[index]!!
+        path.rewind()
+        charPaint.getTextPath(label, 0, label.length, 0f, 0f, path)
+        return !path.isEmpty
+    }
+
     private fun drawChar(canvas: Canvas, index: Int, charCoordX: Float, charCoordY: Float) {
         if (isAbbreviation[index]) {
             canvas.drawText(labels[index]!!, charCoordX, abbreviationCoordY, abbreviationPaint)
+        } else if (drawsPaths && hasGlyphPath[index]) {
+            val scale = charSize / PATH_SIZE
+            val save = canvas.save()
+            canvas.translate(charCoordX, charCoordY)
+            canvas.scale(scale, scale)
+            canvas.drawPath(glyphPaths[index]!!, charPaint)
+            canvas.restoreToCount(save)
+        } else if (drawsPaths && spritesDeferred && isColorCandidate(index)) {
+            charPaint.textSize = spriteSize
+            canvas.drawText(labels[index]!!, charCoordX, charPivotY + (charCoordY - charPivotY) * spriteSize / charSize, charPaint)
+            charPaint.textSize = charSize
         } else {
             canvas.drawText(labels[index]!!, charCoordX, charCoordY, charPaint)
         }
@@ -947,6 +991,9 @@ class CharRow(
         const val SMALL_EXTENT = 0.6f
         const val MAX_BOOST = 2f
         const val PREVIEW_SCALE = 0.5f
+        const val MAX_SPRITE_SCALE = 2f
+        const val MAX_TEXT_SCALE = 2f
+        const val PATH_SIZE = 128f
         const val SPRITE_MIN_SIZE = 12f
         const val ABBREVIATION_FILL = 0.9f
         const val CELL_HYSTERESIS = 4f
