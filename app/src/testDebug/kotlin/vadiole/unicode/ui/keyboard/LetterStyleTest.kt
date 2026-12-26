@@ -325,18 +325,26 @@ class LetterStyleTest {
     @Test
     fun restyleMovesStyledTextToAnotherStyleAndBackToPlain() {
         for (from in LetterStyle.entries) {
-            if (!from.hasCase || from == LetterStyle.SMALL_CAPS || from == LetterStyle.SUPERSCRIPT) continue
-            val source = styled("Quick Brown fox 7", from)
-            assertEquals(from.id, styled("Quick Brown fox 7", LetterStyle.MONOSPACE), LetterStyles.restyle(source, LetterStyle.MONOSPACE.base) ?: source)
-            if (from != LetterStyle.PLAIN) assertEquals(from.id, "Quick Brown fox 7", LetterStyles.restyle(source, LetterStyle.PLAIN.base))
+            if (from in setOf(LetterStyle.SMALL_CAPS, LetterStyle.SUPERSCRIPT, LetterStyle.SUBSCRIPT, LetterStyle.FULLWIDTH)) continue
+            val text = if (from.caseMode == CaseMode.UPPER_ONLY) "QUICK BROWN FOX" else "Quick Brown fox"
+            val source = styled(text, from)
+            assertEquals(from.id, styled(text, LetterStyle.MONOSPACE), LetterStyles.restyle(source, LetterStyle.MONOSPACE.base) ?: source)
+            if (from != LetterStyle.PLAIN) assertEquals(from.id, text, LetterStyles.restyle(source, LetterStyle.PLAIN.base))
         }
     }
 
     @Test
     fun restyleKeepsTheCaseASingleCaseStyleHas() {
         assertEquals("ABC", LetterStyles.restyle(styled("abc", LetterStyle.SQUARED), LetterStyle.PLAIN.base))
-        assertEquals("aeo", LetterStyles.restyle(styled("AEO", LetterStyle.SUBSCRIPT), LetterStyle.PLAIN.base))
-        assertEquals("abc", LetterStyles.restyle(styled("abc", LetterStyle.SMALL_CAPS), LetterStyle.PLAIN.base))
+        assertEquals("abc", LetterStyles.restyle(styled("abc", LetterStyle.CIRCLED), LetterStyle.PLAIN.base))
+    }
+
+    @Test
+    fun restyleLeavesCharactersPeopleTypeOnTheirOwn() {
+        assertEquals(styled("10", LetterStyle.BOLD) + "\u00B2 " + styled("m", LetterStyle.BOLD), LetterStyles.restyle("10\u00B2 m", LetterStyle.BOLD.base))
+        for (text in listOf("H\u2082O", "\u2460\u2461", "\u4F60\u597D\uFF0C\u4E16\u754C\uFF01", "\uFF21\uFF11", "x\u207F", "\u026A\u0280")) {
+            assertEquals(text, null, LetterStyles.restyle(text.filter { it.code >= 128 }, LetterStyle.BOLD.base))
+        }
     }
 
     @Test

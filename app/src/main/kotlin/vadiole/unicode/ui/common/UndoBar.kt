@@ -46,6 +46,7 @@ class UndoBar(context: Context) : LinearLayout(context) {
     private val liftLimit = LIFT_LIMIT.dp(context)
     private var drag = DRAG_NONE
     private var isHorizontal = true
+    private var pointerId = MotionEvent.INVALID_POINTER_ID
     private var isLeaving = false
     private var downX = 0f
     private var downY = 0f
@@ -74,7 +75,6 @@ class UndoBar(context: Context) : LinearLayout(context) {
         gravity = Gravity.CENTER
         minWidth = 64.dp(context)
         minHeight = 48.dp(context)
-        setPadding(16.dp(context), 0, 16.dp(context), 0)
         setText(R.string.undo)
         setTextColor(context.getColor(R.color.layer0))
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -82,6 +82,7 @@ class UndoBar(context: Context) : LinearLayout(context) {
         val inset = UNDO_INSET.dp(context)
         val mask = InsetDrawable(SquircleDrawable(radius.toInt() - inset, color = Color.WHITE), inset)
         background = RippleDrawable(ColorStateList.valueOf(context.getColor(R.color.layer0) and 0x00FFFFFF or RIPPLE_ALPHA), null, mask)
+        setPadding(16.dp(context), 0, 16.dp(context), 0)
         onClick = { this@UndoBar.undo() }
     }
 
@@ -151,6 +152,7 @@ class UndoBar(context: Context) : LinearLayout(context) {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> beginTouch(event)
             MotionEvent.ACTION_MOVE -> track(event)
+            MotionEvent.ACTION_POINTER_UP -> if (event.getPointerId(event.actionIndex) == pointerId) endTouch(canceled = true)
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> endTouch(canceled = true)
         }
         return drag == DRAG_ACTIVE
@@ -159,6 +161,7 @@ class UndoBar(context: Context) : LinearLayout(context) {
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_MOVE -> track(event)
+            MotionEvent.ACTION_POINTER_UP -> if (event.getPointerId(event.actionIndex) == pointerId) endTouch(canceled = false)
             MotionEvent.ACTION_UP -> endTouch(canceled = false)
             MotionEvent.ACTION_CANCEL -> endTouch(canceled = true)
         }
@@ -167,6 +170,7 @@ class UndoBar(context: Context) : LinearLayout(context) {
 
     private fun beginTouch(event: MotionEvent) {
         drag = DRAG_WATCH
+        pointerId = event.getPointerId(0)
         downX = event.rawX
         downY = event.rawY
         removeCallbacks(timeout)
@@ -186,9 +190,13 @@ class UndoBar(context: Context) : LinearLayout(context) {
 
     private fun track(event: MotionEvent) {
         if (drag == DRAG_NONE) return
+        val pointer = event.findPointerIndex(pointerId)
+        if (pointer < 0) return
         velocityTracker?.let { addRawMovement(it, event) }
-        val dx = event.rawX - downX
-        val dy = event.rawY - downY
+        val rawX = event.rawX - event.x + event.getX(pointer)
+        val rawY = event.rawY - event.y + event.getY(pointer)
+        val dx = rawX - downX
+        val dy = rawY - downY
         if (drag == DRAG_WATCH) {
             if (maxOf(abs(dx), abs(dy)) <= touchSlop) return
             animate().cancel()
@@ -198,8 +206,8 @@ class UndoBar(context: Context) : LinearLayout(context) {
             isHorizontal = abs(dx) > abs(dy)
             if (isHorizontal) translationY = 0f else translationX = 0f
             dragStart = if (isHorizontal) translationX else translationY
-            downX = event.rawX
-            downY = event.rawY
+            downX = rawX
+            downY = rawY
             parent?.requestDisallowInterceptTouchEvent(true)
             return
         }
@@ -216,7 +224,7 @@ class UndoBar(context: Context) : LinearLayout(context) {
         }
         val tracker = velocityTracker
         tracker?.computeCurrentVelocity(1000)
-        val velocity = (if (isHorizontal) tracker?.xVelocity else tracker?.yVelocity) ?: 0f
+        val velocity = (if (isHorizontal) tracker?.getXVelocity(pointerId) else tracker?.getYVelocity(pointerId)) ?: 0f
         val offset = if (isHorizontal) translationX else translationY
         val isAway = if (isHorizontal) velocity * offset >= 0f else velocity >= 0f
         val isFlung = abs(velocity) > swipeVelocity && isAway && (isHorizontal || offset > 0f)

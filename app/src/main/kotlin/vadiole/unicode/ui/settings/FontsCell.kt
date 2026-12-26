@@ -144,6 +144,7 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
 
     private val listener = object : FontRepository.Listener {
         override fun onFontListChanged() {
+            if (drag != null && rebindDragged()) return
             cancelDrag()
             updateRows(animate = isLaidOut)
             updateImporting()
@@ -258,6 +259,22 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
         val added = repository.takeAdded() ?: return
         val row = next.find { (it.view as FontRow).id == added }?.view ?: return
         doOnNextLayout { post { reveal(row) } }
+    }
+
+    private fun rebindDragged(): Boolean {
+        val list = repository.list
+        val fonts = rows.mapNotNull { (it.view as FontRow).id }
+        if (fonts.size != list.fonts.size || fonts.any { list.indexOf(it) < 0 }) return false
+        for (slot in rows) {
+            val row = slot.view as FontRow
+            val font = row.id?.let { list.fonts[list.indexOf(it)] }
+            if (font == null) {
+                row.bind(row.label, list.isSystemOn, isMissing = false, animate = true)
+            } else {
+                row.bind(font.name, font.isOn, repository.isBroken(font.id), animate = true)
+            }
+        }
+        return true
     }
 
     private fun createRow(id: String?, animate: Boolean): Slot {

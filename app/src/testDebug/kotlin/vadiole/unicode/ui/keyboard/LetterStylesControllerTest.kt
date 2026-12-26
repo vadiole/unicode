@@ -225,12 +225,14 @@ class LetterStylesControllerTest {
     fun choosingAStyleRestylesTheSelection() {
         session("say hello now", 4, 9)
         style(LetterStyle.ITALIC)
+        controller.restyleSelection()
         deliver()
         val hello = LetterStyles.render("hello", LetterStyle.ITALIC.base)
         assertEquals("say $hello now", typed())
         assertEquals(4, controller.selectionStart)
         assertEquals(4 + hello.length, controller.selectionEnd)
         style(LetterStyle.MONOSPACE)
+        controller.restyleSelection()
         deliver()
         assertEquals("say " + LetterStyles.render("hello", LetterStyle.MONOSPACE.base) + " now", typed())
     }
@@ -239,6 +241,7 @@ class LetterStylesControllerTest {
     fun choosingAStyleWithoutASelectionWritesNothing() {
         session("say hello now", 4)
         style(LetterStyle.ITALIC)
+        controller.restyleSelection()
         deliver()
         assertEquals("say hello now", typed())
         assertTrue(output.calls.none { it.startsWith("restyle") })

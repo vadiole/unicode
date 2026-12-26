@@ -122,7 +122,6 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         spaceAt = NONE
         val hadCase = this.style.hasCase
         setStyle(style, map)
-        restyleSelection()
         if (runText.isNotEmpty()) {
             if (runText[runText.length - 1] == ' ') {
                 finishRun()

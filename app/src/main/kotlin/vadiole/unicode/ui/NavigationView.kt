@@ -97,12 +97,14 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     private var holdPick = HOLD_PICK_NONE
     private var holdPickX = 0f
     private var holdPickY = 0f
+    private var holdPointer = MotionEvent.INVALID_POINTER_ID
 
     companion object {
         private const val HOLD_PICK_NONE = 0
         private const val HOLD_PICK_STARTED = 1
         private const val HOLD_PICK_WAITING = 2
         private const val HOLD_PICK_ACTIVE = 3
+        private const val HOLD_PICK_DONE = 4
         private const val SPRING_STIFFNESS = 600f
         private const val MAX_DIM = 0.6f
         private const val FAVORITE_FADE_FROM = 0.85f
@@ -597,6 +599,7 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         if (action == MotionEvent.ACTION_DOWN) {
             isPointerDown = true
             holdPick = HOLD_PICK_NONE
+            holdPointer = event.getPointerId(0)
         }
         val isEnd = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL
         if (isEnd) isPointerDown = false
@@ -614,24 +617,26 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
             super.dispatchTouchEvent(cancel)
             cancel.recycle()
         }
-        if (sheet == null || !isDetailsOpenOrOpening) {
+        val pointer = event.findPointerIndex(holdPointer)
+        val isLifted = event.actionMasked == MotionEvent.ACTION_POINTER_UP && event.actionIndex == pointer
+        if (sheet == null || !isDetailsOpenOrOpening || pointer < 0 || isLifted) {
             sheet?.endPick(commit = false)
-            if (isEnd) holdPick = HOLD_PICK_NONE
+            holdPick = if (isEnd) HOLD_PICK_NONE else HOLD_PICK_DONE
             return
         }
-        if (holdPick == HOLD_PICK_WAITING && hypot(event.rawX - holdPickX, event.rawY - holdPickY) > scaledTouchSlop) holdPick = HOLD_PICK_ACTIVE
-        if (holdPick != HOLD_PICK_ACTIVE) {
-            if (isEnd) holdPick = HOLD_PICK_NONE
-            return
-        }
-        when (event.actionMasked) {
-            MotionEvent.ACTION_MOVE -> sheet.pick(event.rawX, event.rawY)
-            MotionEvent.ACTION_UP -> {
-                sheet.pick(event.rawX, event.rawY)
-                sheet.endPick(commit = true)
-            }
+        val rawX = event.rawX - event.x + event.getX(pointer)
+        val rawY = event.rawY - event.y + event.getY(pointer)
+        if (holdPick == HOLD_PICK_WAITING && hypot(rawX - holdPickX, rawY - holdPickY) > scaledTouchSlop) holdPick = HOLD_PICK_ACTIVE
+        if (holdPick == HOLD_PICK_ACTIVE) {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_MOVE -> sheet.pick(rawX, rawY)
+                MotionEvent.ACTION_UP -> {
+                    sheet.pick(rawX, rawY)
+                    sheet.endPick(commit = true)
+                }
 
-            MotionEvent.ACTION_CANCEL -> sheet.endPick(commit = false)
+                MotionEvent.ACTION_CANCEL -> sheet.endPick(commit = false)
+            }
         }
         if (isEnd) holdPick = HOLD_PICK_NONE
     }

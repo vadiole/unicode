@@ -668,6 +668,7 @@ class KeyboardStylesView(
         preview.hide()
         isChoosing = true
         controller.chooseStyle(style, mapOf(style))
+        controller.restyleSelection()
         isChoosing = false
         userConfig.keyboardStyle = style.id
         retargetStyle(style)

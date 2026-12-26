@@ -51,6 +51,7 @@ class TableReveal(
     fun flash(change: () -> Unit) {
         applyPending()
         if (isRevealed) {
+            revealTable()
             change()
             lingerIfShown()
             return

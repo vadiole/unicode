@@ -88,10 +88,21 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             val start = stylesController.selectionStart
             val end = stylesController.selectionEnd
             if (start < 0 || end - start !in 1..MAX_RESTYLE) return false
-            val styled = LetterStyles.restyle(connection.getSelectedText(0) ?: return false, map) ?: return false
+            val original = connection.getSelectedText(0)?.toString() ?: return false
+            val styled = LetterStyles.restyle(original, map) ?: return false
             typedStack.clear()
             connection.beginBatchEdit()
-            val isWritten = connection.commitText(styled, 1) && connection.setSelection(start, start + styled.length)
+            var isWritten = connection.commitText(styled, 1)
+            if (isWritten) {
+                val kept = keptLength(connection.getTextBeforeCursor(styled.length, 0), styled)
+                if (kept < styled.length) {
+                    isWritten = false
+                    if (connection.setSelection(start, start + kept)) connection.commitText(original, 1)
+                    connection.setSelection(start, start + original.length)
+                } else {
+                    connection.setSelection(start, start + styled.length)
+                }
+            }
             connection.endBatchEdit()
             return isWritten
         }
@@ -489,6 +500,14 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         } catch (e: ActivityNotFoundException) {
             Log.e("Keyboard", "No app screen for $destination", e)
         }
+    }
+
+    private fun keptLength(before: CharSequence?, written: String): Int {
+        if (before == null) return written.length
+        for (length in minOf(written.length, before.length) downTo 1) {
+            if (before.regionMatches(before.length - length, written, 0, length)) return length
+        }
+        return 0
     }
 
     private fun switchAway(): Boolean {

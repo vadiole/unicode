@@ -100,6 +100,7 @@ class KeyView(
             invalidate()
         }
     private var pressLinger = LINGER_NONE
+    private var isFiringPress = false
     private var selectedIcon: Drawable? = null
     private var keyColor = 0
     private var shadeColor = 0
@@ -507,7 +508,10 @@ class KeyView(
         takeTracker()?.onCommit()
         val fire = isPressed && isPending && (!isHeld || firesAfterHold)
         release(animatePreview = true)
-        if (fire) performClick()
+        if (!fire) return
+        isFiringPress = true
+        performClick()
+        isFiringPress = false
     }
 
     internal var slides = false
@@ -532,7 +536,11 @@ class KeyView(
     }
 
     internal fun keepPressLook(selecting: Boolean) {
-        if (isPressed) pressLinger = if (selecting) LINGER_ON else LINGER_OFF
+        pressLinger = when {
+            !isPressed && !isFiringPress -> LINGER_NONE
+            selecting -> LINGER_ON
+            else -> LINGER_OFF
+        }
     }
 
     internal fun dropPress(animate: Boolean = false) = release(animatePreview = animate)

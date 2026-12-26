@@ -76,16 +76,20 @@ internal class KeyboardMenu(context: Context) : ScrollView(context) {
 
         override fun shouldDelayChildPressedState(): Boolean = false
 
+        private fun fitsWords(columnWidth: Int): Boolean {
+            for (index in 0 until childCount) {
+                val child = getChildAt(index) as TileView
+                if (child.visibility != GONE && !child.fitsWords(columnWidth)) return false
+            }
+            return true
+        }
+
         private fun tileLeft(width: Int, slot: Int): Int = padding + (width - 2 * padding) * slot / perRow
 
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val width = MeasureSpec.getSize(widthMeasureSpec)
             perRow = if (width >= wideWidth) COLUMNS_WIDE else COLUMNS
-            val columnWidth = (width - 2 * padding) / perRow
-            for (index in 0 until childCount) {
-                val child = getChildAt(index) as TileView
-                if (child.visibility != GONE && !child.fitsWords(columnWidth)) perRow = 1
-            }
+            while (perRow > 1 && !fitsWords((width - 2 * padding) / perRow)) perRow /= 2
             var tileHeight = 0
             var count = 0
             for (index in 0 until childCount) {
