@@ -49,7 +49,7 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
     interface Delegate {
         fun onAddFont()
         fun onFontHeld(isHeld: Boolean, isToggled: Boolean)
-        fun onFontToggled()
+        fun onFontToggled(deferred: (() -> Unit)?)
         fun onFontRemoved(name: String)
     }
 
@@ -97,6 +97,7 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
     private val repository = fontRepository
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val lineHeight = hairline(context)
+    private val lineInset = LINE_INSET.dp(context).toFloat()
     private val linePaint = Paint().apply { color = context.getColor(R.color.layer0) }
     private val cardPaint = Paint().apply { color = context.getColor(R.color.layer1) }
     private val scrollZone = SCROLL_ZONE.dp(context)
@@ -154,16 +155,18 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
     private val rowDelegate = object : FontRow.Delegate {
         override fun onToggle(row: FontRow, isOn: Boolean) {
             wasToggled = true
-            val wasSystemOn = repository.list.isSystemOn
-            if (row.id == null) repository.setSystemOn(isOn) else repository.setOn(row.id, isOn)
-            val isSystemForced = repository.list.isSystemOn && if (row.id == null) !isOn else !wasSystemOn
-            if (isSystemForced) announceStatus(context.getString(R.string.fonts_system_on_status))
-            delegate.onFontToggled()
+            if (held != null) {
+                applyToggle(row, isOn)
+                delegate.onFontToggled(null)
+                return
+            }
+            held = row
+            delegate.onFontToggled { applyToggle(row, isOn) }
+            held = null
         }
 
         override fun onPreview(row: FontRow, isOn: Boolean) {
-            val list = repository.list
-            repository.preview(if (row.id == null) list.withSystem(isOn) else list.with(row.id, isOn))
+            repository.preview(if (row.id == null) repository.withSystem(isOn) else repository.list.with(row.id, isOn))
         }
 
         override fun onHeld(row: FontRow, isHeld: Boolean) {
@@ -194,6 +197,13 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
         override fun onDelete(row: FontRow) {
             row.id?.let { delete(it, row.label) }
         }
+    }
+
+    private fun applyToggle(row: FontRow, isOn: Boolean) {
+        val wasSystemOn = repository.list.isSystemOn
+        if (row.id == null) repository.setSystemOn(isOn) else repository.setOn(row.id, isOn)
+        val isSystemForced = repository.list.isSystemOn && if (row.id == null) !isOn else !wasSystemOn
+        if (isSystemForced) announceStatus(context.getString(R.string.fonts_system_on_status))
     }
 
     val heldRow: View?
@@ -336,9 +346,11 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
     override fun onDraw(canvas: Canvas) {
         if (rows.isEmpty() && childCount == 1) return
         canvas.drawRect(0f, 0f, width.toFloat(), maxOf(0f, actionSlot.y), cardPaint)
+        val lineLeft = if (isRtl) 0f else lineInset
+        val lineRight = if (isRtl) width - lineInset else width.toFloat()
         for (slot in rows) {
             val top = slot.top + slot.height
-            if (top < actionSlot.y) canvas.drawRect(0f, top.toFloat(), width.toFloat(), (top + lineHeight).toFloat(), linePaint)
+            if (top < actionSlot.y) canvas.drawRect(lineLeft, top.toFloat(), lineRight, (top + lineHeight).toFloat(), linePaint)
         }
     }
 
@@ -442,11 +454,13 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
         val min = rows[1].top.toFloat()
         val max = actionSlot.top + maxOf(actionSlot.height - slot.height, (actionSlot.height - slot.height) / 2).toFloat()
         val wanted = fingerInCell() - drag.grab
+        val pull = if (wanted > max) resist(wanted - max, slot.height) else 0f
         val y = when {
             wanted < min -> min - resist(min - wanted, slot.height)
-            wanted > max -> max + resist(wanted - max, slot.height)
+            wanted > max -> max + pull * OVERPULL_TRAVEL
             else -> wanted
         }
+        drag.row.squeezeTo(pull / slot.height)
         slot.offset = y - slot.top
         updateArmed(slot.center)
         if (!action.isArmed) reorder(slot)
@@ -516,6 +530,7 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
         stopScrolling()
         action.setArmed(false)
         row.shrink(false)
+        row.releaseSqueeze()
         row.liftTo(0f)
         updateAction(animate = true)
     }
@@ -635,6 +650,8 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
         const val SETTLE_STIFFNESS = 700f
         const val MAX_SETTLE_EXTRA = 8f
         const val RESISTANCE = 0.15f
+        const val OVERPULL_TRAVEL = 0.2f
+        const val LINE_INSET = 16
         const val DISARM_GAP = 8f
         const val SCROLL_ZONE = 56f
         const val SCROLL_SPEED = 720f

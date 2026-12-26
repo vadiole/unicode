@@ -21,6 +21,11 @@ class TableReveal(
     private var holds = 0
     private var start = 0L
     private val restoreRunnable = Runnable { restore() }
+    private var pending: (() -> Unit)? = null
+    private val applyRunnable = Runnable {
+        applyPending()
+        if (holds == 0) postDelayed(restoreRunnable, LINGER)
+    }
 
     init {
         onRevealChanged = { revealed ->
@@ -37,10 +42,31 @@ class TableReveal(
             revealTable()
         } else {
             holds = maxOf(0, holds - 1)
-            if (holds > 0) return
+            if (holds > 0 || pending != null) return
             val wait = if (linger) LINGER else MIN_DURATION - (SystemClock.uptimeMillis() - start)
             if (wait > 0L) postDelayed(restoreRunnable, wait) else restore()
         }
+    }
+
+    fun flash(change: () -> Unit) {
+        applyPending()
+        if (isRevealed) {
+            change()
+            lingerIfShown()
+            return
+        }
+        removeCallbacks(restoreRunnable)
+        start = SystemClock.uptimeMillis()
+        pending = change
+        revealTable()
+        postDelayed(applyRunnable, CHANGE_DELAY)
+    }
+
+    private fun applyPending() {
+        removeCallbacks(applyRunnable)
+        val change = pending ?: return
+        pending = null
+        change()
     }
 
     fun lingerIfShown() {
@@ -60,12 +86,14 @@ class TableReveal(
     }
 
     override fun onDetachedFromWindow() {
+        applyPending()
         removeCallbacks(restoreRunnable)
         super.onDetachedFromWindow()
     }
 
     private companion object {
         const val LINGER = 700L
+        const val CHANGE_DELAY = 300L
         const val MIN_DURATION = 300L
     }
 }
