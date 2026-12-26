@@ -20,7 +20,7 @@ android {
 
     androidResources {
         generateLocaleConfig = true
-        localeFilters += listOf("en", "cs", "da", "de", "el", "es", "fr", "hi", "it", "ja", "ka", "nb", "nl", "pl", "pt", "pt-rBR", "ru", "sl", "sv", "tr", "uk", "zh-rCN")
+        localeFilters += listOf("en", "ar", "cs", "da", "de", "el", "es", "fr", "hi", "in", "it", "ja", "ka", "ko", "nb", "nl", "pl", "pt", "pt-rBR", "ru", "sl", "sv", "tr", "uk", "vi", "zh-rCN")
     }
 
     signingConfigs {

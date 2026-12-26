@@ -49,13 +49,14 @@ if [ ! -f "$root/input/unihan.txt" ]; then
     } > "$root/input/unihan.txt"
 fi
 
-# CLDR locale of a resource qualifier: nb is published as no, values-pt is European Portuguese, which inherits from pt.
+# CLDR locale of a resource qualifier: in is Android's code for Indonesian, nb is published as no, values-pt is European Portuguese, which inherits from pt.
 mkdir -p "$root/input/annotations"
 for dir in app/src/main/res/values-*; do
     [ -f "$dir/strings.xml" ] || continue
     qualifier=${dir##*/values-}
     parent=
     case $qualifier in
+        in) locale=id ;;
         nb) locale=no ;;
         pt) locale=pt_PT parent=pt ;;
         pt-rBR) locale=pt ;;

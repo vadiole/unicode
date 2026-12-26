@@ -1,0 +1,1778 @@
+annotations 1 vi bc7ac1dc
+21	dấu chấm than	chấm than|dấu cảm	
+23	dấu thăng	hashtag|số|thăng	
+24	đô la	peso|tiền|USD	
+25	phần trăm	dấu phần trăm	
+26	dấu và	và	
+27	dấu móc lửng máy chữ	dấu móc lửng|dấu nháy|dấu nháy đơn	
+29	dấu ngoặc đơn đóng	dấu ngoặc|dấu ngoặc đơn|ngoặc tròn	
+2A	dấu hoa thị	dấu sao|ký tự đại diện	
+2B	dấu cộng	cộng|thêm	
+2C	dấu phẩy		
+2D	dấu gạch nối-dấu trừ	dấu gạch ngang|dấu gạch nối|dấu trừ	
+2E	dấu chấm	chấm câu|chấm hết	
+2F	dấu sổ chéo	chéo|gạch chéo|xiên	
+3A	dấu hai chấm		
+3B	dấu chấm phẩy		
+3C	dấu nhỏ hơn	nhỏ hơn|thẻ|thẻ mở	
+3D	dấu bằng		
+3E	dấu lớn hơn	lớn hơn|thẻ|thẻ đóng	
+3F	dấu hỏi		
+40	a còng	ký hiệu a còng|ký hiệu a móc	
+5B	dấu ngoặc vuông mở	dấu móc|dấu ngoặc|dấu ngoặc vuông	
+5C	dấu sổ ngược	gạch chéo ngược|xiên ngược	
+5D	dấu ngoặc vuông đóng	dấu móc|dấu ngoặc|dấu ngoặc vuông	
+5E	dấu mũ	con trỏ|dấu|dấu tuyển loại trừ|điều khiển|lũy thừa|mũ|nêm|nón	
+5F	dấu gạch dưới	dòng|gạch chân|gạch dưới	
+60	dấu huyền	dấu|huyền|nốt	
+7B	dấu ngoặc nhọn mở	dấu ngoặc|dấu ngoặc nhọn	
+7C	dấu sổ thẳng	dấu sổ dọc|ống|thanh	
+7D	dấu ngoặc nhọn đóng	dấu ngoặc|dấu ngoặc nhọn	
+7E	dấu ngã		
+A1	dấu chấm than ngược	chấm than|dấu cảm|dấu chấm than|ngược	
+A2	xu	cent	
+A3	bảng Anh	EGP|GBP|tiền tệ	
+A5	Yên Nhật	CNY|JPY|nhân dân tệ|tiền tệ	
+A7	mục	biểu tượng chương mục|đoạn|phần	
+A8	dấu tách đôi		
+A9	bản quyền		
+AB	dấu ngoặc kép trái	dấu chữ V|dấu ngoặc đơn|dấu ngoặc góc|dấu ngoặc kép|dấu sót|trái	
+AC	dấu phủ định	không|phủ định	
+AE	đã đăng ký		
+B0	độ	chứng minh|giờ	
+B1	dấu cộng trừ		
+B2	mũ hai	bình phương|hai|số mũ	
+B3	mũ ba	ba|lũy thừa ba|số mũ	
+B4	dấu sắc	dấu|nốt|sắc	
+B5	ký hiệu micro	đo lường	
+B6	dấu ngắt đoạn	đoạn|đoạn văn|ký hiệu	
+B7	dấu chấm giữa dòng	chấm|dấu chấm giữa|dấu chấm ở giữa dòng|giữa	
+B9	mũ một	một|mũ	
+BB	dấu ngoặc kép phải	dấu chữ V|dấu ngoặc đơn|dấu ngoặc góc|dấu ngoặc kép|dấu sót|phải	
+BF	dấu hỏi ngược	dấu hỏi|ngược	
+D7	biểu tượng dấu nhân	dấu nhân|lần|nhân|phép nhân	
+F7	biểu tượng dấu chia	chia|dấu chia|phép chia	
+60C	dấu phẩy ả rập	ả rập|dấu phẩy	
+61B	dấu chấm phẩy ả rập	ả rập|dấu chấm phẩy	
+61F	dấu hỏi ả rập	ả rập|dấu hỏi	
+2010	dấu gạch nối	dấu gạch ngang	
+2013	dấu gạch ngắn	dấu gạch ngang|ngắn	
+2014	dấu gạch dài	dài|dấu gạch ngang	
+2015	dấu gạch ngang dài	dòng|gạch ngang|gạch ngang dài|thanh	
+2018	dấu móc lửng trái	dấu móc lửng|dấu nháy|dấu nháy đơn|dấu nháy thông minh	
+2019	dấu móc lửng phải	dấu móc lửng|dấu nháy|dấu nháy đơn|dấu nháy thông minh	
+201A	dấu móc dưới phải	dấu móc dưới|dấu nháy|dấu nháy dưới	
+201C	dấu nháy kép trái	dấu nháy|dấu nháy kép|dấu nháy thông minh	
+201D	dấu nháy kép phải	dấu nháy|dấu nháy kép|dấu nháy thông minh	
+201E	dấu nháy kép dưới phải	dấu nháy|dấu nháy dưới|dấu nháy kép|dấu nháy thông minh	
+2020	biểu tượng kiếm ngược	dao găm|dấu thập giá|kiếm ngược	
+2021	biểu tượng song kiếm	dao găm|dấu thập giá|kiếm ngược|song	
+2022	dấu đầu câu	chấm	
+2026	dấu ba chấm	chấm chấm|dấu chấm lửng|dấu lửng	
+2027	dấu chấm nối	chấm|nối	
+2030	phần nghìn	dấu phần nghìn	
+2032	dấu nháy		
+2033	dấu nháy kép	dấu nháy|nháy	
+2034	dấu nháy ba	dấu nháy	
+2038	dấu sót		
+203B	dấu tham chiếu	ký hiệu tham chiếu	
+203C	hai dấu chấm than	chấm câu|chấm than|dấu	
+203D	dấu hỏi than		
+203E	đường trên đầu		
+2042	dấu chia văn bản		
+2044	dấu gạch chéo phân số	dấu gạch chéo|nét	
+2049	dấu chấm than và dấu chấm hỏi	chấm câu|chấm hỏi|chấm than|dấu	
+207B	dấu trừ trên	chỉ số trên|dấu trừ	
+20A2	cruzeiro	BRB|tiền tệ	
+20A3	đồng franc Pháp	đồng franc|tiền tệ	
+20A4	lira	tiền tệ	
+20A5	mill	mil	
+20A8	rupee	tiền tệ	
+20A9	won	KPW|KRW	
+20AC	euro	EUR|tiền tệ	
+20B0	xu Đức	pfennig|tiền tệ	
+20B1	peso		
+20B3	austral	ARA|tiền tệ	
+20B6	đồng livre	tiền tệ	
+20B7	đồng spesmilo	tiền tệ	
+20B9	rupee Ấn Độ	rupee|tiền tệ	
+20BD	rúp	tiền tệ	
+20BF	bitcoin	BTC	
+2117	bản quyền ghi âm	âm thanh|bản quyền|ghi	
+2122	nhãn hiệu	dấu|tm	
+2139	thông tin	i	
+2190	mũi tên hướng trái	bên trái|mũi tên	
+2191	mũi tên hướng lên	lên|mũi tên	
+2192	mũi tên hướng phải	bên phải|mũi tên	
+2193	mũi tên hướng xuống	mũi tên|xuống	
+2194	mũi tên trái phải	mũi tên|mũi tên hai chiều|mũi tên hai hướng	
+2195	mũi tên lên xuống	mũi tên|mũi tên hai chiều|mũi tên hai hướng	
+2196	mũi tên lên bên trái	hướng|mũi tên|nhiều hướng|tây bắc	
+2197	mũi tên lên bên phải	đông bắc|hướng|mũi tên|nhiều hướng	
+2198	mũi tên xuống bên phải	đông nam|hướng|mũi tên|nhiều hướng	
+2199	mũi tên xuống bên trái	hướng|mũi tên|nhiều hướng|tây nam	
+219A	mũi tên trái có dấu gạch chéo		
+219B	mũi tên phải có dấu gạch chéo		
+219C	mũi tên sóng trái		
+219D	mũi tên sóng phải		
+219E	mũi tên trái hai đầu		
+219F	mũi tên hướng lên hai đầu		
+21A0	mũi tên phải hai đầu		
+21A1	mũi tên hướng xuống hai đầu		
+21A2	mũi tên trái có đuôi		
+21A3	mũi tên phải có đuôi		
+21A4	mũi tên trái từ thanh		
+21A5	mũi tên hướng lên từ thanh		
+21A6	mũi tên phải từ thanh		
+21A7	mũi tên hướng xuống từ thanh		
+21A8	mũi tên lên xuống có nét ngang		
+21A9	mũi tên phải cong sang trái	mũi tên	
+21AA	mũi tên trái cong sang phải	mũi tên	
+21AB	mũi tên trái có vòng tròn nhỏ		
+21AC	mũi tên phải có vòng tròn nhỏ		
+21AD	mũi tên sóng trái phải		
+21AE	mũi tên trái phải có dấu gạch chéo		
+21AF	mũi tên xuống hình dích dắc		
+21B0	mũi tên hướng lên có đầu sang trái		
+21B1	mũi tên hướng lên có đầu sang phải		
+21B2	mũi tên hướng xuống có đầu sang trái		
+21B3	mũi tên hướng xuống có đầu sang phải		
+21B4	mũi tên phải có góc hướng xuống		
+21B5	mũi tên hướng xuống có góc sang trái		
+21B6	mũi tên hình bán nguyệt đầu ngược chiều kim đồng hồ		
+21B7	mũi tên hình bán nguyệt đầu theo chiều kim đồng hồ		
+21B8	mũi tên tây bắc đến thanh dài		
+21B9	mũi tên trái đến thanh trên mũi tên phải đến thanh		
+21BA	mũi tên mở tròn ngược chiều kim đồng hồ		
+21BB	mũi tên mở tròn theo chiều kim đồng hồ		
+21BC	nét thẳng trái có ngạnh hướng lên		
+21BD	nét thẳng trái có ngạnh hướng xuống		
+21BE	nét thẳng hướng lên có ngạnh sang phải		
+21BF	nét thẳng hướng lên có ngạnh sang trái		
+21C0	nét thẳng phải có ngạnh hướng lên		
+21C1	nét thẳng phải có ngạnh hướng xuống		
+21C2	nét thẳng hướng xuống có ngạnh sang phải		
+21C3	nét thẳng hướng xuống có ngạnh sang trái		
+21C4	mũi tên phải trên mũi tên trái		
+21C5	mũi tên lên/xuống	lên|mũi tên|xuống	
+21C6	mũi tên trái/phải	mũi tên|phải|trái	
+21C7	mũi tên ghép trái		
+21C8	mũi tên ghép hướng lên		
+21C9	mũi tên ghép phải		
+21CA	mũi tên ghép hướng xuống		
+21CB	nét thẳng có ngạnh trái trên nét thẳng có ngạnh phải		
+21CC	nét thẳng có ngạnh phải trên nét thẳng có ngạnh trái		
+21CD	mũi tên kép trái có dấu gạch chéo		
+21CE	mũi tên kép trái phải có dấu gạch chéo		
+21CF	mũi tên kép phải có dấu gạch chéo		
+21D0	mũi tên kép trái		
+21D1	mũi tên kép hướng lên		
+21D2	mũi tên kép phải		
+21D3	mũi tên kép xuống		
+21D4	mũi tên kép trái phải		
+21D6	mũi tên kép tây bắc		
+21D7	mũi tên kép đông bắc		
+21D8	mũi tên kép đông nam		
+21D9	mũi tên kép tây nam		
+21DA	mũi tên ba trái		
+21DB	mũi tên ba phải		
+21DC	mũi tên ngoằn ngoèo trái		
+21DD	mũi tên ngoằn ngoèo phải		
+21DE	mũi tên hướng lên có hai nét gạch		
+21DF	mũi tên hướng xuống có hai nét gạch		
+21E0	mũi tên trái nét đứt		
+21E1	mũi tên hướng lên nét đứt		
+21E2	mũi tên phải nét đứt		
+21E3	mũi tên hướng xuống nét đứt		
+21E4	mũi tên trái đến thanh		
+21E5	mũi tên phải đến thanh		
+21E6	mũi tên rỗng trái		
+21E7	mũi tên rỗng hướng lên		
+21E8	mũi tên rỗng phải		
+21E9	mũi tên rỗng hướng xuống		
+21EA	mũi tên rỗng hướng lên từ thanh		
+21F5	mũi tên hướng xuống bên trái mũi tên hướng lên		
+2200	với mọi		
+2202	vi phân riêng phần	vi phân	
+2203	tồn tại		
+2205	tập hợp rỗng	toán học|toán tử tập hợp	
+2206	số gia	hình tam giác	
+2207	nabla	hình tam giác	
+2208	phần tử của	chứa|phần tử|tập hợp|thuộc	
+2209	không thuộc	thuộc	
+220B	chứa	thuộc	
+220E	chứng minh kết thúc	halmos|q.e.d.|qed	
+220F	tích đa phân	logic|tích	
+2211	tổng đa phân	toán học|tổng	
+2212	dấu trừ	trừ	
+2213	trừ hoặc cộng	cộng trừ	
+2215	dấu gạch chéo phân chia	dấu gạch chéo|nét	
+2217	toán tử dấu hoa thị	dấu sao	
+2218	vòng toán tử	hàm hợp|toán tử	
+2219	toán tử dấu đầu dòng	toán tử	
+221A	căn bậc hai	bậc hai|căn|căn số|cơ số|vô tỷ	
+221D	tỷ lệ	tính cân xứng	
+221E	biểu tượng vô cực	vô cực	
+221F	góc vuông	toán học	
+2220	góc	nhọn	
+2223	chia ra	số chia	
+2225	song song		
+2227	logic và	chữ V ngược	
+2229	giao	tập hợp	
+222A	hợp	sự tụ tập|tập hợp	
+222B	tích phân	giải tích	
+222C	tích phân kép	giải tích	
+222E	tích phân theo chu tuyến		
+2234	do đó	logic	
+2235	vì	logic	
+2236	tỉ số		
+2237	tỷ lệ thức	tính cân xứng	
+223C	toán tử tương ứng	toán tử	
+223D	dấu ngã ngược	dấu ngã	
+223E	cực thuận		
+2243	gần bằng	tiệm cận|toán học	
+2245	xấp xỉ bằng	bằng|đẳng tích|đồng dạng|toán học	
+2248	dấu xấp xỉ	gần bằng|khoảng|xấp xỉ	
+224C	như nhau	bằng|toán học	
+2252	xấp xỉ		
+2256	tương đương	bằng|toán học	
+2260	dấu khác	khác|không bằng|không giống	
+2261	bằng	bằng nhau|dấu bằng|gấp ba|giống	
+2263	tương đồng	bằng|toán học	
+2264	dấu nhỏ hơn hoặc bằng	bằng|không bằng|nhỏ hơn hoặc bằng	
+2265	dấu lớn hơn hoặc bằng	bằng|không bằng|lớn hơn	
+2266	nhỏ hơn bằng	bất đẳng thức|toán học	
+2267	lớn hơn bằng	bất đẳng thức|toán học	
+226A	ít hơn rất nhiều so với	bất đẳng thức|toán học	
+226B	lớn hơn nhiều	bất đẳng thức|toán học	
+226C	trong khoảng		
+226E	không nhỏ hơn	bất đẳng thức|toán học	
+226F	không lớn hơn	bất đẳng thức|toán học	
+2273	lớn hơn tương đương	bất đẳng thức|toán học	
+227A	đứng trước	toán học|toán tử tập hợp	
+227B	đứng sau	toán học|toán tử tập hợp	
+2281	không đứng sau	toán học|toán tử tập hợp	
+2282	tập hợp con của	tập hợp|tập hợp con	
+2283	tập cha	toán học|toán tử tập hợp	
+2286	tập con bằng		
+2287	tập cha bằng	bằng|toán học	
+2295	dấu cộng trong vòng tròn	cộng	
+2296	dấu trừ trong vòng tròn	hiệu số đối xứng|phép co	
+2297	dấu nhân trong vòng tròn	tenxơ|tích	
+2298	dấu chia trong vòng tròn	giống phép chia|toán học	
+2299	toán tử dấu chấm trong vòng tròn	toán tử|XNOR	
+229A	toán tử hình khuyên trong vòng tròn		
+229B	toán tử hoa thị trong vòng tròn	hoa thị|toán tử	
+229E	dấu cộng trong hình vuông	giống phép cộng|toán học	
+229F	dấu trừ trong hình vuông	giống phép trừ|toán học	
+22A5	chữ T lộn ngược	đinh bẹt|sai|T ngược	
+22AE	không bắt buộc		
+22B0	đứng trước trong hệ thức	toán học|toán tử tập hợp	
+22B1	đứng sau trong hệ thức	toán học|toán tử tập hợp	
+22B6	gốc		
+22B9	ma trận liên hợp hermitian	ma trận tự liên hợp|ma trận vuông|toán học	
+22BF	tam giác vuông	tam giác có góc vuông|toán học	
+22C1	logic hoặc đa phân	logic|tuyển	
+22C2	giao đa phân	giao|toán học|toán tử tập hợp	
+22C3	hợp đa phân	hợp|toán học|toán tử tập hợp	
+22C5	toán tử dấu chấm	toán tử	
+22C6	toán tử dấu sao	toán tử	
+22C8	phép nối tự nhiên	hình nơ|toán tử nhị phân	
+22D2	giao kép	giao|toán học|toán tử tập hợp	
+22D8	ít hơn rất nhiều	bất đẳng thức|toán học	
+22D9	lớn hơn rất nhiều	bất đẳng thức|toán học	
+22ED	không chứa như nhóm con bình thường bằng	lý thuyết nhóm|toán học	
+22EE	dấu ba chấm dọc	dấu ba chấm|toán học	
+22EF	dấu ba chấm ngang đường trung tuyến	dấu ba chấm	
+22F0	dấu ba chấm chéo phải trên	dấu ba chấm|toán học	
+22F1	dấu ba chấm chéo phải xuống	dấu ba chấm|toán học	
+231A	đồng hồ đeo tay	đồng hồ|thời gian	
+231B	đồng hồ cát đã chảy hết	bộ định thời|cát|đồng hồ cát|đồng hồ hẹn giờ	
+2328	bàn phím	máy tính	
+23CF	nút tháo	tháo	
+23E9	nút tua đi nhanh	kép|mũi tên|mũi tên kép|nhanh|phía trước|tua đi	
+23EA	nút tua lại nhanh	kép|mũi tên|mũi tên kép|tua lại	
+23EB	nút lên nhanh	kép|mũi tên|mũi tên kép	
+23EC	nút xuống nhanh	kép|mũi tên|mũi tên kép|xuống	
+23ED	nút bài tiếp theo	bài tiếp theo|cảnh tiếp theo|mũi tên|tam giác	
+23EE	nút bài trước	bài trước|cảnh trước|mũi tên|nút bài cuối cùng|tam giác	
+23EF	nút phát hoặc tạm dừng	bên phải|mũi tên|phát|tạm dừng|tam giác	
+23F0	đồng hồ báo thức	báo thức|đồng hồ|muộn|thời gian	
+23F1	đồng hồ bấm giờ	đồng hồ|thời gian	
+23F2	đồng hồ hẹn giờ	đồng hồ	
+23F3	đồng hồ cát đang chảy	bộ định thời|cát|đồng hồ cát	
+23F8	nút tạm dừng	dọc|kép|tạm dừng|thanh	
+23F9	nút dừng	dừng|hình vuông	
+23FA	nút ghi	ghi lại|hình tròn	
+24C2	chữ M trong vòng tròn	m|vòng tròn	
+25A0	hình vuông đặc		
+25A1	hình vuông rỗng		
+25A2	hình vuông rỗng có góc bo tròn		
+25A3	hình vuông rỗng chứa hình vuông đặc		
+25A4	hình vuông có sọc ngang		
+25A5	hình vuông có sọc dọc		
+25A6	hình vuông có sọc ngang dọc thẳng góc		
+25A7	hình vuông có sọc chéo từ trái trên xuống phải dưới		
+25A8	hình vuông có sọc chéo từ phải trên xuống trái dưới		
+25A9	hình vuông có sọc chéo song song		
+25AA	hình vuông nhỏ màu đen	hình học|hình màu đen|hình vuông|hình vuông màu đen	
+25AB	hình vuông nhỏ màu trắng	hình học|hình màu trắng|hình vuông|hình vuông màu trắng	
+25AC	hình chữ nhật đặc		
+25AD	hình chữ nhật rỗng		
+25AE	hình chữ nhật dọc đặc		
+25B0	hình bình hành đặc		
+25B2	tam giác hướng lên	kín|lên|mũi tên|tam giác	
+25B3	hình tam giác rỗng hướng lên		
+25B4	hình tam giác nhỏ đặc hướng lên		
+25B5	hình tam giác nhỏ rỗng hướng lên		
+25B6	nút phát	bên phải|mũi tên|phát|tam giác	
+25B7	hình tam giác rỗng hướng sang phải		
+25B8	hình tam giác nhỏ đặc hướng sang phải		
+25B9	hình tam giác nhỏ rỗng hướng sang phải		
+25BA	con trỏ đặc hướng sang phải		
+25BB	con trỏ rỗng hướng sang phải		
+25BC	tam giác hướng xuống	kín|mũi tên|tam giác|xuống	
+25BD	hình tam giác rỗng hướng xuống		
+25BE	hình tam giác nhỏ đặc hướng xuống		
+25BF	hình tam giác nhỏ rỗng hướng xuống		
+25C0	nút tua lại	mũi tên|tam giác|trái|tua lại	
+25C1	hình tam giác rỗng hướng sang trái		
+25C2	hình tam giác nhỏ đặc hướng sang trái		
+25C3	hình tam giác nhỏ rỗng hướng sang trái		
+25C4	con trỏ đặc hướng sang trái		
+25C5	con trỏ rỗng hướng sang trái		
+25C6	hình kim cương đặc		
+25C7	hình kim cương rỗng		
+25C8	hình kim cương rỗng chứa hình kim cương đặc		
+25C9	hình tròn rỗng chứa hình tròn đặc	dấu chấm trong vòng tròn|hình tròn đồng tâm đặc|mắt cá|quận	
+25CA	hình thoi	hình quả trám|kim cương	
+25CB	chấm rỗng	hình tròn|vòng tròn	
+25CC	hình tròn chấm chấm		
+25CD	hình tròn có sọc dọc		
+25CE	hình tròn đồng tâm	đích|hình tròn kép	
+25CF	chấm tròn	hình tròn	
+25D0	hình tròn nửa trái đặc		
+25D1	hình tròn nửa phải đặc		
+25D2	hình tròn nửa dưới đặc		
+25D3	hình tròn nửa trên đặc		
+25D4	hình tròn góc phần tư phía trên bên phải đặc		
+25D5	hình tròn góc phần tư phía trên bên trái rỗng		
+25D6	nửa hình tròn bên trái đặc		
+25D7	nửa hình tròn bên phải đặc		
+25D8	dấu đầu dòng ngược		
+25D9	hình vuông đặc chứa hình tròn rỗng	hình tròn rỗng ngược	
+25DC	cung tròn góc phần tư phía trên bên trái		
+25DD	cung tròn góc phần tư phía trên bên phải		
+25DE	cung tròn góc phần tư phía dưới bên phải		
+25DF	cung tròn góc phần tư phía dưới bên trái		
+25E0	nửa hình tròn trên		
+25E1	nửa hình tròn dưới		
+25E2	hình tam giác phía dưới bên phải đặc		
+25E3	hình tam giác phía dưới bên trái đặc		
+25E4	hình tam giác phía trên bên trái đặc		
+25E5	hình tam giác phía trên bên phải đặc		
+25E6	dấu đầu dòng rỗng		
+25EF	chấm rỗng lớn	hình tròn|vòng tròn	
+25F3	hình vuông rỗng góc phần tư phía trên bên phải		
+25F7	hình tròn rỗng với góc phần tư phía trên bên phải		
+25FB	hình vuông trung bình màu trắng	hình học|hình vuông	
+25FC	hình vuông trung bình màu đen	hình học|hình vuông	
+25FD	hình vuông nhỏ vừa màu trắng	hình học|hình vuông	
+25FE	hình vuông nhỏ vừa màu đen	hình học|hình vuông	
+25FF	hình tam giác dưới bên phải		
+2600	mặt trời	nắng|nóng|sáng|thời tiết|tia	
+2601	đám mây	âm u|mây|thời tiết	
+2602	cái ô	che mưa|mưa|quần áo	
+2603	người tuyết	lạnh|tuyết	
+2604	sao chổi	vũ trụ	
+260E	điện thoại bàn	điện thoại	
+2611	hộp kiểm có dấu chọn		
+2614	cái ô với những giọt nước mưa	chiếc ô|mưa|ô che mưa|quần áo|rơi	
+2615	đồ uống nóng	buổi sáng|cà phê|caffeine|chai|đồ uống|nóng|nóng hổi|trà	
+2618	cỏ ba lá	Ai-len|thực vật	
+261D	ngón trỏ chỉ lên trên	chỉ|lên|ngón tay|ngón trỏ|tay	
+2620	đầu lâu xương chéo	cái chết|đầu lâu|mặt|quái vật|sọ|xương chéo	
+2622	phóng xạ	ký hiệu	
+2623	nguy hiểm sinh học	ký hiệu	
+2626	thập giá chính thống giáo	cơ đốc|thập giá|tôn giáo	
+262A	sao và trăng lưỡi liềm	hồi giáo|người theo đạo hồi|tôn giáo	
+262E	biểu tượng hòa bình	hòa bình	
+262F	âm dương	âm|đạo|dương|người theo đạo|tôn giáo	
+2638	pháp luân	bánh xe|đạo phật|pháp|phật giáo|tôn giáo	
+2639	mặt cau mày	cau mày|mặt|mặt buồn	
+263A	mặt cười	cười|mặt|thoải mái|thư giãn	
+2640	ký hiệu nữ	phụ nữ	
+2642	ký hiệu nam	đàn ông	
+2648	cung Bạch Dương	Bạch Dương|chòm sao|chòm sao Bạch Dương|cung hoàng đạo|cừu đực|lá số tử vi	
+2649	cung Kim Ngưu	bò đực|chòm sao|cung hoàng đạo|Kim Ngưu|lá số tử vi	
+264A	cung Song Tử	cung hoàng đạo|lá số tử vi|song sinh|Song Tử	
+264B	cung Cự Giải	con cua|Cự Giải|cung hoàng đạo|lá số tử vi	
+264C	cung Sư Tử	cung hoàng đạo|lá số tử vi|sư tử|Sư Tử	
+264D	cung Xử Nữ	cung hoàng đạo|lá số tử vi|Xử Nữ	
+264E	cung Thiên Bình	cân|cân đối|công bằng|cung hoàng đạo|lá số tử vi|Thiên Bình	
+264F	cung Bọ Cạp	bọ cạp|Bọ Cạp|cung hoàng đạo|lá số tử vi|Thiên Yết	
+2650	cung Nhân Mã	cung hoàng đạo|lá số tử vi|người bắn cung|Nhân Mã	
+2651	cung Ma Kết	con dê|cung hoàng đạo|lá số tử vi|Ma Kết	
+2652	cung Bảo Bình	Bảo Bình|cung hoàng đạo|lá số tử vi|người mang|nước	
+2653	cung Song Ngư	con cá|cung hoàng đạo|lá số tử vi|Song Ngư	
+265F	quân tốt	bịp|cờ|thí tốt|tốt	
+2660	bộ bích	bài|bộ bài bích|trò chơi	
+2663	bộ nhép	bài|bộ bài nhép|trò chơi	
+2665	bộ cơ	bài|bộ bài cơ|trò chơi	
+2666	bộ rô	bài|bộ bài rô|trò chơi	
+2668	suối nước nóng	hơi nước|nóng|suối	
+266A	nốt móc đơn	âm nhạc|móc đơn|nốt|phần tám	
+266D	nốt giáng	âm nhạc|giáng|nốt	
+266F	nốt thăng	âm nhạc|cao|nốt|thăng	
+267B	biểu tượng tái chế	tái chế	
+267E	vô cực	mãi mãi|toàn cầu|vô tận	
+267F	biểu tượng xe lăn	lối vào|người khuyết tật|xe lăn	
+2692	búa và búa chim	búa|búa chim|dụng cụ	
+2693	mỏ neo	dụng cụ|tàu	
+2694	kiếm bắt chéo	bắt chéo|kiếm|vũ khí	
+2695	biểu tượng y tế	cán bộ|rắn thần|y học	
+2696	cân thăng bằng	cân|công lý|cung hoàng đạo|thăng bằng|Thiên Bình	
+2697	bình chưng cất	dụng cụ|hóa học	
+2699	bánh răng	dụng cụ	
+269B	biểu tượng nguyên tử	người vô thần|nguyên tử	
+269C	hoa diên vĩ		
+26A0	cảnh báo	thận trọng	
+26A1	điện cao thế	cú đánh|điện|nguy hiểm|sét|tự nhiên	
+26A7	biểu tượng chuyển giới	người chuyển giới	
+26AA	hình tròn màu trắng	hình học|hình tròn	
+26AB	hình tròn màu đen	hình học|hình tròn	
+26B0	quan tài	cái chết	
+26B1	bình đựng tro cốt	bình đựng di cốt|cái chết|tang lễ	
+26BD	bóng đá	quả bóng|thể thao|thể thao vua|túc cầu	
+26BE	bóng chày	quả bóng|thể thao	
+26C4	người tuyết không có tuyết	lạnh|người tuyết|tuyết	
+26C5	mặt trời sau đám mây	mặt trời|mây	
+26C8	đám mây kèm chớp và mưa	đám mây với tia chớp và mưa|mây|mưa|sấm	
+26CE	cung Xà Phu	con rắn|cung hoàng đạo|người mang|rắn|Xà Phu	
+26CF	búa chim	búa|dụng cụ|khai mỏ	
+26D1	mũ bảo hiểm của lính cứu hộ	cái mũ|chữ thập|cứu|khuôn mặt|nón bảo hộ	
+26D3	dây xích	xích	
+26D4	cấm vào	cấm|giao thông|không cho phép|lối vào	
+26E9	đền thờ Nhật Bản	đền thờ|thần đạo|tôn giáo	
+26EA	nhà thờ	cầu nguyện|cây thánh giá|Đạo cơ đốc|tôn giáo	
+26F0	núi		
+26F1	cái ô trên mặt đất	chiếc ô|mặt trời|mưa|nắng	
+26F2	đài phun nước		
+26F3	cờ trong lỗ	gôn|lỗ|thể thao	
+26F4	phà	hành khách|thuyền	
+26F5	thuyền buồm	biển|du thuyền|khu nghỉ dưỡng|thuyền	
+26F7	người trượt tuyết	trượt tuyết|tuyết	
+26F8	giày trượt băng	băng	
+26F9	người chơi bóng	bóng rổ|cầu thủ bóng rổ|ném sọt rổ|nhồi bóng|quả bóng|vận động viên|vô địch	
+26FA	lều	cắm trại	
+26FD	bơm nhiên liệu	bơm|diesel|gas|khí|nhiên liệu|trạm bơm	
+2702	kéo	cắt|dụng cụ	
+2705	dấu chọn đậm màu trắng		
+2708	máy bay	bay|di chuyển|phi cơ|tàu bay	
+2709	phong bì	email|thư	
+270A	nắm đấm giơ lên	cú đấm|đoàn kết|nắm tay|siết chặt|tay	
+270B	bàn tay giơ lên	dừng lại|tay	
+270C	tay chiến thắng	chiến thắng|chữ v|tay|v	
+270D	bàn tay đang viết	tay|viết	
+270F	bút chì	văn phòng phẩm	
+2712	ngòi bút đen	bút|bút mực|ngòi	
+2714	dấu chọn		
+2716	dấu nhân	dấu|hủy|nhân|x|×	
+271D	thánh giá la-tinh	chữ thập|cơ đốc|tôn giáo	
+2721	ngôi sao sáu cánh	david|do thái|ngôi sao|người do thái|tôn giáo	
+2728	ánh lấp lánh	kỳ diệu|lấp lánh|ngôi sao	
+2733	dấu hoa thị tám cánh	dấu hoa thị	
+2734	ngôi sao tám cánh		
+2744	bông tuyết	lạnh|thời tiết|tuyết	
+2747	lấp lánh		
+274C	dấu gạch chéo	dấu|hủy|nhân|x	
+274E	nút dấu gạch chéo		
+2753	dấu chấm hỏi	chấm câu|dấu|hỏi	
+2754	dấu chấm hỏi màu trắng	chấm|chấm câu|dấu hỏi|mờ	
+2755	dấu chấm than màu trắng		
+2757	dấu chấm than đỏ		
+2763	dấu chấm than hình trái tim đậm	cảm thán|chấm câu|dấu	
+2764	trái tim màu đỏ	cảm xúc|tình yêu|trái tim	
+2795	cộng	dấu|toán|+	
+2796	trừ	dấu|toán|-|−	
+2797	dấu chia	chia|dấu|toán|÷	
+27A1	mũi tên phải	chính|đông|hướng|mũi tên	
+27B0	vòng lặp	cong	
+27BF	vòng lặp đôi		
+2934	mũi tên phải cong lên	mũi tên	
+2935	mũi tên phải cong xuống	mũi tên|xuống	
+2A27	dấu cộng với chỉ số dưới hai		
+2A2F	tích vectơ hữu hướng		
+2A3C	tích tự đẳng cấu trong		
+2A63	logic hoặc gạch dưới kép		
+2A7D	nhỏ hơn hoặc nghiêng bằng		
+2A8D	nhỏ hơn hoặc đồng dạng bằng		
+2A9A	dấu bằng kép hoặc lớn hơn	bất đẳng thức|toán học	
+2ABA	đứng sau hoặc gần như không bằng		
+2B05	mũi tên trái	chiều hướng|chính|hướng tây|mũi tên|tây	
+2B06	mũi tên lên	bắc|chính|hướng|mũi tên	
+2B07	mũi tên xuống	chính|hướng|mũi tên|nam|xuống	
+2B1B	hình vuông lớn màu đen	hình học|hình vuông	
+2B1C	hình vuông lớn màu trắng	hình học|hình vuông	
+2B50	ngôi sao	sao|thiên văn	
+2B55	vòng tròn lớn đậm	o|vòng tròn	
+3001	dấu phẩy tượng hình	dấu phẩy|tượng hình	
+3002	dấu chấm tượng hình	chấm câu|chấm hết|dấu chấm|tượng hình	
+3008	dấu ngoặc góc mở	dấu ngoặc|dấu ngoặc góc|dấu ngoặc kim cương|dấu ngoặc nhọn	
+3009	dấu ngoặc góc đóng	dấu ngoặc|dấu ngoặc góc|dấu ngoặc kim cương|dấu ngoặc nhọn	
+300A	dấu ngoặc góc kép mở	dấu ngoặc|dấu ngoặc góc kép	
+300B	dấu ngoặc góc kép đóng	dấu ngoặc|dấu ngoặc góc kép	
+300C	dấu ngoặc chữ L mở	dấu ngoặc|dấu ngoặc chữ L	
+300D	dấu ngoặc chữ L đóng	dấu ngoặc|dấu ngoặc chữ L	
+300E	dấu ngoặc chữ L rỗng mở	dấu ngoặc|dấu ngoặc chữ L rỗng	
+300F	dấu ngoặc chữ L rỗng đóng	dấu ngoặc|dấu ngoặc chữ L rỗng	
+3010	dấu ngoặc thấu kính đen mở	dấu ngoặc|dấu ngoặc thấu kính	
+3011	dấu ngoặc thấu kính đen đóng	dấu ngoặc|dấu ngoặc thấu kính	
+3014	dấu ngoặc mai rùa mở	dấu ngoặc|dấu ngoặc hình mai rùa|dấu ngoặc mai rùa	
+3015	dấu ngoặc mai rùa đóng	dấu ngoặc|dấu ngoặc hình mai rùa|dấu ngoặc mai rùa	
+3016	dấu ngoặc thấu kính rỗng mở	dấu ngoặc|dấu ngoặc thấu kính rỗng	
+3017	dấu ngoặc thấu kính rỗng đóng	dấu ngoặc|dấu ngoặc thấu kính rỗng	
+3030	dấu gạch ngang lượn sóng	dấu|dấu gạch ngang|lượn sóng	
+303D	ký hiệu thay đổi luân phiên	ký hiệu|thay đổi luân phiên	
+30FB	dấu chấm giữa katakana	chấm|dấu chấm giữa|dấu chấm ở giữa|điểm trung gian|katakana	
+3297	nút Tiếng Nhật “chúc mừng”	“chúc mừng”|"chúc mừng" bằng tiếng Nhật|chữ tượng hình|Tiếng Nhật	
+3299	nút Tiếng Nhật “bí mật”	“bí mật”|chữ tượng hình|nút "bí mật" tiếng Nhật|Tiếng Nhật	
+FDFC	rial	tiền tệ	
+1F004	mạt chược rồng đỏ	đỏ|mạt chược|trò chơi	
+1F0CF	quân phăng teo	lá bài|trò chơi	
+1F170	nút A (nhóm máu)	a|nhóm máu|nhóm máu A	
+1F171	nút B (nhóm máu)	b|nhóm máu|nhóm máu B	
+1F17E	nút O (nhóm máu)	nhóm máu|nhóm máu O|nút O|o	
+1F17F	nút P	đỗ xe	
+1F18E	nút AB (nhóm máu)	ab|nhóm máu|nhóm máu AB	
+1F191	nút CL	cl	
+1F192	nút COOL	cool|mát	
+1F193	nút FREE	free	
+1F194	nút ID	danh tính|id	
+1F195	nút NEW	mới|new	
+1F196	nút NG	ng	
+1F197	nút OK	ok	
+1F198	nút SOS	sos|trợ giúp	
+1F199	nút UP!	dấu|up	
+1F19A	nút VS	đấu với|vs	
+1F201	nút Tiếng Nhật “tại đây”	“tại đây”|katakana|Tiếng Nhật	
+1F202	nút Tiếng Nhật “phí dịch vụ”	“phí dịch vụ”|katakana|Tiếng Nhật	
+1F21A	nút Tiếng Nhật “miễn phí”	“miễn phí”|chữ tượng hình|Tiếng Nhật	
+1F22F	nút Tiếng Nhật “đặt trước”	“đặt trước”|chữ tượng hình|Tiếng Nhật	
+1F232	nút Tiếng Nhật “bị cấm”	“bị cấm”|chữ tượng hình|Tiếng Nhật	
+1F233	nút Tiếng Nhật “còn trống”	“còn trống”|chữ tượng hình|Tiếng Nhật	
+1F234	nút Tiếng Nhật “vượt cấp”	“vượt cấp”|chữ tượng hình|Tiếng Nhật	
+1F235	nút "hết phòng" bằng tiếng Nhật	“hết phòng”|chữ tượng hình|nút Tiếng Nhật “hết phòng”|Tiếng Nhật	
+1F236	nút Tiếng Nhật “không miễn phí”	“không miễn phí”|chữ tượng hình|Tiếng Nhật	
+1F237	nút Tiếng Nhật “số tiền hàng tháng”	“số tiền hàng tháng”|chữ tượng hình|Tiếng Nhật	
+1F238	nút Tiếng Nhật “đơn xin”	“đơn xin”|chữ tượng hình|Tiếng Nhật	
+1F239	nút Tiếng Nhật “giảm giá”	“giảm giá”|chữ tượng hình|Tiếng Nhật	
+1F23A	nút Tiếng Nhật “mở cửa kinh doanh”	“mở cửa kinh doanh”|chữ tượng hình|Tiếng Nhật	
+1F250	nút Tiếng Nhật “mặc cả”	“mặc cả”|chữ tượng hình|Tiếng Nhật	
+1F251	nút Tiếng Nhật “có thể chấp nhận”	“có thể chấp nhận”|chữ tượng hình|Tiếng Nhật	
+1F300	hình lốc xoáy	bão|choáng váng|xoáy	
+1F301	có sương	thời tiết	
+1F302	ô đã đóng	chiếc ô|mưa|quần áo	
+1F303	đêm có sao	đêm|sao	
+1F304	bình minh trên núi	bình minh|buổi sáng|mặt trời|núi	
+1F305	bình minh	buổi sáng|mặt trời|thiên nhiên	
+1F306	khung cảnh thành phố lúc chạng vạng	buổi tối|hoàng hôn|mặt trời lặn|phong cảnh|thành phố	
+1F307	hoàng hôn	chạng vạng|mặt trời	
+1F308	cầu vồng	chuyển giới|đồng tính|lưỡng tính|mưa|thời tiết|tự nhiên	
+1F309	cây cầu về đêm	cầu|đêm	
+1F30A	sóng nước	đại dương|nước|sóng	
+1F30B	núi lửa	núi|phun trào|thiên nhiên	
+1F30C	dải ngân hà	vũ trụ	
+1F30D	địa cầu thể hiện Châu Âu-Châu Phi	Châu Âu|Châu Phi|địa cầu|thế giới|trái đất	
+1F30E	địa cầu thể hiện Châu Mỹ	Châu Mỹ|địa cầu|thế giới|thể hiện|trái đất	
+1F30F	địa cầu thể hiện Châu Á-Châu Úc	Châu Á|Châu Á-Châu Úc|Châu Úc|địa cầu|thế giới|thể hiện|trái đất	
+1F310	địa cầu có đường kinh tuyến	địa cầu|Internet|kinh tuyến|thế giới|trái đất|ttoàn thế giới|web	
+1F311	trăng non	bóng tối|mặt trăng	
+1F312	trăng lưỡi liềm đầu tháng	lưỡi liềm|mặt trăng|tròn dần	
+1F313	trăng thượng huyền	mặt trăng|phần tư	
+1F314	trăng khuyết	mặt trăng|tròn dần	
+1F315	trăng tròn	mặt trăng|tròn	
+1F316	trăng khuyết cuối tháng	cuối tháng|mặt trăng|trăng khuyết	
+1F317	trăng hạ huyền	mặt trăng|phần tư	
+1F318	trăng lưỡi liềm cuối tháng	cuối tháng|không gian|lưỡi liềm|mặt trăng	
+1F319	trăng lưỡi liềm	lưỡi liềm|mặt trăng	
+1F31A	mặt trăng non	mặt|mặt trăng	
+1F31B	trăng thượng huyền hình mặt người	mặt|phần tư|trăng	
+1F31C	trăng hạ huyền hình mặt người	mặt|mặt trăng|phần tư	
+1F31D	khuôn mặt trăng tròn	mặt|mặt trăng|sáng|tròn	
+1F31E	mặt trời có hình mặt người	bãi biển|mặt|mặt trời|sáng|thời tiết	
+1F31F	ngôi sao lấp lánh	chiếu sáng|lấp lánh|ngôi sao|phát sáng	
+1F320	sao băng	ngôi sao|phóng|rơi	
+1F321	nhiệt kế	thời tiết	
+1F324	mặt trời sau đám mây nhỏ	mặt trời|mây	
+1F325	mặt trời sau đám mây lớn	mặt trời|mây	
+1F326	mặt trời sau đám mây mưa	mặt trời|mây|mưa	
+1F327	mây và mưa	mây|mưa	
+1F328	đám mây với tuyết	lạnh|mây|tuyết	
+1F329	đám mây với tia chớp	mây|sét|thời tiết	
+1F32A	lốc xoáy	cơn lốc|mây|thời tiết	
+1F32B	sương mù	mây|thời tiết	
+1F32C	khuôn mặt gió	đám mây|gió|mặt|thổi	
+1F32D	bánh mì xúc xích	xúc xích	
+1F32E	bánh taco	bánh mexico	
+1F32F	bánh burrito	bánh mexico	
+1F330	hạt dẻ	thực vật	
+1F331	cây non	cây giống|nảy mầm|non|thực vật	
+1F332	cây thường xanh	cây|cây thông|giáng sinh|rừng	
+1F333	cây rụng lá	cây|rơi|rụng lá	
+1F334	cây cọ	cây	
+1F335	cây xương rồng	hạn hán|sa mạc|thiên nhiên|thực vật	
+1F336	quả ớt	nóng|ớt	
+1F337	hoa tulip	hoa|thực vật	
+1F338	hoa anh đào	hoa|thực vật	
+1F339	hoa hồng	cây|hoa|màu đỏ|sang trọng|tình yêu|valentine|vẻ đẹp	
+1F33A	hoa dâm bụt	hoa|thực vật	
+1F33B	hoa hướng dương	hoa|mặt trời|thực vật	
+1F33C	hoa	bồ công anh|thực vật	
+1F33D	bắp ngô	bắp|ngô	
+1F33E	bó lúa	bông lúa|gạo|thực vật	
+1F33F	thảo mộc	lá cây	
+1F340	cỏ bốn lá	bốn|lá cây|thực vật|4	
+1F341	lá phong	lá cây|rụng	
+1F342	lá rụng	lá|rụng|thực vật	
+1F343	lá rung rinh trong gió	gió|lá cây|rung|thổi	
+1F344	nấm	thực vật	
+1F345	cà chua	rau|thực vật	
+1F346	cà tím	rau|thực vật	
+1F347	chùm nho	hoa quả|nho	
+1F348	dưa	hoa quả	
+1F349	dưa hấu	hoa quả	
+1F34A	quýt	hoa quả|quả cam	
+1F34B	chanh tây	chanh|chua|họ cam quýt|hoa quả	
+1F34C	chuối	hoa quả|kali	
+1F34D	dứa	hoa quả|nhiệt đới	
+1F34E	táo đỏ	đỏ|hoa quả|táo	
+1F34F	táo xanh	hoa quả|táo|xanh	
+1F350	lê	hoa quả	
+1F351	đào	hoa quả	
+1F352	anh đào	hoa quả|màu đỏ|quả mọng|thực vật|trái cây	
+1F353	dâu tây	quả mọng|trái cây	
+1F354	bánh hamburger	bánh kẹp	
+1F355	bánh pizza	lát|phô mai	
+1F356	thịt bám xương	thịt|xương	
+1F357	đùi gia cầm	chân|đói|đùi gà|gà|gà tây|gia cầm|xương	
+1F358	bánh gạo	bánh quy giòn|gạo|thực phẩm	
+1F359	cơm nắm	cơm|nhật bản	
+1F35A	cơm	gạo|nấu chín	
+1F35B	cơm cà ri	cà ri|cơm	
+1F35C	bát mì	bát|đũa|mỳ|mỳ ramen|nóng hổi|phở|súp|thức ăn	
+1F35D	spaghetti	nhà hàng|pasta|thịt viên|thức ăn	
+1F35E	bánh mì	bánh mì nướng|lúa mì|ngũ cốc|nhà hàng|ổ bánh mì|thực phẩm|tinh bột	
+1F35F	khoai tây chiên	đồ ăn|đồ ăn nhanh|kiểu pháp	
+1F360	khoai lang nướng	đồ ăn|khoai|ngọt|nướng	
+1F361	bánh trôi Nhật Bản	món kiểu nhật bản|món tráng miệng|ngọt|que	
+1F362	món oden	hải sản|kẹp|que|xiên	
+1F363	sushi	thực phẩm	
+1F364	tôm chiên	chiên|món sốt cá cua tôm|tôm|tôm hùm	
+1F365	bánh cá có hình xoắn	bánh|bánh ngọt|cá|xoáy	
+1F366	kem mềm	cái kem|kem|mềm|món tráng miệng|ngọt	
+1F367	đá bào	bào|kem|món tráng miệng|ngọt	
+1F368	kem	món tráng miệng|ngọt	
+1F369	bánh rán vòng	món tráng miệng|ngọt	
+1F36A	bánh quy	món tráng miệng|ngọt	
+1F36B	thanh sô cô la	món tráng miệng|ngọt|sô cô la|thanh	
+1F36C	kẹo	món tráng miệng|ngọt	
+1F36D	kẹo mút	kẹo|món tráng miệng|ngọt	
+1F36E	bánh trứng	bánh|món tráng miệng|ngọt	
+1F36F	hũ mật ong	hũ|mật ong|ngọt	
+1F370	bánh ngọt	bánh|miếng|món tráng miệng|ngọt	
+1F371	hộp cơm bento	cơm bento|hộp	
+1F372	nồi thức ăn	hầm|nồi|súp	
+1F373	nấu ăn	cái chảo|chiên|trứng	
+1F374	dĩa và dao	ăn|ăn sáng|bữa sáng|bữa tối|bữa trưa|cho ăn|dao|dĩa|đồ ăn|đói|nấu ăn|ngon|ngon miệng|nhà hàng	
+1F375	tách trà không có quai	cốc|đồ uống|tách trà|trà|uống	
+1F376	rượu sake	chai|cốc|đồ uống|quán ba|uống	
+1F377	ly rượu vang	đồ uống|ly|quán ba|rượu|uống	
+1F378	ly cocktail	cocktail|đồ uống|ly|quán bar	
+1F379	đồ uống nhiệt đới	đồ uống|nhiệt đới|quán bar	
+1F37A	cốc bia	bia|cốc|đồ uống|quán bar	
+1F37B	chạm cốc bia	bia|chạm cốc|đồ uống|nước giải khát|quán ba	
+1F37C	bình sữa trẻ em	bình|em bé|mới sinh|sinh|sữa|trẻ sơ sinh|uống	
+1F37D	dĩa và dao với đĩa	dao|đĩa|nấu nướng|nĩa	
+1F37E	chai rượu với nút gỗ bật ra	bật ra|chai|đồ uống|nút gỗ|quán bar	
+1F37F	bỏng ngô	phim	
+1F380	ruy băng	lễ kỷ niệm	
+1F381	gói quà	hộp|lễ kỷ niệm|quà|quà tặng	
+1F382	bánh sinh nhật	bánh|lễ kỷ niệm|món tráng miệng|ngọt|sinh nhật|tráng miệng	
+1F383	đèn lồng bí ngô	đèn lồng|halloween|lễ hội|lồng|lồng đèn bí ngô	
+1F384	cây thông noel	cây|giáng sinh|lễ kỷ niệm	
+1F385	Ông già Noel	cha|claus|Giáng sinh|lễ kỷ niệm|Ông già Noen|santa	
+1F386	pháo hoa	giải trí|lễ kỷ niệm	
+1F387	pháo bông	chói sáng|lễ kỷ niệm|pháo hoa	
+1F388	bóng bay	lễ kỷ niệm|sinh nhật	
+1F389	pháo giấy buổi tiệc	buổi tiệc|lễ kỷ niệm|pháo bông sinh nhật	
+1F38A	bóng hoa giấy	bữa tiệc|lễ kỷ niệm|quả bóng	
+1F38B	cây tanabata	biểu ngữ|cây|kiểu nhật bản|lễ kỷ niệm	
+1F38C	cờ bắt chéo	bắt chéo|gạch chéo|kiểu nhật bản|lễ kỷ niệm	
+1F38D	trang trí cây thông	cây thông|cây tre|kiểu nhật bản|lễ kỷ niệm	
+1F38E	búp bê Nhật Bản	búp bê|kiểu nhật bản|lễ hội|lễ kỷ niệm	
+1F38F	cờ cá chép	cá chép|cờ dải|lễ kỷ niệm	
+1F390	chuông gió	chuông|gió|kêu vang|lễ kỷ niệm	
+1F391	lễ ngắm trăng	kỷ niệm|lễ kỷ niệm|mặt trăng	
+1F392	ba lô đi học	cặp|trường|túi	
+1F393	mũ tốt nghiệp	cái mũ|lễ kỷ niệm|quần áo|tốt nghiệp	
+1F396	huân chương quân đội	huy chương|lễ kỷ niệm|quân sự	
+1F397	ruy băng nhắc nhở	lễ kỷ niệm|lời nhắc|ruy băng	
+1F399	micrô phòng thu âm	micrô|nhạc|phòng thu	
+1F39A	thanh trượt mức	mức|nhạc|thanh trượt	
+1F39B	núm điều khiển	điều khiển|nhạc|núm	
+1F39E	khung hình phim	khung|phim|rạp chiếu phim	
+1F39F	vé vào cửa	vào cửa|vé	
+1F3A0	ngựa đu quay	đu quay ngựa|giải trí|ngựa	
+1F3A1	vòng đu quay	bánh xe|công viên giải trí|đu quay	
+1F3A2	tàu lượn siêu tốc	con lăn|công viên giải trí|tàu lao dốc	
+1F3A3	cần câu cá	cá|cần câu|giải trí|thể thao	
+1F3A4	micrô	âm thanh|hát|karaoke|nhạc	
+1F3A5	máy quay phim	bollywood|hollywood|phim|rạp chiếu phim	
+1F3A6	rạp chiếu phim	bộ phim|máy ảnh|máy quay|phim ảnh	
+1F3A7	tai nghe	âm thanh	
+1F3A8	bảng màu	bảo tàng|nghệ thuật|vẽ	
+1F3A9	mũ chóp cao	cái mũ|đầu|quần áo	
+1F3AA	lều rạp xiếc	lều|rạp xiếc	
+1F3AB	vé	vào cửa	
+1F3AC	bảng clapper	diễn|phim	
+1F3AD	nghệ thuật biểu diễn	biểu diễn|mặt nạ|nghệ thuật|nhà hát	
+1F3AE	trò chơi điện tử	giải trí|tay điều khiển|thiết bị điều khiển|trò chơi	
+1F3AF	trúng đích	hồng tâm|mục tiêu|phi tiêu|trò chơi	
+1F3B0	máy giật xèng	cờ bạc|khe|trò chơi	
+1F3B1	bi-a 8 bóng	bida|quả bóng|tám|trò chơi|8	
+1F3B2	trò xúc xắc	con xúc xắc|gieo xúc xắc|trò chơi|xúc xắc	
+1F3B3	bowling	quả bóng|trò chơi	
+1F3B4	quân bài hình hoa	hoa|kiểu nhật bản|thiệp|trò chơi	
+1F3B5	nốt nhạc	nhạc	
+1F3B6	các nốt nhạc	nhạc|nốt nhạc	
+1F3B7	kèn saxophone	nhạc|nhạc cụ	
+1F3B8	đàn ghi-ta	nhạc|nhạc cụ	
+1F3B9	phím đàn	bàn phím|đàn piano|nhạc|nhạc cụ	
+1F3BA	kèn trumpet	nhạc|nhạc cụ	
+1F3BB	đàn violin	nhạc|nhạc cụ	
+1F3BC	khuông nhạc	bản nhạc|nhạc	
+1F3BD	áo chạy bộ	áo sơ mi|chạy bộ|khăn quàng vai|vận động viên	
+1F3BE	quần vợt	cái vợt|quả bóng	
+1F3BF	ván trượt tuyết	thể thao|trượt tuyết|tuyết	
+1F3C0	bóng rổ	quả bóng|thể thao|vòng	
+1F3C1	cờ ô vuông	ca rô|chiến thắng|cuộc đua|thể thao	
+1F3C2	người trượt ván tuyết	trượt tuyết|tuyết|ván trượt tuyết	
+1F3C3	người chạy	chạy bộ|chạy đua maratông|chạy nhanh|đang đến|tốc độ|vội vã	
+1F3C4	người lướt sóng	bãi biển|biển|lướt sóng|sóng|thể thao|vận động viên lướt sóng	
+1F3C5	huy chương thể thao	chiến thắng|huy chương|huy chương vàng|vô địch	
+1F3C6	cúp	chiến thắng|giải thưởng|thể thao|vô địch	
+1F3C7	đua ngựa	cuộc đua|ngựa|ngựa đua|người cưỡi ngựa đua	
+1F3C8	bóng bầu dục Mỹ	bóng bầu dục|người Mỹ|quả bóng	
+1F3C9	bóng bầu dục	bóng đá|quả bóng|thể thao	
+1F3CA	người bơi	ba môn phối hợp|bơi|bơi tự do|người đàn ông bơi lội|thể thao|vận động viên bơi lội	
+1F3CB	người cử tạ	cử tạ|nâng tạ|người nâng|tập luyện|tập thể dục|thanh tạ|thể hình|trọng lượng|vận động viên cử tạ	
+1F3CC	người chơi gôn	bóng golf|gạt bóng|golf|gôn|người chơi golf|PGA|quả bóng|sân tập gôn	
+1F3CD	xe máy	đua xe	
+1F3CE	xe đua	đua xe|xe	
+1F3CF	trò chơi cricket	gậy đánh bóng|quả bóng|trò chơi	
+1F3D0	bóng chuyền	quả bóng|trò chơi	
+1F3D1	khúc côn cầu trên cỏ	cây gậy|quả bóng|sân|trò chơi	
+1F3D2	khúc côn cầu trên băng	băng|gậy|khúc côn cầu|trận đấu	
+1F3D3	bóng bàn	gậy|quả bóng|trò chơi|vợt đánh bóng	
+1F3D4	đỉnh núi phủ tuyết	lạnh|núi|tuyết	
+1F3D5	cắm trại		
+1F3D6	bãi biển với chiếc ô	bãi biển|ô	
+1F3D7	công trường xây dựng	cần cẩu|xây dựng	
+1F3D8	những ngôi nhà		
+1F3D9	khung cảnh thành phố	thành phố	
+1F3DA	ngôi nhà bỏ hoang	bỏ hoang|ngôi nhà	
+1F3DB	tòa nhà cổ điển	cổ điển	
+1F3DC	sa mạc		
+1F3DD	đảo hoang	đảo|hoang	
+1F3DE	công viên quốc gia	công viên	
+1F3DF	sân vận động		
+1F3E0	ngôi nhà	nhà	
+1F3E1	nhà có vườn	ngôi nhà|nhà|vườn	
+1F3E2	tòa nhà văn phòng	công việc|dạng lập phương|thành phố|tòa nhà|văn phòng	
+1F3E3	bưu điện Nhật Bản	bưu điện|kiểu Nhật	
+1F3E4	bưu điện	kiểu Châu Âu	
+1F3E5	bệnh viện	bác sĩ|thuốc	
+1F3E6	ngân hàng	tòa nhà	
+1F3E7	ký hiệu ATM	atm|máy rút tiền|ngân hàng|tự động	
+1F3E8	khách sạn	tòa nhà	
+1F3E9	khách sạn tình yêu	khách sạn|tình yêu	
+1F3EA	cửa hàng tiện lợi	cửa hàng|tiện lợi	
+1F3EB	trường học	tòa nhà	
+1F3EC	cửa hàng bách hóa	cửa hàng	
+1F3ED	nhà máy	tòa nhà	
+1F3EE	đèn lồng giấy màu đỏ	đèn|đèn lồng|đỏ|quán bar	
+1F3EF	lâu đài Nhật Bản	kiểu Nhật|lâu đài	
+1F3F0	lâu đài	kiểu Châu Âu	
+1F3F3	cờ trắng	vẫy	
+1F3F4	cờ đen	vẫy	
+1F3F5	nơ hoa hồng	thực vật	
+1F3F7	nhãn		
+1F3F8	cầu lông	kỹ thuật ghi|trái cầu lông|trò chơi|vợt	
+1F3F9	cung tên	cung|cung hoàng đạo|cung thủ|mũi tên|Nhân Mã	
+1F3FA	vò hai quai	Bảo Bình|bình|hoàng đạo|nấu ăn|uống	
+1F3FB	màu da sáng	loại 1–2|màu da	
+1F3FC	màu da sáng trung bình	loại 3|màu da	
+1F3FD	màu da trung bình	loại 4|màu da	
+1F3FE	màu da tối trung bình	loại 5|màu da	
+1F3FF	màu da tối	loại 6|màu da	
+1F400	chuột cống	động vật	
+1F401	chuột	động vật	
+1F402	bò đực	bò mộng|cung hoàng đạo|cung kim ngưu	
+1F403	trâu nước	động vật|nước|vườn thú	
+1F404	bò cái	bò sữa|động vật|sữa|trang trại	
+1F405	hổ	dã thú|động vật|sở thú	
+1F406	báo hoa mai	con báo|động vật|động vật ăn thịt	
+1F407	thỏ	con thỏ|động vật|thú cưng	
+1F408	mèo	động vật|thú cưng	
+1F409	rồng	động vật|hiệp sĩ|truyện cổ tích	
+1F40A	cá sấu	động vật|sở thú	
+1F40B	cá voi	bờ biển|đại dương|động vật	
+1F40C	ốc sên	động vật|thiên nhiên|vườn	
+1F40D	rắn	chòm sao xà phu|cung hoàng đạo|động vật|vật mang	
+1F40E	ngựa	cưỡi ngựa|đua	
+1F40F	cừu đực	cung bạch dương|cung hoàng đạo|cừu	
+1F410	dê	cung hoàng đạo|cung ma kết|động vật|nông trại|sữa	
+1F411	cừu cái	bồng bềnh|cái|cừu|cừu non|động vật|lông cừu|nông trại	
+1F412	khỉ	chuối|con khỉ|động vật|quả chuối	
+1F413	gà trống	chim|động vật	
+1F414	gà	chim|động vật	
+1F415	chó	thú cưng	
+1F416	lợn	động vật|lợn nái|thịt lợn|thịt xông khói|trang trại	
+1F417	lợn rừng	động vật|lợn	
+1F418	voi	động vật	
+1F419	bạch tuộc	đại dương|động vật|sinh vật	
+1F41A	vỏ xoắn ốc	bãi biển|động vật|vỏ|xoắn ốc	
+1F41B	con bọ	bọ|côn trùng|động vật|vườn	
+1F41C	kiến	côn trùng|động vật|vườn	
+1F41D	ong mật	con ong|côn trùng|động vật|mùa xuân	
+1F41E	bọ rùa	bọ cánh cứng|con bọ rùa|côn trùng|thiên nhiên	
+1F41F	cá	cung hoàng đạo|cung song ngư	
+1F420	cá nhiệt đới	cá|động vật|nhiệt đới	
+1F421	cá nóc	cá|cá bơn|động vật	
+1F422	rùa	con rùa|động vật|rùa nước ngọt	
+1F423	gà mới nở	ấp|gà|gà con	
+1F424	gà con	chim|gà	
+1F425	mặt trước gà con	chim|gà|gà con	
+1F426	chim	động vật	
+1F427	chim cánh cụt	chim|động vật|nam cực	
+1F428	gấu túi	con gấu|động vật|koala|úc	
+1F429	chó xù	cún|động vật	
+1F42A	lạc đà	cái bướu|con lạc đà|động vật|sa mạc	
+1F42B	lạc đà hai bướu	cái bướu|con lạc đà|động vật|lạc đà bactrian|sa mạc	
+1F42C	cá heo	bãi biển|chân chèo|đại dương|động vật	
+1F42D	mặt chuột	chuột|động vật|mặt	
+1F42E	mặt bò	bò|bò cái|động vật|mặt|sữa|trang trại	
+1F42F	mặt hổ	dã thú|động vật|hổ|mặt	
+1F430	mặt thỏ	con thỏ|động vật|mặt|thỏ|thú cưng	
+1F431	mặt mèo	động vật|mặt|mèo|thú cưng	
+1F432	mặt rồng	khuôn mặt|rồng|truyện cổ tích	
+1F433	cá voi đang phun nước	bãi biển|cá voi|đại dương|động vật|khuôn mặt|phun nước	
+1F434	mặt ngựa	mặt|ngựa	
+1F435	mặt khỉ	động vật|khỉ|khuôn mặt|quả chuối	
+1F436	mặt cún	cún|động vật|mặt|thú cưng	
+1F437	mặt lợn	động vật|lợn|thịt lợn|thịt xông khói|trang trại	
+1F438	ếch	mặt	
+1F439	mặt hamster	chuột hamster|mặt|thú cưng	
+1F43A	chó sói	mặt|mặt chó sói	
+1F43B	gấu	động vật|gầm|gấu xám|mặt|mật ong	
+1F43C	mặt gấu trúc	gấu trúc|mặt	
+1F43D	mũi lợn	động vật|lợn|mặt|mõm lợn|mũi|ngửi|trang trại	
+1F43E	dấu chân móng vuốt	bàn chân|chân|dấu	
+1F43F	sóc chuột	con sóc	
+1F440	đôi mắt	mắt|mặt	
+1F441	mắt	cơ thể|một mắt	
+1F442	tai	âm thanh|cơ thể|nghe	
+1F443	mũi	cơ thể	
+1F444	miệng	cơ thể|hôn|làm đẹp|môi	
+1F445	lưỡi	cơ thể	
+1F446	ngón trỏ trái chỉ lên	chỉ|lên|ngón tay|tay|tay trái	
+1F447	ngón trỏ trái chỉ xuống	mu bàn tay|ngón tay|ngón trỏ|tay|trỏ	
+1F448	ngón trỏ trái chỉ sang trái	chỉ|mu bàn tay|ngón tay|ngón trỏ|tay	
+1F449	ngón trỏ trái chỉ sang phải	chỉ|mu bàn tay|ngón tay|ngón trỏ|tay	
+1F44A	nắm đấm	cú đấm|nắm tay|siết chặt|tay	
+1F44B	vẫy tay	chào|chào nhé|có ai ở đó không?|đang vẫy|tay|vẫy|vẫy tay nè|xin chào	
+1F44C	bàn tay làm dấu OK	chắc chắn rồi|được|ok|OK nha|tay|tuyệt	
+1F44D	dấu ra hiệu đồng ý	lên|ngón tay cái|tay|+1	
+1F44E	dấu ra hiệu từ chối	không thích|ngón tay cái|tay|xuống|-1	
+1F44F	vỗ tay	hai bàn tay đang vỗ|tay	
+1F450	hai bàn tay đang xòe	mở ra|tay	
+1F451	vương miện	gia đình hoàng gia|nữ hoàng|quần áo|vua	
+1F452	mũ phụ nữ	cái mũ|phụ nữ|quần áo	
+1F453	kính mắt	đeo kính|kính|mắt|quần áo	
+1F454	cà vạt	áo sơ mi|quần áo|trang trọng	
+1F455	áo phông	áo sơ mi|áo thun|quần áo	
+1F456	quần bò	quần|quần áo|quần dài	
+1F457	váy	mua sắm|quần áo	
+1F458	kimono	quần áo	
+1F459	áo tắm hai mảnh	bể bơi|bơi|quần áo	
+1F45A	quần áo nữ	nữ|quần áo	
+1F45B	ví	đồng tiền|quần áo|tiền xu	
+1F45C	túi xách	mua sắm|quần áo|túi|ví	
+1F45D	túi cắp nách	quần áo|túi|túi nhỏ	
+1F45E	giày nam	đàn ông|giày|quần áo	
+1F45F	giày chạy	giày|giày chạy bộ|giày đế mềm|quần áo|thể thao	
+1F460	giày cao gót	giày|gót chân|phụ nữ|quần áo	
+1F461	xăng đan nữ	giày|phụ nữ|quần áo|xăng đan	
+1F462	giày bốt nữ	bốt|giày|phụ nữ|quần áo	
+1F463	dấu chân	các dấu chân|chân trần|in dấu|quần áo	
+1F464	bóng tượng bán thân	bóng|tượng bán thân	
+1F465	các bóng tượng bán thân	bóng|tượng bán thân	
+1F466	con trai	cậu bé	
+1F467	con gái	bím tóc|cô gái|cung hoàng đạo|trẻ|Xử Nữ	
+1F468	đàn ông	người lớn	
+1F469	phụ nữ	người lớn	
+1F46A	gia đình	trẻ em	
+1F46B	người đàn ông và phụ nữ nắm tay	cầm|cặp đôi|đàn ông|nắm tay|phụ nữ|tay	
+1F46C	hai người đàn ông nắm tay	cặp đôi|cặp đôi đồng tính nam|cặp song sinh|hai người đàn ông nắm tay nhau|hoàng đạo|người đàn ông|song tử	
+1F46D	hai người phụ nữ nắm tay	bạn tốt nhất|cặp đôi|cặp đôi đồng tính nữ|phụ nữ|tay	
+1F46E	cảnh sát	bắt giữ|bị tóm|cảnh sát nằm vùng|công an|dừng xe|luật|sĩ quan	
+1F46F	những người đeo tai thỏ	bản sao|bạn tâm giao|bạn thân|bộ đôi|phụ nữ đeo tai thỏ|sinh đôi|tai thỏ|tiệc tùng|vũ công	
+1F470	người đội khăn voan	cô dâu|cô dâu với khăn voan|cưới|khăn voan|mạng che mặt|người	
+1F471	người tóc vàng hoe	tóc|vàng hoe	
+1F472	người đàn ông đội mũ Trung Quốc	đàn ông|mũ|mũ Khang Hy	
+1F473	người đội khăn xếp	khăn turban|khăn xếp	
+1F474	cụ ông	đàn ông|đầu hói|già|người lớn	
+1F475	cụ bà	già|người lớn|phụ nữ	
+1F476	trẻ con	trẻ em|trẻ sơ sinh	
+1F477	công nhân xây dựng	công nhân|mũ|mũ bảo hiểm|sửa chữa|tu sửa|xây dựng	
+1F478	công chúa	cổ tích|giả tưởng|hoàng gia|hoàng hậu|vương miện	
+1F479	mặt quỷ	mặt|quái vật|quỷ ăn thịt người|sinh vật|truyện cổ tích|tưởng tượng	
+1F47A	yêu tinh	mặt|quái vật|sinh vật|truyện cổ tích|tưởng tượng	
+1F47B	ma	mặt|quái vật|sinh vật|truyện cổ tích|tưởng tượng	
+1F47C	thiên thần nhỏ	bé con|mặt|thiên thần|truyện cổ tích|tưởng tượng	
+1F47D	người ngoài hành tinh	đĩa bay|giả tưởng|khuôn mặt|ngoài trái đất|sinh vật	
+1F47E	quái vật ngoài hành tinh	đĩa bay|khuôn mặt|ngoài trái đất|người ngoài hành tinh|quái vật|sinh vật	
+1F47F	mặt giận giữ có sừng	ma quỷ|mặt|mặt giận dữ có sừng|quỷ|tiểu yêu|tưởng tượng	
+1F480	đầu lâu	cái chết|mặt|quái vật|truyện cổ tích	
+1F481	người ra hiệu trợ giúp	giúp|hất tóc|mách nước|mỉa mai|nghiêm túc|tay|thông tin|tươi tắn|vuốt tóc	
+1F482	bảo vệ	cung điện buckingham|london|mũ bảo hiểm	
+1F483	người phụ nữ đang khiêu vũ	khiêu vũ|nhảy|phụ nữ	
+1F484	son môi	mỹ phẩm|trang điểm	
+1F485	sơn móng tay	chăm sóc|đánh bóng|làm móng tay|móng tay|mỹ phẩm	
+1F486	người được xoa bóp mặt	đau đầu|mặt|mát xa|thẩm mĩ viện|thư giãn|trị liệu|xoa bóp	
+1F487	người được cắt tóc	cắt tóc|làm đẹp|phong cách|salon|thợ cắt tóc|tỉa tóc|tiệm|tiệm cắt tóc|vẻ đẹp	
+1F488	biển hiệu của thợ cắt tóc	cắt tóc|cột|thợ cắt tóc	
+1F489	ống tiêm	bệnh|kim|thuốc|tiêm|vắc-xin	
+1F48A	viên thuốc	bác sĩ|bệnh|thuốc|vitamin	
+1F48B	dấu nụ hôn	hôn|môi	
+1F48C	thư tình	lá thư|thư|trái tim|yêu	
+1F48D	nhẫn	kim cương	
+1F48E	đá quý	đồ nữ trang|kim cương|viên ngọc	
+1F48F	nụ hôn	cặp đôi|hẹn hò|yêu	
+1F490	bó hoa	cây|hẹn hò|hoa|kỷ niệm|lãng mạn|sinh nhật|tình yêu	
+1F491	cặp đôi với trái tim	cặp đôi|yêu	
+1F492	đám cưới	lãng mạn|nhà thờ nhỏ	
+1F493	trái tim đang đập	dao động|đập|nhịp tim	
+1F494	trái tim tan vỡ	bị vỡ|buồn|cô đơn|vỡ	
+1F495	hai trái tim	hẹn hò|hôn|yêu	
+1F496	trái tim lấp lánh	bị kích thích|lấp lánh	
+1F497	trái tim lớn dần	bị kích thích|lo lắng|nhịp tim|phát triển	
+1F498	trái tim với mũi tên	mũi tên|thần tình yêu	
+1F499	trái tim màu lam	màu lam	
+1F49A	trái tim màu lục	màu lục	
+1F49B	trái tim màu vàng	cảm xúc|màu vàng|trái tim|yêu	
+1F49C	trái tim màu tím	tím|trái tim tím	
+1F49D	trái tim với ruy băng	lễ tình yêu|ruy băng|trái tim	
+1F49E	trái tim xoay vòng	đang quay	
+1F49F	hình trang trí trái tim	trái tim	
+1F4A0	hình thoi có dấu chấm	bên trong|hài hước|hình học|hình thoi|hình thoi có chấm	
+1F4A1	bóng đèn	ánh sáng|điện|hài hước|ý tưởng	
+1F4A2	biểu tượng giận giữ	điên|hài hước|tức giận	
+1F4A3	bom	hài hước|nguy hiểm|nổ	
+1F4A4	buồn ngủ	đang ngủ|hài hước|mệt|ngất rồi|ngủ	
+1F4A5	va chạm	bom|bùng nổ|hài hước|nổ	
+1F4A6	giọt mồ hôi	bắn tung tóe|giọt nước|hài hước|mồ hôi|nước|tập thể dục	
+1F4A7	giọt nước	hài hước|lạnh|mồ hôi|rơi	
+1F4A8	lao đi	chạy|chớp nhoáng|hài hước|lao	
+1F4A9	đống phân	chất thải|hài hước|khuôn mặt|phân|quái vật	
+1F4AA	bắp tay gập lại	bắp tay|cơ bắp|gập lại|hài hước	
+1F4AB	choáng váng	hài hước|ngôi sao	
+1F4AC	bong bóng lời nói	bài diễn văn|bóng|bong bóng|hài hước|thoại	
+1F4AD	bong bóng suy nghĩ	bong bóng|hài hước|khí cầu|nghĩ	
+1F4AE	hoa trắng	hoa	
+1F4AF	100 điểm	điểm|một trăm|toàn bộ|100	
+1F4B0	túi tiền	đô la|tiền|túi	
+1F4B1	đổi tiền	ngân hàng|tiền|tiền tệ	
+1F4B2	ký hiệu đô la đậm	đô la|tiền|tiền tệ	
+1F4B3	thẻ tín dụng	ngân hàng|thanh toán|thẻ|tiền|tín dụng	
+1F4B4	tiền giấy yên	hoá đơn|tiền|tiền giấy|tiền tệ|yên	
+1F4B5	tiền giấy đô la	đô la|hoá đơn|tiền|tiền giấy|tiền tệ	
+1F4B6	tiền giấy euro	euro|hoá đơn|tiền|tiền giấy|tiền tệ	
+1F4B7	tiền giấy bảng	bảng|hoá đơn|tiền|tiền giấy|tiền tệ	
+1F4B8	tiền có cánh	bay|cánh|đô la|tiền giấy	
+1F4B9	biểu đồ đồng yên tăng	biểu đồ|tăng|tiền|yên	
+1F4BA	cái ghế	chỗ ngồi|ghế	
+1F4BB	máy tính xách tay	cá nhân|máy tính|pc	
+1F4BC	cặp tài liệu	văn phòng	
+1F4BD	đĩa máy tính	đĩa|đĩa mini|máy tính|quang học	
+1F4BE	đĩa mềm	đĩa|máy tính|mềm	
+1F4BF	đĩa quang	cd|đĩa|máy tính|quang	
+1F4C0	dvd	chuẩn đĩa quang|đĩa|máy tính|quang	
+1F4C1	thư mục tệp	tệp|thư mục	
+1F4C2	thư mục tệp mở	mở|tệp|thư mục	
+1F4C3	trang bị quăn	quăn|tài liệu|trang	
+1F4C4	trang hướng lên trên	tài liệu|trang	
+1F4C5	lịch	ngày	
+1F4C6	quyển lịch bloc	lịch	
+1F4C7	chỉ mục thẻ	chỉ mục|hộp danh thiếp|thẻ	
+1F4C8	biểu đồ tăng	biểu đồ|đồ thị|tăng lên|tăng trưởng|xu hướng	
+1F4C9	biểu đồ giảm	biểu đồ|đồ thị|xu hướng|xuống	
+1F4CA	biểu đồ thanh	biểu đồ|đồ thị|thanh	
+1F4CB	bảng ghi nhớ	ghi chú|việc cần làm	
+1F4CC	đinh ghim	cái ghim	
+1F4CD	đinh ghim hình tròn	đinh ghim|ghim	
+1F4CE	kẹp giấy		
+1F4CF	thước thẳng	cạnh thẳng|thước kẻ|toán	
+1F4D0	thước tam giác	bộ|tam giác|thước kẻ	
+1F4D1	tab dấu trang	đánh dấu|dấu trang|tab	
+1F4D2	sổ cái	sổ ghi chép	
+1F4D3	sổ ghi chép		
+1F4D4	sổ ghi chép có bìa trang trí	bìa|sách|sổ ghi chép|trang trí	
+1F4D5	sách đóng	đóng|giáo dục|sách	
+1F4D6	sách đang mở	mở|sách	
+1F4D7	sách màu lục	giáo dục|sách|thư viện|xanh lục	
+1F4D8	sách màu lam	sách|xanh lam	
+1F4D9	sách màu cam	màu cam|sách	
+1F4DA	sách	đọc|học tập|thư viện|tri thức|trường học	
+1F4DB	thẻ tên	tên|thẻ	
+1F4DC	cuộn sách	cuộn giấy|giấy	
+1F4DD	sổ ghi nhớ	bút chì	
+1F4DE	ống nghe điện thoại bàn	điện thoại|ống nghe	
+1F4DF	máy nhắn tin		
+1F4E0	máy fax	fax	
+1F4E1	ăng-ten vệ tinh	ăng-ten|đĩa|vệ tinh	
+1F4E2	loa phát thanh	địa chỉ công cộng|loa phóng thanh|lớn	
+1F4E3	loa phóng thanh	cổ vũ	
+1F4E4	khay thư đi	đã gửi|hộp|hộp thư đi|khay|thư	
+1F4E5	khay thư đến	hộp|hộp thư đến|khay|nhận|thư	
+1F4E6	gói	bưu kiện|hộp	
+1F4E7	email	thư	
+1F4E8	phong bì thư đến	email|nhận|phong bì|thư|thư đến	
+1F4E9	phong bì với mũi tên	email|mũi tên|phong bì|thư đi	
+1F4EA	hộp thư được đóng với lá cờ nằm ngang	đóng|hòm thư|hộp thư|nằm ngang|thư	
+1F4EB	hộp thư được đóng với lá cờ đứng	đóng|hòm thư|hộp thư|thư	
+1F4EC	hộp thư được mở với lá cờ đứng	hòm thư|hộp thư|mở|thư	
+1F4ED	hộp thư được mở với lá cờ nằm ngang	hòm thư|hộp thư|mở|nằm ngang|thư	
+1F4EE	hòm thư	hộp thư|thư	
+1F4EF	kèn bưu chính	bưu chính|bưu điện|kèn	
+1F4F0	báo	tạp chí|tin tức	
+1F4F1	điện thoại di động	di động|điện thoại	
+1F4F2	điện thoại di động có mũi tên	di động|điện thoại|gọi|mũi tên|nhận	
+1F4F3	chế độ rung	chế độ|di động|điện thoại|điện thoại di động|rung	
+1F4F4	tắt điện thoại di động	di động|điện thoại|tắt	
+1F4F5	cấm điện thoại di động	cấm|di động|điện thoại|điện thoại di động|không	
+1F4F6	vạch ăng-ten	ăng-ten|di động|điện thoại|vạch	
+1F4F7	máy ảnh	video	
+1F4F8	máy ảnh có đèn flash	đèn flash|máy ảnh|video	
+1F4F9	máy quay video	máy quay phim|video	
+1F4FA	tivi	tv|video	
+1F4FB	radio	video	
+1F4FC	băng video	băng|vhs|video	
+1F4FD	máy chiếu phim	máy chiếu|phim|rạp chiếu phim|video	
+1F4FF	tràng hạt	hạt|lời cầu nguyện|quần áo|tôn giáo|vòng cổ	
+1F500	nút xáo trộn bài	bắt chéo|mũi tên	
+1F501	nút lặp lại	chiều kim đồng hồ|lặp lại|mũi tên	
+1F502	nút lặp lại một lần	chiều kim đồng hồ|một lần|mũi tên	
+1F503	mũi tên thẳng đứng theo chiều kim đồng hồ	chiều kim đồng hồ|mũi tên|tải lại	
+1F504	nút mũi tên ngược chiều kim đồng hồ	làm mới|mũi tên|ngược chiều kim đồng|tua lại	
+1F505	nút mờ	độ sáng|mờ|thấp	
+1F506	nút sáng	độ sáng|sáng	
+1F507	tắt loa	cái loa|im lặng|không ồn ào|tắt tiếng	
+1F508	âm lượng loa thấp	âm thanh|nhẹ|nhỏ	
+1F509	âm lượng loa trung bình	âm thanh|trung bình	
+1F50A	âm lượng loa cao	lớn	
+1F50B	pin		
+1F50C	phích cắm điện	điện	
+1F50D	kính phóng đại nghiêng sang trái	dụng cụ|kính|phóng đại|tìm kiếm	
+1F50E	kính lúp nghiêng sang phải	dụng cụ|kính|kính phóng đại nghiêng sang phải|phóng đại|tìm kiếm	
+1F50F	khóa với bút	bút|khóa|mực|ngòi bút|riêng tư	
+1F510	khóa với chìa	bảo mật|chìa|đóng|khóa	
+1F511	chìa khóa	khóa|mật khẩu	
+1F512	khóa	đóng|riêng tư	
+1F513	mở khóa	khóa|mở	
+1F514	cái chuông	giờ nghỉ|nhà thờ	
+1F515	chuông với dấu gạch chéo	cấm|chuông|im lặng|tắt tiếng	
+1F516	đánh dấu trang	đánh dấu	
+1F517	mắt xích		
+1F518	nút radio	hình học|nút|radio	
+1F519	mũi tên BACK	back|mũi tên	
+1F51A	mũi tên END	end|mũi tên	
+1F51B	mũi tên ON!	dấu|mũi tên|on	
+1F51C	mũi tên SOON	mũi tên|soon	
+1F51D	mũi tên TOP	lên|mũi tên|top	
+1F51E	cấm người dưới 18 tuổi	cấm|giới hạn độ tuổi|mười tám|vị thành niên|18	
+1F520	nhập chữ hoa la tinh	ABCD|chữ|chữ hoa|la tinh|nhập	
+1F521	nhập chữ thường la tinh	abcd|chữ|chữ thường|la tinh|nhập	
+1F522	nhập số	nhập|số|1234	
+1F523	nhập biểu tượng	nhập|〒♪&%	
+1F524	nhập chữ cái la tinh	abc|bảng chữ cái|chữ cái|la tinh|nhập	
+1F525	lửa	dụng cụ|ngọn lửa	
+1F526	đèn pin	ánh sáng|điện|dụng cụ	
+1F527	cờ lê	chìa vặn|dụng cụ	
+1F528	búa	dụng cụ|sửa chữa	
+1F529	đai ốc và bu lông	bu lông|đai ốc|dụng cụ	
+1F52A	dao làm bếp	dao|dụng cụ|hocho|nấu nướng|vũ khí	
+1F52B	súng nước	dụng cụ|súng|súng gắn|súng lục|súng lục ổ quay|vũ khí	
+1F52C	kính hiển vi	dụng cụ|khoa học|thí nghiệm	
+1F52D	kính viễn vọng	dụng cụ|khoa học	
+1F52E	quả cầu pha lê	dụng cụ|giả tưởng|pha lê|quả bóng|truyện cổ tích|vận may	
+1F52F	ngôi sao sáu cánh có dấu chấm	may mắn|ngôi sao	
+1F530	ký hiệu của Nhật cho người mới bắt đầu	hình V|lá|người mới bắt đầu|Nhật	
+1F531	biểu tượng đinh ba	biểu tượng|công cụ|đinh ba|neo|tàu	
+1F532	nút hình vuông màu đen	hình học|hình vuông|nút	
+1F533	nút hình vuông màu trắng	hình học|hình vuông|mờ|nút	
+1F534	hình tròn màu đỏ	đỏ|hình học|hình tròn	
+1F535	hình tròn màu lam	hình học|hình tròn|màu lam	
+1F536	hình thoi lớn màu cam	hình học|hình thoi|màu cam	
+1F537	hình thoi lớn màu lam	hình học|hình thoi|màu lam	
+1F538	hình thoi nhỏ màu cam	hình học|hình thoi|màu cam	
+1F539	hình thoi nhỏ màu lam	hình học|hình thoi|màu lam	
+1F53A	tam giác màu đỏ trỏ lên trên	hình học|màu đỏ	
+1F53B	tam giác màu đỏ trỏ xuống dưới	đỏ|hình học|xuống	
+1F53C	nút đi lên	đỏ|mũi tên|nút	
+1F53D	nút đi xuống	đỏ|mũi tên|nút|xuống	
+1F549	om	hindu|tôn giáo	
+1F54A	bồ câu	bay|chim|hòa bình	
+1F54B	kaaba	hồi giáo|thuộc hồi giáo|tôn giáo	
+1F54C	nhà thờ hồi giáo	hồi giáo|thuộc hồi giáo|tôn giáo	
+1F54D	giáo đường Do thái	đền|do thái|người do thái|tôn giáo	
+1F54E	cây đèn menorah	cây đèn nến|giá đỡ nến|tôn giáo	
+1F550	một giờ	đồng hồ|giờ|một|00|1|1:00	
+1F551	hai giờ	đồng hồ|giờ|00|2|2:00	
+1F552	ba giờ	ba|đồng hồ|giờ|00|3|3:00	
+1F553	bốn giờ	bốn|đồng hồ|giờ|00|4|4:00	
+1F554	năm giờ	đồng hồ|giờ|năm|00|5|5:00	
+1F555	sáu giờ	đồng hồ|giờ|sáu|00|6|6:00	
+1F556	bảy giờ	bảy|đồng hồ|giờ|00|7|7:00	
+1F557	tám giờ	đồng hồ|giờ|tám|00|8|8:00	
+1F558	chín giờ	chín|đồng hồ|giờ|00|9|9:00	
+1F559	mười giờ	đồng hồ|giờ|mười|00|10|10:00	
+1F55A	mười một giờ	đồng hồ|giờ|mười một|00|11|11:00	
+1F55B	mười hai giờ	đồng hồ|giờ|mười hai|00|12|12:00	
+1F55C	một giờ ba mươi phút	ba mươi|đồng hồ|một|1|1:30	
+1F55D	hai giờ ba mươi phút	ba mươi|đồng hồ|hai|2|2:30	
+1F55E	ba giờ ba mươi phút	ba|ba mươi|đồng hồ|3|3:30	
+1F55F	bốn giờ ba mươi phút	ba mươi|bốn|đồng hồ|4|4:30	
+1F560	năm giờ ba mươi phút	ba mươi|đồng hồ|năm|5|5:30	
+1F561	sáu giờ ba mươi phút	ba mươi|đồng hồ|sáu|6|6:30	
+1F562	bảy giờ ba mươi phút	ba mươi|bảy|đồng hồ|7|7:30	
+1F563	tám giờ ba mươi phút	ba mươi|đồng hồ|tám|8|8:30	
+1F564	chín giờ ba mươi phút	ba mươi|chín|chín giờ ba mươi|đồng hồ|9|9:30	
+1F565	mười giờ ba mươi phút	ba mươi|đồng hồ|mười|10|10:30	
+1F566	mười một giờ ba mươi phút	ba mươi|đồng hồ|mười một|11|11:30	
+1F567	mười hai giờ ba mươi phút	ba mươi|đồng hồ|mười hai|mười hai giờ ba mươi|12|12:30	
+1F56F	nến	ánh sáng	
+1F570	đồng hồ để bàn	đồng hồ|thời gian	
+1F573	lỗ		
+1F574	người đàn ông mặc vest đang bay lên	bộ đồ|đàn ông|kinh doanh	
+1F575	thám tử	gián điệp|trinh thám	
+1F576	kính râm	bóng tối|đeo kính|kính mắt|mắt	
+1F577	nhện	côn trùng	
+1F578	mạng nhện	nhện	
+1F579	cần điều khiển	trò chơi|trò chơi điện tử	
+1F57A	người đàn ông đang khiêu vũ	khiêu vũ|người đàn ông	
+1F587	kẹp giấy được nối	kẹp giấy|nối	
+1F58A	bút	bút bi	
+1F58B	bút máy	bút|máy	
+1F58C	cọ vẽ tranh	tranh vẽ	
+1F58D	bút sáp màu		
+1F590	tay xòe ngón giơ lên	dừng|ngón tay|tay|xòe	
+1F595	ngón giữa	ngón tay|tay	
+1F596	tay thần lửa	ngón tay|spock|tay|thần lửa	
+1F5A4	trái tim màu đen	đen|điều ác|tim đen|xấu	
+1F5A5	máy tính để bàn	màn hình|máy tính	
+1F5A8	máy in	máy tính	
+1F5B1	chuột máy tính	máy tính	
+1F5B2	bi xoay	máy tính	
+1F5BC	tranh trong khung	bảo tàng|khung|nghệ thuật|tranh	
+1F5C2	dụng cụ chia chỉ mục thẻ	chỉ mục|dụng cụ chia|thẻ	
+1F5C3	hộp đựng hồ sơ	hộp|tệp|thẻ	
+1F5C4	tủ hồ sơ	tệp|tủ	
+1F5D1	sọt rác		
+1F5D2	sổ ghi chú gáy xoắn	gáy xoắn|ghi chú|sổ	
+1F5D3	lịch gáy xoắn	gáy xoắn|lịch	
+1F5DC	cái kẹp	cặp|dụng cụ|nén	
+1F5DD	chìa khóa cũ	chìa khóa|cũ|đầu mối|khóa	
+1F5DE	tờ báo được cuộn tròn	báo|báo giấy|cuộn|tạp chí	
+1F5E1	dao găm	dao|nguy hiểm|vũ khí	
+1F5E3	đầu người đang nói	cái đầu|đang nói|hình bóng|khuôn mặt|nói	
+1F5E8	bong bóng lời nói trái	bài diễn văn|thoại	
+1F5EF	bong bóng góc phải	bong bóng|điên|khí cầu|tức giận	
+1F5F3	hòm phiếu với lá phiếu	lá phiếu|thùng phiếu	
+1F5FA	bản đồ thế giới	bản đồ|thế giới	
+1F5FB	núi Phú Sĩ	núi|Phú Sĩ	
+1F5FC	tháp Tokyo	tháp|Tokyo	
+1F5FD	Tượng Nữ thần Tự do	bức tượng|new|ny|nyc|tự do	
+1F5FE	bản đồ Nhật Bản	bản đồ|nhật bản	
+1F5FF	tượng moai	bức tượng|khuôn mặt|tượng moyai	
+1F600	mặt cười toe toét	cười toe toét|mặt	
+1F601	mặt cười nhe răng và mắt cười	cười|cười nhe răng và mắt cười|mắt|mặt	
+1F602	mặt cười với nước mắt vui sướng	cười|cười chảy nước mắt|hài thật|mặt|nước mắt|vui đấy|vui sướng	
+1F603	mặt cười miệng há với mắt to	cười|há to|mặt|mặt cười mắt mở to|miệng	
+1F604	mặt cười miệng há mắt cười	cười|mắt|mặt|miệng|mở	
+1F605	mặt cười toát mồ hôi	căng thẳng|chán nản|cười nhe răng|hào hứng|lạnh|lo lắng|mặt|miệng|mỉm cười|mở|mồ hôi	
+1F606	mặt cười miệng há mắt nhắm chặt	cười|cười ngặt nghẽo|cười ngoác miệng|cười như được mùa|cười to|hài lòng|mặt|miệng	
+1F607	mặt cười có hào quang	giả tưởng|hào quang|mặt|ngây thơ|thiên thần	
+1F608	mặt cười có sừng	cười|mặt|sừng|truyện cổ tích|tưởng tượng	
+1F609	mặt nháy mắt	mặt|nháy mắt	
+1F60A	mặt cười híp mắt	cười mỉm|đỏ mặt|hài lòng|mắt|mặt|mặt tươi cười với đôi mắt biết cười|mỉm cười|vui mừng	
+1F60B	mặt thưởng thức món ngon	cười|mặt|ngon|ngon tuyệt|thưởng thức	
+1F60C	mặt nhẹ nhõm	mặt|nhẹ nhõm	
+1F60D	mặt cười mắt hình trái tim	cười|lãng mạn|mắt|mặt|yêu	
+1F60E	mặt cười đeo kính	kính|mặt|mặt trời|phong cách|sáng	
+1F60F	mặt cười khẩy	cười khẩy|mặt	
+1F610	mặt trung lập	mặt|mặt ngây ra bất động|trung lập	
+1F611	mặt vô cảm	không diễn cảm|mặt|thản nhiên|vô cảm	
+1F612	mặt buồn	buồn|không vui|mặt	
+1F613	mặt chán nản với mồ hôi	lạnh|mặt|mồ hôi	
+1F614	mặt trầm ngâm	mặt|thất vọng|trầm ngâm	
+1F615	mặt bối rối	bối rối|mặt	
+1F616	mặt xấu hổ	mặt|xấu hổ	
+1F617	mặt hôn	hôn|mặt	
+1F618	mặt đang hôn gió	hôn|mặt	
+1F619	mặt hôn mắt cười	cười|hôn|mắt|mặt	
+1F61A	mặt hôn mắt nhắm	hôn|mắt|mặt|nhắm	
+1F61B	mặt lè lưỡi	lưỡi|mặt	
+1F61C	mặt lè lưỡi nháy mắt	lưỡi|mắt|mặt|nháy mắt|nói đùa	
+1F61D	mặt thè lưỡi mắt nhắm chặt	hương vị|kinh khủng|lưỡi|mắt|mặt	
+1F61E	mặt thất vọng	mặt|thất vọng	
+1F61F	mặt lo lắng	lo lắng|mặt	
+1F620	mặt giận giữ	điên|mặt|tức giận	
+1F621	mặt hờn dỗi	cơn thịnh nộ|điên|đỏ|hờn dỗi|mặt|tức giận	
+1F622	mặt khóc	buồn|khóc|mặt|nước mắt	
+1F623	mặt kiên nhẫn	đau đầu|kiên nhẫn|mặt|tập trung	
+1F624	mặt có mũi đang phì hơi	chiến thắng|hân hoan|không vui|mặt|tức giận	
+1F625	mặt thất vọng nhưng nhẹ nhõm	mặt|ngạc nhiên|nhẹ nhõm|thất vọng	
+1F626	mặt cau miệng há	mặt|miệng|mở|nhăn mặt	
+1F627	mặt đau khổ	đau khổ|mặt	
+1F628	mặt sợ hãi	kinh hãi|mặt|sợ|sợ hãi	
+1F629	mặt kiệt sức	kiệt sức|mặt|mệt mỏi	
+1F62A	mặt buồn ngủ	buồn|buồn ngủ|khóc|mặt	
+1F62B	mặt mệt mỏi	mặt|mệt mỏi	
+1F62C	mặt nhăn nhó	mặt|nhăn nhó	
+1F62D	mặt khóc to	buồn|khóc|mặt|nước mắt|thổn thức	
+1F62E	mặt có miệng há	mặt|miệng|mở|thông cảm	
+1F62F	mặt làm thinh	choáng váng|làm thinh|mặt|ngạc nhiên	
+1F630	mặt lo lắng và toát mồ hôi	lạnh|mặt|mặt lo lắng và toát mồ hôi mồ hôi|vội vã|xanh da trời	
+1F631	mặt la hét kinh hãi	kinh sợ|la hét|mặt|sợ|sợ hãi	
+1F632	mặt kinh ngạc	hoàn toàn|kinh ngạc|mặt|sốc	
+1F633	mặt đỏ ửng	choáng váng|đỏ mặt|mặt	
+1F634	mặt đang ngủ	không quan tâm|mặt|mệt mỏi|ngủ|ngủ ngoan|sao cũng được|zzz	
+1F635	mặt chóng mặt	chóng mặt|mặt|mệt|ốm	
+1F636	mặt không có miệng	ít nói|mặt|miệng|yên lặng	
+1F637	mặt đeo khẩu trang y tế	bác sĩ|lạnh|mặt|mặt nạ|ốm	
+1F638	mặt mèo cười tươi với hai mắt híp lại	cười|cười toét|mắt|mặt|mặt mèo cười toét mắt cười|mèo	
+1F639	mặt mèo có nước mắt vui sướng	mặt|mèo|niềm vui|nước mắt	
+1F63A	mặt mèo cười tươi	con mèo|khuôn mặt|mặt mèo cười miệng há|miệng|mở ra|nụ cười	
+1F63B	mặt mèo cười mắt hình trái tim	con mèo|hình trái tim|khuôn mặt|mắt|nụ cười|thân ái	
+1F63C	mặt mèo cười gượng	châm biếm|con mèo|khuôn mặt|mỉa mai|nụ cười	
+1F63D	mặt mèo hôn mắt nhắm	con mèo|hôn|khuôn mặt|mắt	
+1F63E	mặt mèo hờn dỗi	hờn dỗi|mặt|mèo	
+1F63F	mặt mèo đang khóc	buồn|khóc|mặt|mèo|nước mắt	
+1F640	mặt mèo mệt lử	mặt|mèo|mệt mỏi|ngạc nhiên|ôi	
+1F641	mặt hơi cau mày	cau mày|mặt	
+1F642	mặt cười mỉm	cười|mặt	
+1F643	mặt lộn ngược	lộn ngược|mặt	
+1F644	mặt có mắt đu đưa	cái gì vậy|đu đưa|không quan tâm|mắt|mặt|sao cũng được	
+1F645	người ra hiệu phản đối	cấm|cử chỉ|không bao giờ|không cho phép|không đời nào|tay	
+1F646	người ra hiệu đồng ý	cử chỉ|đồng ý|ok|tay|thể dục	
+1F647	người đang cúi đầu	cầu xin|cử chỉ|cúi người|hối tiếc|lấy làm tiếc|lời xin lỗi|tha thứ|tội nghiệp	
+1F648	khỉ không nhìn điều xấu	cấm|điều xấu|khỉ|mặt|nhìn	
+1F649	khỉ không nghe điều xấu	cấm|điều xấu|khỉ|mặt|nghe	
+1F64A	khỉ không nói điều xấu	cấm|điều xấu|khỉ|mặt|nói	
+1F64B	người giơ cao tay	chọn tôi đi|cử chỉ|giơ tay|nâng lên|người vui vẻ giơ cao tay|ở bên này|tay|tôi có thể giúp|tôi muốn hỏi|vui vẻ	
+1F64C	hai bàn tay giơ lên	cử chỉ|hoan hô|lễ kỷ niệm|nâng lên|tay	
+1F64D	người đang cau mày	bực tức|buồn bã|cau mày|cử chỉ|khó chịu|không vui|thất vọng	
+1F64E	người đang bĩu môi	bĩu môi|cáu kỉnh|cử chỉ|hờn dỗi|nhăn nhó|thất vọng	
+1F64F	chắp tay	cảm ơn|cầu nguyện|hỏi|làm ơn|tay	
+1F680	tên lửa	di chuyển|không gian|phóng	
+1F681	máy bay trực thăng	xe cộ	
+1F682	đầu máy xe lửa	động cơ|đường sắt|hơi nước|tàu hỏa	
+1F683	toa tàu	điện|đường sắt|tàu điện|tàu hỏa|xe hơi	
+1F684	tàu cao tốc	đường sắt|tàu cao tốc Nhật Bản|tàu hỏa|tốc độ	
+1F685	tàu viên đạn	đường sắt|tàu cao tốc Nhật Bản|tàu hỏa|tốc độ|viên đạn	
+1F686	tàu hỏa	đường sắt	
+1F687	tàu điện ngầm	di chuyển|tàu điện	
+1F688	tàu điện nhẹ	đường sắt|xe cộ	
+1F689	ga tàu	đường sắt|tàu hỏa	
+1F68A	xe điện	ô tô điện	
+1F68B	tàu điện	ô tô điện|toa xe|xe điện	
+1F68C	xe buýt	trường học|xe cộ	
+1F68D	xe buýt đang tới	đang tới|xe buýt	
+1F68E	ô tô điện	xe buýt|xe điện|xe goòng	
+1F68F	điểm dừng xe buýt	dừng lại|xe buýt	
+1F690	xe buýt nhỏ	xe buýt|xe cộ	
+1F691	xe cứu thương	xe cấp cứu|xe cộ	
+1F692	xe cứu hỏa	động cơ|lửa|xe tải	
+1F693	xe cảnh sát	cảnh sát|tuần tra|xe hơi	
+1F694	xe cảnh sát đang tới	cảnh sát|đang tới|xe hơi	
+1F695	taxi	lái xe|màu vàng|xe|xe cộ	
+1F696	taxi đang tới	xe cộ	
+1F697	ô tô	xe cộ	
+1F698	ô tô đang tới	đang tới|ô tô|xe hơi	
+1F699	xe thể thao đa dụng	giải trí|ô tô|tiện ích thể thao|xe cộ	
+1F69A	xe tải giao hàng	giao hàng|xe tải	
+1F69B	đầu kéo rơ-moóc	di chuyển|lái xe|nối|ô tô|xe bán tải|xe cộ|xe tải	
+1F69C	máy kéo	xe cộ	
+1F69D	đường một ray	xe cộ	
+1F69E	đường ray leo núi	đường sắt|núi|toa xe	
+1F69F	đường sắt trên cao	đường sắt|treo	
+1F6A0	cáp treo trên núi	cáp|núi|toa trần	
+1F6A1	cáp treo	cáp|đường xe điện|toa trần|trên không	
+1F6A2	tàu thủy	di chuyển|hành khách|thuyền	
+1F6A3	người chèo thuyền	bè|câu cá|hồ|sông|thuyền|thuyền có mái chèo|xuồng	
+1F6A4	xuồng cao tốc	thuyền	
+1F6A5	đèn giao thông ngang	biển báo|đèn|giao thông	
+1F6A6	đèn giao thông dọc	biển báo|đèn|giao thông	
+1F6A7	công trường	rào chắn	
+1F6A8	đèn xe cảnh sát	ánh sáng|cảnh sát|đèn hiệu|quay vòng|xe hơi	
+1F6A9	cờ tam giác	cờ|đánh dấu|xây dựng	
+1F6AA	cửa	cửa sau|cửa trước	
+1F6AB	bị cấm	cấm|không|không có|lối vào	
+1F6AC	thuốc lá	hút thuốc	
+1F6AD	cấm hút thuốc	bị cấm|bị nghiêm cấm|hút thuốc|không	
+1F6AE	ký hiệu bỏ rác vào thùng	thùng rác|xả rác	
+1F6AF	cấm xả rác	bị cấm|bị nghiêm cấm|không|xả rác	
+1F6B0	nước uống	nước|uống|uống được	
+1F6B1	nước không uống được	không dùng để uống|không uống được|nước	
+1F6B2	xe đạp	xe cộ	
+1F6B3	cấm xe đạp	bị cấm|bị nghiêm cấm|không|xe đạp	
+1F6B4	người đi xe đạp	đạp xe|người đạp xe|thể thao|vận động viên đua xe đạp|xe đạp	
+1F6B5	người đi xe đạp leo núi	người đạp xe|người đi xe đạp|núi|thể thao|vận động viên|vận động viên đua xe đạp|xe đạp	
+1F6B6	người đi bộ	dáng đi|đang đi bộ|đi bộ|đi bộ leo núi|đi lang thang|đi thong dong|tản bộ	
+1F6B7	cấm người đi bộ	cấm|không|không cho phép|không có|người đi bộ	
+1F6B8	qua đường cho trẻ em	cho người đi bộ|đi qua|giao thông|trẻ em	
+1F6B9	nhà vệ sinh nam	nam|nhà vệ sinh|phòng vệ sinh|wc	
+1F6BA	nhà vệ sinh nữ	nhà vệ sinh|nữ|phòng vệ sinh|wc	
+1F6BB	nhà vệ sinh	phòng vệ sinh|wc	
+1F6BC	biểu tượng trẻ em	thay đồ|trẻ em	
+1F6BD	bồn cầu	bệ xí	
+1F6BE	WC	nhà vệ sinh|nước|phòng vệ sinh	
+1F6BF	vòi hoa sen	nước	
+1F6C0	người đang tắm bồn	bồn tắm|tắm	
+1F6C1	bồn tắm	tắm	
+1F6C2	kiểm soát hộ chiếu	hộ chiếu|kiểm soát	
+1F6C3	hải quan		
+1F6C4	nơi nhận hành lý	hành lý|nhận	
+1F6C5	hành lý bỏ quên	hành lý|tủ khóa	
+1F6CB	ghế dài và đèn	đèn|đi văng|khách sạn	
+1F6CC	người trên giường	chợp mắt|khách sạn|mệt mỏi|ngủ|ngủ ngoan nhé|say giấc	
+1F6CD	túi mua sắm	khách sạn|mua sắm|túi	
+1F6CE	chuông gọi phục vụ	chuông|khách sạn	
+1F6CF	giường	khách sạn|ngủ	
+1F6D0	nơi thờ phụng	tôn giáo|tôn sùng	
+1F6D1	ký hiệu dừng	bát giác|dừng|ký hiệu	
+1F6D2	xe mua hàng	mua hàng|xe đẩy	
+1F6D5	đền hindu	đền|hin đu|hin-đu|hindu	
+1F6D6	túp lều	lều tròn|nhà|nhà tròn	
+1F6D7	thang máy	kéo lên|khả năng tiếp cận|nhấc	
+1F6D8	lở đất	đá|động đất|nguy hiểm|núi|thảm họa|tuyết lở	
+1F6D9	hải đăng	ánh sáng|biển|đèn biển|điều hướng|giác ngộ|hàng hải|hướng dẫn|hy vọng|tín hiệu	
+1F6DC	không dây	băng thông rộng|bộ định tuyến|điện thoại thông minh|hotspot|internet|kết nối|mạng|mạng lan|máy tính|wifi	
+1F6DD	cầu trượt	chơi|khu vui chơi	
+1F6DE	bánh xe	hình tròn|lốp xe|xoay	
+1F6DF	phao cứu sinh	an toàn|cấp cứu|cứu hộ|phao nổi|phương tiện cứu hộ	
+1F6E0	búa và cờ lê	búa|chìa vặn|cờ lê|dụng cụ	
+1F6E1	cái khiên	vũ khí	
+1F6E2	thùng dầu	dầu|thùng	
+1F6E3	đường cao tốc	đường	
+1F6E4	đường ray	tàu hỏa	
+1F6E5	thuyền máy	thuyền	
+1F6E9	máy bay nhỏ	máy bay|nhỏ|tàu bay	
+1F6EB	máy bay khởi hành	điểm khởi hành|khởi hành|làm thủ tục|máy bay|tàu bay	
+1F6EC	máy bay đến nơi	đến|điểm đến|hạ cánh|máy bay	
+1F6F0	vệ tinh	vũ trụ	
+1F6F3	tàu chở khách	hành khách|tàu thủy	
+1F6F4	xe hẩy	đẩy	
+1F6F5	xe tay ga	mô tơ	
+1F6F6	xuồng	thuyền	
+1F6F7	xe trượt tuyết	đi xe trượt tuyết|tuyết	
+1F6F8	đĩa bay	người ngoài hành tinh|UFO	
+1F6F9	ván trượt	ván	
+1F6FA	xe lam	túc túc|tuk tuk	
+1F6FB	xe bán tải	nhận hàng|ô tô|vận tải|xe tải	
+1F6FC	giày trượt patin	con lăn|giày trượt|thể thao|trượt patin	
+1F7E0	hình tròn màu cam	da cam|hình tròn|màu cam|vòng tròn	
+1F7E1	hình tròn màu vàng	hình tròn|màu vàng|vòng tròn	
+1F7E2	hình tròn màu xanh lá cây	hình tròn|màu xanh lá cây|vòng tròn|xanh lá|xanh lục	
+1F7E3	hình tròn màu tím	hình tròn|màu tím|tía|vòng tròn	
+1F7E4	hình tròn màu nâu	hình tròn|màu nâu|vòng tròn	
+1F7E5	hình vuông màu đỏ	hình vuông|màu đỏ|ô vuông	
+1F7E6	hình vuông màu xanh da trời	hình vuông|màu lam|màu xanh da trời|ô vuông	
+1F7E7	hình vuông màu cam	da cam|hình vuông|màu cam|ô vuông	
+1F7E8	hình vuông màu vàng	hình vuông|màu vàng|ô vuông	
+1F7E9	hình vuông màu xanh lá cây	hình vuông|màu xanh lá cây|ô vuông|xanh lá|xanh lục	
+1F7EA	hình vuông màu tím	hình vuông|màu tía|màu tím|ô vuông	
+1F7EB	hình vuông màu nâu	hình vuông|màu nâu|ô vuông	
+1F7F0	dấu bằng đậm	bằng|toán	
+1F90C	ngón tay khum lại	cái gì|cử chỉ tay|khum lại|kiên nhẫn|mỉa mai|ngón tay|tay|thẩm vấn|thư giãn	
+1F90D	trái tim màu trắng	màu trắng|trái tim	
+1F90E	trái tim màu nâu	màu nâu|trái tim	
+1F90F	tay chụm	ít|số lượng nhỏ	
+1F910	mặt có miệng bị kéo khóa	khóa kéo|mặt|miệng	
+1F911	mặt có tiền ở miệng	mặt|miệng|tiền	
+1F912	mặt có miệng ngậm nhiệt kế	mặt|mệt|nhiệt kế|ốm	
+1F913	mặt mọt sách	bốn mắt|chuyên gia|đam mê|mặt|mọt sách|thông minh	
+1F914	mặt suy nghĩ	đang suy nghĩ|mặt	
+1F915	mặt đeo băng đầu	băng|đau|mặt|vết thương	
+1F916	mặt rô-bốt	mặt|quỷ|rô-bốt	
+1F917	mặt ôm	mặt|ôm	
+1F918	ký hiệu cặp sừng	ngón tay|sừng|tay|tuyệt vời	
+1F919	bàn tay gọi cho tôi	bàn tay|gọi điện	
+1F91A	mu bàn tay giơ lên	giơ lên|mu bàn tay	
+1F91B	nắm đấm hướng phía trái	hướng trái|nắm đấm	
+1F91C	nắm đấm hướng sang phải	hướng phải|nắm đấm	
+1F91D	bắt tay	đồng ý|gặp mặt|rung|tay	
+1F91E	hai ngón tay bắt chéo	bàn tay|chéo|may mắn|ngón tay	
+1F91F	cử chỉ yêu nhau	anh yêu em|ba ngón tay|tay	
+1F920	mặt đội mũ cao bồi	cao bồi|mặt|mũ|nữ cao bồi	
+1F921	mặt hề	hề|mặt	
+1F922	mặt buồn nôn	buồn nôn|mặt|nôn mửa	
+1F923	mặt cười lăn cười bò	cười|cười chảy nước mắt|cười sung sướng|lăn|mặt|sàn	
+1F924	mặt chảy dãi	chảy dãi|mặt	
+1F925	mặt nói dối	mặt|nói dối|pinocchio	
+1F926	người lấy tay che mặt	hoài nghi|không tin nổi|lại nữa rồi|lòng bàn tay|mặt|người dùng tay che mặt|tay che mặt|tức giận	
+1F927	mặt hắt hơi	cúm|hắt hơi|mặt|sức khỏe	
+1F928	mặt với lông mày rướn lên	hoài nghi|ngờ vực	
+1F929	ngưỡng mộ	cười toét|mắt|mặt|ngôi sao	
+1F92A	mặt làm trò hề	lớn|mắt|ngốc|nhỏ	
+1F92B	mặt ra dấu suỵt	im lặng|suỵt	
+1F92C	mặt có các ký hiệu trên miệng	chửi rủa|chửi thề|tức giận	
+1F92D	mặt với tay che miệng	tay che miệng cười|xin lỗi	
+1F92E	mặt nôn mửa	nôn mửa|ốm	
+1F92F	đầu nổ tung	bị sốc|nổ	
+1F930	người phụ nữ có thai	mang thai|phụ nữ|phụ nữ mang thai	
+1F931	cho con bú	cho bú|em bé|nuôi con bằng sữa mẹ|vú	
+1F932	hai bàn tay chạm vào nhau	cầu nguyện|lời cầu nguyện	
+1F933	tự sướng	điện thoại|máy ảnh	
+1F934	hoàng tử	cổ tích|giả tưởng|hoàng gia|vua|vương miện	
+1F935	người mặc bộ vest	bộ vest|chú rể|người	
+1F936	mẹ giáng sinh	bà già Noel|giáng sinh|mẹ	
+1F937	người nhún vai	ai mà biết được|có thể|hững hờ|không biết|nghi ngờ|nhún vai|sao cũng được|thờ ơ	
+1F938	người nhào lộn	hào hứng|lăng nghiêng|nhào lộn|thể dục|thể dục dụng cụ|vui vẻ	
+1F939	người tung hứng	cân bằng|đa năng|đa nhiệm|giữ thăng bằng|kỹ năng|người đàn ông tung hứng|tung hứng	
+1F93A	người đấu kiếm	đấu kiếm|kiếm|người đánh kiếm	
+1F93C	người chơi vật	đấu vật|đô vật|giải đấu vật|trên võ đài|vật	
+1F93D	người chơi bóng nước	bơi lội|bóng|người chơi bóng dưới nước|nước|thể thao dưới nước	
+1F93E	người chơi bóng ném	bắt bóng|bóng|bóng ném|lốp bóng|ném bóng|phát bóng|thể thao|vận động viên|vận động viên bóng ném	
+1F93F	mặt nạ lặn	bình dưỡng khí|bình ôxy|lặn|ống thở	
+1F940	hoa héo	héo|hoa	
+1F941	trống	dùi trống|nhạc	
+1F942	chạm cốc	chúc mừng|cốc|đồ uống|tiếng keng	
+1F943	ly đáy phẳng	cốc|cốc vại|ngụm|rượu|rượu whisky	
+1F944	thìa	bộ đồ ăn	
+1F945	khung thành	gôn|lưới	
+1F947	huy chương vàng	huy chương|nhất|vàng	
+1F948	huy chương bạc	bạc|hai|huy chương	
+1F949	huy chương đồng	ba|đồng|huy chương	
+1F94A	găng tay quyền anh	găng tay|quyền anh	
+1F94B	đồng phục võ thuật	đồng phục|judo|karate|taekwondo|thể thao|võ thuật	
+1F94C	bi đá trên băng	đá|trò chơi	
+1F94D	bóng vợt	bóng|gậy|gôn|thể thao	
+1F94E	bóng mềm	bao tay|bóng|ném bóng dưới vai|thể thao	
+1F94F	đĩa bay trò chơi	ném đĩa	
+1F950	bánh sừng bò	bánh móng ngựa|bánh mỳ|pháp|thức ăn	
+1F951	quả bơ	hoa quả|thức ăn	
+1F952	dưa chuột	dưa chua|thức ăn|thực vật	
+1F953	thịt xông khói	thịt|thức ăn	
+1F954	khoai tây	thức ăn|thực vật	
+1F955	cà rốt	thức ăn|thực vật	
+1F956	bánh mì que	bánh mỳ|pháp|thức ăn	
+1F957	salad rau xanh	salad|thức ăn|xanh	
+1F958	chảo thức ăn nông	chảo|nồi đất|nông|paella|thức ăn	
+1F959	bánh mì kẹp thịt	bánh mỳ dẹt|bánh mỳ gyro|bánh mỳ kẹp thịt|đồ ăn|falafel|nhồi	
+1F95A	trứng	bữa sáng|đồ ăn	
+1F95B	cốc sữa	cốc|đồ uống|sữa	
+1F95C	đậu phộng	quả hạch|rau củ|thức ăn	
+1F95D	quả kiwi	hoa quả|kiwi|thức ăn	
+1F95E	bánh kếp	thức ăn	
+1F95F	bánh bao	sủi cảo	
+1F960	bánh quy may mắn	tiên tri	
+1F961	hộp đựng đồ ăn mang đi	cái xô|đũa|giao hàng|hàu|hộp|mang đi đồ ăn	
+1F962	đũa		
+1F963	bát và thìa	bát|bữa sáng|cháo|ngũ cốc|thìa|yến mạch	
+1F964	cốc và ống hút	cốc|mạch nha|nước|nước ép|ống hút|soda|uống	
+1F965	dừa	cây dừa|pina colada	
+1F966	xúp lơ xanh	bông cải xanh|cải bắp dại|hoa lơ	
+1F967	bánh nướng	bánh|bí đỏ|bột nhào|miếng bánh|nhồi bánh|táo|thịt|trái cây	
+1F968	bánh quy xoắn	xoắn	
+1F969	tảng thịt	bít tết|sườn|sườn cừu|sườn lợn	
+1F96A	bánh mỳ kẹp	bánh mỳ	
+1F96B	thực phẩm đóng hộp	đóng hộp|hộp|thực phẩm	
+1F96C	xanh lá	cải bắp|cải thìa|cải xoăn|rau diếp|salat	
+1F96D	xoài	nhiệt đới|trái cây	
+1F96E	bánh trung thu	bánh|lễ hội|mặt trăng|mùa thu	
+1F96F	bánh mỳ vòng	bánh vòng|bữa sáng|phết|tiệm bánh	
+1F970	mặt cười với 3 trái tim	phải lòng|yêu|yêu quý	
+1F971	mặt đang ngáp	buồn ngủ|chán|không quan tâm|mặt ngáp|mệt mỏi|ngáp|ngủ thôi|sao cũng được	
+1F972	mặt cười với nước mắt	biết ơn|mỉm cười|nhẹ nhõm|nước mắt|tự hào|xúc động	
+1F973	mặt tiệc tùng	buổi tiệc|hào hứng|lễ kỷ niệm|mũ|sinh nhật|sừng|tiệc tùng	
+1F974	mặt choáng váng	chếnh choáng|chóng mặt|mắt đảo điên|miệng uốn lượn|say xỉn	
+1F975	mặt nóng	đỏ mặt|đổ mồ hôi|nóng|sốc nhiệt|sốt	
+1F976	mặt lạnh	đóng băng|lạnh|lạnh cứng|mặt xanh|tê cóng	
+1F977	ninja	ẩn|chiến tranh|đấu sĩ|kẻ sát nhân|kỹ năng|người|tàng hình	
+1F978	mặt trá hình	ẩn danh|gián điệp|kính|lông mày|mặt|mũi|người|ngụy trang|râu|ria mép	
+1F979	mặt kìm nén nước mắt	buồn|chịu đựng|giận giữ|khóc|tự hào	
+1F97A	mặt cầu xin	lòng thương|mắt cún con|xin xỏ	
+1F97B	xari	đầm|quần áo|sari|trang phục|váy	
+1F97C	áo phòng thí nghiệm	bác sĩ|nhà khoa học|thí nghiệm	
+1F97D	kính bảo hộ	bảo vệ mắt|bơi|hàn	
+1F97E	giày leo núi	cắm trại|đi bộ đường dài|du lịch bụi|giày ống	
+1F97F	giày bệt	giày búp bê|giày đi trong nhà|giày lười	
+1F980	cua	cung cự giải|cung hoàng đạo	
+1F981	sư tử	cung hoàng đạo|cung sư tử|mặt|mặt sư tử	
+1F982	bọ cạp	cung bọ cạp|cung hoàng đạo	
+1F983	gà tây	chim|tạ ơn	
+1F984	kỳ lân	mặt|mặt kỳ lân	
+1F985	đại bàng	chim	
+1F986	vịt	chim|động vật	
+1F987	dơi	động vật|ma cà rồng	
+1F988	cá mập	cá|động vật	
+1F989	cú	chim|động vật|khôn ngoan	
+1F98A	cáo	động vật|mặt	
+1F98B	bướm	côn trùng|đẹp	
+1F98C	hươu	động vật	
+1F98D	khỉ đột	động vật	
+1F98E	thằn lằn	bò sát|động vật	
+1F98F	tê giác	động vật	
+1F990	tôm	nhỏ|thức ăn|tôm cua	
+1F991	mực ống	động vật|thân mềm|thức ăn	
+1F992	hươu cao cổ	đốm	
+1F993	ngựa vằn	sọc	
+1F994	nhím	có gai	
+1F995	khủng long chân thằn lằn	khủng long to ăn cây cối|thằn lằn hai óc|uyển long	
+1F996	khủng long bạo chúa	khủng long	
+1F997	dế	bọ|bộ cánh thẳng|châu chấu|côn trùng|động vật	
+1F998	chuột túi	Australia|chuột túi con|nhảy|thú có túi	
+1F999	lạc đà không bướu	động vật|lạc đà alpaca|lạc đà guanaco|lạc đà vicuña|len	
+1F99A	con công	chim|công mái|phô trương|tự hào	
+1F99B	hà mã	động vật	
+1F99C	con vẹt	chim|cướp biển|nói chuyện|vẹt	
+1F99D	gấu trúc	động vật|tinh nghịch|tò mò	
+1F99E	tôm hùm	càng|động vật|hải sản|xúp tôm cua	
+1F99F	con muỗi	bệnh|côn trùng|đốt|muỗi|sốt|sốt rét|vi rút	
+1F9A0	vi trùng	Amip|khoa học|vi khuẩn|vi rút	
+1F9A1	con lửng	động vật|lửng mật|quấy rầy	
+1F9A2	thiên nga	chim|thiên nga non|vịt con xấu xí	
+1F9A3	voi ma mút	có lông|động vật|lớn|ngà|tuyệt chủng	
+1F9A4	chim cưu	động vật|gà|gà dodo|lớn|Mauritius|tuyệt chủng	
+1F9A5	con lười	chậm|đủng đỉnh|lười	
+1F9A6	rái cá	bắt cá|nghịch ngợm	
+1F9A7	đười ươi	động vật|vượn người	
+1F9A8	chồn hôi Mỹ	động vật|mùi hôi	
+1F9A9	hồng hạc	nhiệt đới|rực rỡ	
+1F9AA	hàu	lặn|ngọc trai	
+1F9AB	hải ly	động vật|răng|xây đập	
+1F9AC	bò rừng	đàn|động vật|trâu	
+1F9AD	chó biển	đại dương|động vật|hải cẩu|sư tử biển	
+1F9AE	chó dẫn đường	dẫn đường|hỗ trợ|hỗ trợ tiếp cận|khiếm thị|mù	
+1F9AF	gậy dò đường	hỗ trợ tiếp cận|khiếm thị|mù	
+1F9B0	tóc đỏ	tóc màu cam đỏ|tóc màu đỏ	
+1F9B1	tóc xoăn	quăn|xoăn|xù	
+1F9B2	hói	cạo nhẵn|hóa trị|không có tóc|trụi tóc	
+1F9B3	tóc trắng	bạc|tóc|trắng|xám	
+1F9B4	xương	bộ xương|chó|xương đòn	
+1F9B5	Chân	chân tay|đá|gập chân	
+1F9B6	bàn chân	đá|dậm mạnh|mắt cá chân	
+1F9B7	răng	nha sĩ|trắng|trắng ngọc	
+1F9B8	siêu anh hùng	anh hùng|người|người dơi|nữ anh hùng|siêu năng lực|tốt	
+1F9B9	nhân vật siêu phản diện	ác|độc ác|người|nhân vật phản diện|siêu năng lực|tội phạm|xấu xa	
+1F9BA	áo bảo hộ	an toàn|áo|cứu hộ|khẩn cấp	
+1F9BB	tai đeo thiết bị trợ thính	hỗ trợ|hỗ trợ tiếp cận|nặng tai	
+1F9BC	xe lăn tự động	hỗ trợ tiếp cận|trợ năng	
+1F9BD	xe lăn tay	hỗ trợ tiếp cận|trợ năng	
+1F9BE	cánh tay giả	giả|hỗ trợ|hỗ trợ tiếp cận	
+1F9BF	chân giả	giả|hỗ trợ|hỗ trợ tiếp cận	
+1F9C0	miếng pho mát	phô mai	
+1F9C1	bánh nướng nhỏ	bánh ngọt|ngọt|tiệm bánh|tráng miệng	
+1F9C2	muối	bình lắc|gia vị	
+1F9C3	hộp đồ uống	đồ uống|hộp|ngọt|nước ép|ống hút	
+1F9C4	tỏi	gia vị	
+1F9C5	hành	gia vị	
+1F9C6	bánh rán nhân gà	đậu hồi|falafel|thịt viên	
+1F9C7	bánh quế	bữa sáng|cứng cỏi|thiếu quyết đoán	
+1F9C8	bơ	bơ sữa	
+1F9C9	trà nhựa ruồi	đồ uống	
+1F9CA	viên đá	băng|đá|lạnh	
+1F9CB	trà sữa trân châu	bong bóng|ngọc trai|sữa|trà|trân châu	
+1F9CC	người khổng lồ độc ác	giả tưởng|quái vật|truyện cổ tích	
+1F9CD	người đứng	đang đứng|đứng	
+1F9CE	người quỳ	đang quỳ|quỳ|quỳ gối	
+1F9CF	người khiếm thính	điếc|hỗ trợ tiếp cận|khiếm thính|nghe|tai	
+1F9D0	mặt với kính một mắt	giàu có|ngột ngạt|thượng lưu	
+1F9D1	người	giới tính chung|giới tính không xác định|người lớn	
+1F9D2	trẻ em	giới tính chung|giới tính không xác định|trẻ	
+1F9D3	người lớn tuổi	già|giới tính không xác định|giới tính trung lập	
+1F9D4	người có râu	người|người đàn ông có râu|râu	
+1F9D5	người phụ nữ quàng khăn trùm đầu	hijab|khăn trùm đầu|khăn vuông|tichel	
+1F9D6	người ở trong phòng xông hơi	mát xa|người phụ nữ trong phòng xông hơi|nhà tắm hơi|phòng xông hơi|sang chảnh|spa|thư giãn	
+1F9D7	người đang leo núi	leo núi|leo trèo|người leo trèo|người phụ nữ leo núi|nhà leo núi|núi	
+1F9D8	người ngồi kiết già	an lạc|bắt chéo chân|người ở tư thế hoa sen|thanh bình|thiền|thư giãn|yoga|yogi	
+1F9D9	pháp sư	bà cốt|đạo sĩ|đồng cốt|kỳ ảo|phép thuật|phù thủy|thần chú|thầy phù thuỷ|triệu hồi	
+1F9DA	tiên	cánh tiên|kỳ ảo|Oberon|Puck|thần thoại|thần tiên|Titania	
+1F9DB	ma cà rồng	bất tử|đáng sợ|Dracula|halloween|hóa trang|máu|răng nanh|siêu nhiên|xác sống	
+1F9DC	người cá	chàng tiên cá|công chúa cá|đinh ba|nàng tiên cá|sinh vật biển|thần thoại|truyện cổ tích	
+1F9DD	yêu ma	cổ tích|kỳ ảo|phép thuật|thần bí|tộc tiên|yêu tinh	
+1F9DE	thần	chà đèn thần|đèn thần|điều ước|huyền bí|kỳ ảo|ma thần|thần đèn	
+1F9DF	xác chết sống lại	halloween|kinh dị|tận thế|xác sống|zombie	
+1F9E0	não	thông minh	
+1F9E1	trái tim màu cam	màu cam	
+1F9E2	mũ lưỡi trai	mũ|mũ bóng chày	
+1F9E3	khăn quàng	cổ|lạnh|ủ ấm	
+1F9E4	găng tay	tay	
+1F9E5	áo khoác	áo choàng|lạnh	
+1F9E6	tất	bít tất|vớ	
+1F9E7	bao lì xì	chúc may mắn|hồng bao|lì xì|quà tặng|tiền	
+1F9E8	pháo	nổ|pháo hoa|thuốc nổ	
+1F9E9	ghép hình	đầu mối|ghép vào nhau|mảnh|trò ghép hình	
+1F9EA	ống nghiệm	hóa học|khoa học|nhà hóa học|phòng thí nghiệm|thí nghiệm	
+1F9EB	đĩa petri	nhà sinh vật học|nuôi cấy|phòng thí nghiệm|sinh vật học|vi khuẩn	
+1F9EC	adn	di truyền|gien|nhà sinh vật học|sự sống|tiến hóa	
+1F9ED	la bàn	điều hướng|định hướng|từ tính	
+1F9EE	bàn tính	tính toán	
+1F9EF	bình chữa cháy	chữa cháy|cứu hỏa|dập|dập tắt|lửa	
+1F9F0	hộp dụng cụ	cơ khí|dụng cụ|hòm|thợ máy	
+1F9F1	gạch	đất sét|tường|vữa	
+1F9F2	nam châm	âm dương|chữ u|móng ngựa|sức hút|từ tính	
+1F9F3	hành lý	đóng gói|du lịch|vali kéo	
+1F9F4	chai sữa dưỡng da	dầu gội|kem chống nắng|kem dưỡng ẩm|sữa dưỡng da	
+1F9F5	sợi chỉ	kim|may|ổng chỉ|xâu	
+1F9F6	sợi	cuộn|cuộn len|đan|đan bằng kim móc	
+1F9F7	ghim băng	chất thải|tã	
+1F9F8	gấu bông	đồ chơi|nhồi bông|vải lông	
+1F9F9	cây chổi	làm sạch|phù thủy|quét|quét dọn	
+1F9FA	cái giỏ	dã ngoại|giặt ủi|trồng trọt	
+1F9FB	cuộn giấy	giấy toilet|giấy vệ sinh	
+1F9FC	xà phòng	bánh|tắm|vệ sinh|xà phòng bánh|xát xà phòng	
+1F9FD	bọt biển	hấp thụ|hút|làm sạch|vệ sinh|xốp	
+1F9FE	biên nhận	chứng từ|ghi sổ sách|giấy tờ chứng thực|hóa đơn|kế toán	
+1F9FF	bùa may mắn nazar	bùa|hạt|mắt ác|mê hoặc|nhìn	
+1FA70	giày múa balê	balê|múa	
+1FA71	áo tắm một mảnh	bộ áo tắm	
+1FA72	quần lót	bộ đồ bơi|bộ đồ tắm|một mảnh	
+1FA73	quần soóc	bộ đồ tắm|quần bơi|quần dài|quần lót	
+1FA74	dép xỏ ngón	dép|dép đi biển|dép lê|zōri	
+1FA75	trái tim màu xanh dương nhạt	cảm xúc|đặc biệt|dễ thương|thích|trái tim|xanh dương nhạt|xanh lơ|xanh mòng két|yêu|143	
+1FA76	trái tim màu xám	bạc|cảm xúc|đặc biệt|trái tim|xám|xám đen|yêu|143	
+1FA77	trái tim màu hồng	dễ thương|hồng|thích|trái tim|yêu	
+1FA78	giọt máu	chấn thương|chu kỳ kinh nguyệt|hiến máu|thuốc|y tế	
+1FA79	băng dính	băng dán y tế|băng vết thương	
+1FA7A	ống nghe	bác sĩ|tim|y tế	
+1FA7B	x-quang	bác sĩ|bộ xương|xương|y tế	
+1FA7C	nạng	đau|gậy|gậy chống|hỗ trợ di chuyển|khuyết tật	
+1FA80	yo-yo	dao động|đồ chơi	
+1FA81	diều	bay|bay lên|bay lượn	
+1FA82	dù	dù kéo|lượn|nhảy dù	
+1FA83	bumơrang	australia|bật lại|boomerang|dội lại|thổ dân|vũ khí	
+1FA84	gậy thần	ma thuật|phù thủy|thầy phù thủy	
+1FA85	piñata	buổi tiệc|kẹo|kỷ niệm|lễ hội|lễ kỷ niệm|người Mexico	
+1FA86	búp bê matryoshka	babooshka|baboushka|babushka|búp bê|búp bê lồng|lồng nhau|nước Nga	
+1FA87	maraca	âm nhạc|lắc|lục lạc|nhạc cụ|nhảy|tiệc tùng|trống	
+1FA88	sáo	âm nhạc|ban nhạc|ban nhạc diễu hành|dàn nhạc giao hưởng|máy ghi âm|nhạc|nhạc cụ|nhạc cụ hơi bằng gỗ|ống sáo|ống tiêu	
+1FA89	đàn hạc	âm nhạc|dàn nhạc|nhạc cụ|thần tình yêu|tình yêu	
+1FA8A	kèn trombone	âm nhạc|buồn|đồng|jazz|nhạc cụ|trượt	
+1FA8B	thiên thạch	đá|không gian|ngôi sao|rơi|sao băng|tận thế|trọng lực	
+1FA8C	cục tẩy	chà xát|hoàn tác|loại bỏ|lỗi|sai sót|sửa đổi|tẩy|vẽ|viết|xoá	
+1FA8D	vợt bắt côn trùng	bắt|bẫy|lưới|thu thập	
+1FA8E	rương báu	bạc|chiến lợi phẩm|đá quý|đồ trang sức|đồ vật có giá trị|giải thưởng|sự giàu có|tiền|vàng	
+1FA8F	xẻng	đào|lỗ|thuổng|xúc	
+1FA90	hành tinh có vành đai bao quanh	Hành tinh|sao thổ|sao Thổ|thần nông|Thần Nông|thổ tinh|Thổ tinh	
+1FA91	ghế	chỗ ngồi|ngồi	
+1FA92	dao cạo	cạo râu|dao cạo râu|sắc	
+1FA93	rìu	bổ|bổ đôi|chặt|chém|gỗ|rìu nhỏ	
+1FA94	đèn diya	dầu|đèn|diya	
+1FA95	đàn banjo	âm nhạc|có dây|đàn	
+1FA96	mũ sắt quân đội	chiến binh|mũ bảo hiểm|người lính|quân đội|quân sự	
+1FA97	phong cầm	accordion|âm nhạc|buổi hòa nhạc|hộp bóp|nhạc cụ	
+1FA98	trống dài	conga|đập|nhạc cụ|nhịp|trống	
+1FA99	đồng tiền	bạc|đô la|euro|giàu|kho báu|kim loại|tiền|vàng	
+1FA9A	cưa mộc	cắt|cưa|dụng cụ|gỗ xẻ|thợ mộc	
+1FA9B	tua vít	bắt vít|đầu phẳng|dụng cụ	
+1FA9C	thang	bậc thang|leo trèo|nấc	
+1FA9D	móc	bắt|bẫy|cái móc|điểm bán hàng|đường cong	
+1FA9E	gương	gương phản xạ|phản ánh|phản chiếu|phản xạ|trang điểm	
+1FA9F	cửa sổ	không khí trong lành|khung|mở|trong suốt|xem	
+1FAA0	dụng cụ thông tắc	hút|lực cốc|nhà vệ sinh|thợ sửa ống nước	
+1FAA1	kim may	chỉ khâu|khâu|kim|may|may đo|thêu	
+1FAA2	nút thắt	bện|buộc|dây thừng|rối|xoắn	
+1FAA3	xô	thùng|thùng to	
+1FAA4	bẫy chuột	bẫy|bẩy|mồi|pho mát	
+1FAA5	bàn chải răng	bàn chải|nha khoa|phòng tắm|răng|sạch sẽ|vệ sinh	
+1FAA6	bia mộ	an nghỉ|mộ|nghĩa địa|nghĩa trang	
+1FAA7	bảng hiệu	bảng|biển hiệu|cọc|phản đối|thẻ|thể hiện|thông báo	
+1FAA8	đá	hòn đá|nặng|rắn|tảng đá	
+1FAA9	quả cầu gương	buổi tiệc|disco|khiêu vũ|long lanh|sàn nhảy	
+1FAAA	thẻ nhận dạng	bảo mật|căn cước công dân|cccd|chứng minh nhân dân|cmnd|giấy phép	
+1FAAB	pin yếu	điện tử|năng lượng thấp	
+1FAAC	hamsa	bùa hộ mệnh|Fatima|Mary|Miriam|sự bảo vệ|tay	
+1FAAD	quạt giấy	e thẹn|làm mát|múa|nóng|quạt|tán tỉnh|vỗ cánh	
+1FAAE	lược Afro Pick	Afro|chải|kiểu tóc afro|lược|pick|tóc	
+1FAAF	biểu tượng khanda	Deg Tegh Fateh|đức tin|Khalsa|Sikh|Sikh giáo|tôn giáo	
+1FAB0	con ruồi	bệnh|côn trùng|động vật|giòi|thối rữa	
+1FAB1	giun	động vật|giun đất|giun đốt|ký sinh trùng|sâu	
+1FAB2	bọ cánh cứng	bọ|côn trùng|động vật	
+1FAB3	con gián	côn trùng|động vật	
+1FAB4	cây trồng trong chậu	chậu cây|mọc|nhà|nuôi dưỡng|thực vật|trang trí|trồng trong chậu	
+1FAB5	gỗ	gỗ xẻ|khúc gỗ	
+1FAB6	lông chim	bộ lông|chim|chuyến bay|nhẹ	
+1FAB7	hoa sen	Ấn Độ|Ấn Độ giáo|hoa|Phật giáo|sự tinh khiết|Việt Nam	
+1FAB8	san hô	đại dương|rặng	
+1FAB9	tổ trống rỗng	làm tổ	
+1FABA	tổ có trứng	làm tổ	
+1FABB	lục bình	bluebonnet|bụi hoa|cây|đậu lupin|hoa|hoa dạ lan hương|hoa len mũ xanh|hoa mõm sói|hoa oải hương|hoa tiên ông|hoa tử đinh hương|màu chàm|mùa xuân|oải hương|tím	
+1FABC	sứa	biển|bỏng|chích|động vật|không xương sống|ối|sinh vật biển|sinh vật phù du|thủy sinh|xúc tu	
+1FABD	cánh	bay|bay lên|chim|hàng không|thần thoại|thiên đường|thiên thần	
+1FABE	cây trụi lá	cằn cỗi|cây|cây chết|gỗ|hạn hán|mùa đông|nhánh cây|thân cây|trần|trụi lá	
+1FABF	con ngỗng	cầm điểu|chim|con gà|con vịt|đàn|đàn ngỗng|động vật|kêu|khờ dại|ngây ngô	
+1FAC0	cơ quan tim	cơ quan|giải phẫu|khoa tim mạch|màu đỏ|nhịp tim|trái tim|trái tim thật|trung tâm	
+1FAC1	phổi	cơ quan|hít vào|hô hấp|hơi thở|thở|thở ra	
+1FAC2	hai người ôm nhau	cảm ơn|ôm|tạm biệt|tình bạn|tình yêu|xin chào	
+1FAC3	người đàn ông mang bầu	bụng bầu|căng phồng|có thai|no đủ	
+1FAC4	người mang bầu	bụng bầu|căng phồng|có thai|no đủ	
+1FAC5	người đội vương miện	cao quý|hoàng gia|quân vương|vương giả	
+1FAC6	dấu vân tay	danh tính|pháp y|sự an toàn	
+1FAC8	sinh vật nhiều lông	chân to|khổng lồ|người rừng|người tuyết|nhiều lông|rừng|sinh vật bí ẩn|yeti	
+1FACC	bướm chúa	biến đổi|côn trùng|di cư|hoá bướm|hy vọng|mỏng manh|sâu bướm|thay đổi	
+1FACD	cá voi sát thủ	biển|cá voi|đại dương	
+1FACE	nai sừng tấm Bắc Mỹ	động vật|động vật có vú|gạc|nai sừng tấm|nai sừng xám	
+1FACF	con lừa	bướng bỉnh|con la|động vật|động vật có vú|lừa thồ	
+1FAD0	quả việt quất	hoa quả|màu xanh|quả mọng|thực phẩm	
+1FAD1	ớt chuông	ớt|rau|thức ăn	
+1FAD2	ôliu	thức ăn	
+1FAD3	bánh mỳ cắt lát	arepa|bánh mì|bánh mì dẹt|bánh mỳ cắt|lavash|pita|thực phẩm	
+1FAD4	bánh tamale	cuốn|Mexico|pamonha|thực phẩm	
+1FAD5	lẩu pho mai	nấu chảy|nồi|phô mai|sô cô la|thức ăn|trượt tuyết	
+1FAD6	ấm trà	đồ uống|thực phẩm|trà|ủ	
+1FAD7	đổ chất lỏng	đồ uống|ly thủy tinh|tràn|trống rỗng	
+1FAD8	hạt đậu	cây họ đậu|thận|thức ăn	
+1FAD9	bình đựng	cửa hàng|gia vị|nước sốt|thùng chứa|trống rỗng	
+1FADA	củ gừng	bia|củ|gia vị|rễ|sức khỏe|thảo mộc|tự nhiên	
+1FADB	đậu Hà Lan	đậu|đậu nành|quả đậu|rau|vỏ	
+1FADC	rau củ	củ cải|củ cải đường|rau|rễ|vườn	
+1FADD	dưa muối	dưa chuột|dưa chuột bao tử|gia vị|lên men|nước muối|rắc rối|tương ớt ngọt	
+1FADF	bắn tung tóe	ngày lễ|sơn|tràn|vết ố	
+1FAE0	mặt tan chảy	biến mất|chất lỏng|hòa tan|tan chảy	
+1FAE1	mặt chào	chào|nắng|nhà binh|ok|quân đội|vâng	
+1FAE2	mặt với cặp mắt mở to và tay che miệng	hoài nghi|kính nể|kinh ngạc|ngạc nhiên|sợ hãi|xấu hổ	
+1FAE3	mặt hé mắt nhìn trộm	nhìn chằm chằm|nhìn lén|nhìn trộm|quyến rũ	
+1FAE4	mặt có miệng xiên	buồn chán|hoài nghi|không chắc chắn|thất vọng	
+1FAE5	mặt có đường viền chấm chấm	ẩn|biến mất|chán nản|hướng nội|thất vọng|vô hình	
+1FAE6	cắn môi	hồi hộp|khó chịu|lo âu|lo lắng|sợ hãi|tán tỉnh	
+1FAE7	bong bóng	dưới nước|ợ hơi|sạch sẽ|xà phòng	
+1FAE8	mặt lắc	choáng|động đất|hốt hoảng|lắc|mặt|ngạc nhiên|rung|sốc|sửng sốt|wow	
+1FAE9	mặt có túi mắt	buồn ngủ|kiệt sức|mệt mỏi	
+1FAEA	mặt méo	căng phồng|dễ tổn thương|hoảng loạn|lo lắng|ngạc nhiên|sốc	
+1FAEB	mặt rạn nứt	sự căng thẳng|sự che giấu|sự chuyển hoá|sự hé lộ|sự kiên cường|sự sụp đổ|sự tan vỡ	
+1FAEF	đám mây chiến đấu	bất đồng quan điểm|cãi nhau|cãi vã|đánh nhau|náo loạn|tranh luận|vật lộn	
+1FAF0	bàn tay với ngón trỏ và ngón cái bắt chéo	búng tay|đắt tiền|tiền bạc|tình yêu|trái tim	
+1FAF1	bàn tay hướng sang bên phải	bàn tay|bên phải|sang phải	
+1FAF2	bàn tay hướng sang bên trái	bàn tay|bên trái|sang trái	
+1FAF3	bàn tay có lòng bàn tay hướng xuống	đuổi|thả|xua|xuỵt	
+1FAF4	bàn tay có lòng bàn tay hướng lên	bắt|đến|mời gọi|vẫy gọi	
+1FAF5	ngón trỏ chỉ vào người xem	bạn|trỏ	
+1FAF6	hai bàn tay tạo hình trái tim	yêu	
+1FAF7	bàn tay đẩy sang trái	bàn tay|chặn|chờ|đập tay|đẩy|dừng|dừng lại|sang trái|thôi|từ chối	
+1FAF8	bàn tay đẩy sang phải	bàn tay|chặn|chờ|đập tay|đẩy|dừng|dừng lại|sang phải|thôi|từ chối	
+1FAF9	biểu tượng ngón tay cái chỉ sang trái	cầm|chỉ|đó|này|trái|trung lập	
+1FAFA	biểu tượng ngón tay cái chỉ sang phải	cầm|chỉ|đó|này|phải|trung lập	

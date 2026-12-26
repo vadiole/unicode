@@ -116,7 +116,7 @@ class GeneratorTest {
         val res = File("src/main/res")
         val values = annotationQualifiers(res, "values")
         assertEquals(values, annotationQualifiers(res, "raw"))
-        assertEquals(21, values.size)
+        assertEquals(25, values.size)
         for (qualifier in values) {
             val file = File(res, "raw-$qualifier/annotations.txt")
             val tag = languageTag(qualifier)

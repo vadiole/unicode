@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Unicode</string>
+
+    <!-- Common -->
+    <string name="action_cancel">Hủy</string>
+    <string name="error_unknown">Đã xảy ra lỗi không xác định</string>
+    <string name="toast_copied_to_clipboard">Đã sao chép %s vào bảng nhớ tạm</string>
+
+    <!-- Search -->
+    <string name="search_hint">Tìm kiếm</string>
+    <string name="search_close">Đóng tìm kiếm</string>
+    <string name="search_no_results">Không tìm thấy kết quả nào</string>
+    <string name="search_recents">Gần đây</string>
+    <string name="search_title">Tìm kiếm</string>
+    <string name="table_choose_block">Chọn khối Unicode</string>
+    <string name="table_zoom_in">Hiện ít ký tự hơn trên mỗi hàng</string>
+    <string name="table_zoom_out">Hiện nhiều ký tự hơn trên mỗi hàng</string>
+    <plurals name="table_columns">
+        <item quantity="other">%d ký tự trên mỗi hàng</item>
+    </plurals>
+
+    <!-- Dock -->
+    <string name="dock_tip_collect">Nhấn vào ký tự để thêm vào bộ sưu tập</string>
+    <string name="dock_tip_copy">Nhấn vào thanh này để sao chép bộ sưu tập</string>
+    <string name="dock_backspace">Xóa ký tự cuối cùng</string>
+    <string name="dock_copy_all">Sao chép tất cả</string>
+    <string name="dock_clear_all">Xóa bộ sưu tập</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_back">Quay lại</string>
+    <string name="settings_dock">Nhấn để thêm vào bộ sưu tập</string>
+    <string name="settings_search_at_top">Thanh tìm kiếm ở trên cùng</string>
+    <string name="settings_show_unsupported">Hiện ký tự không được hỗ trợ</string>
+    <string name="settings_character_size_in_table">Cỡ ký tự trong bảng</string>
+    <string name="settings_custom_font">Phông chữ tùy chỉnh cho ký tự</string>
+    <string name="fonts_system">Phông chữ hệ thống</string>
+    <string name="fonts_add">Thêm phông chữ</string>
+    <string name="fonts_adding">Đang thêm phông chữ…</string>
+    <string name="fonts_adding_many">Đang thêm các phông chữ…</string>
+    <string name="fonts_delete">Xóa phông chữ</string>
+    <string name="fonts_missing">Không tìm thấy tệp</string>
+    <string name="fonts_already_added">“%1$s” đã có trong danh sách</string>
+    <plurals name="fonts_already_added_count">
+        <item quantity="other">%1$s phông chữ đã có trong danh sách</item>
+    </plurals>
+    <string name="fonts_limit">Danh sách phông chữ đã đầy. Hãy xóa bớt một phông chữ.</string>
+    <string name="fonts_error_unreadable">Không đọc được phông chữ này. Hãy chọn tệp TTF, OTF hoặc ZIP.</string>
+    <string name="fonts_error_no_fonts">Tệp ZIP này không có phông chữ nào</string>
+    <string name="fonts_error_archive">Không mở được tệp ZIP này</string>
+    <string name="fonts_error_no_characters">Phông chữ này không có ký tự Unicode nào</string>
+    <string name="fonts_error_size">Tệp phông chữ này lớn hơn %1$s</string>
+    <string name="fonts_error_copy">Không thêm được phông chữ. Hãy thử lại.</string>
+    <string name="fonts_error_picker">Không có ứng dụng nào để chọn tệp</string>
+    <string name="fonts_turned_off">Đã tắt các phông chữ bạn thêm vì Unicode liên tục tự đóng</string>
+    <string name="fonts_added_status">Đã thêm “%1$s”</string>
+    <plurals name="fonts_added_count">
+        <item quantity="other">Đã thêm %1$s phông chữ</item>
+    </plurals>
+    <plurals name="fonts_skipped_limit">
+        <item quantity="other">Không thêm được %1$s phông chữ: danh sách đã đầy</item>
+    </plurals>
+    <plurals name="fonts_skipped_not_fonts">
+        <item quantity="other">%1$s tệp không phải là phông chữ</item>
+    </plurals>
+    <plurals name="fonts_skipped_failed">
+        <item quantity="other">Không thêm được %1$s tệp</item>
+    </plurals>
+    <string name="fonts_deleted_status">Đã xóa “%1$s”</string>
+    <string name="undo">Hoàn tác</string>
+    <string name="fonts_system_on_status">Đã bật phông chữ hệ thống</string>
+    <string name="fonts_sources">Phông chữ miễn phí: %1$s</string>
+    <string name="settings_enlarge_small_chars">Phóng to ký tự nhỏ</string>
+    <string name="settings_crash_reports">Báo cáo sự cố</string>
+    <string name="settings_save_recents">Lưu ký tự gần đây</string>
+    <string name="settings_clear_recents">Xóa ký tự gần đây</string>
+    <string name="toast_recents_cleared">Đã xóa ký tự gần đây</string>
+    <string name="advanced_title">Nâng cao</string>
+    <string name="advanced_search">Tìm kiếm trong ứng dụng</string>
+    <string name="advanced_block_picker">Bộ chọn khối trong ứng dụng</string>
+    <string name="advanced_recents">Ký tự gần đây</string>
+    <string name="advanced_favorites_in_table">Mục yêu thích trong bảng</string>
+    <string name="advanced_fast_scroll">Thanh cuộn nhanh</string>
+    <string name="advanced_pinch_to_zoom">Chụm để thu phóng trong bảng</string>
+    <string name="advanced_columns">Số ký tự trên mỗi hàng</string>
+    <string name="advanced_block_dividers">Đường phân chia khối</string>
+    <string name="advanced_tap_to_copy">Nhấn để sao chép</string>
+    <string name="advanced_details_zoom">Chụm để thu phóng trong phần chi tiết</string>
+    <string name="advanced_vibration">Rung trong ứng dụng</string>
+    <string name="advanced_suggested">Ký tự đề xuất</string>
+    <string name="advanced_key_popup">Bật lên khi nhấn phím</string>
+    <string name="advanced_space_cursor">Điều khiển con trỏ bằng phím cách</string>
+    <string name="advanced_reset">Đặt lại về mặc định</string>
+    <string name="advanced_reset_done">Đã đặt lại về mặc định</string>
+    <string name="about_title">Giới thiệu</string>
+    <string name="about_app_version">Phiên bản ứng dụng</string>
+    <string name="about_unicode_version">Phiên bản Unicode</string>
+    <string name="about_rate">Đánh giá trên Google Play</string>
+    <string name="about_feedback">Phản hồi và ý tưởng</string>
+    <string name="about_feedback_note">Hãy báo lỗi hoặc đề xuất tính năng mới. Tôi đọc mọi email!</string>
+    <string name="about_author">Thiết kế và phát triển bởi @vadiole</string>
+    <string name="about_feedback_subject">Phản hồi và ý tưởng</string>
+    <string name="about_info_copied">Đã sao chép thông tin ứng dụng</string>
+    <string name="about_no_browser">Chưa cài đặt trình duyệt nào</string>
+
+    <!-- Details -->
+    <string name="details_find_in_table">Tìm trong bảng</string>
+    <string name="details_add">Thêm vào bộ sưu tập</string>
+    <string name="details_copy_to_clipboard">Sao chép vào bảng nhớ tạm</string>
+    <string name="details_info_code">Mã</string>
+    <string name="details_info_html">HTML</string>
+    <string name="details_info_css">CSS</string>
+    <string name="details_info_version">Phiên bản</string>
+
+    <!-- Crash report -->
+    <string name="crash_dialog_title">Unicode đã dừng</string>
+    <string name="crash_dialog_message">Bạn có muốn gửi báo cáo sự cố không?</string>
+    <string name="crash_dont_ask_again">Không hỏi lại</string>
+    <string name="crash_send">Gửi</string>
+    <string name="crash_email_subject">Ứng dụng Unicode</string>
+    <string name="crash_send_via_email">Gửi qua email</string>
+    <string name="crash_no_email_clients">Chưa cài đặt ứng dụng email nào</string>
+
+    <!-- Keyboard -->
+    <string name="settings_keyboard">Bàn phím Unicode</string>
+    <string name="keyboard_choose">Chọn bàn phím</string>
+    <string name="keyboard_space">dấu cách</string>
+    <string name="keyboard_space_description">Dấu cách</string>
+    <string name="keyboard_delete">Xóa</string>
+    <string name="keyboard_enter">Enter</string>
+    <string name="keyboard_clear">Xóa nội dung tìm kiếm</string>
+    <string name="keyboard_header">%1$s. Chọn khối Unicode</string>
+    <string name="keyboard_search_empty">Tìm theo tên hoặc mã</string>
+    <string name="keyboard_suggested">Đề xuất</string>
+    <string name="keyboard_favorites_empty">Chạm và giữ một ký tự, rồi nhấn vào ngôi sao để thêm ký tự đó vào đây.</string>
+    <string name="keyboard_favorites_empty_talkback">Dùng thao tác “Thêm vào mục yêu thích” trên bất kỳ ký tự nào để thêm ký tự đó vào đây.</string>
+    <string name="keyboard_setup_enable">Bật trong phần cài đặt Android</string>
+    <string name="keyboard_setup_manage">Cài đặt bàn phím của Android</string>
+    <string name="keyboard_setup_switch">Chuyển đổi bàn phím</string>
+    <string name="keyboard_setup_selected">Đã chọn</string>
+    <string name="keyboard_setup_try">Nhập vào đây để thử</string>
+    <string name="keyboard_setup_on">Đang bật</string>
+    <string name="keyboard_action_search">Tìm kiếm</string>
+    <string name="keyboard_action_send">Gửi</string>
+    <string name="keyboard_action_go">Đến</string>
+    <string name="keyboard_action_next">Tiếp theo</string>
+    <string name="keyboard_action_previous">Trước</string>
+    <string name="keyboard_action_done">Xong</string>
+    <string name="keyboard_styles">Kiểu chữ</string>
+    <string name="keyboard_shift">Shift</string>
+    <string name="keyboard_shift_on">Đang bật</string>
+    <string name="keyboard_caps_lock">Caps Lock</string>
+    <string name="keyboard_caps_lock_action">Bật Caps Lock</string>
+    <string name="keyboard_not_styled">Không áp dụng kiểu chữ</string>
+    <string name="keyboard_setup_step">%3$s, bước %1$s trong số %2$s</string>
+    <string name="keyboard_setup_intro">Bàn phím để nhập ký tự Unicode trong mọi ứng dụng.</string>
+    <string name="keyboard_lessons_title">Những điều nên thử</string>
+    <string name="keyboard_lesson_hold">Chạm và giữ một ký tự</string>
+    <string name="keyboard_lesson_slide">Tiếp tục giữ và trượt ngón tay</string>
+    <string name="keyboard_lesson_star">Nhấn vào ngôi sao để thêm yêu thích</string>
+    <string name="keyboard_lesson_star_talkback">Dùng thao tác “Thêm vào mục yêu thích” trên một ký tự</string>
+    <string name="keyboard_lesson_space">Vuốt phím cách để di chuyển con trỏ</string>
+    <string name="keyboard_lesson_styles">Nhấn vào Aa để chọn kiểu chữ</string>
+    <string name="keyboard_lesson_styles_talkback">Dùng nút “Kiểu chữ” bên cạnh phím cách</string>
+    <string name="keyboard_lesson_roll">Kéo tên khối lên hoặc xuống</string>
+    <string name="keyboard_lesson_try_action">Thử</string>
+    <string name="keyboard_lesson_done">Đã xong</string>
+    <string name="keyboard_more_options">Tùy chọn khác</string>
+    <string name="keyboard_resize">Đổi kích thước</string>
+    <plurals name="keyboard_rows">
+        <item quantity="other">%1$s hàng</item>
+    </plurals>
+    <string name="keyboard_height">Chiều cao bàn phím</string>
+    <string name="keyboard_resize_reset">Đặt lại</string>
+    <string name="keyboard_resize_done">Xong</string>
+    <string name="keyboard_previous_block">Khối trước</string>
+    <string name="keyboard_next_block">Khối tiếp theo</string>
+    <string name="keyboard_typed">Đã nhập: %1$s</string>
+    <string name="keyboard_vibration">Rung</string>
+    <string name="keyboard_vibration_strength">Cường độ rung</string>
+    <string name="keyboard_vibration_note">Nếu “Phản hồi khi chạm” đang tắt trong phần cài đặt Android, bàn phím sẽ không rung.</string>
+    <string name="keyboard_vibration_note_keyboard">Nếu “Rung khi thao tác với bàn phím” đang tắt trong phần cài đặt Android, bàn phím sẽ không rung.</string>
+    <string name="letter_style_plain">Thông thường</string>
+    <string name="letter_style_bold">Đậm</string>
+    <string name="letter_style_italic">Nghiêng</string>
+    <string name="letter_style_bold_italic">Đậm nghiêng</string>
+    <string name="letter_style_script">Viết tay</string>
+    <string name="letter_style_bold_script">Viết tay đậm</string>
+    <string name="letter_style_fraktur">Fraktur</string>
+    <string name="letter_style_bold_fraktur">Fraktur đậm</string>
+    <string name="letter_style_double_struck">Nét đôi</string>
+    <string name="letter_style_small_caps">Chữ hoa nhỏ</string>
+    <string name="letter_style_circled">Trong hình tròn</string>
+    <string name="letter_style_negative_circled">Trong hình tròn đặc</string>
+    <string name="letter_style_squared">Trong hình vuông</string>
+    <string name="letter_style_fullwidth">Độ rộng đầy đủ</string>
+    <string name="letter_style_superscript">Chỉ số trên</string>
+    <string name="letter_style_subscript">Chỉ số dưới</string>
+    <string name="letter_style_sans">Không chân</string>
+    <string name="letter_style_sans_bold">Không chân đậm</string>
+    <string name="letter_style_sans_italic">Không chân nghiêng</string>
+    <string name="letter_style_sans_bold_italic">Không chân đậm nghiêng</string>
+    <string name="letter_style_monospace">Đơn cách</string>
+    <string name="favorites_title">Yêu thích</string>
+    <string name="favorite">Yêu thích</string>
+    <string name="favorites_first_added">Mục yêu thích hiện đầu tiên trên bàn phím.</string>
+    <string name="favorites_first_added_app">Mở mục yêu thích từ ngôi sao ở trên cùng.</string>
+    <string name="favorites_full_hint">Mục yêu thích đã đầy. Hãy xóa bớt một ký tự.</string>
+    <string name="favorites_full">Mục yêu thích đã đầy</string>
+    <string name="favorite_state">Trong mục yêu thích</string>
+    <string name="favorite_cell_description">%1$s, trong mục yêu thích</string>
+    <string name="favorites_add">Thêm vào mục yêu thích</string>
+    <string name="favorites_remove">Xóa khỏi mục yêu thích</string>
+    <string name="favorites_added">Đã thêm vào mục yêu thích</string>
+    <string name="favorites_removed">Đã xóa khỏi mục yêu thích</string>
+    <string name="favorites_hint">Nhấn để sao chép. Kéo để sắp xếp lại.</string>
+    <string name="favorites_hint_single">Nhấn để sao chép.</string>
+    <string name="favorites_empty_title">Chưa có mục yêu thích nào</string>
+    <string name="favorites_empty_body">Mở một ký tự rồi nhấn “Thêm vào mục yêu thích”. Trên bàn phím Unicode, chạm và giữ một ký tự, rồi nhấn vào ngôi sao.</string>
+    <string name="favorites_empty_body_app">Mở một ký tự rồi nhấn “Thêm vào mục yêu thích”.</string>
+    <string name="favorites_empty_body_talkback">Dùng thao tác “Thêm vào mục yêu thích” trên bất kỳ ký tự nào.</string>
+    <string name="favorites_removed_state">Đã xóa khỏi mục yêu thích</string>
+    <string name="favorites_move_up">Di chuyển lên</string>
+    <string name="favorites_move_down">Di chuyển xuống</string>
+    <string name="favorites_position">Vị trí %1$s trong số %2$s</string>
+    <string name="favorites_empty_body_hold">Chạm và giữ một ký tự, rồi nhấn “Thêm vào mục yêu thích”. Trên bàn phím Unicode, nhấn vào ngôi sao.</string>
+    <string name="favorites_empty_body_hold_app">Chạm và giữ một ký tự, rồi nhấn “Thêm vào mục yêu thích”.</string>
+    <string name="keyboard_setup_off">Đang tắt</string>
+</resources>
