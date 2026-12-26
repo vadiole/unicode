@@ -1,7 +1,6 @@
 package vadiole.unicode.ui.table
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Picture
 import android.os.Build
@@ -300,7 +299,7 @@ open class TableView(
     private var glideDirection = 0
     private var glideTravel = 0
     private var glideDone = 0
-    private var glideOld: Bitmap? = null
+    private var glideOld: Picture? = null
     private var glideShift = 0f
     private val glideSpring = SpringAnimator(
         GLIDE_STIFFNESS,
@@ -353,12 +352,13 @@ open class TableView(
         return direction
     }
 
-    private fun snapshot(): Bitmap? {
-        if (Build.VERSION.SDK_INT < 28 || width <= 0 || height <= 0) return null
+    private fun snapshot(): Picture? {
+        if (Build.VERSION.SDK_INT in 26..27 || width <= 0 || height <= 0) return null
         val picture = Picture()
         super.draw(picture.beginRecording(width, height))
         picture.endRecording()
-        return Bitmap.createBitmap(picture)
+        EmojiGlyphs.holdReuse()
+        return picture
     }
 
     private fun applyGlide(progress: Float) {
@@ -395,8 +395,10 @@ open class TableView(
         glideListener = null
         val old = glideOld
         glideOld = null
-        old?.recycle()
-        if (old != null) invalidate()
+        if (old != null) {
+            EmojiGlyphs.resumeReuse()
+            invalidate()
+        }
         if (landed && old == null && pendingRow < 0) {
             val top = tableLayoutManager.findViewByPosition(glideRow)?.top
             if (top == null || (top != paddingTop && canScrollVertically(if (top > paddingTop) 1 else -1))) placeTop(glideRow)
@@ -413,8 +415,9 @@ open class TableView(
         val shift = glideShift * (1f - glideSpring.value)
         val save = canvas.save()
         canvas.clipRect(0, 0, width, height)
-        canvas.drawBitmap(old, 0f, shift - glideShift, null)
-        canvas.translate(0f, shift)
+        canvas.translate(0f, shift - glideShift)
+        canvas.drawPicture(old)
+        canvas.translate(0f, glideShift)
         canvas.clipRect(0, 0, width, height)
         super.draw(canvas)
         canvas.restoreToCount(save)
