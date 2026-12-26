@@ -33,7 +33,7 @@
     <string name="settings_title">Impostazioni</string>
     <string name="settings_back">Indietro</string>
     <string name="settings_dock">Tocca per raccogliere</string>
-    <string name="settings_search_at_top">Ricerca in alto</string>
+    <string name="settings_search_at_top">Barra di ricerca in alto</string>
     <string name="settings_show_unsupported">Mostra caratteri non supportati</string>
     <string name="settings_character_size_in_table">Dimensione caratteri nella tabella</string>
     <string name="settings_custom_font">Font personalizzato per i caratteri</string>

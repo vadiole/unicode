@@ -33,7 +33,7 @@
     <string name="settings_title">Paramètres</string>
     <string name="settings_back">Retour</string>
     <string name="settings_dock">Touchez pour collecter</string>
-    <string name="settings_search_at_top">Recherche en haut</string>
+    <string name="settings_search_at_top">Barre de recherche en haut</string>
     <string name="settings_show_unsupported">Afficher les caractères non pris en charge</string>
     <string name="settings_character_size_in_table">Taille des caractères dans le tableau</string>
     <string name="settings_custom_font">Police personnalisée pour les caractères</string>

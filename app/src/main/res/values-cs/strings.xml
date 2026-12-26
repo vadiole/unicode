@@ -34,7 +34,7 @@
     <string name="settings_title">Nastavení</string>
     <string name="settings_back">Zpět</string>
     <string name="settings_dock">Sbírat klepnutím</string>
-    <string name="settings_search_at_top">Hledání nahoře</string>
+    <string name="settings_search_at_top">Pole hledání nahoře</string>
     <string name="settings_show_unsupported">Zobrazit nepodporované znaky</string>
     <string name="settings_character_size_in_table">Velikost znaků v tabulce</string>
     <string name="settings_custom_font">Vlastní písmo pro znaky</string>

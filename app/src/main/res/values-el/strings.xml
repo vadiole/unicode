@@ -32,7 +32,7 @@
     <string name="settings_title">Ρυθμίσεις</string>
     <string name="settings_back">Πίσω</string>
     <string name="settings_dock">Συλλογή με πάτημα</string>
-    <string name="settings_search_at_top">Αναζήτηση στο επάνω μέρος</string>
+    <string name="settings_search_at_top">Πλαίσιο αναζήτησης επάνω</string>
     <string name="settings_show_unsupported">Εμφάνιση μη υποστηριζόμενων χαρακτήρων</string>
     <string name="settings_character_size_in_table">Μέγεθος χαρακτήρων στον πίνακα</string>
     <string name="settings_custom_font">Δική σας γραμματοσειρά για χαρακτήρες</string>

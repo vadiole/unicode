@@ -32,7 +32,7 @@
     <string name="settings_title">პარამეტრები</string>
     <string name="settings_back">უკან</string>
     <string name="settings_dock">შეხებით შეგროვება</string>
-    <string name="settings_search_at_top">ძიება ზემოთ</string>
+    <string name="settings_search_at_top">საძიებო ზოლი ზემოთ</string>
     <string name="settings_show_unsupported">მხარდაუჭერელი სიმბოლოების ჩვენება</string>
     <string name="settings_character_size_in_table">სიმბოლოების ზომა ცხრილში</string>
     <string name="settings_custom_font">საკუთარი შრიფტი სიმბოლოებისთვის</string>

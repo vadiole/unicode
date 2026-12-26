@@ -160,7 +160,7 @@
     <string name="keyboard_lesson_slide">Tetap tahan, lalu geser</string>
     <string name="keyboard_lesson_star">Ketuk bintang untuk menambah favorit</string>
     <string name="keyboard_lesson_star_talkback">Gunakan tindakan “Tambahkan ke favorit” pada karakter</string>
-    <string name="keyboard_lesson_space">Geser spasi untuk memindahkan kursor</string>
+    <string name="keyboard_lesson_space">Geser tombol spasi untuk memindahkan kursor</string>
     <string name="keyboard_lesson_styles">Ketuk Aa untuk gaya huruf</string>
     <string name="keyboard_lesson_styles_talkback">Gunakan tombol “Gaya huruf” di samping tombol spasi</string>
     <string name="keyboard_lesson_roll">Geser nama blok ke atas atau bawah</string>

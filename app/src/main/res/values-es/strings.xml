@@ -33,7 +33,7 @@
     <string name="settings_title">Ajustes</string>
     <string name="settings_back">Atrás</string>
     <string name="settings_dock">Toca para reunir</string>
-    <string name="settings_search_at_top">Búsqueda arriba</string>
+    <string name="settings_search_at_top">Barra de búsqueda arriba</string>
     <string name="settings_show_unsupported">Mostrar caracteres no compatibles</string>
     <string name="settings_character_size_in_table">Tamaño de caracteres en la tabla</string>
     <string name="settings_custom_font">Fuente propia para los caracteres</string>

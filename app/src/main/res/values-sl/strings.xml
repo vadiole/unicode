@@ -34,7 +34,7 @@
     <string name="settings_title">Nastavitve</string>
     <string name="settings_back">Nazaj</string>
     <string name="settings_dock">Tapnite za zbiranje</string>
-    <string name="settings_search_at_top">Iskanje na vrhu</string>
+    <string name="settings_search_at_top">Iskalna vrstica na vrhu</string>
     <string name="settings_show_unsupported">Prikaži nepodprte znake</string>
     <string name="settings_character_size_in_table">Velikost znakov v tabeli</string>
     <string name="settings_custom_font">Lastna pisava za znake</string>

@@ -32,7 +32,7 @@
     <string name="settings_title">Instellingen</string>
     <string name="settings_back">Terug</string>
     <string name="settings_dock">Tik om te verzamelen</string>
-    <string name="settings_search_at_top">Zoeken bovenaan</string>
+    <string name="settings_search_at_top">Zoekbalk bovenaan</string>
     <string name="settings_show_unsupported">Niet-ondersteunde tekens tonen</string>
     <string name="settings_character_size_in_table">Tekengrootte in tabel</string>
     <string name="settings_custom_font">Eigen lettertype voor tekens</string>

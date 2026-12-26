@@ -32,7 +32,7 @@
     <string name="settings_title">Indstillinger</string>
     <string name="settings_back">Tilbage</string>
     <string name="settings_dock">Tryk for at samle</string>
-    <string name="settings_search_at_top">Søgning øverst</string>
+    <string name="settings_search_at_top">Søgefelt øverst</string>
     <string name="settings_show_unsupported">Vis tegn, der ikke understøttes</string>
     <string name="settings_character_size_in_table">Tegnstørrelse i tabelen</string>
     <string name="settings_custom_font">Egen skrifttype til tegn</string>
