@@ -66,7 +66,7 @@ for dir in app/src/main/res/values-*; do
     [ -z "$parent" ] || plain "annotations/$qualifier.parent.xml" "$cldr/annotations/$parent.xml" '</ldml>'
 done
 
-kotlinc "$root/generator.kt" "$root/../unicode/data/UnicodeData.kt" "$root/../unicode/data/Annotations.kt" "$root/../unicode/search/SearchTokens.kt" -include-runtime -d "$tmp/generator.jar" 2>/dev/null
+kotlinc "$root/generator.kt" "$root/../unicode/data/UnicodeData.kt" "$root/../unicode/data/Annotations.kt" "$root/../unicode/data/Array.kt" "$root/../unicode/search/SearchTokens.kt" -include-runtime -d "$tmp/generator.jar" 2>/dev/null
 java -jar "$tmp/generator.jar"
 kotlinc "$root/icons.kt" -include-runtime -d "$tmp/icons.jar" 2>/dev/null
 java -cp "$tmp/icons.jar" BlockIconsGenerator
