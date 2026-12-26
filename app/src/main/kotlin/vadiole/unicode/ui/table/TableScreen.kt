@@ -54,6 +54,7 @@ import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SearchBar
 import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.DotsLoader
+import vadiole.unicode.ui.common.TitleRoll
 import vadiole.unicode.ui.common.TopBar
 import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.announceStatus
@@ -328,6 +329,45 @@ class TableScreen(
         onSettingsClick = { delegate.onSettingsClick() },
         onFavoritesClick = { delegate.onShowFavorites() },
     )
+    private var rollBlocks: Array<Block> = emptyArray()
+    private var rollLead = 0
+    private val titleRollDelegate = object : TitleRoll.Delegate {
+        override fun canRoll(byTouch: Boolean): Boolean =
+            tableController.blocks.isNotEmpty() && !searchBar.isExpanded() && popup?.isShowing != true
+
+        override fun sectionCount(): Int = lead() + tableController.blocks.size
+
+        override fun startIndex(): Int {
+            val block = tableView.currentBlock() ?: return 0
+            if (block.id == LeadingBlock.FAVORITES_ID) return 0
+            return rollLead + maxOf(0, rollBlocks.indexOfFirst { it.id == block.id })
+        }
+
+        override fun nameAt(index: Int): String = if (index < rollLead) grid.favoritesBlock.name else rollBlocks[index - rollLead].name
+
+        override fun onRollStart(): Int {
+            zoom.finishNow()
+            tableView.stopScroll()
+            rollBlocks = tableController.blocks
+            rollLead = lead()
+            return rollLead + rollBlocks.size
+        }
+
+        override fun onRollCommit(index: Int) {
+            if (index < rollLead) {
+                jumpTo(0, null)
+                tableViewDelegate.onBlockChanged(grid.favoritesBlock.name)
+                return
+            }
+            val block = rollBlocks.getOrNull(index - rollLead) ?: return
+            jumpTo(grid.rowOf(tableController.getPosition(block), spanCount), block)
+            tableViewDelegate.onBlockChanged(block.name)
+        }
+
+        override fun onRollLand(index: Int) = Unit
+
+        private fun lead() = if (grid.section.isEmpty) 0 else 1
+    }
     private val searchDelegate = object : SearchBar.Delegate {
         override fun onExpanded() = showSearch()
         override fun onCollapsed() = hideSearchInternal()
@@ -611,6 +651,7 @@ class TableScreen(
             }
         )
         addView(rootContainer, frameParams(matchParent, matchParent))
+        topBar.rollDelegate = titleRollDelegate
         rootContainer.addView(topBar, linearParams(matchParent, topBarHeight))
         rootContainer.addView(contentContainer, linearParams(matchParent, 0, weight = 1f))
         contentContainer.addView(tableLayer, frameParams(matchParent, matchParent))
