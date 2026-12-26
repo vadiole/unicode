@@ -201,9 +201,8 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
     }
 
     fun keptRows(): List<View>? {
-        if (drag != null) return rows.map { it.view } + action
-        val held = held ?: return null
-        return rows.map { it.view }.filter { it === held || (it as FontRow).isOn }
+        if (drag == null && held == null) return null
+        return rows.map { it.view } + action
     }
 
     init {

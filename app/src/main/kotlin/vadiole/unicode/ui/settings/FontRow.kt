@@ -168,9 +168,6 @@ class FontRow(context: Context, val id: String?, private val delegate: Delegate)
     val label: String
         get() = name.text.toString()
 
-    val isOn: Boolean
-        get() = switch.isChecked
-
     fun bind(label: String, isOn: Boolean, isMissing: Boolean, animate: Boolean) {
         if (name.text.toString() != label) name.text = label
         note.visibility = if (isMissing) VISIBLE else GONE
