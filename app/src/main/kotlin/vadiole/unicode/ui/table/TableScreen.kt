@@ -829,7 +829,7 @@ class TableScreen(
 
     private fun glideTo(row: Int, block: Block?, name: String) {
         pinnedBlock = null
-        val direction = tableView.glideTo(row, userConfig.spliceFarJumps, glideListener)
+        val direction = tableView.glideTo(row, glideListener)
         if (direction == 0) {
             jumpTo(row, block)
             tableViewDelegate.onBlockChanged(name)

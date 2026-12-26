@@ -310,7 +310,7 @@ open class TableView(
     val isGliding: Boolean
         get() = glideListener != null
 
-    fun glideTo(row: Int, splice: Boolean, listener: GlideListener): Int {
+    fun glideTo(row: Int, listener: GlideListener): Int {
         finishGlide()
         stopScroll()
         val rowHeight = getChildAt(0)?.height ?: 0
@@ -326,24 +326,21 @@ open class TableView(
         val target = (row.toLong() * rowHeight).coerceIn(0L, end)
         val distance = target - current
         if (distance == 0L) return 0
+        val isFar = abs(distance) > viewport.toLong() * GLIDE_NEAR_VIEWPORTS
+        if (isFar && Build.VERSION.SDK_INT in 26..27) {
+            placeTop(row)
+            return 0
+        }
         val direction = if (distance > 0L) 1 else -1
         glideRow = row
         glideDirection = direction
         glideDone = 0
         glideTravel = distance.toInt()
-        if (abs(distance) > viewport.toLong() * GLIDE_NEAR_VIEWPORTS) {
-            val old = if (splice) snapshot() else null
-            if (old != null) {
-                glideOld = old
-                glideShift = direction * height.toFloat()
-                glideTravel = 0
-                placeTop(row)
-            } else {
-                glideTravel = direction * (viewport * GLIDE_SWAP_TRAVEL).toInt()
-                val start = target - glideTravel
-                val startRow = (start / rowHeight).toInt()
-                placeTop(startRow, -(start - startRow.toLong() * rowHeight).toInt())
-            }
+        if (isFar) {
+            glideOld = snapshot()
+            glideShift = direction * height.toFloat()
+            glideTravel = 0
+            placeTop(row)
         }
         glideListener = listener
         glideSpring.value = 0f
@@ -352,8 +349,7 @@ open class TableView(
         return direction
     }
 
-    private fun snapshot(): Picture? {
-        if (Build.VERSION.SDK_INT in 26..27 || width <= 0 || height <= 0) return null
+    private fun snapshot(): Picture {
         val picture = Picture()
         super.draw(picture.beginRecording(width, height))
         picture.endRecording()
@@ -415,9 +411,12 @@ open class TableView(
         val shift = glideShift * (1f - glideSpring.value)
         val save = canvas.save()
         canvas.clipRect(0, 0, width, height)
+        canvas.save()
         canvas.translate(0f, shift - glideShift)
+        canvas.clipRect(0, 0, width, height)
         canvas.drawPicture(old)
-        canvas.translate(0f, glideShift)
+        canvas.restore()
+        canvas.translate(0f, shift)
         canvas.clipRect(0, 0, width, height)
         super.draw(canvas)
         canvas.restoreToCount(save)
@@ -467,7 +466,6 @@ open class TableView(
         const val GLIDE_STIFFNESS = 320f
         const val GLIDE_VISIBLE_CHANGE = 0.0005f
         const val GLIDE_NEAR_VIEWPORTS = 2
-        const val GLIDE_SWAP_TRAVEL = 0.4f
     }
 
     interface GlideListener {

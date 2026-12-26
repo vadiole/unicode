@@ -5,7 +5,6 @@ import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.Toast
-import vadiole.unicode.BuildConfig
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp.Companion.fontRepository
 import vadiole.unicode.UnicodeApp.Companion.recentRepository
@@ -142,11 +141,6 @@ class SettingsScreen(
         add(enlargeSmallCharsCell)
         add(characterSizeCell)
         add(fontsCell)
-        if (BuildConfig.DEBUG) {
-            add(ToggleCell(context, "Debug: far block jumps splice in (off: swap, short scroll)", userConfig.spliceFarJumps) { checked ->
-                userConfig.spliceFarJumps = checked
-            })
-        }
     })
     private val recentsGroup = SettingsGroup(context, listOf(
         ToggleCell(context, context.getString(R.string.settings_save_recents), userConfig.recentsEnabled) { checked ->

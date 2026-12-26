@@ -345,7 +345,7 @@ class KeyboardView(
         }
     }
     private val blocksView = KeyboardBlocksView(context) { section ->
-        val direction = tableView.glideTo(sectionRow(section), userConfig.spliceFarJumps, glideListener)
+        val direction = tableView.glideTo(sectionRow(section), glideListener)
         closeSheet(guardsNextTap = true)
         if (direction != 0) {
             glideSection = section
