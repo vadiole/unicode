@@ -25,7 +25,6 @@ internal class BlockSearchHeader(
     onSubmit: () -> Unit,
 ) : FrameLayout(context) {
     private val edge = EDGE_DP.dp(context)
-    private val gap = GAP_DP.dp(context)
     private val fieldHeight = FIELD_HEIGHT_DP.dp(context)
     private val iconSize = ICON_SIZE_DP.dp(context)
     private val iconStart = ICON_START_DP.dp(context)
@@ -104,11 +103,11 @@ internal class BlockSearchHeader(
         val width = MeasureSpec.getSize(widthMeasureSpec)
         field.measure(exactly(width - 2 * edge), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
         clearButton.measure(exactly(clearSize), exactly(clearSize))
-        setMeasuredDimension(width, topInset + gap + field.measuredHeight + gap)
+        setMeasuredDimension(width, topInset + edge + field.measuredHeight + edge)
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
-        val fieldTop = topInset + gap
+        val fieldTop = topInset + edge
         val fieldBottom = fieldTop + field.measuredHeight
         field.layout(edge, fieldTop, width - edge, fieldBottom)
         fill.setBounds(edge, fieldTop, width - edge, fieldBottom)
@@ -128,7 +127,6 @@ internal class BlockSearchHeader(
 
     private companion object {
         const val EDGE_DP = 12
-        const val GAP_DP = 10
         const val FIELD_HEIGHT_DP = 40
         const val FIELD_RADIUS_DP = 12
         const val ICON_SIZE_DP = 20
