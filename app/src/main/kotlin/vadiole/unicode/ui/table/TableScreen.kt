@@ -132,7 +132,7 @@ class TableScreen(
         override fun onLongClick(codePoint: CodePoint) {
             val sequence = grid.textOf(codePoint.value)
             if (sequence == null && (isDockEnabled || userConfig.tapCopies)) {
-                delegate.onShowDetails(codePoint)
+                delegate.onShowDetails(codePoint, held = true)
             } else {
                 copyText(sequence ?: codePoint.char)
             }
@@ -212,7 +212,7 @@ class TableScreen(
         override fun onLongClick(codePoint: CodePoint) {
             if (isDockEnabled || userConfig.tapCopies) {
                 hideKeyboard()
-                delegate.onShowDetails(codePoint)
+                delegate.onShowDetails(codePoint, held = true)
             } else {
                 copyText(codePoint.char)
             }
@@ -1378,7 +1378,7 @@ class TableScreen(
     }
 
     interface Delegate {
-        fun onShowDetails(codePoint: CodePoint)
+        fun onShowDetails(codePoint: CodePoint, held: Boolean = false)
 
         fun onItemAdded(codePoint: CodePoint)
 

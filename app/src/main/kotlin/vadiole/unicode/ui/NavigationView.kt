@@ -90,8 +90,18 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     private var isNavBackInProgress = false
     private var isSearchBackInProgress = false
     private var isGestureIgnored = false
+    private var isPointerDown = false
+    private var lastRawX = 0f
+    private var lastRawY = 0f
+    private var holdPick = HOLD_PICK_NONE
+    private var holdPickX = 0f
+    private var holdPickY = 0f
 
     companion object {
+        private const val HOLD_PICK_NONE = 0
+        private const val HOLD_PICK_STARTED = 1
+        private const val HOLD_PICK_WAITING = 2
+        private const val HOLD_PICK_ACTIVE = 3
         private const val SPRING_STIFFNESS = 600f
         private const val MAX_DIM = 0.6f
         private const val FAVORITE_FADE_FROM = 0.85f
@@ -116,9 +126,14 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     private val searchController = SearchController(unicodeStorage, recentRepository, shown = tableController.shown)
     private val dockController = DockController(userConfig)
     private val tableDelegate = object : TableScreen.Delegate {
-        override fun onShowDetails(codePoint: CodePoint) {
+        override fun onShowDetails(codePoint: CodePoint, held: Boolean) {
             recentRepository.record(codePoint)
             showDetailsBottomSheet(codePoint)
+            if (held && isPointerDown && detailsSheet != null) {
+                holdPick = HOLD_PICK_STARTED
+                holdPickX = lastRawX
+                holdPickY = lastRawY
+            }
         }
 
         override fun onItemAdded(codePoint: CodePoint) = recentRepository.record(codePoint)
@@ -557,6 +572,52 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         openAnimation.value = view.translationY
         openAnimation.velocity = startVelocity
         openAnimation.animateTo(toPosition.toFloat())
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        val action = event.actionMasked
+        lastRawX = event.rawX
+        lastRawY = event.rawY
+        if (action == MotionEvent.ACTION_DOWN) {
+            isPointerDown = true
+            holdPick = HOLD_PICK_NONE
+        }
+        val isEnd = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL
+        if (isEnd) isPointerDown = false
+        if (holdPick == HOLD_PICK_NONE) return super.dispatchTouchEvent(event)
+        pickHeld(event, isEnd)
+        return true
+    }
+
+    private fun pickHeld(event: MotionEvent, isEnd: Boolean) {
+        val sheet = detailsSheet
+        if (holdPick == HOLD_PICK_STARTED) {
+            holdPick = HOLD_PICK_WAITING
+            val cancel = MotionEvent.obtain(event)
+            cancel.action = MotionEvent.ACTION_CANCEL
+            super.dispatchTouchEvent(cancel)
+            cancel.recycle()
+        }
+        if (sheet == null || !isDetailsOpenOrOpening) {
+            sheet?.endPick(commit = false)
+            if (isEnd) holdPick = HOLD_PICK_NONE
+            return
+        }
+        if (holdPick == HOLD_PICK_WAITING && hypot(event.rawX - holdPickX, event.rawY - holdPickY) > scaledTouchSlop) holdPick = HOLD_PICK_ACTIVE
+        if (holdPick != HOLD_PICK_ACTIVE) {
+            if (isEnd) holdPick = HOLD_PICK_NONE
+            return
+        }
+        when (event.actionMasked) {
+            MotionEvent.ACTION_MOVE -> sheet.pick(event.rawX, event.rawY)
+            MotionEvent.ACTION_UP -> {
+                sheet.pick(event.rawX, event.rawY)
+                sheet.endPick(commit = true)
+            }
+
+            MotionEvent.ACTION_CANCEL -> sheet.endPick(commit = false)
+        }
+        if (isEnd) holdPick = HOLD_PICK_NONE
     }
 
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
