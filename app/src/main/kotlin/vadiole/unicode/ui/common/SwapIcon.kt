@@ -140,6 +140,12 @@ class SwapIconDrawable(context: Context, off: Drawable, on: Drawable) : Drawable
         on.bounds = bounds
     }
 
+    override fun onLayoutDirectionChanged(layoutDirection: Int): Boolean {
+        val isOffChanged = off.setLayoutDirection(layoutDirection)
+        val isOnChanged = on.setLayoutDirection(layoutDirection)
+        return isOffChanged || isOnChanged
+    }
+
     override fun draw(canvas: Canvas) {
         val pivotX = bounds.exactCenterX()
         val pivotY = bounds.exactCenterY()

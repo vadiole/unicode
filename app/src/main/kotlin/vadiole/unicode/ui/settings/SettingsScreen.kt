@@ -22,6 +22,7 @@ import vadiole.unicode.ui.common.UndoBar
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
+import vadiole.unicode.ui.common.wrapBidi
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.common.onClick
 
@@ -97,7 +98,7 @@ class SettingsScreen(
         }
 
         override fun onFontRemoved(name: String) = undoBar.show(
-            context.getString(R.string.fonts_deleted_status, name),
+            context.getString(R.string.fonts_deleted_status, context.wrapBidi(name)),
             onUndo = { fontRepository.undoRemoval()?.let(fontsCell::focusFont) },
             onEnd = { fontRepository.finishRemoval() },
         )

@@ -1,5 +1,6 @@
 package vadiole.unicode.ui.table
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.graphics.Canvas
@@ -34,6 +35,7 @@ import androidx.core.view.doOnNextLayout
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
+import java.util.Locale
 import vadiole.unicode.BuildConfig
 import vadiole.unicode.R
 import vadiole.unicode.UnicodeApp.Companion.favoriteRepository
@@ -58,6 +60,7 @@ import vadiole.unicode.ui.common.announceStatus
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fadeOutLoader
 import vadiole.unicode.ui.common.isLandscape
+import vadiole.unicode.ui.common.isRtl
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.frequentTick
 import vadiole.unicode.ui.common.frequentTickInterval
@@ -70,6 +73,7 @@ import vadiole.unicode.ui.common.playHaptic
 import vadiole.unicode.ui.common.systemBarsAndCutout
 import vadiole.unicode.ui.common.statusBars
 import vadiole.unicode.ui.common.toClipboard
+import vadiole.unicode.ui.common.wrapBidi
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.common.hideKeyboard
 import vadiole.unicode.ui.keyboard.BlankLabelCache
@@ -467,7 +471,7 @@ class TableScreen(
         override fun onZoomFinished(announce: Boolean) {
             refreshPosition()
             updateZoomActions()
-            if (announce) tableView.announceStatus(resources.getQuantityString(R.plurals.table_columns, spanCount, spanCount))
+            if (announce) tableView.announceStatus(resources.getQuantityString(R.plurals.table_columns, spanCount).format(Locale.ROOT, spanCount))
         }
     }
     private val zoomOverlay = ZoomOverlay(context, ladder, tableView, zoomHost, blockDividers)
@@ -894,7 +898,7 @@ class TableScreen(
         context.toClipboard("Unicode", text)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             val preview = if (text.length > 24) text.take(if (text[23].isHighSurrogate()) 23 else 24) + "…" else text
-            Toast.makeText(context, context.getString(R.string.toast_copied_to_clipboard, preview), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_copied_to_clipboard, context.wrapBidi(preview)), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -1073,6 +1077,7 @@ class TableScreen(
         })
     }
 
+    @SuppressLint("RtlHardcoded")
     private fun showBlockSelector() {
         val blockList = tableController.blockList
         if (blockList.blocks.isEmpty()) return
@@ -1098,11 +1103,13 @@ class TableScreen(
         val currentId = tableView.currentBlock()?.id
         popup.view.showCurrent(popup.view.blocks.indexOfFirst { it.id == currentId })
         val popupWidth = popup.view.calculateWidth()
-        val xOffset = if (topBar.centerTitle) {
+        val isRtl = isRtl
+        val start = if (topBar.centerTitle) {
             (topBar.width - popupWidth) / 2
         } else {
-            minOf(topBar.titleStart - 8.dp(context), topBar.width - rightInset - popupWidth)
+            minOf(topBar.titleStart - 8.dp(context), topBar.width - (if (isRtl) leftInset else rightInset) - popupWidth)
         }
+        val xOffset = if (isRtl) topBar.width - start - popup.windowWidth else start
         val yOffset = (-8).dp(context)
         popup.setAnchorX(if (topBar.centerTitle) Float.NaN else 0f)
         popup.showAsDropDown(topBar, xOffset, yOffset, LEFT or TOP)

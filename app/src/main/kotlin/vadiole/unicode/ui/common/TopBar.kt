@@ -48,7 +48,7 @@ class TopBar(
         size = settingsSize,
         floating = false,
     ).apply {
-        setPadding(0, 0, settingsMargin, 0)
+        setPaddingRelative(0, 0, settingsMargin, 0)
         contentDescription = context.getString(R.string.settings_title)
         onClick = { onSettingsClick() }
     }
@@ -83,37 +83,33 @@ class TopBar(
         setBackgroundColor(this.context.getColor(R.color.layer1))
         onClick = { if (!isSearchShown) onTitleClick() }
         setBlockPickerEnabled(true)
-        val titleGravity = (if (centerTitle) Gravity.CENTER_HORIZONTAL else Gravity.LEFT) or Gravity.CENTER_VERTICAL
+        val titleGravity = (if (centerTitle) Gravity.CENTER_HORIZONTAL else Gravity.START) or Gravity.CENTER_VERTICAL
         addView(titleView, frameParams(wrapContent, matchParent, gravity = titleGravity))
         addView(searchTitle, frameParams(wrapContent, matchParent, gravity = titleGravity))
-        addView(settingsButton, frameParams(slotWidth, matchParent, Gravity.RIGHT))
+        addView(settingsButton, frameParams(slotWidth, matchParent, Gravity.END))
         placeFavorites()
         setWillNotDraw(false)
     }
 
     val titleStart: Int
-        get() = (titleView.layoutParams as LayoutParams).leftMargin + titleView.paddingLeft
+        get() = (titleView.layoutParams as LayoutParams).let { if (isRtl) it.rightMargin else it.leftMargin } + titleView.paddingStart
 
     private fun placeFavorites() {
         if (centerTitle) {
-            favoritesButton.setPadding(settingsMargin, 0, 0, 0)
-            addView(favoritesButton, 0, frameParams(slotWidth, matchParent, Gravity.LEFT))
+            favoritesButton.setPaddingRelative(settingsMargin, 0, 0, 0)
+            addView(favoritesButton, 0, frameParams(slotWidth, matchParent, Gravity.START))
         } else {
             favoritesButton.setPadding(0, 0, 0, 0)
-            addView(favoritesButton, indexOfChild(settingsButton), frameParams(settingsSize, matchParent, Gravity.RIGHT))
+            addView(favoritesButton, indexOfChild(settingsButton), frameParams(settingsSize, matchParent, Gravity.END))
         }
         updateFavoritesMargins()
     }
 
     private fun updateFavoritesMargins() {
+        val reserved = if (centerTitle) 0 else slotWidth
         favoritesButton.updateLayoutParams<LayoutParams> {
-            if (centerTitle) {
-                leftMargin = leftInset
-                rightMargin = 0
-            } else {
-                leftMargin = 0
-                rightMargin = rightInset + slotWidth
-            }
+            leftMargin = leftInset + reserved
+            rightMargin = rightInset + reserved
         }
     }
 
@@ -178,8 +174,9 @@ class TopBar(
         setLineHeightCompat(22.dp(context))
         typeface = fontSemibold
         includeFontPadding = false
-        gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
-        setPadding(sidePadding, 0, titleEndPadding, 0)
+        gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        textAlignment = TEXT_ALIGNMENT_VIEW_START
+        setPaddingRelative(sidePadding, 0, titleEndPadding, 0)
         maxLines = 1
         setTextSize(TypedValue.COMPLEX_UNIT_SP, MAX_TITLE_SP.toFloat())
         setTextColor(context.getColor(R.color.windowTextPrimary))
@@ -231,7 +228,10 @@ class TopBar(
                 rightMargin = titleRight
             }
         }
-        settingsButton.updateLayoutParams<LayoutParams> { rightMargin = right }
+        settingsButton.updateLayoutParams<LayoutParams> {
+            leftMargin = left
+            rightMargin = right
+        }
         updateFavoritesMargins()
         titleInsets = titleLeft + titleRight
         updateTitleWidth()

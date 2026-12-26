@@ -18,7 +18,7 @@ class ToggleCell(
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
     val cell = ActionCell(context, label).apply {
-        setPadding(paddingLeft, paddingTop, 84.dp(context), paddingBottom)
+        setPaddingRelative(paddingStart, paddingTop, 84.dp(context), paddingBottom)
         accessibilityDelegate = object : AccessibilityDelegate() {
             override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
                 super.onInitializeAccessibilityNodeInfo(host, info)
@@ -31,6 +31,6 @@ class ToggleCell(
 
     init {
         addView(cell, frameParams(matchParent, wrapContent))
-        addView(switch, frameParams(wrapContent, wrapContent, Gravity.RIGHT or Gravity.CENTER_VERTICAL, marginRight = 16.dp(context)))
+        addView(switch, frameParams(wrapContent, wrapContent, Gravity.END or Gravity.CENTER_VERTICAL, marginEnd = 16.dp(context)))
     }
 }

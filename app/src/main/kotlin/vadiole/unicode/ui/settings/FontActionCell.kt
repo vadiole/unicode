@@ -76,10 +76,10 @@ class FontActionCell(context: Context) : FrameLayout(context) {
         isClickable = true
         isFocusable = true
         for (label in labels) {
-            addView(label, frameParams(matchParent, wrapContent, Gravity.CENTER_VERTICAL, 16.dp(context), 10.dp(context), 56.dp(context), 10.dp(context)))
+            addView(label, frameParams(matchParent, wrapContent, Gravity.CENTER_VERTICAL, marginTop = 10.dp(context), marginBottom = 10.dp(context), marginStart = 16.dp(context), marginEnd = 56.dp(context)))
         }
-        addView(addIcon, frameParams(24.dp(context), 24.dp(context), Gravity.RIGHT or Gravity.CENTER_VERTICAL, marginRight = 16.dp(context)))
-        addView(deleteIcon, frameParams(24.dp(context), 24.dp(context), Gravity.RIGHT or Gravity.CENTER_VERTICAL, marginRight = 16.dp(context)))
+        addView(addIcon, frameParams(24.dp(context), 24.dp(context), Gravity.END or Gravity.CENTER_VERTICAL, marginEnd = 16.dp(context)))
+        addView(deleteIcon, frameParams(24.dp(context), 24.dp(context), Gravity.END or Gravity.CENTER_VERTICAL, marginEnd = 16.dp(context)))
         setBottom(true)
         applyArmed(0f)
         show(State.SINGLE, animate = false)

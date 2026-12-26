@@ -33,6 +33,7 @@ Paths are relative to `app/src/main/kotlin/vadiole/unicode/`.
 7. Words (`search/SearchTokens.kt`): runs of letters and digits in any script. Everything else separates words, so `less-than` is `less` and `than`. Repeated words count once, at most 16 words are used. The generator folds with the same code. Folding, one code point at a time:
    - lower case by `Character.toLowerCase`, which does not depend on the locale (`İ` is `i`);
    - Latin letters lose their diacritics (`é` is `e`, `ł` `l`, `ø` `o`, `đ` `d`, `ı` `i`), `ß` is `ss`, `æ` `ae`, `œ` `oe`. Letters of other scripts keep theirs: `й` is not `и`, `ά` is not `α`;
+   - Arabic letters that are often typed for one another are one: `أ`, `إ`, `آ` and `ٱ` are `ا`, `ة` is `ه`, `ى` is `ي`;
    - katakana is hiragana, half-width katakana is full-width (a half-width voiced mark joins its letter), full-width Latin letters and digits are ASCII, Greek final sigma is sigma;
    - a combining mark after a Latin letter is dropped; a combining accent (U+0300..036F) or kana voiced mark after another letter is composed with it when a composed letter exists (`и` + breve is `й`), otherwise dropped; the marks of U+0900..109F (Devanagari to Myanmar) stay in the word; other marks, variation selectors and format characters are dropped.
 8. Symbol keywords: a query of symbols and digits with at least one symbol and no letters or spaces (`<3`, `+1`, `-1`) is also looked up, exactly, among the keywords that are written that way.
@@ -91,7 +92,7 @@ Rules the table follows:
 
 ## Languages
 
-- The generator writes `res/raw-<locale>/annotations.txt` for every `res/values-<locale>` from CLDR 49 `annotations/<locale>.xml` (entries of one code point, U+FE0F removed) and a stub `res/raw/annotations.txt`. It fails when the two folder lists differ. The mapping is in `generator/build.sh`: `nb` is CLDR `no`, `pt` is `pt_PT` over `pt`, `pt-rBR` is `pt`, `zh-rCN` is `zh`. English stays in `u18.bin`.
+- The generator writes `res/raw-<locale>/annotations.txt` for every `res/values-<locale>` from CLDR 49 `annotations/<locale>.xml` (entries of one code point, U+FE0F removed) and a stub `res/raw/annotations.txt`. It fails when the two folder lists differ. The mapping is in `generator/build.sh`: `in` is CLDR `id`, `nb` is `no`, `pt` is `pt_PT` over `pt`, `pt-rBR` is `pt`, `zh-rCN` is `zh`. English stays in `u18.bin`.
 - Format: the header `annotations 1 <tag> <crc32 of the rest>` (`none 0` in the stub), then one line per character: code point, short name, displayed keywords, search-only keywords, separated by tabs, keywords by `|`. A keyword equal to the short name is left out. Keywords without letters (`143`, `!`, `<3`) are displayed last, in file order; the search-only field is empty today. The English keywords in `u18.bin` follow the same order, and those that only repeat words of the names are search-only.
 - No platform API tells which language's resources are loaded, so the language is read only from the header of the stream opened through the activity's `resources`. `UnicodeActivity` recreates itself in `onStart`, and on `ACTION_PACKAGE_REPLACED` while started, when `R.string.lang_tag` no longer equals the value read in `onCreate`; otherwise it calls `UnicodeSearch.ensure`.
 - `ensure` compares the key of the header with the last one asked for. A new key builds an index for English plus that file while the old index keeps answering, replaces it at once, runs the active query again and drops a build that is no longer the latest. The stub has no key of its own, so English shown for a missing language split is cached as `en` and never under a language.
@@ -111,7 +112,7 @@ Files in `app/src/testDebug/resources/search/`, also bundled as assets of the de
 
 Queries are escaped: `\\` backslash, `\s` a space at an edge or after another space, `\x{HEX}` any character outside printable ASCII.
 
-The seam is `SearchEngine` (`app/src/debug/kotlin/vadiole/unicode/search/SearchEngine.kt`): a query and a limit in, ordered code points and a total out, a limit of 0 or less meaning no limit. The suite runs with every character shown and English only. `LocalizedSearchTest` covers de, uk, ja and zh-CN, the folding and how far English results move when a language is added.
+The seam is `SearchEngine` (`app/src/debug/kotlin/vadiole/unicode/search/SearchEngine.kt`): a query and a limit in, ordered code points and a total out, a limit of 0 or less meaning no limit. The suite runs with every character shown and English only. `LocalizedSearchTest` covers de, uk, ja, zh-CN and ar, the folding and how far English results move when a language is added.
 
 - On the JVM: `./gradlew testDebugUnitTest`. The report is `app/build/reports/search/verify.txt`.
 - On a device: `tools/search-golden.sh verify <serial>`.

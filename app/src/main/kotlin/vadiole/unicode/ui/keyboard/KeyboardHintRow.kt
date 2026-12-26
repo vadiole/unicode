@@ -63,6 +63,7 @@ class KeyboardHintRow(context: Context, private val spanCount: Int) : TextView(c
             fitToRow(width - compoundPaddingLeft - compoundPaddingRight, cell - verticalPadding * 2)
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        layout?.let { scrollTo(it.blockLeft().toInt(), 0) }
     }
 
     private fun fitToRow(textWidth: Int, available: Int) {

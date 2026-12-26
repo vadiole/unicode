@@ -34,6 +34,7 @@ open class TableView(
     }
 
     init {
+        layoutDirection = LAYOUT_DIRECTION_LTR
         recycledViewPool.setMaxRecycledViews(0, defaultColumns * 6)
         layoutManager = tableLayoutManager
         setItemViewCacheSize(cachedRows)

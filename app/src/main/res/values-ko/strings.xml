@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Unicode</string>
+
+    <!-- Common -->
+    <string name="action_cancel">취소</string>
+    <string name="error_unknown">알 수 없는 오류가 발생했습니다</string>
+    <string name="toast_copied_to_clipboard">클립보드에 복사됨: %s</string>
+
+    <!-- Search -->
+    <string name="search_hint">검색</string>
+    <string name="search_close">검색 닫기</string>
+    <string name="search_no_results">검색 결과가 없습니다</string>
+    <string name="search_recents">최근 사용</string>
+    <string name="search_title">검색</string>
+    <string name="table_choose_block">Unicode 블록 선택</string>
+    <string name="table_zoom_in">한 줄에 문자를 더 적게 표시</string>
+    <string name="table_zoom_out">한 줄에 문자를 더 많이 표시</string>
+    <plurals name="table_columns">
+        <item quantity="other">한 줄에 문자 %d개</item>
+    </plurals>
+
+    <!-- Dock -->
+    <string name="dock_tip_collect">문자를 탭하여 모아 보세요</string>
+    <string name="dock_tip_copy">하단 바를 탭하여 컬렉션을 복사하세요</string>
+    <string name="dock_backspace">마지막 문자 삭제</string>
+    <string name="dock_copy_all">모두 복사</string>
+    <string name="dock_clear_all">컬렉션 전체 삭제</string>
+
+    <!-- Settings -->
+    <string name="settings_title">설정</string>
+    <string name="settings_back">뒤로</string>
+    <string name="settings_dock">탭하여 모으기</string>
+    <string name="settings_search_at_top">검색창을 상단에 표시</string>
+    <string name="settings_show_unsupported">지원되지 않는 문자 표시</string>
+    <string name="settings_character_size_in_table">문자표의 문자 크기</string>
+    <string name="settings_custom_font">문자용 맞춤 글꼴</string>
+    <string name="fonts_system">시스템 글꼴</string>
+    <string name="fonts_add">글꼴 추가</string>
+    <string name="fonts_adding">글꼴 추가 중…</string>
+    <string name="fonts_adding_many">글꼴 추가 중…</string>
+    <string name="fonts_delete">글꼴 삭제</string>
+    <string name="fonts_missing">파일을 찾을 수 없음</string>
+    <string name="fonts_already_added">‘%1$s’ 글꼴은 이미 목록에 있습니다</string>
+    <plurals name="fonts_already_added_count">
+        <item quantity="other">글꼴 %1$s개는 이미 목록에 있습니다</item>
+    </plurals>
+    <string name="fonts_limit">글꼴 목록이 가득 찼습니다. 추가하려면 하나를 삭제하세요.</string>
+    <string name="fonts_error_unreadable">이 글꼴을 읽을 수 없습니다. TTF, OTF 또는 ZIP 파일을 선택하세요.</string>
+    <string name="fonts_error_no_fonts">이 ZIP 파일에는 글꼴이 없습니다</string>
+    <string name="fonts_error_archive">이 ZIP 파일을 열 수 없습니다</string>
+    <string name="fonts_error_no_characters">이 글꼴에는 Unicode 문자가 없습니다</string>
+    <string name="fonts_error_size">이 글꼴은 %1$s보다 큽니다</string>
+    <string name="fonts_error_copy">글꼴을 추가하지 못했습니다. 다시 시도하세요.</string>
+    <string name="fonts_error_picker">파일을 선택할 수 있는 앱이 없습니다</string>
+    <string name="fonts_turned_off">추가한 글꼴은 Unicode가 계속 중단되어 꺼졌습니다</string>
+    <string name="fonts_added_status">‘%1$s’ 글꼴을 추가했습니다</string>
+    <plurals name="fonts_added_count">
+        <item quantity="other">글꼴 %1$s개를 추가했습니다</item>
+    </plurals>
+    <plurals name="fonts_skipped_limit">
+        <item quantity="other">목록이 가득 차서 글꼴 %1$s개를 추가하지 못했습니다</item>
+    </plurals>
+    <plurals name="fonts_skipped_not_fonts">
+        <item quantity="other">파일 %1$s개는 글꼴이 아닙니다</item>
+    </plurals>
+    <plurals name="fonts_skipped_failed">
+        <item quantity="other">파일 %1$s개를 추가하지 못했습니다</item>
+    </plurals>
+    <string name="fonts_deleted_status">‘%1$s’ 글꼴을 삭제했습니다</string>
+    <string name="undo">실행취소</string>
+    <string name="fonts_system_on_status">시스템 글꼴이 켜졌습니다</string>
+    <string name="fonts_sources">무료 글꼴: %1$s</string>
+    <string name="settings_enlarge_small_chars">작은 문자 확대</string>
+    <string name="settings_crash_reports">비정상 종료 보고서</string>
+    <string name="settings_save_recents">최근 사용한 문자 저장</string>
+    <string name="settings_clear_recents">최근 사용한 문자 삭제</string>
+    <string name="toast_recents_cleared">최근 사용한 문자를 삭제했습니다</string>
+    <string name="advanced_title">고급</string>
+    <string name="advanced_search">앱 내 검색</string>
+    <string name="advanced_block_picker">앱 내 블록 선택</string>
+    <string name="advanced_recents">최근 사용한 문자</string>
+    <string name="advanced_favorites_in_table">문자표에 즐겨찾기 표시</string>
+    <string name="advanced_fast_scroll">빠른 스크롤바</string>
+    <string name="advanced_pinch_to_zoom">문자표에서 두 손가락으로 확대/축소</string>
+    <string name="advanced_columns">한 줄에 표시할 문자 수</string>
+    <string name="advanced_block_dividers">블록 구분선</string>
+    <string name="advanced_tap_to_copy">탭하여 복사하기</string>
+    <string name="advanced_details_zoom">세부정보에서 두 손가락으로 확대/축소</string>
+    <string name="advanced_vibration">앱 내 진동</string>
+    <string name="advanced_suggested">추천 문자</string>
+    <string name="advanced_key_popup">키를 누를 때 팝업</string>
+    <string name="advanced_space_cursor">스페이스바로 커서 이동</string>
+    <string name="advanced_reset">기본값으로 재설정</string>
+    <string name="advanced_reset_done">기본값으로 재설정했습니다</string>
+    <string name="about_title">정보</string>
+    <string name="about_app_version">앱 버전</string>
+    <string name="about_unicode_version">Unicode 버전</string>
+    <string name="about_rate">Google Play에서 평가하기</string>
+    <string name="about_feedback">의견 및 아이디어</string>
+    <string name="about_feedback_note">버그를 신고하거나 기능을 제안해 주세요. 모든 이메일을 직접 읽고 있습니다!</string>
+    <string name="about_author">디자인 및 개발: @vadiole</string>
+    <string name="about_feedback_subject">의견 및 아이디어</string>
+    <string name="about_info_copied">앱 정보를 복사했습니다</string>
+    <string name="about_no_browser">설치된 브라우저가 없습니다</string>
+
+    <!-- Details -->
+    <string name="details_find_in_table">문자표에서 찾기</string>
+    <string name="details_add">컬렉션에 추가</string>
+    <string name="details_copy_to_clipboard">클립보드에 복사</string>
+    <string name="details_info_code">코드</string>
+    <string name="details_info_html">HTML</string>
+    <string name="details_info_css">CSS</string>
+    <string name="details_info_version">버전</string>
+
+    <!-- Crash report -->
+    <string name="crash_dialog_title">Unicode가 중지되었습니다</string>
+    <string name="crash_dialog_message">비정상 종료 보고서를 보내시겠습니까?</string>
+    <string name="crash_dont_ask_again">다시 묻지 않음</string>
+    <string name="crash_send">보내기</string>
+    <string name="crash_email_subject">Unicode 앱</string>
+    <string name="crash_send_via_email">이메일로 보내기</string>
+    <string name="crash_no_email_clients">설치된 이메일 앱이 없습니다</string>
+
+    <!-- Keyboard -->
+    <string name="settings_keyboard">Unicode 키보드</string>
+    <string name="keyboard_choose">키보드 선택</string>
+    <string name="keyboard_space">스페이스</string>
+    <string name="keyboard_space_description">스페이스바</string>
+    <string name="keyboard_delete">삭제</string>
+    <string name="keyboard_enter">Enter 키</string>
+    <string name="keyboard_clear">검색어 삭제</string>
+    <string name="keyboard_header">%1$s. Unicode 블록 선택</string>
+    <string name="keyboard_search_empty">이름 또는 코드로 검색</string>
+    <string name="keyboard_suggested">추천</string>
+    <string name="keyboard_favorites_empty">문자를 길게 터치한 다음 별 아이콘을 탭하여 여기에 추가하세요.</string>
+    <string name="keyboard_favorites_empty_talkback">아무 문자에서나 ‘즐겨찾기에 추가’ 작업을 사용하여 여기에 추가하세요.</string>
+    <string name="keyboard_setup_enable">Android 설정에서 켜기</string>
+    <string name="keyboard_setup_manage">Android 키보드 설정</string>
+    <string name="keyboard_setup_switch">키보드 전환</string>
+    <string name="keyboard_setup_selected">선택됨</string>
+    <string name="keyboard_setup_try">여기에 입력해 보세요</string>
+    <string name="keyboard_setup_on">켜짐</string>
+    <string name="keyboard_action_search">검색</string>
+    <string name="keyboard_action_send">전송</string>
+    <string name="keyboard_action_go">이동</string>
+    <string name="keyboard_action_next">다음</string>
+    <string name="keyboard_action_previous">이전</string>
+    <string name="keyboard_action_done">완료</string>
+    <string name="keyboard_styles">글자 스타일</string>
+    <string name="keyboard_shift">Shift 키</string>
+    <string name="keyboard_shift_on">켜짐</string>
+    <string name="keyboard_caps_lock">Caps Lock</string>
+    <string name="keyboard_caps_lock_action">Caps Lock 사용</string>
+    <string name="keyboard_not_styled">스타일 없음</string>
+    <string name="keyboard_setup_step">%3$s, %2$s단계 중 %1$s단계</string>
+    <string name="keyboard_setup_intro">모든 앱에서 Unicode 문자를 입력할 수 있는 키보드입니다.</string>
+    <string name="keyboard_lessons_title">직접 해 보기</string>
+    <string name="keyboard_lesson_hold">문자를 길게 터치하기</string>
+    <string name="keyboard_lesson_slide">손을 떼지 않고 슬라이드하기</string>
+    <string name="keyboard_lesson_star">별 아이콘을 탭하여 즐겨찾기에 추가하기</string>
+    <string name="keyboard_lesson_star_talkback">문자에서 ‘즐겨찾기에 추가’ 작업 사용하기</string>
+    <string name="keyboard_lesson_space">스페이스바를 드래그하여 커서 이동하기</string>
+    <string name="keyboard_lesson_styles">Aa를 탭하여 글자 스타일 사용하기</string>
+    <string name="keyboard_lesson_styles_talkback">스페이스바 옆의 ‘글자 스타일’ 버튼 사용하기</string>
+    <string name="keyboard_lesson_roll">블록 이름을 위아래로 드래그하기</string>
+    <string name="keyboard_lesson_try_action">연습</string>
+    <string name="keyboard_lesson_done">완료</string>
+    <string name="keyboard_more_options">옵션 더보기</string>
+    <string name="keyboard_resize">크기 조절</string>
+    <plurals name="keyboard_rows">
+        <item quantity="other">%1$s줄</item>
+    </plurals>
+    <string name="keyboard_height">키보드 높이</string>
+    <string name="keyboard_resize_reset">재설정</string>
+    <string name="keyboard_resize_done">완료</string>
+    <string name="keyboard_previous_block">이전 블록</string>
+    <string name="keyboard_next_block">다음 블록</string>
+    <string name="keyboard_typed">입력됨: %1$s</string>
+    <string name="keyboard_vibration">진동</string>
+    <string name="keyboard_vibration_strength">진동 강도</string>
+    <string name="keyboard_vibration_note">Android 설정에서 ‘터치 반응’이 꺼져 있으면 키보드가 진동하지 않습니다.</string>
+    <string name="keyboard_vibration_note_keyboard">Android 설정에서 ‘키보드 진동’이 꺼져 있으면 키보드가 진동하지 않습니다.</string>
+    <string name="letter_style_plain">기본</string>
+    <string name="letter_style_bold">굵게</string>
+    <string name="letter_style_italic">기울임꼴</string>
+    <string name="letter_style_bold_italic">굵은 기울임꼴</string>
+    <string name="letter_style_script">필기체</string>
+    <string name="letter_style_bold_script">굵은 필기체</string>
+    <string name="letter_style_fraktur">프락투어</string>
+    <string name="letter_style_bold_fraktur">굵은 프락투어</string>
+    <string name="letter_style_double_struck">칠판 볼드체</string>
+    <string name="letter_style_small_caps">작은 대문자</string>
+    <string name="letter_style_circled">원문자</string>
+    <string name="letter_style_negative_circled">반전 원문자</string>
+    <string name="letter_style_squared">네모 문자</string>
+    <string name="letter_style_fullwidth">전각</string>
+    <string name="letter_style_superscript">위 첨자</string>
+    <string name="letter_style_subscript">아래 첨자</string>
+    <string name="letter_style_sans">산세리프</string>
+    <string name="letter_style_sans_bold">굵은 산세리프</string>
+    <string name="letter_style_sans_italic">산세리프 기울임꼴</string>
+    <string name="letter_style_sans_bold_italic">굵은 산세리프 기울임꼴</string>
+    <string name="letter_style_monospace">고정폭</string>
+    <string name="favorites_title">즐겨찾기</string>
+    <string name="favorite">즐겨찾기</string>
+    <string name="favorites_first_added">즐겨찾기는 키보드 맨 앞에 표시됩니다.</string>
+    <string name="favorites_first_added_app">즐겨찾기는 상단의 별 아이콘에서 열 수 있습니다.</string>
+    <string name="favorites_full_hint">즐겨찾기가 가득 찼습니다. 하나를 삭제하세요.</string>
+    <string name="favorites_full">즐겨찾기 가득 참</string>
+    <string name="favorite_state">즐겨찾기에 있음</string>
+    <string name="favorite_cell_description">%1$s, 즐겨찾기에 있음</string>
+    <string name="favorites_add">즐겨찾기에 추가</string>
+    <string name="favorites_remove">즐겨찾기에서 삭제</string>
+    <string name="favorites_added">즐겨찾기에 추가했습니다</string>
+    <string name="favorites_removed">즐겨찾기에서 삭제했습니다</string>
+    <string name="favorites_hint">탭하여 복사, 드래그하여 순서 변경</string>
+    <string name="favorites_hint_single">탭하여 복사</string>
+    <string name="favorites_empty_title">아직 즐겨찾기가 없습니다</string>
+    <string name="favorites_empty_body">문자를 열고 ‘즐겨찾기에 추가’를 탭하세요. Unicode 키보드에서는 문자를 길게 터치한 다음 별 아이콘을 탭하세요.</string>
+    <string name="favorites_empty_body_app">문자를 열고 ‘즐겨찾기에 추가’를 탭하세요.</string>
+    <string name="favorites_empty_body_talkback">아무 문자에서나 ‘즐겨찾기에 추가’ 작업을 사용하세요.</string>
+    <string name="favorites_removed_state">즐겨찾기에서 삭제됨</string>
+    <string name="favorites_move_up">위로 이동</string>
+    <string name="favorites_move_down">아래로 이동</string>
+    <string name="favorites_position">%2$s개 중 %1$s번째</string>
+    <string name="favorites_empty_body_hold">문자를 길게 터치한 다음 ‘즐겨찾기에 추가’를 탭하세요. Unicode 키보드에서는 별 아이콘을 탭하세요.</string>
+    <string name="favorites_empty_body_hold_app">문자를 길게 터치한 다음 ‘즐겨찾기에 추가’를 탭하세요.</string>
+    <string name="keyboard_setup_off">꺼짐</string>
+</resources>

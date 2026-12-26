@@ -29,7 +29,11 @@ import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.frequentTick
 import vadiole.unicode.ui.common.frequentTickInterval
+import vadiole.unicode.ui.common.isRtl
+import vadiole.unicode.ui.common.mirrorX
 import vadiole.unicode.ui.common.playHaptic
+import vadiole.unicode.ui.common.setBoundsRelative
+import vadiole.unicode.ui.common.setRelative
 import vadiole.unicode.ui.common.sp
 
 class FastScrollView(
@@ -85,6 +89,7 @@ class FastScrollView(
             arrowWidth = bubbleArrowWidth,
             arrowHeight = bubbleArrowHeight,
             arrowOverlap = arrowOverlap,
+            isMirrored = { isRtl },
         ),
     )
 
@@ -206,7 +211,7 @@ class FastScrollView(
         val exclusionHeight = maxOf(gestureExclusionHeight, thumbRect.height().toInt() * 2).coerceAtMost(maxGestureExclusionHeight)
         val top = (thumbCenterY - exclusionHeight / 2).coerceAtLeast(0)
         val bottom = (top + exclusionHeight).coerceAtMost(height)
-        gestureExclusionBounds.set(width - paddingRight - touchAreaWidth, top, width, bottom)
+        gestureExclusionBounds.setRelative(this, width - paddingEnd - touchAreaWidth, top, width, bottom)
         systemGestureExclusionRects = gestureExclusionRects
     }
 
@@ -267,8 +272,8 @@ class FastScrollView(
         withTrackMetrics { trackTop, thumbHeight, availableTrack ->
             val thumbTop = trackTop + availableTrack * scrollProgress
             val currentThumbWidth = thumbWidth.toFloat()
-            val left = width - paddingRight - currentThumbWidth - thumbMarginEnd
-            thumbRect.set(left, thumbTop, left + currentThumbWidth, thumbTop + thumbHeight)
+            val start = width - paddingEnd - currentThumbWidth - thumbMarginEnd
+            thumbRect.setRelative(this, start, thumbTop, start + currentThumbWidth, thumbTop + thumbHeight)
             if (thumbPathBounds.height() != thumbHeight) {
                 thumbPathBounds.set(0f, 0f, currentThumbWidth, thumbHeight)
                 thumbPath.rewind()
@@ -288,8 +293,10 @@ class FastScrollView(
 
     private fun layoutBubble() {
         val name = blockName ?: return
-        val right = thumbRect.left - bubbleMarginEnd - bubbleArrowWidth
-        val maxWidth = right - bubbleMarginStart
+        val isRtl = isRtl
+        val thumbStart = if (isRtl) width - thumbRect.right else thumbRect.left
+        val end = thumbStart - bubbleMarginEnd - bubbleArrowWidth
+        val maxWidth = end - bubbleMarginStart
         if (height <= 0 || maxWidth <= 0) {
             bubbleSurfaceDrawable.setBounds(0, 0, 0, 0)
             return
@@ -301,19 +308,15 @@ class FastScrollView(
             .coerceAtLeast(paddingTop.toFloat())
             .coerceAtMost(height - paddingBottom - h)
 
-        bubbleSurfaceDrawable.setBounds(
-            (right - w).toInt(), top.toInt(), right.toInt(), (top + h).toInt()
+        bubbleSurfaceDrawable.setBoundsRelative(
+            this, (end - w).toInt(), top.toInt(), end.toInt(), (top + h).toInt()
         )
 
         val bounds = bubbleSurfaceDrawable.bounds
-        bubblePivotX = bounds.right + bubbleArrowWidth
+        bubblePivotX = if (isRtl) bounds.left - bubbleArrowWidth else bounds.right + bubbleArrowWidth
         bubblePivotY = bounds.exactCenterY()
-        bubbleLayerBounds.set(
-            bounds.left.toFloat(),
-            bounds.top.toFloat(),
-            bounds.right + bubbleArrowWidth,
-            bounds.bottom.toFloat()
-        )
+        bubbleLayerBounds.set(bounds)
+        bubbleLayerBounds.union(bubblePivotX, bubblePivotY)
 
         val maxTextWidth = bounds.width() - bubblePaddingHorizontal * 2
         bubbleDisplayName = if (bubbleTextWidth > maxTextWidth) {
@@ -331,11 +334,11 @@ class FastScrollView(
     }
 
     private fun isInEdgeZone(x: Float): Boolean {
-        return x >= width - paddingRight - touchEdgeWidth
+        return mirrorX(x) >= width - paddingEnd - touchEdgeWidth
     }
 
     private fun isInThumbZone(x: Float, y: Float): Boolean {
-        if (x < width - paddingRight - touchAreaWidth) return false
+        if (mirrorX(x) < width - paddingEnd - touchAreaWidth) return false
         val centerY = thumbRect.centerY()
         val halfZone = gestureExclusionHeight / 2f
         return y >= centerY - halfZone && y <= centerY + halfZone
@@ -569,10 +572,10 @@ class FastScrollView(
     }
 
     private fun precisionLevelFromX(eventX: Float): Int {
-        val distanceFromRight = (width - paddingRight - eventX).coerceAtLeast(0f)
+        val distanceFromEnd = (width - paddingEnd - mirrorX(eventX)).coerceAtLeast(0f)
         return when {
-            distanceFromRight >= precisionThreshold2 -> 2
-            distanceFromRight >= precisionThreshold1 -> 1
+            distanceFromEnd >= precisionThreshold2 -> 2
+            distanceFromEnd >= precisionThreshold1 -> 1
             else -> 0
         }
     }

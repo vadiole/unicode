@@ -95,6 +95,7 @@ class FavoriteCell(context: Context, private val delegate: Delegate) : LinearLay
         textSize = TEXT_BODY
         typeface = fontRegular
         includeFontPadding = false
+        textAlignment = TEXT_ALIGNMENT_VIEW_START
         maxLines = if (resources.configuration.fontScale >= LARGE_FONT_SCALE) 2 else 1
         ellipsize = TextUtils.TruncateAt.END
         textLocale = Locale.ENGLISH
@@ -105,6 +106,7 @@ class FavoriteCell(context: Context, private val delegate: Delegate) : LinearLay
         textSize = TEXT_SECONDARY
         typeface = fontRegular
         includeFontPadding = false
+        textAlignment = TEXT_ALIGNMENT_VIEW_START
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
         fontFeatureSettings = "tnum"
@@ -143,7 +145,7 @@ class FavoriteCell(context: Context, private val delegate: Delegate) : LinearLay
         layoutParams = RecyclerView.LayoutParams(matchParent, wrapContent)
         orientation = HORIZONTAL
         minimumHeight = 56.dp(context)
-        setPadding(inset * 2, 0, inset, 0)
+        setPaddingRelative(inset * 2, 0, inset, 0)
         setWillNotDraw(false)
         isHapticFeedbackEnabled = false
         val mask = SquircleDrawable(radius.toInt(), color = Color.WHITE)
@@ -151,7 +153,7 @@ class FavoriteCell(context: Context, private val delegate: Delegate) : LinearLay
         isFocusable = true
         setOnClickListener { delegate.onCopy(this) }
         addView(glyph, linearParams(40.dp(context), 40.dp(context), Gravity.CENTER_VERTICAL))
-        addView(texts, linearParams(0, wrapContent, Gravity.CENTER_VERTICAL, weight = 1f, marginLeft = 8.dp(context)))
+        addView(texts, linearParams(0, wrapContent, Gravity.CENTER_VERTICAL, weight = 1f, marginStart = 8.dp(context)))
         addView(star, linearParams(44.dp(context), matchParent))
         addView(handle, linearParams(48.dp(context), matchParent))
         outlineProvider = object : ViewOutlineProvider() {

@@ -23,6 +23,7 @@ import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
+import vadiole.unicode.ui.common.isRtl
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.rippleDrawable
 import vadiole.unicode.ui.common.wrapContent
@@ -77,7 +78,8 @@ class BlockSelectorCell(context: Context) : TextView(context) {
         setTextColor(this.context.getColor(R.color.windowTextPrimary))
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_BODY)
         typeface = fontRegular
-        gravity = Gravity.CENTER_VERTICAL
+        gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        textAlignment = TEXT_ALIGNMENT_VIEW_START
         includeFontPadding = false
         setPaddingRelative(textStart(context), 4.dp(context), 16.dp(context), 4.dp(context))
         maxLines = 3
@@ -169,7 +171,7 @@ class BlockSelectorCell(context: Context) : TextView(context) {
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        val left = if (layoutDirection == LAYOUT_DIRECTION_RTL) w - iconStart - iconSize else iconStart
+        val left = if (isRtl) w - iconStart - iconSize else iconStart
         val top = (h - iconSize) / 2f
         iconRect.set(left, top, left + iconSize, top + iconSize)
         val inset = borderPaint.strokeWidth / 2f
@@ -192,9 +194,8 @@ class BlockSelectorCell(context: Context) : TextView(context) {
             canvas.drawText(label, centerX + labelOffsetX, centerY + labelOffsetY, labelPaint)
             canvas.restoreToCount(save)
         }
-        val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
         for (index in 0 until glyphCount) {
-            val centerX = if (rtl) iconRect.right - glyphCentersX[index] else iconRect.left + glyphCentersX[index]
+            val centerX = iconRect.left + glyphCentersX[index]
             val centerY = iconRect.top + glyphCentersY[index]
             val scale = glyphScales[index]
             if (scale < 1f) {

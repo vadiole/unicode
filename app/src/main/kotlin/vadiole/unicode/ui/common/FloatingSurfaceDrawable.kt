@@ -194,6 +194,7 @@ class FloatingSurfaceDrawable(
             arrowWidth: Float,
             arrowHeight: Float,
             arrowOverlap: Float = 0f,
+            isMirrored: () -> Boolean = { false },
         ): PathProvider {
             val rect = RectF()
             val arrow = Path()
@@ -202,8 +203,9 @@ class FloatingSurfaceDrawable(
 
                 val cy = bounds.exactCenterY()
                 val halfArrow = arrowHeight / 2f
-                val baseX = bounds.right - arrowOverlap
-                val tipX = bounds.right + arrowWidth
+                val isMirrored = isMirrored()
+                val baseX = if (isMirrored) bounds.left + arrowOverlap else bounds.right - arrowOverlap
+                val tipX = if (isMirrored) bounds.left - arrowWidth else bounds.right + arrowWidth
 
                 arrow.rewind()
                 arrow.moveTo(baseX, cy - halfArrow)

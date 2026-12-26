@@ -34,6 +34,8 @@ import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.borderWidth
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
+import vadiole.unicode.ui.common.isLanguageRtl
+import vadiole.unicode.ui.common.isRtl
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.fontRegular
@@ -69,7 +71,7 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
     private val edgePadding = 4.dp(context)
     private var leftInset = -1
     private var rightInset = -1
-    private val backspaceExtraLeft = (contentHeight - buttonWidth) / 2
+    private val backspaceExtraStart = (contentHeight - buttonWidth) / 2
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val dividerHeight = borderWidth(context)
     private val dividerPaint = Paint().apply {
@@ -98,7 +100,7 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
         visibility = GONE
     }
     private val textView = DockTextView(context).apply {
-        setPadding(16.dp(context), 0, 8.dp(context), 0)
+        setPaddingRelative(16.dp(context), 0, 8.dp(context), 0)
     }
     private var scrollToEndPending = false
     private var tapDownX = 0f
@@ -109,16 +111,16 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
         stopTap()
         performLongClick()
     }
-    private var pendingScrollX = -1
+    private var pendingScroll = -1
     private val scrollView = object : HorizontalScrollView(context) {
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
             super.onLayout(changed, l, t, r, b)
-            if (pendingScrollX >= 0) {
-                scrollTo(pendingScrollX, 0)
-                pendingScrollX = -1
+            if (pendingScroll >= 0) {
+                scrollTo(mirrorScroll(pendingScroll), 0)
+                pendingScroll = -1
             } else if (scrollToEndPending) {
                 scrollToEndPending = false
-                scrollTo(textView.width, 0)
+                scrollTo(textView.endScroll(width), 0)
             }
             textView.redrawIfUncovered()
         }
@@ -152,7 +154,7 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
         size = buttonWidth,
         floating = false,
     ).apply {
-        setPadding(backspaceExtraLeft, 0, 0, 0)
+        setPaddingRelative(backspaceExtraStart, 0, 0, 0)
         contentDescription = context.getString(R.string.dock_backspace)
         onClick = { delegate.onBackspace() }
         onLongClick = { delegate.onClear() }
@@ -160,9 +162,9 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
     }
     private val row = FrameLayout(context).apply {
         clipChildren = false
-        addView(scrollView, frameParams(matchParent, matchParent, marginRight = buttonWidth + edgePadding))
+        addView(scrollView, frameParams(matchParent, matchParent, marginEnd = buttonWidth + edgePadding))
         addView(emptyHint, frameParams(matchParent, matchParent))
-        addView(backspaceButton, frameParams(buttonWidth + backspaceExtraLeft, matchParent, Gravity.RIGHT, marginRight = edgePadding))
+        addView(backspaceButton, frameParams(buttonWidth + backspaceExtraStart, matchParent, Gravity.END, marginEnd = edgePadding))
     }
     private var hasContent = true
     private var tip = Tip.Hidden
@@ -202,8 +204,9 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
             leftMargin = center
             rightMargin = center
         }
-        scrollView.updateLayoutParams<MarginLayoutParams> { leftMargin = left }
-        backspaceButton.updateLayoutParams<MarginLayoutParams> { rightMargin = edgePadding + right }
+        val isRtl = isRtl
+        scrollView.updateLayoutParams<MarginLayoutParams> { marginStart = if (isRtl) right else left }
+        backspaceButton.updateLayoutParams<MarginLayoutParams> { marginEnd = edgePadding + if (isRtl) left else right }
     }
 
     val textWidth: Float
@@ -214,7 +217,7 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
     fun setText(text: String, popFrom: Int = -1, hiddenFrom: Int = -1) {
         textView.setText(text, popFrom, hiddenFrom)
         scrollToEndPending = true
-        scrollView.scrollTo(textView.width, 0)
+        scrollView.scrollTo(textView.endScroll(scrollView.width), 0)
         setHasContent(text.isNotEmpty())
     }
 
@@ -222,15 +225,19 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
 
     var scrollPosition: Int
         get() {
-            val max = textView.width - scrollView.width
-            return if (scrollToEndPending || scrollView.scrollX >= max) -1 else scrollView.scrollX
+            val scroll = scrollView.scrollX
+            val end = minOf(textView.endScroll(scrollView.width), textView.width - scrollView.width)
+            val isAtEnd = if (textView.isMirrored) scroll == end else scroll >= end
+            return if (scrollToEndPending || isAtEnd) -1 else mirrorScroll(scroll)
         }
         set(value) {
             if (value < 0) return
             scrollToEndPending = false
-            pendingScrollX = value
+            pendingScroll = value
             scrollView.requestLayout()
         }
+
+    private fun mirrorScroll(scroll: Int): Int = if (textView.isMirrored) textView.width - scrollView.width - scroll else scroll
 
     private fun onLongPress(): Boolean {
         if (!hasContent) return delegate.onRestore()
@@ -238,9 +245,9 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
         return true
     }
 
-    fun getSlotCenter(slotLeft: Float, slotRight: Float, out: FloatArray) {
+    fun getSlotCenter(slotStart: Float, slotEnd: Float, out: FloatArray) {
         textView.getLocationInWindow(tmpLocation)
-        out[0] = tmpLocation[0] + (textView.paddingLeft + (slotLeft + slotRight) / 2f) * scaleX
+        out[0] = tmpLocation[0] + textView.xOf((slotStart + slotEnd) / 2f) * scaleX
         out[1] = tmpLocation[1] + textView.height / 2f
     }
 
@@ -370,7 +377,8 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
             isSubpixelText = true
         }
         private val charColor = context.getColor(R.color.windowTextPrimary)
-        private val text = DockText(charPaint)
+        val isMirrored = context.isLanguageRtl
+        private val text = DockText(charPaint, isMirrored)
         val textWidth: Float
             get() = text.width
         private var drawnLeft = 0f
@@ -479,6 +487,14 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
             charBaseline = (h - charPaint.descent() - charPaint.ascent()) / 2f
         }
 
+        private val origin: Float
+            get() = if (isMirrored) width - paddingRight - textWidth else paddingLeft.toFloat()
+
+        fun xOf(offset: Float): Float = origin + if (isMirrored) text.mirroredX(offset) else offset
+
+        fun endScroll(viewportWidth: Int): Int =
+            if (isMirrored) (xOf(textWidth) + paddingRight - viewportWidth).toInt().coerceAtLeast(0) else width
+
         fun redrawIfUncovered() {
             val viewport = parent as? View ?: return
             val left = viewport.scrollX - height
@@ -492,23 +508,30 @@ class DockView(context: Context, private val delegate: Delegate) : LinearLayout(
             drawnLeft = (viewport.scrollX - overscan).toFloat()
             drawnRight = (viewport.scrollX + viewport.width + overscan).toFloat()
             if (revealed <= 0) return
-            val x = paddingLeft.toFloat()
             if ((popProgress >= 1f && !isBounce) || popStart >= revealed) {
-                text.draw(canvas, 0, revealed, x, x, charBaseline, drawnLeft, drawnRight)
+                drawText(canvas, 0, revealed, drawnLeft, drawnRight)
                 return
             }
-            if (popStart > 0) text.draw(canvas, 0, popStart, x, x, charBaseline, drawnLeft, drawnRight)
-            val popX = x + popStartWidth
+            if (popStart > 0) drawText(canvas, 0, popStart, drawnLeft, drawnRight)
             val scale = if (isBounce) bounceSpring.value else 0.9f + 0.1f * popProgress
             val count = canvas.save()
-            val pivotX = popX + (popEndWidth - popStartWidth) / 2f
+            val pivotX = xOf((popStartWidth + popEndWidth) / 2f)
             canvas.scale(scale, scale, pivotX, height / 2f)
             charPaint.alpha = (255 * popProgress).toInt()
             val left = pivotX + (drawnLeft - pivotX) / scale
             val right = pivotX + (drawnRight - pivotX) / scale
-            text.draw(canvas, popStart, revealed, x, popX, charBaseline, left, right)
+            drawText(canvas, popStart, revealed, left, right)
             charPaint.color = charColor
             canvas.restoreToCount(count)
+        }
+
+        private fun drawText(canvas: Canvas, start: Int, end: Int, left: Float, right: Float) {
+            val x = origin
+            if (isMirrored) {
+                text.drawMirrored(canvas, start, end, x, charBaseline, left, right)
+            } else {
+                text.draw(canvas, start, end, x, if (start == 0) x else x + popStartWidth, charBaseline, left, right)
+            }
         }
 
         override fun onDetachedFromWindow() {

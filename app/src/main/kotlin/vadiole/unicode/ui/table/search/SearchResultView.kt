@@ -18,7 +18,7 @@ class SearchResultView(
     }
 
     private val searchLayoutManager = LinearLayoutManager(context)
-    private val itemDecoration = CollectionItemDecoration(leftPadding = 14f.dp(context))
+    private val itemDecoration = CollectionItemDecoration(startPadding = 14f.dp(context))
     var keyboardInset = 0
 
     init {

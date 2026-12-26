@@ -9,12 +9,14 @@ import vadiole.unicode.R
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.hairline
+import vadiole.unicode.ui.common.isLanguageRtl
 import vadiole.unicode.ui.common.sp
 
 class BlockDividers(context: Context) {
     var isEnabled = true
     private val thickness = hairline(context).toFloat()
     private val inset = TITLE_INSET.dp(context)
+    private val rowInset = if (context.isLanguageRtl) inset else 0f
     private val maxTitleSize = MAX_TITLE_SIZE.sp(context)
     private val minTitleSize = MIN_TITLE_SIZE.dp(context)
     private val linePaint = Paint().apply { color = context.getColor(R.color.floatingBorder) }
@@ -72,16 +74,16 @@ class BlockDividers(context: Context) {
         columns: Int,
     ) {
         if (maxSize < minTitleSize) return
-        val left = if (start > 0) edge(start, width, columns) + inset else 0f
+        val left = if (start > 0) edge(start, width, columns) + inset else rowInset
         val upperSpace = edge(end, width, columns) - inset - left
-        val lowerSpace = if (start > 0) edge(reach, width, columns) - inset else 0f
+        val lowerSpace = if (start > 0) edge(reach, width, columns) - inset - rowInset else 0f
         val widthEm = titles.widthsEm[block]
         val isLower = widthEm * maxSize > upperSpace && lowerSpace > upperSpace
         if (isLower != isNextRow) return
         val size = minOf(maxSize, (if (isLower) lowerSpace else upperSpace) / widthEm)
         if (size < minTitleSize) return
         titlePaint.textSize = size
-        canvas.drawText(titles.names[block], if (isLower) 0f else left, (TITLE_GAP_EM + capHeightEm) * size, titlePaint)
+        canvas.drawText(titles.names[block], if (isLower) rowInset else left, (TITLE_GAP_EM + capHeightEm) * size, titlePaint)
     }
 
     private fun edge(column: Int, width: Int, columns: Int) = (column * width / columns.toFloat()).roundToInt().toFloat()

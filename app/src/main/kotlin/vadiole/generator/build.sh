@@ -49,13 +49,14 @@ if [ ! -f "$root/input/unihan.txt" ]; then
     } > "$root/input/unihan.txt"
 fi
 
-# CLDR locale of a resource qualifier: nb is published as no, values-pt is European Portuguese, which inherits from pt.
+# CLDR locale of a resource qualifier: in is Android's code for Indonesian, nb is published as no, values-pt is European Portuguese, which inherits from pt.
 mkdir -p "$root/input/annotations"
 for dir in app/src/main/res/values-*; do
     [ -f "$dir/strings.xml" ] || continue
     qualifier=${dir##*/values-}
     parent=
     case $qualifier in
+        in) locale=id ;;
         nb) locale=no ;;
         pt) locale=pt_PT parent=pt ;;
         pt-rBR) locale=pt ;;
@@ -66,7 +67,7 @@ for dir in app/src/main/res/values-*; do
     [ -z "$parent" ] || plain "annotations/$qualifier.parent.xml" "$cldr/annotations/$parent.xml" '</ldml>'
 done
 
-kotlinc "$root/generator.kt" "$root/../unicode/data/UnicodeData.kt" "$root/../unicode/data/Annotations.kt" "$root/../unicode/search/SearchTokens.kt" -include-runtime -d "$tmp/generator.jar" 2>/dev/null
+kotlinc "$root/generator.kt" "$root/../unicode/data/UnicodeData.kt" "$root/../unicode/data/Annotations.kt" "$root/../unicode/data/Array.kt" "$root/../unicode/search/SearchTokens.kt" -include-runtime -d "$tmp/generator.jar" 2>/dev/null
 java -jar "$tmp/generator.jar"
 kotlinc "$root/icons.kt" -include-runtime -d "$tmp/icons.jar" 2>/dev/null
 java -cp "$tmp/icons.jar" BlockIconsGenerator

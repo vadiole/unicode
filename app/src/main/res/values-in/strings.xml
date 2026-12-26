@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Unicode</string>
+
+    <!-- Common -->
+    <string name="action_cancel">Batal</string>
+    <string name="error_unknown">Terjadi error yang tidak diketahui</string>
+    <string name="toast_copied_to_clipboard">%s disalin ke papan klip</string>
+
+    <!-- Search -->
+    <string name="search_hint">Telusuri</string>
+    <string name="search_close">Tutup penelusuran</string>
+    <string name="search_no_results">Tidak ada hasil</string>
+    <string name="search_recents">Terakhir digunakan</string>
+    <string name="search_title">Penelusuran</string>
+    <string name="table_choose_block">Pilih blok Unicode</string>
+    <string name="table_zoom_in">Tampilkan lebih sedikit karakter per baris</string>
+    <string name="table_zoom_out">Tampilkan lebih banyak karakter per baris</string>
+    <plurals name="table_columns">
+        <item quantity="other">%d karakter per baris</item>
+    </plurals>
+
+    <!-- Dock -->
+    <string name="dock_tip_collect">Ketuk karakter untuk mengumpulkannya</string>
+    <string name="dock_tip_copy">Ketuk bilah untuk menyalin koleksi</string>
+    <string name="dock_backspace">Hapus karakter terakhir</string>
+    <string name="dock_copy_all">Salin semua</string>
+    <string name="dock_clear_all">Kosongkan koleksi</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Setelan</string>
+    <string name="settings_back">Kembali</string>
+    <string name="settings_dock">Ketuk untuk mengumpulkan</string>
+    <string name="settings_search_at_top">Penelusuran di bagian atas</string>
+    <string name="settings_show_unsupported">Tampilkan karakter yang tidak didukung</string>
+    <string name="settings_character_size_in_table">Ukuran karakter di tabel</string>
+    <string name="settings_custom_font">Font kustom untuk karakter</string>
+    <string name="fonts_system">Font sistem</string>
+    <string name="fonts_add">Tambahkan font</string>
+    <string name="fonts_adding">Menambahkan font…</string>
+    <string name="fonts_adding_many">Menambahkan font…</string>
+    <string name="fonts_delete">Hapus font</string>
+    <string name="fonts_missing">File tidak ditemukan</string>
+    <string name="fonts_already_added">“%1$s” sudah ada di daftar</string>
+    <plurals name="fonts_already_added_count">
+        <item quantity="other">%1$s font sudah ada di daftar</item>
+    </plurals>
+    <string name="fonts_limit">Daftar font penuh. Hapus satu untuk menambah lagi.</string>
+    <string name="fonts_error_unreadable">Tidak dapat membaca font ini. Pilih file TTF, OTF, atau ZIP.</string>
+    <string name="fonts_error_no_fonts">File ZIP ini tidak berisi font</string>
+    <string name="fonts_error_archive">Tidak dapat membuka file ZIP ini</string>
+    <string name="fonts_error_no_characters">Font ini tidak memiliki karakter Unicode</string>
+    <string name="fonts_error_size">File font ini lebih besar dari %1$s</string>
+    <string name="fonts_error_copy">Tidak dapat menambahkan font. Coba lagi.</string>
+    <string name="fonts_error_picker">Tidak ada aplikasi untuk memilih file</string>
+    <string name="fonts_turned_off">Font tambahan dinonaktifkan karena Unicode terus berhenti</string>
+    <string name="fonts_added_status">“%1$s” ditambahkan</string>
+    <plurals name="fonts_added_count">
+        <item quantity="other">%1$s font ditambahkan</item>
+    </plurals>
+    <plurals name="fonts_skipped_limit">
+        <item quantity="other">%1$s font tidak ditambahkan: daftar penuh</item>
+    </plurals>
+    <plurals name="fonts_skipped_not_fonts">
+        <item quantity="other">%1$s file bukan font</item>
+    </plurals>
+    <plurals name="fonts_skipped_failed">
+        <item quantity="other">%1$s file tidak dapat ditambahkan</item>
+    </plurals>
+    <string name="fonts_deleted_status">“%1$s” dihapus</string>
+    <string name="undo">Urungkan</string>
+    <string name="fonts_system_on_status">Font sistem diaktifkan</string>
+    <string name="fonts_sources">Font gratis: %1$s</string>
+    <string name="settings_enlarge_small_chars">Perbesar karakter kecil</string>
+    <string name="settings_crash_reports">Laporan error</string>
+    <string name="settings_save_recents">Simpan karakter yang terakhir digunakan</string>
+    <string name="settings_clear_recents">Hapus karakter yang terakhir digunakan</string>
+    <string name="toast_recents_cleared">Karakter yang terakhir digunakan telah dihapus</string>
+    <string name="advanced_title">Setelan lanjutan</string>
+    <string name="advanced_search">Penelusuran di aplikasi</string>
+    <string name="advanced_block_picker">Pemilih blok di aplikasi</string>
+    <string name="advanced_recents">Karakter yang terakhir digunakan</string>
+    <string name="advanced_favorites_in_table">Favorit di tabel</string>
+    <string name="advanced_fast_scroll">Bilah scroll cepat</string>
+    <string name="advanced_pinch_to_zoom">Cubit untuk zoom di tabel</string>
+    <string name="advanced_columns">Karakter per baris</string>
+    <string name="advanced_block_dividers">Garis pemisah blok</string>
+    <string name="advanced_tap_to_copy">Ketuk untuk menyalin</string>
+    <string name="advanced_details_zoom">Cubit untuk zoom di detail</string>
+    <string name="advanced_vibration">Getaran di aplikasi</string>
+    <string name="advanced_suggested">Karakter yang disarankan</string>
+    <string name="advanced_key_popup">Pop-up saat tombol ditekan</string>
+    <string name="advanced_space_cursor">Kontrol kursor dengan tombol spasi</string>
+    <string name="advanced_reset">Reset ke default</string>
+    <string name="advanced_reset_done">Setelan direset ke default</string>
+    <string name="about_title">Tentang</string>
+    <string name="about_app_version">Versi aplikasi</string>
+    <string name="about_unicode_version">Versi Unicode</string>
+    <string name="about_rate">Beri rating di Google Play</string>
+    <string name="about_feedback">Masukan &amp; ide</string>
+    <string name="about_feedback_note">Laporkan bug atau usulkan fitur. Saya membaca setiap email!</string>
+    <string name="about_author">Dirancang dan dikembangkan oleh @vadiole</string>
+    <string name="about_feedback_subject">Masukan dan ide</string>
+    <string name="about_info_copied">Informasi aplikasi disalin</string>
+    <string name="about_no_browser">Tidak ada browser yang terinstal</string>
+
+    <!-- Details -->
+    <string name="details_find_in_table">Temukan di tabel</string>
+    <string name="details_add">Tambahkan ke koleksi</string>
+    <string name="details_copy_to_clipboard">Salin ke papan klip</string>
+    <string name="details_info_code">Kode</string>
+    <string name="details_info_html">HTML</string>
+    <string name="details_info_css">CSS</string>
+    <string name="details_info_version">Versi</string>
+
+    <!-- Crash report -->
+    <string name="crash_dialog_title">Unicode telah berhenti</string>
+    <string name="crash_dialog_message">Ingin mengirim laporan error?</string>
+    <string name="crash_dont_ask_again">Jangan tanya lagi</string>
+    <string name="crash_send">Kirim</string>
+    <string name="crash_email_subject">Aplikasi Unicode</string>
+    <string name="crash_send_via_email">Kirim melalui email</string>
+    <string name="crash_no_email_clients">Tidak ada aplikasi email yang terinstal</string>
+
+    <!-- Keyboard -->
+    <string name="settings_keyboard">Keyboard Unicode</string>
+    <string name="keyboard_choose">Pilih keyboard</string>
+    <string name="keyboard_space">spasi</string>
+    <string name="keyboard_space_description">Spasi</string>
+    <string name="keyboard_delete">Hapus</string>
+    <string name="keyboard_enter">Enter</string>
+    <string name="keyboard_clear">Hapus penelusuran</string>
+    <string name="keyboard_header">%1$s. Pilih blok Unicode</string>
+    <string name="keyboard_search_empty">Telusuri berdasarkan nama atau kode</string>
+    <string name="keyboard_suggested">Disarankan</string>
+    <string name="keyboard_favorites_empty">Sentuh lama karakter, lalu ketuk bintang untuk menambahkannya ke sini.</string>
+    <string name="keyboard_favorites_empty_talkback">Gunakan tindakan “Tambahkan ke favorit” pada karakter apa pun untuk menambahkannya ke sini.</string>
+    <string name="keyboard_setup_enable">Aktifkan di setelan Android</string>
+    <string name="keyboard_setup_manage">Setelan keyboard Android</string>
+    <string name="keyboard_setup_switch">Ganti keyboard</string>
+    <string name="keyboard_setup_selected">Dipilih</string>
+    <string name="keyboard_setup_try">Ketik di sini untuk mencoba</string>
+    <string name="keyboard_setup_on">Aktif</string>
+    <string name="keyboard_action_search">Telusuri</string>
+    <string name="keyboard_action_send">Kirim</string>
+    <string name="keyboard_action_go">Buka</string>
+    <string name="keyboard_action_next">Berikutnya</string>
+    <string name="keyboard_action_previous">Sebelumnya</string>
+    <string name="keyboard_action_done">Selesai</string>
+    <string name="keyboard_styles">Gaya huruf</string>
+    <string name="keyboard_shift">Shift</string>
+    <string name="keyboard_shift_on">Aktif</string>
+    <string name="keyboard_caps_lock">Caps Lock</string>
+    <string name="keyboard_caps_lock_action">Aktifkan Caps Lock</string>
+    <string name="keyboard_not_styled">Tanpa gaya</string>
+    <string name="keyboard_setup_step">%3$s, langkah %1$s dari %2$s</string>
+    <string name="keyboard_setup_intro">Keyboard untuk mengetik karakter Unicode di aplikasi apa pun.</string>
+    <string name="keyboard_lessons_title">Hal yang bisa dicoba</string>
+    <string name="keyboard_lesson_hold">Sentuh lama karakter</string>
+    <string name="keyboard_lesson_slide">Tetap tahan, lalu geser</string>
+    <string name="keyboard_lesson_star">Ketuk bintang untuk menambah favorit</string>
+    <string name="keyboard_lesson_star_talkback">Gunakan tindakan “Tambahkan ke favorit” pada karakter</string>
+    <string name="keyboard_lesson_space">Geser spasi untuk memindahkan kursor</string>
+    <string name="keyboard_lesson_styles">Ketuk Aa untuk gaya huruf</string>
+    <string name="keyboard_lesson_styles_talkback">Gunakan tombol “Gaya huruf” di samping tombol spasi</string>
+    <string name="keyboard_lesson_roll">Geser nama blok ke atas atau bawah</string>
+    <string name="keyboard_lesson_try_action">Mencoba</string>
+    <string name="keyboard_lesson_done">Selesai</string>
+    <string name="keyboard_more_options">Opsi lainnya</string>
+    <string name="keyboard_resize">Ubah ukuran</string>
+    <plurals name="keyboard_rows">
+        <item quantity="other">%1$s baris</item>
+    </plurals>
+    <string name="keyboard_height">Tinggi keyboard</string>
+    <string name="keyboard_resize_reset">Reset</string>
+    <string name="keyboard_resize_done">Selesai</string>
+    <string name="keyboard_previous_block">Blok sebelumnya</string>
+    <string name="keyboard_next_block">Blok berikutnya</string>
+    <string name="keyboard_typed">Diketik: %1$s</string>
+    <string name="keyboard_vibration">Getaran</string>
+    <string name="keyboard_vibration_strength">Kekuatan getaran</string>
+    <string name="keyboard_vibration_note">Jika respons sentuhan dinonaktifkan di setelan Android, keyboard tidak akan bergetar.</string>
+    <string name="keyboard_vibration_note_keyboard">Jika getaran keyboard dinonaktifkan di setelan Android, keyboard tidak akan bergetar.</string>
+    <string name="letter_style_plain">Normal</string>
+    <string name="letter_style_bold">Tebal</string>
+    <string name="letter_style_italic">Miring</string>
+    <string name="letter_style_bold_italic">Tebal miring</string>
+    <string name="letter_style_script">Tulisan tangan</string>
+    <string name="letter_style_bold_script">Tulisan tangan tebal</string>
+    <string name="letter_style_fraktur">Fraktur</string>
+    <string name="letter_style_bold_fraktur">Fraktur tebal</string>
+    <string name="letter_style_double_struck">Garis ganda</string>
+    <string name="letter_style_small_caps">Kapital kecil</string>
+    <string name="letter_style_circled">Dalam lingkaran</string>
+    <string name="letter_style_negative_circled">Dalam lingkaran terisi</string>
+    <string name="letter_style_squared">Dalam kotak</string>
+    <string name="letter_style_fullwidth">Lebar penuh</string>
+    <string name="letter_style_superscript">Superskrip</string>
+    <string name="letter_style_subscript">Subskrip</string>
+    <string name="letter_style_sans">Sans-serif</string>
+    <string name="letter_style_sans_bold">Sans-serif tebal</string>
+    <string name="letter_style_sans_italic">Sans-serif miring</string>
+    <string name="letter_style_sans_bold_italic">Sans-serif tebal miring</string>
+    <string name="letter_style_monospace">Monospace</string>
+    <string name="favorites_title">Favorit</string>
+    <string name="favorite">Favorit</string>
+    <string name="favorites_first_added">Favorit tampil paling atas di keyboard.</string>
+    <string name="favorites_first_added_app">Buka favorit dari bintang di bagian atas.</string>
+    <string name="favorites_full_hint">Favorit penuh. Hapus satu untuk menambah lagi.</string>
+    <string name="favorites_full">Favorit penuh</string>
+    <string name="favorite_state">Favorit</string>
+    <string name="favorite_cell_description">%1$s, favorit</string>
+    <string name="favorites_add">Tambahkan ke favorit</string>
+    <string name="favorites_remove">Hapus dari favorit</string>
+    <string name="favorites_added">Ditambahkan ke favorit</string>
+    <string name="favorites_removed">Dihapus dari favorit</string>
+    <string name="favorites_hint">Ketuk untuk menyalin. Tarik untuk menata.</string>
+    <string name="favorites_hint_single">Ketuk untuk menyalin.</string>
+    <string name="favorites_empty_title">Belum ada favorit</string>
+    <string name="favorites_empty_body">Buka karakter, lalu ketuk “Tambahkan ke favorit”. Di keyboard Unicode, sentuh lama karakter, lalu ketuk bintang.</string>
+    <string name="favorites_empty_body_app">Buka karakter, lalu ketuk “Tambahkan ke favorit”.</string>
+    <string name="favorites_empty_body_talkback">Gunakan tindakan “Tambahkan ke favorit” pada karakter apa pun.</string>
+    <string name="favorites_removed_state">Dihapus dari favorit</string>
+    <string name="favorites_move_up">Pindahkan ke atas</string>
+    <string name="favorites_move_down">Pindahkan ke bawah</string>
+    <string name="favorites_position">%1$s dari %2$s</string>
+    <string name="favorites_empty_body_hold">Sentuh lama karakter, lalu ketuk “Tambahkan ke favorit”. Di keyboard Unicode, ketuk bintang.</string>
+    <string name="favorites_empty_body_hold_app">Sentuh lama karakter, lalu ketuk “Tambahkan ke favorit”.</string>
+    <string name="keyboard_setup_off">Nonaktif</string>
+</resources>

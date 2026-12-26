@@ -84,7 +84,7 @@ class HoldActionCell(context: Context, label: String, private val action: () -> 
         if (progress > 0f) {
             val count = canvas.save()
             canvas.clipPath(shapePath)
-            canvas.drawRect(0f, 0f, width * progress, height.toFloat(), progressPaint)
+            drawMirrored(canvas) { canvas.drawRect(0f, 0f, width * progress, height.toFloat(), progressPaint) }
             canvas.restoreToCount(count)
         }
         super.onDraw(canvas)

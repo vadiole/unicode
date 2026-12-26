@@ -15,6 +15,8 @@ import androidx.core.graphics.withClip
 import vadiole.unicode.ui.common.FloatingSurfaceDrawable
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.exactly
+import vadiole.unicode.ui.common.mirrorX
+import vadiole.unicode.ui.common.setBoundsRelative
 import vadiole.unicode.ui.common.strongEaseOut
 import vadiole.unicode.ui.table.FastScrollGestureRouter
 import vadiole.unicode.ui.table.FastScrollView
@@ -48,7 +50,7 @@ internal class BlockSelectorSurfaceView(
             arrowHeight = arrowHeight,
             arrowOverlap = arrowOverlap,
             arrowTipRadius = BlockSelectorGeometry.ARROW_TIP_RADIUS_DP.dp(context),
-            arrowCenterX = { anchorX },
+            arrowCenterX = { mirrorX(anchorX) },
         ),
     )
     private val fastScrollView = FastScrollView(context, object : FastScrollView.Delegate {
@@ -60,6 +62,10 @@ internal class BlockSelectorSurfaceView(
         visibility = INVISIBLE
     }
     private val fastScrollGestureRouter = FastScrollGestureRouter(this)
+    private val endTouchInset: Int
+        get() = ((context.resources.displayMetrics.widthPixels - listView.calculateWidth()) / 2).coerceIn(0, 16.dp(context))
+    val windowWidth: Int
+        get() = listView.calculateWidth() + endTouchInset
     private val clipPath = Path()
     private var showAnimator: ValueAnimator? = null
     private var showProgress = 0f
@@ -81,6 +87,7 @@ internal class BlockSelectorSurfaceView(
             val surfaceOutline = object : ViewOutlineProvider() {
                 override fun getOutline(view: View, outline: Outline) {
                     surfaceDrawable.getOutline(outline)
+                    outline.offset(-view.left, 0)
                 }
             }
             listView.outlineProvider = surfaceOutline
@@ -98,11 +105,10 @@ internal class BlockSelectorSurfaceView(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         listView.measure(widthMeasureSpec, heightMeasureSpec)
-        val rightTouchInset = ((context.resources.displayMetrics.widthPixels - listView.measuredWidth) / 2)
-            .coerceIn(0, 16.dp(context))
-        val width = listView.measuredWidth + rightTouchInset
+        val endTouchInset = endTouchInset
+        val width = listView.measuredWidth + endTouchInset
         val height = listView.measuredHeight
-        fastScrollView.setPadding(0, fastScrollView.paddingTop, rightTouchInset + floatingInset.toInt(), fastScrollView.paddingBottom)
+        fastScrollView.setPaddingRelative(0, fastScrollView.paddingTop, endTouchInset + floatingInset.toInt(), fastScrollView.paddingBottom)
         fastScrollView.measure(exactly(width), exactly(height))
         setMeasuredDimension(width, height)
     }
@@ -188,15 +194,16 @@ internal class BlockSelectorSurfaceView(
         val horizontalShrink = 0.8f * actualProgress * clipModifier
         val topOffset = 12.dp(context).toFloat() * actualProgress
         val bottomOffset = height * 0.9f * actualProgress * clipModifier
-        val left = floatingInset + (originX - floatingInset) * horizontalShrink
-        val right = surfaceWidth - floatingInset - (surfaceWidth - floatingInset - originX) * horizontalShrink
+        val start = floatingInset + (originX - floatingInset) * horizontalShrink
+        val end = surfaceWidth - floatingInset - (surfaceWidth - floatingInset - originX) * horizontalShrink
         val top = topMargin + floatingInset + topOffset
         val bottom = height - floatingInset - bottomOffset
 
-        surfaceDrawable.setBounds(
-            left.toInt(),
+        surfaceDrawable.setBoundsRelative(
+            this,
+            start.toInt(),
             top.toInt(),
-            right.toInt(),
+            end.toInt(),
             bottom.toInt()
         )
         invalidateClipOutline()

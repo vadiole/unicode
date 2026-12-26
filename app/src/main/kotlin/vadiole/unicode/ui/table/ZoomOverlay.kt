@@ -76,6 +76,7 @@ class ZoomOverlay(
     private val readoutLineEnds = IntArray(READOUT_LINES)
 
     init {
+        layoutDirection = LAYOUT_DIRECTION_LTR
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         for (slot in slots) {
             slot.visibility = INVISIBLE

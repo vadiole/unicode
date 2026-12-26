@@ -319,7 +319,7 @@ fun annotationQualifiers(res: File, prefix: String): List<String> {
         .map { it.name.removePrefix("$prefix-") }.sorted()
 }
 
-fun languageTag(qualifier: String) = qualifier.replace("-r", "-")
+fun languageTag(qualifier: String) = if (qualifier == "in") "id" else qualifier.replace("-r", "-")
 
 private fun foldedWords(text: String): List<String> {
     val tokens = SearchTokens(Int.MAX_VALUE, distinct = false)

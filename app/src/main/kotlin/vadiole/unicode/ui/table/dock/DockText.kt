@@ -2,13 +2,14 @@ package vadiole.unicode.ui.table.dock
 
 import android.graphics.Canvas
 import android.text.TextPaint
+import java.text.Bidi
 import java.text.BreakIterator
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.ceil
 import vadiole.unicode.data.font.CharFace
 
-internal class DockText(private val paint: TextPaint) {
+internal class DockText(private val paint: TextPaint, private val isMirrored: Boolean) {
     var value = ""
         private set
     val width: Float
@@ -18,6 +19,7 @@ internal class DockText(private val paint: TextPaint) {
     private var faces = Array(8) { CharFace.System }
     private var ends = IntArray(8)
     private var offsets = FloatArray(9)
+    private var lefts = FloatArray(8)
     private var count = 0
     private var isBidi = false
     private val clusters by lazy(LazyThreadSafetyMode.NONE) { BreakIterator.getCharacterInstance(Locale.ROOT) }
@@ -37,7 +39,7 @@ internal class DockText(private val paint: TextPaint) {
         while (common < limit && value[common] == text[common]) common++
         if (common == value.length && common == text.length) return
         val wasBidi = isBidi
-        isBidi = needsBidi(text, if (wasBidi) 0 else (common - 1).coerceAtLeast(0))
+        isBidi = !isMirrored && needsBidi(text, if (wasBidi) 0 else (common - 1).coerceAtLeast(0))
         value = text
         if (wasBidi || isBidi) count = 0
         while (count > 0 && ends[count - 1] >= common) count--
@@ -47,11 +49,88 @@ internal class DockText(private val paint: TextPaint) {
             paint.typeface = face.typeface
             val end = when {
                 isBidi -> text.length
+                isMirrored -> minOf(faceEnd(start, face), segmentEnd(start), directionEnd(start))
                 faceFor == null -> segmentEnd(start)
                 else -> minOf(faceEnd(start, face), segmentEnd(start))
             }
             append(end, if (face === CharFace.Missing) paint.measureText(CharFace.MISSING_TEXT) else advance(start, end), face)
             start = end
+        }
+        paint.typeface = null
+        if (isMirrored && count > 0) arrange()
+    }
+
+    private fun arrange() {
+        val bidi = Bidi(value, Bidi.DIRECTION_RIGHT_TO_LEFT)
+        val levels = ByteArray(count) { bidi.getLevelAt(startOf(it)).toByte() }
+        val order = Array(count) { it }
+        Bidi.reorderVisually(levels, 0, order, 0, count)
+        if (lefts.size < count) lefts = FloatArray(ends.size)
+        var left = 0f
+        for (index in order) {
+            lefts[index] = left
+            left += widthOf(index)
+        }
+    }
+
+    private fun directionEnd(start: Int): Int {
+        val end = windowEnd(start)
+        val direction = directionAt(start)
+        if (direction == NEUTRAL) return clusterEnd(start)
+        var index = start
+        while (index < end) {
+            val next = directionAt(index)
+            if (next != direction && next != ATTACHED) return index
+            index += Character.charCount(value.codePointAt(index))
+        }
+        return end
+    }
+
+    private fun directionAt(index: Int): Int = when (Character.getDirectionality(value.codePointAt(index))) {
+        Character.DIRECTIONALITY_LEFT_TO_RIGHT,
+        Character.DIRECTIONALITY_EUROPEAN_NUMBER,
+        Character.DIRECTIONALITY_ARABIC_NUMBER -> LEFT_TO_RIGHT
+
+        Character.DIRECTIONALITY_RIGHT_TO_LEFT,
+        Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> RIGHT_TO_LEFT
+
+        Character.DIRECTIONALITY_NONSPACING_MARK,
+        Character.DIRECTIONALITY_BOUNDARY_NEUTRAL -> ATTACHED
+
+        else -> NEUTRAL
+    }
+
+    private fun widthOf(index: Int): Float = offsets[index + 1] - offsets[index]
+
+    fun mirroredX(offset: Float): Float {
+        if (count == 0) return 0f
+        var index = 0
+        while (index < count - 1 && offsets[index + 1] < offset) index++
+        val inside = (offset - offsets[index]).coerceIn(0f, widthOf(index))
+        return lefts[index] + if (directionAt(startOf(index)) == RIGHT_TO_LEFT) widthOf(index) - inside else inside
+    }
+
+    fun drawMirrored(canvas: Canvas, start: Int, end: Int, x: Float, baseline: Float, left: Float, right: Float) {
+        for (index in 0 until count) {
+            if (ends[index] <= start) continue
+            val segmentStart = startOf(index)
+            if (segmentStart >= end) break
+            val segmentX = x + lefts[index]
+            if (segmentX > right || segmentX + widthOf(index) < left) continue
+            val face = faces[index]
+            paint.typeface = face.typeface
+            if (face === CharFace.Missing) {
+                canvas.drawText(CharFace.MISSING_TEXT, segmentX, baseline, paint)
+                continue
+            }
+            val from = maxOf(segmentStart, start)
+            val to = minOf(ends[index], end)
+            val shift = when {
+                directionAt(segmentStart) != RIGHT_TO_LEFT -> if (from > segmentStart) advance(segmentStart, from) else 0f
+                to < ends[index] -> widthOf(index) - advance(segmentStart, to)
+                else -> 0f
+            }
+            canvas.drawText(value, from, to, segmentX + shift, baseline, paint)
         }
         paint.typeface = null
     }
@@ -73,10 +152,14 @@ internal class DockText(private val paint: TextPaint) {
 
     private fun faceAt(start: Int): CharFace {
         val faceFor = faceFor ?: return CharFace.System
+        return faceFor(value.substring(start, clusterEnd(start)))
+    }
+
+    private fun clusterEnd(start: Int): Int {
         val end = windowEnd(start)
         clusters.setText(value.substring(start, end))
         val first = clusters.following(0)
-        return faceFor(value.substring(start, if (first > 0) start + first else end))
+        return if (first > 0) start + first else end
     }
 
     private fun faceEnd(start: Int, face: CharFace): Int {
@@ -160,7 +243,7 @@ internal class DockText(private val paint: TextPaint) {
     }
 
     private fun advance(start: Int, end: Int): Float {
-        if (isBidi) return paint.measureText(value, start, end)
+        if (isBidi || (isMirrored && directionAt(start) == RIGHT_TO_LEFT)) return paint.measureText(value, start, end)
         return paint.getRunAdvance(value, start, end, start, end, false, end)
     }
 
@@ -186,5 +269,9 @@ internal class DockText(private val paint: TextPaint) {
         const val CUT_CONTEXT = 16
         const val CUT_TOLERANCE = 0.01f
         const val RIGHT_TO_LEFT_ISOLATE: Byte = 20
+        const val NEUTRAL = 0
+        const val LEFT_TO_RIGHT = 1
+        const val RIGHT_TO_LEFT = 2
+        const val ATTACHED = 3
     }
 }

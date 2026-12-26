@@ -145,8 +145,8 @@ class Slider(context: Context, private val range: ClosedFloatingPointRange<Float
         invalidate()
     }
 
-    private val minX get() = paddingLeft + capsuleWidth / 2f
-    private val maxX get() = width - paddingRight - capsuleWidth / 2f
+    private val minX get() = paddingStart + capsuleWidth / 2f
+    private val maxX get() = width - paddingEnd - capsuleWidth / 2f
 
     private fun valueX() = minX + (resting - range.start) / span * (maxX - minX)
 
@@ -170,7 +170,7 @@ class Slider(context: Context, private val range: ClosedFloatingPointRange<Float
     private fun updateExclusionRects() {
         if (Build.VERSION.SDK_INT < 29 || width == 0) return
         val x = valueX().toInt()
-        exclusionRect.set(x - exclusionHalf, 0, x + exclusionHalf, height)
+        exclusionRect.setRelative(this, x - exclusionHalf, 0, x + exclusionHalf, height)
         systemGestureExclusionRects = exclusionRects
     }
 
@@ -181,8 +181,8 @@ class Slider(context: Context, private val range: ClosedFloatingPointRange<Float
         val half = capsuleWidth * scale / 2f
         val h = capsuleHeight * scale
         val radius = minOf(half, h / 2f)
-        val left = paddingLeft.toFloat()
-        val right = (width - paddingRight).toFloat()
+        val left = paddingStart.toFloat()
+        val right = (width - paddingEnd).toFloat()
         val x0 = valueX()
         val falloff = capsuleWidth * max(1f, PRESSED_SCALE - 1f)
         val nearStart = proximity(x0 - minX, falloff)
@@ -246,13 +246,15 @@ class Slider(context: Context, private val range: ClosedFloatingPointRange<Float
 
     override fun onDraw(canvas: Canvas) {
         if (shapesDirty) layoutShapes()
-        canvas.drawPath(activePath, activePaint)
-        canvas.drawPath(inactivePath, inactivePaint)
-        if (holePaint.alpha > 0) canvas.drawPath(holePath, holePaint)
-        canvas.drawPath(ringPath, activePaint)
-        if (holeCoverPaint.alpha > 0) canvas.drawPath(holePath, holeCoverPaint)
-        if (isFocused) canvas.drawPath(focusPath, focusPaint)
-        if (showsLayoutBounds) drawDebug(canvas)
+        drawMirrored(canvas) {
+            canvas.drawPath(activePath, activePaint)
+            canvas.drawPath(inactivePath, inactivePaint)
+            if (holePaint.alpha > 0) canvas.drawPath(holePath, holePaint)
+            canvas.drawPath(ringPath, activePaint)
+            if (holeCoverPaint.alpha > 0) canvas.drawPath(holePath, holeCoverPaint)
+            if (isFocused) canvas.drawPath(focusPath, focusPaint)
+            if (showsLayoutBounds) drawDebug(canvas)
+        }
     }
 
     private val debugPaint = Paint()
@@ -274,7 +276,8 @@ class Slider(context: Context, private val range: ClosedFloatingPointRange<Float
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 1f.dp(context)
         paint.color = DEBUG_EXCLUSION
-        canvas.drawRect(exclusionRect, paint)
+        val exclusionX = mirrorX(exclusionRect.exactCenterX())
+        canvas.drawRect(exclusionX - exclusionHalf, top, exclusionX + exclusionHalf, bottom, paint)
         paint.color = DEBUG_ANCHOR
         canvas.drawLine(x, top, x, bottom, paint)
         if (state == DRAGGING) {
@@ -289,7 +292,7 @@ class Slider(context: Context, private val range: ClosedFloatingPointRange<Float
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 activePointerId = event.getPointerId(0)
-                downX = event.x
+                downX = mirrorX(event.x)
                 downY = event.y
                 val x = valueX()
                 state = if (abs(downX - x) <= thumbGrabHalf) DRAGGING else PENDING
@@ -302,7 +305,7 @@ class Slider(context: Context, private val range: ClosedFloatingPointRange<Float
             MotionEvent.ACTION_MOVE -> {
                 val index = event.findPointerIndex(activePointerId)
                 if (index < 0) return true
-                val x = event.getX(index)
+                val x = mirrorX(event.getX(index))
                 when (state) {
                     PENDING -> {
                         val dx = abs(x - downX)
@@ -325,7 +328,7 @@ class Slider(context: Context, private val range: ClosedFloatingPointRange<Float
                 if (event.getPointerId(index) == activePointerId) {
                     val next = if (index == 0) 1 else 0
                     activePointerId = event.getPointerId(next)
-                    val x = event.getX(next)
+                    val x = mirrorX(event.getX(next))
                     downX = x
                     downY = event.getY(next)
                     grabOffset = valueX() - x
@@ -338,7 +341,7 @@ class Slider(context: Context, private val range: ClosedFloatingPointRange<Float
                     state = IDLE
                     activePointerId = MotionEvent.INVALID_POINTER_ID
                     performClick()
-                    animateTo(valueAt(event.x))
+                    animateTo(valueAt(mirrorX(event.x)))
                     if (!valueSpring.isRunning) setInteracting(false)
                 } else {
                     endGesture()
@@ -504,8 +507,8 @@ class Slider(context: Context, private val range: ClosedFloatingPointRange<Float
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean = when (keyCode) {
-        KeyEvent.KEYCODE_DPAD_LEFT -> step(-1) || super.onKeyDown(keyCode, event)
-        KeyEvent.KEYCODE_DPAD_RIGHT -> step(1) || super.onKeyDown(keyCode, event)
+        KeyEvent.KEYCODE_DPAD_LEFT -> step(-endSign) || super.onKeyDown(keyCode, event)
+        KeyEvent.KEYCODE_DPAD_RIGHT -> step(endSign) || super.onKeyDown(keyCode, event)
         else -> super.onKeyDown(keyCode, event)
     }
 

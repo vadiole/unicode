@@ -302,6 +302,9 @@ class SearchTokens(private val maxCount: Int, private val distinct: Boolean) {
                 in LATIN_FIRST..LATIN_LAST -> latin[lower - LATIN_FIRST].code
                 in LATIN_ADDITIONAL_FIRST..LATIN_ADDITIONAL_LAST -> latinAdditional[lower - LATIN_ADDITIONAL_FIRST].code
                 0x3C2 -> 0x3C3
+                0x622, 0x623, 0x625, 0x671 -> 0x627
+                0x629 -> 0x647
+                0x649 -> 0x64A
                 in 0x30A1..0x30F6, 0x30FD, 0x30FE -> lower - KANA_SHIFT
                 in HALF_KANA_FIRST..HALF_KANA_LAST -> halfKana[lower - HALF_KANA_FIRST].code
                 in 0xFF10..0xFF19, in 0xFF41..0xFF5A -> lower - FULL_WIDTH_SHIFT

@@ -19,10 +19,13 @@ fun frameParams(
     marginLeft: Int = 0,
     marginTop: Int = 0,
     marginRight: Int = 0,
-    marginBottom: Int = 0
+    marginBottom: Int = 0,
+    marginStart: Int = 0,
+    marginEnd: Int = 0
 ): FrameLayout.LayoutParams {
     val layoutParams = FrameLayout.LayoutParams(width, height, gravity)
     layoutParams.setMargins(marginLeft, marginTop, marginRight, marginBottom)
+    layoutParams.setRelativeMargins(marginStart, marginEnd)
     return layoutParams
 }
 
@@ -34,10 +37,19 @@ fun linearParams(
     marginLeft: Int = 0,
     marginTop: Int = 0,
     marginRight: Int = 0,
-    marginBottom: Int = 0
+    marginBottom: Int = 0,
+    marginStart: Int = 0,
+    marginEnd: Int = 0
 ): LinearLayout.LayoutParams {
     val layoutParams = LinearLayout.LayoutParams(width, height, weight)
     layoutParams.setMargins(marginLeft, marginTop, marginRight, marginBottom)
+    layoutParams.setRelativeMargins(marginStart, marginEnd)
     layoutParams.gravity = gravity
     return layoutParams
+}
+
+private fun ViewGroup.MarginLayoutParams.setRelativeMargins(start: Int, end: Int) {
+    if (start == 0 && end == 0) return
+    marginStart = start
+    marginEnd = end
 }

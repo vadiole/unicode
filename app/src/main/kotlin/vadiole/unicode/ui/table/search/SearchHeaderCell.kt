@@ -19,7 +19,8 @@ import vadiole.unicode.ui.common.wrapContent
 class SearchHeaderCell(context: Context) : LinearLayout(context) {
     private val title = TextView(context).apply {
         setPadding(16.dp(context), 8.dp(context), 16.dp(context), 8.dp(context))
-        gravity = Gravity.CENTER_VERTICAL
+        gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        textAlignment = TEXT_ALIGNMENT_VIEW_START
         includeFontPadding = false
         typeface = fontRegular
         textSize = TEXT_SECONDARY
