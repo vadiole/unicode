@@ -21,6 +21,7 @@ class TableReveal(
     private var holds = 0
     private var start = 0L
     private val restoreRunnable = Runnable { restore() }
+    private val seam = 1.dp(context)
 
     init {
         onRevealChanged = { revealed ->
@@ -38,6 +39,7 @@ class TableReveal(
         } else {
             holds = maxOf(0, holds - 1)
             if (holds > 0) return
+            if (linger && isRevealed) revealTable()
             val wait = if (linger) LINGER else MIN_DURATION - (SystemClock.uptimeMillis() - start)
             if (wait > 0L) postDelayed(restoreRunnable, wait) else restore()
         }
@@ -50,13 +52,21 @@ class TableReveal(
     }
 
     private fun revealTable() {
-        val kept = Rect()
+        val path = Path()
+        val run = Rect()
+        val bounds = Rect()
+        val radius = groupRadius(context).toFloat()
         for (cell in keptCells()) {
-            val bounds = Rect(0, 0, cell.width, cell.height - if (cell is SliderCell) cell.touchBelow else 0)
+            bounds.set(0, 0, cell.width, cell.height - if (cell is SliderCell) cell.touchBelow else 0)
             offsetDescendantRectToMyCoords(cell, bounds)
-            kept.union(bounds)
+            if (!run.isEmpty && bounds.top > run.bottom + seam) {
+                path.addSquircle(RectF(run), radius)
+                run.setEmpty()
+            }
+            run.union(bounds)
         }
-        reveal(Path().apply { addSquircle(RectF(kept), groupRadius(context).toFloat()) })
+        if (!run.isEmpty) path.addSquircle(RectF(run), radius)
+        reveal(path)
     }
 
     override fun onDetachedFromWindow() {

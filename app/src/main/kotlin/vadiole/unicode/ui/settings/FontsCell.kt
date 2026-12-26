@@ -200,8 +200,11 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
         }
     }
 
-    val heldRow: View?
-        get() = held
+    fun keptRows(): List<View>? {
+        if (drag != null) return rows.map { it.view } + action
+        val held = held ?: return null
+        return rows.map { it.view }.filter { it === held || (it as FontRow).isOn }
+    }
 
     init {
         clipChildren = false
@@ -447,6 +450,7 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
         row.liftTo(1f)
         row.playHaptic(HapticFeedbackConstantsCompat.DRAG_START)
         updateAction(animate = true)
+        delegate.onFontHeld(isHeld = true, isToggled = false)
         return true
     }
 
@@ -536,6 +540,7 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
 
     private fun endDrag() {
         val row = drag?.row ?: return
+        delegate.onFontHeld(isHeld = false, isToggled = true)
         drag = null
         stopScrolling()
         action.setArmed(false)

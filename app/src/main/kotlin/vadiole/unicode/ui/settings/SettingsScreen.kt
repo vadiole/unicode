@@ -44,7 +44,7 @@ class SettingsScreen(
     }
 
     private val reveal: TableReveal = TableReveal(context, delegate) {
-        fontsCell.heldRow?.let(::listOf) ?: listOf(enlargeSmallCharsCell, characterSizeCell)
+        fontsCell.keptRows() ?: listOf(enlargeSmallCharsCell, characterSizeCell)
     }.apply {
         setBackgroundColor(context.getColor(R.color.layer0))
     }
