@@ -8,6 +8,7 @@ import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.VelocityTracker
@@ -114,6 +115,20 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         private const val SCREEN_ADVANCED = 5
         private const val START_WATCH = 5000L
         const val REQUEST_FONT = 1
+        private const val DOWNLOADS_AUTHORITY = "com.android.providers.downloads.documents"
+        private const val DOWNLOADS_ROOT = "downloads"
+        private val FONT_MIME_TYPES = arrayOf(
+            "font/*",
+            "application/zip",
+            "application/x-zip-compressed",
+            "application/x-font-ttf",
+            "application/x-font-otf",
+            "application/x-font-truetype",
+            "application/x-font-opentype",
+            "application/font-sfnt",
+            "application/vnd.ms-opentype",
+            "application/octet-stream",
+        )
     }
     private var touchDownX = -1f
     private var touchDownY = -1f
@@ -388,8 +403,9 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType("*/*")
-            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("font/*", "application/*"))
+            .putExtra(Intent.EXTRA_MIME_TYPES, FONT_MIME_TYPES)
             .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        if (Build.VERSION.SDK_INT >= 26) intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildDocumentUri(DOWNLOADS_AUTHORITY, DOWNLOADS_ROOT))
         try {
             (context as Activity).startActivityForResult(intent, REQUEST_FONT)
         } catch (e: ActivityNotFoundException) {
