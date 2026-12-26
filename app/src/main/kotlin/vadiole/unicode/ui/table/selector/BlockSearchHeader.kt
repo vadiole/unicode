@@ -61,6 +61,7 @@ internal class BlockSearchHeader(
         size = clearSize,
         iconColor = context.getColor(R.color.windowTextSecondary),
         floating = false,
+        rippleRadius = fieldHeight / 2 - CLEAR_RIPPLE_INSET_DP.dp(context),
     ).apply {
         contentDescription = context.getString(R.string.keyboard_clear)
         visibility = GONE
@@ -133,5 +134,6 @@ internal class BlockSearchHeader(
         const val ICON_START_DP = 10
         const val ICON_GAP_DP = 8
         const val CLEAR_ICON_DP = 18
+        const val CLEAR_RIPPLE_INSET_DP = 6
     }
 }
