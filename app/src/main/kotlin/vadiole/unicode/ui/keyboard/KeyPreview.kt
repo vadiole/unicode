@@ -23,6 +23,7 @@ import android.widget.PopupWindow
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.FloatingSurfaceDrawable
 import vadiole.unicode.ui.common.dp
+import vadiole.unicode.ui.common.setRootDirection
 
 class KeyPreview(private val anchor: View) {
     private val context: Context = anchor.context
@@ -77,6 +78,7 @@ class KeyPreview(private val anchor: View) {
 
     private val overlay = object : View(context) {
         init {
+            setRootDirection(mirrors = false)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
             visibility = INVISIBLE
         }

@@ -40,6 +40,7 @@ import vadiole.unicode.ui.common.exactly
 import vadiole.unicode.ui.common.formatNumber
 import vadiole.unicode.ui.common.frequentTickInterval
 import vadiole.unicode.ui.common.hairline
+import vadiole.unicode.ui.common.isRtl
 import vadiole.unicode.ui.common.navigationBars
 import vadiole.unicode.ui.common.onClick
 import vadiole.unicode.ui.common.playHaptic
@@ -583,14 +584,18 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
     private fun updateHandleExclusion() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
         exclusionRects.clear()
-        val gestureInset = ViewCompat.getRootWindowInsets(this)?.getInsets(WindowInsetsCompat.Type.systemGestures())?.right ?: 0
+        val isRtl = isRtl
+        val gestures = ViewCompat.getRootWindowInsets(this)?.getInsets(WindowInsetsCompat.Type.systemGestures())
+        val gestureInset = (if (isRtl) gestures?.left else gestures?.right) ?: 0
         if (gestureInset > 0 && getLocalVisibleRect(visibleRect)) {
             getLocationOnScreen(location)
-            val edge = rootView.width - gestureInset - location[0]
+            val edge = (if (isRtl) gestureInset else rootView.width - gestureInset) - location[0]
             var remaining = exclusionLimit
             for (slot in rows.asReversed()) {
                 val rect = Rect()
-                if (remaining <= 0 || !(slot.view as FontRow).getHandleBounds(rect) || rect.right <= edge) continue
+                if (remaining <= 0 || !(slot.view as FontRow).getHandleBounds(rect)) continue
+                val isInside = if (isRtl) rect.left >= edge else rect.right <= edge
+                if (isInside) continue
                 rect.offset(0, slot.top)
                 if (!rect.intersect(visibleRect)) continue
                 if (rect.height() > remaining) rect.top = rect.bottom - remaining

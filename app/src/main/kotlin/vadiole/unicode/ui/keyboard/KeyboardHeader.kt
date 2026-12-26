@@ -85,6 +85,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true, priv
     private var fittedTitle: CharSequence = ""
     private var fittedName: CharSequence = ""
     private var wrappedName: StaticLayout? = null
+    private var wrappedLeft = 0f
     private var glyph = ""
     private var code = ""
     private var spokenCode = ""
@@ -368,6 +369,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true, priv
                 .setEllipsize(TextUtils.TruncateAt.END)
                 .build()
         }
+        wrappedLeft = wrappedName?.blockLeft() ?: 0f
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -393,7 +395,7 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true, priv
             canvas.drawText(fittedName, 0, fittedName.length, sidePadding + glyphWidth + gap, baseline(namePaint), namePaint)
         } else {
             val save = canvas.save()
-            canvas.translate(sidePadding + glyphWidth + gap, (height - wrapped.height) / 2f)
+            canvas.translate(sidePadding + glyphWidth + gap - wrappedLeft, (height - wrapped.height) / 2f)
             wrapped.draw(canvas)
             canvas.restoreToCount(save)
         }

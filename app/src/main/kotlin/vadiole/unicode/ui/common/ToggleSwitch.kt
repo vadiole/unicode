@@ -107,7 +107,7 @@ class ToggleSwitch(context: Context) : Switch(context) {
     }
 
     private fun updatePreview() {
-        val over = thumbDrawable.bounds.exactCenterX() > trackDrawable.bounds.exactCenterX()
+        val over = (thumbDrawable.bounds.exactCenterX() > trackDrawable.bounds.exactCenterX()) != isRtl
         if (over == preview) return
         preview = over
         previewTick.perform()

@@ -19,6 +19,7 @@ import kotlin.math.abs
 import kotlin.math.round
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.Screen
+import vadiole.unicode.ui.common.endSign
 
 class Nav(private val container: FrameLayout) {
 
@@ -28,7 +29,7 @@ class Nav(private val container: FrameLayout) {
 
     private var backProgress = -1f
 
-    private var backFromLeft = true
+    private var backFromStart = true
 
     private var backStartY = 0f
 
@@ -244,7 +245,7 @@ class Nav(private val container: FrameLayout) {
     val isBackInProgress: Boolean
         get() = backProgress >= 0f
 
-    fun startBack(fromLeft: Boolean = true, touchY: Float = 0f) {
+    fun startBack(fromStart: Boolean = true, touchY: Float = 0f) {
         cancelPeek()
         stack.lastOrNull()?.onBackStarted()
         if (stack.size <= 1) return
@@ -265,7 +266,7 @@ class Nav(private val container: FrameLayout) {
         val dimView = View(container.context).apply { background = dim }
         scrimView = dimView
         container.addView(dimView, container.indexOfChild(top), matchParent())
-        backFromLeft = fromLeft
+        backFromStart = fromStart
         backStartY = touchY
         seekBack(0f, touchY)
     }
@@ -359,7 +360,7 @@ class Nav(private val container: FrameLayout) {
         top.scaleX = scale
         top.scaleY = scale
         top.invalidateOutline()
-        top.translationX = if (backFromLeft) maxDx * p else 0f
+        top.translationX = if (backFromStart) container.endSign * maxDx * p else 0f
         top.translationY = ty
         previous.scaleX = scale
         previous.scaleY = scale
@@ -446,7 +447,7 @@ class Nav(private val container: FrameLayout) {
 
     fun canPop(): Boolean = stack.size > 1
 
-    private fun offset(): Float = 96f * container.resources.displayMetrics.density
+    private fun offset(): Float = container.endSign * 96f * container.resources.displayMetrics.density
 
     private fun runTransition(
         duration: Long = DURATION,

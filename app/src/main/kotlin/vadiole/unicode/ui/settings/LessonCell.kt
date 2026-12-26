@@ -21,6 +21,7 @@ import vadiole.unicode.ui.common.StepMark
 import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
+import vadiole.unicode.ui.common.setBoundsRelative
 
 class LessonCell(context: Context) : ActionCell(context, "") {
     private val mark = StepMark(context, digit = null, size = MARK_SIZE.dp(context)).apply { callback = this@LessonCell }
@@ -122,7 +123,7 @@ class LessonCell(context: Context) : ActionCell(context, "") {
         mark.setState(if (isDone) StepMark.State.Done else StepMark.State.Locked, animate = false)
     }
 
-    override fun getCompoundPaddingRight(): Int = super.getCompoundPaddingRight() + mark.intrinsicWidth + markGap
+    override fun endReserve(): Int = super.endReserve() + mark.intrinsicWidth + markGap
 
     override fun verifyDrawable(who: Drawable): Boolean = who === mark || super.verifyDrawable(who)
 
@@ -130,8 +131,8 @@ class LessonCell(context: Context) : ActionCell(context, "") {
         super.onDraw(canvas)
         val centerY = markCenterY()
         val size = mark.intrinsicWidth
-        val right = width - paddingRight
-        mark.setBounds(right - size, centerY - size / 2, right, centerY - size / 2 + size)
+        val end = width - paddingEnd
+        mark.setBoundsRelative(this, end - size, centerY - size / 2, end, centerY - size / 2 + size)
         mark.draw(canvas)
     }
 

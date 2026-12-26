@@ -17,7 +17,8 @@ open class TextField(context: Context) : EditText(context) {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_BODY)
         typeface = fontRegular
         includeFontPadding = false
-        gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
+        gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        textAlignment = TEXT_ALIGNMENT_VIEW_START
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {

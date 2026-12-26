@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.Build
 import android.os.Bundle
+import android.text.TextDirectionHeuristics
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -60,6 +61,7 @@ class KeyboardQueryView(
     private val statusGap = 12f.dp(context)
     private var statusWidth = 0f
     private var textWidth = 0f
+    private var isQueryRtl = false
     private var isCaretOn = true
     private val blink = object : Runnable {
         override fun run() {
@@ -77,6 +79,7 @@ class KeyboardQueryView(
             val before = field
             field = value
             textWidth = textPaint.measureText(value)
+            isQueryRtl = TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(value, 0, value.length)
             restartBlink()
             sendTextChanged(before, value)
         }
@@ -230,7 +233,9 @@ class KeyboardQueryView(
         icon.draw(canvas)
         val baseline = (height - textPaint.descent() - textPaint.ascent()) / 2f
         val room = width - textLeft - caretWidth - caretGap
-        val shift = minOf(0f, room - textWidth)
+        val shift = if (isQueryRtl) 0f else minOf(0f, room - textWidth)
+        val showsCaret = isCaretOn && !isQueryReplacing
+        val isCaretBeforeText = query.isEmpty() || isQueryRtl
         val save = canvas.save()
         canvas.clipRect(textLeft, 0f, width.toFloat(), height.toFloat())
         if (query.isEmpty()) {
@@ -243,9 +248,9 @@ class KeyboardQueryView(
             }
             canvas.drawText(query, textLeft + shift, baseline, textPaint)
         }
-        if (isCaretOn && !isQueryReplacing && query.isNotEmpty()) drawCaret(canvas, textLeft + shift + textWidth + caretGap)
+        if (showsCaret && !isCaretBeforeText) drawCaret(canvas, textLeft + shift + textWidth + caretGap)
         canvas.restoreToCount(save)
-        if (isCaretOn && !isQueryReplacing && query.isEmpty()) drawCaret(canvas, textLeft - caretGap - caretWidth)
+        if (showsCaret && isCaretBeforeText) drawCaret(canvas, textLeft - caretGap - caretWidth)
         if (status.isNotEmpty() && textLeft + textWidth + caretGap + caretWidth + statusGap + statusWidth <= width) {
             canvas.drawText(status, width.toFloat(), baseline, statusPaint)
         }

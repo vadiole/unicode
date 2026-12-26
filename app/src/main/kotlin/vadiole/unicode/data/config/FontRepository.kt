@@ -33,6 +33,8 @@ import vadiole.unicode.data.font.NotAFontException
 import vadiole.unicode.data.font.UnreadableFontException
 import vadiole.unicode.data.font.UnsafeArchiveException
 import vadiole.unicode.ui.common.formatNumber
+import vadiole.unicode.ui.common.withLatinDigits
+import vadiole.unicode.ui.common.wrapBidi
 
 class FontMessage private constructor(private val parts: List<Part>) {
     private class Part(val text: Int, val arg: String?, val count: Int)
@@ -41,10 +43,10 @@ class FontMessage private constructor(private val parts: List<Part>) {
 
     fun text(context: Context): String = parts.joinToString("\n") { part ->
         when {
-            part.text == R.string.fonts_error_size -> context.getString(part.text, Formatter.formatShortFileSize(context, FontArchive.MAX_FONT_SIZE))
+            part.text == R.string.fonts_error_size -> context.getString(part.text, Formatter.formatShortFileSize(context, FontArchive.MAX_FONT_SIZE).withLatinDigits())
             part.count >= 0 -> context.resources.getQuantityString(part.text, part.count, context.resources.formatNumber(part.count))
             part.arg == null -> context.getString(part.text)
-            else -> context.getString(part.text, part.arg)
+            else -> context.getString(part.text, context.wrapBidi(part.arg))
         }
     }
 

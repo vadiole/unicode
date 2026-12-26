@@ -58,6 +58,7 @@ import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.hairline
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
+import vadiole.unicode.ui.common.setRootDirection
 import vadiole.unicode.ui.common.systemBarsAndCutout
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.table.CellText
@@ -83,6 +84,7 @@ class KeyboardView(
     private var isTableLoading = false
 
     init {
+        setRootDirection(mirrors = false)
         KeyboardSurfaces.load(context)
     }
 

@@ -7,7 +7,7 @@ import android.graphics.Paint
 import vadiole.unicode.R
 
 class CollectionItemDecoration(
-    private val leftPadding: Float = 0f,
+    private val startPadding: Float = 0f,
 ) : RecyclerView.ItemDecoration() {
     private val bounds = Rect()
     private var dividerPaint: Paint? = null
@@ -16,11 +16,9 @@ class CollectionItemDecoration(
             strokeWidth = 1f
             color = parent.context.getColor(R.color.windowDivider)
         }.also { dividerPaint = it }
-        val isRtl = parent.layoutDirection == RecyclerView.LAYOUT_DIRECTION_RTL
-        val start = parent.paddingLeft.toFloat()
-        val end = (parent.width - parent.paddingRight).toFloat()
-        val left = if (isRtl) start else start + leftPadding
-        val right = if (isRtl) end - leftPadding else end
+        val isRtl = parent.isRtl
+        val left = parent.paddingLeft + if (isRtl) 0f else startPadding
+        val right = parent.width - parent.paddingRight - if (isRtl) startPadding else 0f
         for (i in 0 until parent.childCount) {
             val child = parent.getChildAt(i)
             if (parent.getChildAdapterPosition(child) == state.itemCount - 1) continue

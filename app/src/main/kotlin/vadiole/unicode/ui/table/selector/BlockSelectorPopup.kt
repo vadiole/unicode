@@ -4,16 +4,20 @@ import android.content.Context
 import android.view.View
 import android.view.WindowManager
 import android.widget.PopupWindow
+import vadiole.unicode.ui.common.setRootDirection
 
 open class BlockSelectorPopup(val view: BlockSelectorView, x: Int, y: Int) :
     PopupWindow(BlockSelectorSurfaceView(view.context, view), x, y) {
 
     private val surfaceView: BlockSelectorSurfaceView
         get() = contentView as BlockSelectorSurfaceView
+    val windowWidth: Int
+        get() = surfaceView.windowWidth
     private val windowManager: WindowManager
         get() = view.context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
     init {
+        contentView.setRootDirection()
         animationStyle = 0
         isOutsideTouchable = true
         isClippingEnabled = true

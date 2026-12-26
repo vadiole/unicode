@@ -20,6 +20,7 @@ import vadiole.unicode.data.config.UserConfig
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
+import vadiole.unicode.ui.common.setRootDirection
 import vadiole.unicode.ui.common.wrapContent
 
 class SendCrashActivity : Activity() {
@@ -90,7 +91,12 @@ class SendCrashActivity : Activity() {
                 exitProcess(0)
             }
             .setOnCancelListener { finishAndRemoveTask() }
-            .show()
+            .create()
+            .apply {
+                create()
+                window?.decorView?.setRootDirection()
+                show()
+            }
     }
 
     override fun onStop() {

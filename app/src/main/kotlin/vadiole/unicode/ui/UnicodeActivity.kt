@@ -31,6 +31,7 @@ import vadiole.unicode.UnicodeApp.Companion.userConfig
 import vadiole.unicode.data.CodePoint
 import vadiole.unicode.data.config.OpenedFile
 import vadiole.unicode.ui.common.isDarkMode
+import vadiole.unicode.ui.common.setRootDirection
 
 class UnicodeActivity : Activity() {
     private var navigationViewNullable: NavigationView? = null
@@ -45,6 +46,7 @@ class UnicodeActivity : Activity() {
         super.onCreate(savedInstanceState)
         languageTag = getString(R.string.lang_tag)
         setDecorFitsSystemWindows(window, false)
+        window.decorView.setRootDirection()
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             window.navigationBarColor = getColor(R.color.navigationBarScrim)
         }

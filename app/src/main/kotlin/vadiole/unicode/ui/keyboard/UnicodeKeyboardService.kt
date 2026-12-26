@@ -46,6 +46,7 @@ import vadiole.unicode.ui.UnicodeActivity
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.isDarkMode
+import vadiole.unicode.ui.common.setRootDirection
 import vadiole.unicode.ui.common.systemBarsAndCutout
 import vadiole.unicode.ui.table.TableController
 
@@ -180,6 +181,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
     }
 
     private fun fallbackView(): View = FrameLayout(ui).apply {
+        setRootDirection(mirrors = false)
         setBackgroundColor(context.getColor(R.color.keyboardSurface))
         val key = KeyView(context, icon = context.getDrawable(R.drawable.ic_keyboard), standalone = true, onPress = { chooseKeyboard() })
         key.contentDescription = context.getString(R.string.keyboard_choose)

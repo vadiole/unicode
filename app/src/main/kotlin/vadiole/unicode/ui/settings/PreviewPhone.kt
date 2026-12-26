@@ -147,7 +147,7 @@ internal class PreviewScreen(context: Context, hasStar: Boolean) : ViewGroup(con
         placeTarget(ALMOST_EQUAL, 1)
         targets.x[STAR] = header.right - starSlot / 2f
         targets.y[STAR] = header.top + header.height / 2f
-        targets.x[SEND] = startX(SEND_CENTER_X.dp(context))
+        targets.x[SEND] = SEND_CENTER_X.dp(context)
         targets.y[SEND] = COMPOSER_CENTER_Y.dp(context)
         placeKeys()
     }
@@ -172,24 +172,22 @@ internal class PreviewScreen(context: Context, hasStar: Boolean) : ViewGroup(con
     private fun drawComposer(canvas: Canvas) {
         val center = COMPOSER_CENTER_Y.dp(context)
         val half = FIELD_HEIGHT.dp(context) / 2f
-        setStartRect(FIELD_START.dp(context), center - half, FIELD_END.dp(context), center + half)
+        rect.set(FIELD_START.dp(context), center - half, FIELD_END.dp(context), center + half)
         fillPaint.color = fieldColor
         canvas.drawRoundRect(rect, half, half, fillPaint)
         val text = PreviewScript.BEATS[frame.beat].field
         val baseline = center - (fieldPaint.descent() + fieldPaint.ascent()) / 2f
-        val textStart = FIELD_START.dp(context) + FIELD_PADDING.dp(context)
-        val textLeft = if (isRtl) width - textStart - fieldWidths[text] else textStart
+        val textLeft = FIELD_START.dp(context) + FIELD_PADDING.dp(context)
         if (text > 0) {
             fieldPaint.alpha = (255 * frame.fieldAlpha).roundToInt()
             canvas.drawText(PreviewScript.FIELD_TEXTS[text], textLeft, baseline, fieldPaint)
         }
         if (frame.cursorOn) {
             val gap = if (text > 0) CURSOR_GAP.dp(context) else 0f
-            val cursorWidth = CURSOR_WIDTH.dp(context)
-            val cursorLeft = if (isRtl) textLeft - gap - cursorWidth else textLeft + fieldWidths[text] + gap
-            canvas.drawRect(cursorLeft, baseline + fieldPaint.ascent(), cursorLeft + cursorWidth, baseline + fieldPaint.descent(), cursorPaint)
+            val cursorLeft = textLeft + fieldWidths[text] + gap
+            canvas.drawRect(cursorLeft, baseline + fieldPaint.ascent(), cursorLeft + CURSOR_WIDTH.dp(context), baseline + fieldPaint.descent(), cursorPaint)
         }
-        val sendX = startX(SEND_CENTER_X.dp(context))
+        val sendX = SEND_CENTER_X.dp(context)
         fillPaint.color = accentColor
         fillPaint.alpha = (255 * frame.sendFill).roundToInt()
         canvas.drawCircle(sendX, center, half, fillPaint)
@@ -204,12 +202,12 @@ internal class PreviewScreen(context: Context, hasStar: Boolean) : ViewGroup(con
         val receivedY = RECEIVED_Y.dp(context) - step * sentCount - lift
         if (receivedY + half > 0f) {
             val start = BUBBLE_INSET.dp(context)
-            setStartRect(start, receivedY - half, start + RECEIVED_WIDTH.dp(context), receivedY + half)
+            rect.set(start, receivedY - half, start + RECEIVED_WIDTH.dp(context), receivedY + half)
             fillPaint.color = fieldColor
             canvas.drawRoundRect(rect, half, half, fillPaint)
             val barHalf = PLACEHOLDER_HEIGHT.dp(context) / 2f
             val barStart = start + BUBBLE_PADDING.dp(context)
-            setStartRect(barStart, receivedY - barHalf, barStart + PLACEHOLDER_WIDTH.dp(context), receivedY + barHalf)
+            rect.set(barStart, receivedY - barHalf, barStart + PLACEHOLDER_WIDTH.dp(context), receivedY + barHalf)
             fillPaint.color = placeholderColor
             canvas.drawRoundRect(rect, barHalf, barHalf, fillPaint)
         }
@@ -225,7 +223,7 @@ internal class PreviewScreen(context: Context, hasStar: Boolean) : ViewGroup(con
         val half = BUBBLE_HEIGHT.dp(context) / 2f
         if (centerY + half <= 0f) return
         val end = (WIDTH - BUBBLE_INSET).dp(context)
-        setStartRect(end - bubbleWidth, centerY - half, end, centerY + half)
+        rect.set(end - bubbleWidth, centerY - half, end, centerY + half)
         fillPaint.color = accentColor
         fillPaint.alpha = (255 * alpha).roundToInt()
         canvas.drawRoundRect(rect, half, half, fillPaint)
@@ -254,11 +252,10 @@ internal class PreviewScreen(context: Context, hasStar: Boolean) : ViewGroup(con
         placeKey(4, enterStart, backspaceBottom - BottomRow.KEY.dp(context), enterEnd, backspaceBottom)
     }
 
-    private fun placeKey(index: Int, start: Float, top: Float, end: Float, bottom: Float) {
-        setStartRect(start, top, end, bottom)
+    private fun placeKey(index: Int, left: Float, top: Float, right: Float, bottom: Float) {
+        rect.set(left, top, right, bottom)
         keys[index].setBounds(rect.left.roundToInt(), rect.top.roundToInt(), rect.right.roundToInt(), rect.bottom.roundToInt())
         val icon = keyIcons[index] ?: return
-        icon.layoutDirection = layoutDirection
         placeIcon(icon, rect.centerX(), rect.centerY(), KEY_ICON.dp(context))
     }
 
@@ -345,19 +342,9 @@ internal class PreviewScreen(context: Context, hasStar: Boolean) : ViewGroup(con
         targets.y[target] = view.top + view.height / 2f
     }
 
-    private val isRtl: Boolean
-        get() = layoutDirection == LAYOUT_DIRECTION_RTL
-
-    private fun startX(x: Float): Float = if (isRtl) width - x else x
-
-    private fun setStartRect(start: Float, top: Float, end: Float, bottom: Float) {
-        if (isRtl) rect.set(width - end, top, width - start, bottom) else rect.set(start, top, end, bottom)
-    }
-
     private fun icon(id: Int, color: Int): Drawable = context.getDrawable(id)!!.mutate().apply { setTint(color) }
 
     private fun drawIcon(canvas: Canvas, icon: Drawable, cx: Float, cy: Float, size: Float) {
-        icon.layoutDirection = layoutDirection
         placeIcon(icon, cx, cy, size)
         icon.draw(canvas)
     }

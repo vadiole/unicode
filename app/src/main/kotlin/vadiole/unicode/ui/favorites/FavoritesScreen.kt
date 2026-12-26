@@ -21,6 +21,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.graphics.Insets
 import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener
@@ -59,12 +60,14 @@ import vadiole.unicode.ui.common.fontSemibold
 import vadiole.unicode.ui.common.formatNumber
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.frequentTickInterval
+import vadiole.unicode.ui.common.isRtl
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.maxContentWidth
 import vadiole.unicode.ui.common.playHaptic
 import vadiole.unicode.ui.common.systemBarsAndCutout
 import vadiole.unicode.ui.common.toClipboard
+import vadiole.unicode.ui.common.wrapBidi
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.settings.KeyboardStatus
 
@@ -101,7 +104,7 @@ class FavoritesScreen(
         val current = drag
         if (current != null && current.isHandle && !current.lifted) lift(current)
     }
-    private var gestureInsetRight = 0
+    private var gestureInsets = Insets.NONE
     private var sideInset = 0
     private var navigationInset = 0
     private var isOwnWrite = false
@@ -121,7 +124,7 @@ class FavoritesScreen(
             val text = cell.text
             context.toClipboard("Unicode", text)
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                showToast(context.getString(R.string.toast_copied_to_clipboard, text), Toast.LENGTH_SHORT)
+                showToast(context.getString(R.string.toast_copied_to_clipboard, context.wrapBidi(text)), Toast.LENGTH_SHORT)
             }
         }
 
@@ -170,7 +173,7 @@ class FavoritesScreen(
                 }
             }.apply {
                 layoutParams = RecyclerView.LayoutParams(matchParent, wrapContent)
-                setPadding(64.dp(context), 12.dp(context), 16.dp(context), 8.dp(context))
+                setPaddingRelative(64.dp(context), 12.dp(context), 16.dp(context), 8.dp(context))
                 textSize = TEXT_SECONDARY
                 typeface = fontRegular
                 includeFontPadding = false
@@ -378,7 +381,7 @@ class FavoritesScreen(
         setOnApplyWindowInsetsListener(this) { _, insets ->
             val bars = insets.systemBarsAndCutout
             sideInset = maxOf(bars.left, bars.right)
-            gestureInsetRight = insets.getInsets(WindowInsetsCompat.Type.systemGestures()).right
+            gestureInsets = insets.getInsets(WindowInsetsCompat.Type.systemGestures())
             navigationInset = bars.bottom
             emptyView.setPadding(32.dp(context) + bars.left, EMPTY_PADDING_Y.dp(context), 32.dp(context) + bars.right, EMPTY_PADDING_Y.dp(context) + bars.bottom)
             list.requestLayout()
@@ -577,15 +580,18 @@ class FavoritesScreen(
     private fun updateHandleExclusion() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
         exclusionRects.clear()
-        if (gestureInsetRight > 0) {
-            val edgeZone = list.width - gestureInsetRight
+        val isRtl = isRtl
+        val gestureInset = if (isRtl) gestureInsets.left else gestureInsets.right
+        if (gestureInset > 0) {
+            val edgeZone = if (isRtl) gestureInset else list.width - gestureInset
             for (index in 0 until list.childCount) {
                 val cell = list.getChildAt(index) as? FavoriteCell ?: continue
                 if (cell.isDimmed) continue
                 val rect = exclusionPool.getOrNull(exclusionRects.size) ?: Rect().also { exclusionPool.add(it) }
                 cell.getHandleBounds(rect)
                 rect.offset(cell.left, cell.top)
-                if (rect.right > edgeZone && rect.intersect(rect.left, 0, rect.right, list.height)) exclusionRects.add(rect)
+                val isAtEdge = if (isRtl) rect.left < edgeZone else rect.right > edgeZone
+                if (isAtEdge && rect.intersect(rect.left, 0, rect.right, list.height)) exclusionRects.add(rect)
             }
             exclusionRects.sortWith(bottomFirst)
             var remaining = exclusionLimit

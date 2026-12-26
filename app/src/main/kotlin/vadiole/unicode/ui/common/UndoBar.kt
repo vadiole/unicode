@@ -25,6 +25,7 @@ class UndoBar(context: Context) : LinearLayout(context) {
     private val radius = groupRadius(context).toFloat()
     private val rise = RISE.dp(context)
     private val gap = 12.dp(context)
+    private val side = 16.dp(context)
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.primaryControl) }
     private val fillRect = RectF()
     private val fillPath = Path()
@@ -62,7 +63,7 @@ class UndoBar(context: Context) : LinearLayout(context) {
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         minimumHeight = 48.dp(context)
-        setPadding(16.dp(context), 0, 0, 0)
+        setPaddingRelative(side, 0, 0, 0)
         setWillNotDraw(false)
         isClickable = true
         visibility = GONE
@@ -105,7 +106,7 @@ class UndoBar(context: Context) : LinearLayout(context) {
         message.text = text
         message.maxLines = if (onUndo == null) MESSAGE_LINES else UNDO_LINES
         undo.visibility = if (onUndo == null) GONE else VISIBLE
-        setPadding(paddingLeft, 0, if (onUndo == null) paddingLeft else 0, 0)
+        setPaddingRelative(side, 0, if (onUndo == null) side else 0, 0)
         contentDescription = text
         visibility = VISIBLE
         animate().cancel()
@@ -154,7 +155,6 @@ class UndoBar(context: Context) : LinearLayout(context) {
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val side = 16.dp(context)
         val available = MeasureSpec.getSize(widthMeasureSpec) - side * 2
         super.onMeasure(exactly(minOf(available, maxContentWidth(context) - side * 2)), heightMeasureSpec)
     }

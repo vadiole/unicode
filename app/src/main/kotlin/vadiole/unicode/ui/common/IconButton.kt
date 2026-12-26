@@ -100,11 +100,22 @@ class IconButton(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         updateIconBounds()
-        if (!floating) updateRippleInset()
+        if (!floating) updateRippleInset() else if (insets.left != paddingLeft || insets.right != paddingRight) updateBackgroundInset()
+    }
+
+    override fun onRtlPropertiesChanged(layoutDirection: Int) {
+        super.onRtlPropertiesChanged(layoutDirection)
+        swapIcon.layoutDirection = layoutDirection
     }
 
     override fun setPadding(left: Int, top: Int, right: Int, bottom: Int) {
         super.setPadding(left, top, right, bottom)
+        updateBackgroundInset()
+        updateIconBounds()
+    }
+
+    override fun setPaddingRelative(start: Int, top: Int, end: Int, bottom: Int) {
+        super.setPaddingRelative(start, top, end, bottom)
         updateBackgroundInset()
         updateIconBounds()
     }
@@ -114,6 +125,7 @@ class IconButton(
             updateRippleInset()
             return
         }
+        insets.set(paddingLeft, paddingTop, paddingRight, paddingBottom)
         background = InsetDrawable(surfaceDrawable, paddingLeft, paddingTop, paddingRight, paddingBottom)
         val mask = InsetDrawable(rippleMask, paddingLeft, paddingTop, paddingRight, paddingBottom)
         foreground = context.rippleDrawable(mask = mask)

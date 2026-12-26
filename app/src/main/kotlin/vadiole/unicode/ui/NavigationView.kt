@@ -44,6 +44,7 @@ import vadiole.unicode.ui.common.TableReveal
 import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
+import vadiole.unicode.ui.common.isRtl
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.details.DetailsSheet
 import vadiole.unicode.ui.favorites.FavoritesScreen
@@ -676,7 +677,8 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         if (!isDetailsOpenOrOpening) {
             if (nav.canPop()) {
                 isNavBackInProgress = true
-                nav.startBack(fromLeft = backEvent.swipeEdge == BackEvent.EDGE_LEFT, touchY = backEvent.touchY)
+                val startEdge = if (isRtl) BackEvent.EDGE_RIGHT else BackEvent.EDGE_LEFT
+                nav.startBack(fromStart = backEvent.swipeEdge == startEdge, touchY = backEvent.touchY)
             } else if (tableScreen.isSearchVisible()) {
                 isSearchBackInProgress = true
                 tableScreen.startSearchBack()

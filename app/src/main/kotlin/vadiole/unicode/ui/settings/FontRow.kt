@@ -33,6 +33,7 @@ import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.groupRadius
+import vadiole.unicode.ui.common.isRtl
 import vadiole.unicode.ui.common.linearParams
 import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.rippleDrawable
@@ -68,6 +69,7 @@ class FontRow(context: Context, val id: String?, private val delegate: Delegate)
         textSize = TEXT_BODY
         typeface = fontRegular
         includeFontPadding = false
+        textAlignment = TEXT_ALIGNMENT_VIEW_START
         maxLines = 3
         ellipsize = TextUtils.TruncateAt.END
         setTextColor(context.getColor(R.color.windowTextPrimary))
@@ -101,7 +103,7 @@ class FontRow(context: Context, val id: String?, private val delegate: Delegate)
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         minimumHeight = 48.dp(context)
-        setPadding(16.dp(context), 0, 4.dp(context), 0)
+        setPaddingRelative(16.dp(context), 0, 4.dp(context), 0)
         setWillNotDraw(false)
         isHapticFeedbackEnabled = false
         isFocusable = true
@@ -113,8 +115,8 @@ class FontRow(context: Context, val id: String?, private val delegate: Delegate)
             setPadding(0, 10.dp(context), 0, 10.dp(context))
             addView(name, linearParams(matchParent, wrapContent))
             addView(note, linearParams(matchParent, wrapContent, marginTop = 2.dp(context)))
-        }, linearParams(0, wrapContent, Gravity.CENTER_VERTICAL, weight = 1f, marginRight = 16.dp(context)))
-        addView(switch, linearParams(wrapContent, wrapContent, Gravity.CENTER_VERTICAL, marginRight = (if (handle == null) HANDLE_WIDTH + SWITCH_GAP else SWITCH_GAP).dp(context)))
+        }, linearParams(0, wrapContent, Gravity.CENTER_VERTICAL, weight = 1f, marginEnd = 16.dp(context)))
+        addView(switch, linearParams(wrapContent, wrapContent, Gravity.CENTER_VERTICAL, marginEnd = (if (handle == null) HANDLE_WIDTH + SWITCH_GAP else SWITCH_GAP).dp(context)))
         handle?.let { addView(it, linearParams(HANDLE_WIDTH.dp(context), matchParent)) }
         outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
@@ -173,11 +175,11 @@ class FontRow(context: Context, val id: String?, private val delegate: Delegate)
         switch.setState(isOn, animate)
     }
 
-    fun isOnHandle(x: Float) = handle != null && x >= handle.left
+    fun isOnHandle(x: Float) = handle != null && if (isRtl) x < handle.right else x >= handle.left
 
     fun getHandleBounds(out: Rect): Boolean {
         if (handle == null) return false
-        out.set(handle.left, 0, width, height)
+        if (isRtl) out.set(0, 0, handle.right, height) else out.set(handle.left, 0, width, height)
         return true
     }
 

@@ -34,7 +34,7 @@ class DotsLoader(context: Context) : View(context) {
             val distance = abs(wave - i - 0.5f).let { minOf(it, COUNT - it, 1f) }
             val intensity = if (animate) 1f - distance * distance else 0f
             paint.alpha = (255 * (MIN_ALPHA + (1f - MIN_ALPHA) * intensity)).toInt()
-            canvas.drawCircle(left + step * i, cy, radius * (1f + (MAX_SCALE - 1f) * intensity), paint)
+            canvas.drawCircle(mirrorX(left + step * i), cy, radius * (1f + (MAX_SCALE - 1f) * intensity), paint)
         }
         if (animate && isShown) postInvalidateOnAnimation()
     }

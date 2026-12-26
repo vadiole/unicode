@@ -11,6 +11,7 @@ import android.graphics.drawable.RippleDrawable
 import android.text.TextPaint
 import android.view.Gravity
 import android.widget.TextView
+import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.core.view.ViewCompat
 import java.text.BreakIterator
@@ -64,10 +65,10 @@ open class ActionCell(
         }
 
     init {
-        compoundDrawableTintList = this.context.getColorStateList(R.color.windowTextPrimary)
         setTextColor(this.context.getColor(R.color.windowTextPrimary))
         text = name
-        gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
+        gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        textAlignment = TEXT_ALIGNMENT_VIEW_START
         minHeight = 48.dp(context)
         includeFontPadding = false
         typeface = fontRegular
@@ -108,13 +109,12 @@ open class ActionCell(
         invalidate()
     }
 
-    fun setIcon(@DrawableRes iconId: Int) {
-        setCompoundDrawablesWithIntrinsicBounds(0, 0, iconId, 0)
-        iconWidth = context.getDrawable(iconId)?.intrinsicWidth ?: 0
+    fun setIcon(@DrawableRes iconId: Int, @ColorRes tint: Int = R.color.windowTextPrimary) {
+        setIconDrawable(context.getDrawable(iconId)!!.mutate().apply { setTint(context.getColor(tint)) })
     }
 
     fun setIconDrawable(drawable: Drawable) {
-        setCompoundDrawablesWithIntrinsicBounds(null, null, drawable, null)
+        setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, drawable, null)
         iconWidth = drawable.intrinsicWidth
     }
 
@@ -129,15 +129,15 @@ open class ActionCell(
 
     override fun verifyDrawable(who: Drawable): Boolean = who === leadingMark || super.verifyDrawable(who)
 
-    fun setChevron() {
-        setIcon(R.drawable.ic_chevron_right)
-        compoundDrawableTintList = context.getColorStateList(R.color.windowTextSecondary)
-    }
+    fun setChevron() = setIcon(R.drawable.ic_chevron_right, R.color.windowTextSecondary)
 
-    override fun getCompoundPaddingLeft(): Int =
-        super.getCompoundPaddingLeft() + if (leadingMark != null) leadingSlot else 0
+    override fun getCompoundPaddingLeft(): Int = super.getCompoundPaddingLeft() + if (isRtl) endReserve() else startReserve()
 
-    override fun getCompoundPaddingRight(): Int = super.getCompoundPaddingRight() + if (isValueBelow) 0 else valueReserve()
+    override fun getCompoundPaddingRight(): Int = super.getCompoundPaddingRight() + if (isRtl) startReserve() else endReserve()
+
+    private fun startReserve(): Int = if (leadingMark != null) leadingSlot else 0
+
+    protected open fun endReserve(): Int = if (isValueBelow) 0 else valueReserve()
 
     override fun getCompoundPaddingBottom(): Int =
         super.getCompoundPaddingBottom() + if (isValueBelow) ceil(valueLineHeight()).toInt() else 0
@@ -153,7 +153,7 @@ open class ActionCell(
             val room = MeasureSpec.getSize(widthMeasureSpec) - compoundPaddingLeft - compoundPaddingRight
             isValueBelow = longestWord() > room
         }
-        compoundDrawables[2]?.let { icon ->
+        compoundDrawablesRelative[2]?.let { icon ->
             val shift = if (isValueBelow) ceil(valueLineHeight() / 2f).toInt() else 0
             icon.setBounds(0, shift, icon.intrinsicWidth, icon.intrinsicHeight + shift)
         }
@@ -186,12 +186,16 @@ open class ActionCell(
         leadingMark?.let { mark ->
             val centerY = markCenterY()
             val size = mark.intrinsicWidth
-            mark.setBounds(leadingStart, centerY - size / 2, leadingStart + size, centerY - size / 2 + size)
+            mark.setBoundsRelative(this, leadingStart, centerY - size / 2, leadingStart + size, centerY - size / 2 + size)
             mark.draw(canvas)
         }
         val value = value ?: return
-        val right = width - paddingRight - if (iconWidth > 0) iconWidth + iconGap else 0
-        val left = if (isValueBelow) compoundPaddingLeft else right - valueWidth
+        val iconSpace = if (iconWidth > 0) iconWidth + iconGap else 0
+        val left = when {
+            isValueBelow -> if (isRtl) width - compoundPaddingRight - valueWidth else compoundPaddingLeft
+            isRtl -> paddingLeft + iconSpace
+            else -> width - paddingRight - iconSpace - valueWidth
+        }
         val centerY = if (isValueBelow) {
             height - super.getCompoundPaddingBottom() - valueLineHeight() / 2f
         } else {
@@ -203,7 +207,7 @@ open class ActionCell(
             return
         }
         val save = canvas.save()
-        canvas.scale(valueScale, valueScale, (if (isValueBelow) left else right).toFloat(), centerY)
+        canvas.scale(valueScale, valueScale, (if (isValueBelow == isRtl) left + valueWidth else left).toFloat(), centerY)
         canvas.drawText(value, left.toFloat(), y, valuePaint)
         canvas.restoreToCount(save)
     }

@@ -61,7 +61,7 @@ class SearchBar(
         val radius = fieldSize / 2f
         val mask = ShapeDrawable(RoundRectShape(FloatArray(8) { radius }, null, null))
         background = InsetDrawable(context.rippleDrawable(mask = mask), 0, touchExtension, 0, touchExtension)
-        setPadding(iconInset + iconSize + 8.dp(context), touchExtension, edgePadding, touchExtension)
+        setPaddingRelative(iconInset + iconSize + 8.dp(context), touchExtension, edgePadding, touchExtension)
         if (atTop) {
             onClick = { expand() }
             setOnFocusChangeListener { _, focused -> if (focused) expand() }
@@ -76,7 +76,7 @@ class SearchBar(
         size = buttonSize,
         surfaceShadow = SearchShadowDrawable(context),
     ).apply {
-        setPadding(if (atTop) 0 else buttonGap, buttonInset, if (atTop) 0 else edgePadding, buttonInset)
+        setPaddingRelative(if (atTop) 0 else buttonGap, buttonInset, if (atTop) 0 else edgePadding, buttonInset)
         contentDescription = context.getString(R.string.search_hint)
         onClick = { if (isExpandedState) collapse() else expand() }
     }
@@ -145,7 +145,7 @@ class SearchBar(
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val height = MeasureSpec.getSize(heightMeasureSpec)
-        val fieldWidth = (fieldRight(width, progressSpring.value.coerceIn(0f, 1f)) - edgePadding).coerceAtLeast(0)
+        val fieldWidth = (fieldEnd(width, progressSpring.value.coerceIn(0f, 1f)) - edgePadding).coerceAtLeast(0)
         surfaceView.measure(exactly(width), exactly(height))
         searchField.measure(exactly(fieldWidth), exactly(buttonHeight))
         actionContainer.measure(exactly(buttonWidth), exactly(buttonHeight))
@@ -157,37 +157,35 @@ class SearchBar(
         val rowTop = fieldTop - touchExtension
         surfaceView.layout(0, 0, width, bottom - top)
         layoutField(progressSpring.value.coerceIn(0f, 1f))
-        val buttonRight = if (atTop) width - edgePadding else width
-        val buttonLeft = buttonRight - buttonWidth
-        actionContainer.layout(buttonLeft, rowTop, buttonRight, rowTop + buttonHeight)
-        actionContainer.pivotX = (if (atTop) 0 else buttonGap) + buttonSize / 2f
+        val buttonEnd = if (atTop) width - edgePadding else width
+        layoutRelative(actionContainer, buttonEnd - buttonWidth, rowTop, buttonEnd, rowTop + buttonHeight)
+        actionContainer.pivotX = actionContainer.mirrorX((if (atTop) 0 else buttonGap) + buttonSize / 2f)
         actionContainer.pivotY = buttonHeight / 2f
-        val fieldRight = fieldRight(width, 0f)
-        val iconLeft = edgePadding + iconInset
+        val iconStart = edgePadding + iconInset
         val iconTop = fieldTop + (fieldSize - iconSize) / 2
-        fieldIcon.setBounds(iconLeft, iconTop, iconLeft + iconSize, iconTop + iconSize)
-        surfaceView.pivotX = (edgePadding + fieldRight) / 2f
+        fieldIcon.setBoundsRelative(this, iconStart, iconTop, iconStart + iconSize, iconTop + iconSize)
+        surfaceView.pivotX = mirrorX((edgePadding + fieldEnd(width, 0f)) / 2f)
         surfaceView.pivotY = fieldTop + fieldSize / 2f
         searchField.pivotX = searchField.measuredWidth / 2f
         searchField.pivotY = touchExtension + fieldSize / 2f
     }
 
-    private fun fieldRight(width: Int, p: Float): Int {
+    private fun fieldEnd(width: Int, p: Float): Int {
         val actionSpace = if (atTop) ((buttonSize + buttonGap) * p).roundToInt() else buttonSize + buttonGap
         return width - edgePadding - actionSpace
     }
 
     private fun layoutField(p: Float) {
         if (width == 0) return
-        val fieldRight = fieldRight(width, p)
-        val fieldWidth = (fieldRight - edgePadding).coerceAtLeast(0)
+        val fieldEnd = fieldEnd(width, p)
+        val fieldWidth = (fieldEnd - edgePadding).coerceAtLeast(0)
         if (searchField.measuredWidth != fieldWidth) {
             searchField.measure(exactly(fieldWidth), exactly(buttonHeight))
         }
         val rowTop = fieldTop - touchExtension
-        val layoutRight = if (atTop) fieldRight else edgePadding + fieldWidth
-        searchField.layout(edgePadding, rowTop, layoutRight, rowTop + buttonHeight)
-        surfaceDrawable.setBounds(edgePadding, fieldTop, fieldRight, fieldTop + fieldSize)
+        val layoutEnd = if (atTop) fieldEnd else edgePadding + fieldWidth
+        layoutRelative(searchField, edgePadding, rowTop, layoutEnd, rowTop + buttonHeight)
+        surfaceDrawable.setBoundsRelative(this, edgePadding, fieldTop, fieldEnd, fieldTop + fieldSize)
         surfaceView.invalidate()
     }
 
@@ -206,7 +204,7 @@ class SearchBar(
 
     private fun applyTopProgress(p: Float) {
         layoutField(p)
-        actionContainer.translationX = (buttonSize + edgePadding) * (1f - p)
+        actionContainer.translationX = endSign * (buttonSize + edgePadding) * (1f - p)
         actionContainer.visibility = if (p > 0f) VISIBLE else INVISIBLE
     }
 

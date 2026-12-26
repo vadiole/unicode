@@ -49,19 +49,21 @@ class SearchResultCell(context: Context, private val delegate: Delegate) : Frame
     val name = TextView(context).apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_SECONDARY)
         typeface = fontRegular
-        gravity = Gravity.CENTER_VERTICAL
+        gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        textAlignment = TEXT_ALIGNMENT_VIEW_START
         includeFontPadding = false
     }
     private val matchView = TextView(context).apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_CAPTION)
         typeface = fontRegular
+        textAlignment = TEXT_ALIGNMENT_VIEW_START
         includeFontPadding = false
         setTextColor(context.getColor(R.color.windowTextSecondary))
         visibility = GONE
     }
     private val texts = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(0, 6.dp(context), 16.dp(context), 6.dp(context))
+        setPaddingRelative(0, 6.dp(context), 16.dp(context), 6.dp(context))
         addView(name, linearParams(matchParent, wrapContent))
         addView(matchView, linearParams(matchParent, wrapContent, marginTop = 2.dp(context)))
     }
@@ -71,8 +73,8 @@ class SearchResultCell(context: Context, private val delegate: Delegate) : Frame
         name.setTextColor(this.context.getColor(R.color.windowTextPrimary))
         layoutParams = RecyclerView.LayoutParams(matchParent, wrapContent)
         minimumHeight = 48.dp(context)
-        addView(texts, frameParams(matchParent, wrapContent, Gravity.CENTER_VERTICAL, marginLeft = 64.dp(context)))
-        addView(charView, frameParams(64.dp(context), matchParent, gravity = Gravity.LEFT))
+        addView(texts, frameParams(matchParent, wrapContent, Gravity.CENTER_VERTICAL, marginStart = 64.dp(context)))
+        addView(charView, frameParams(64.dp(context), matchParent, gravity = Gravity.START))
         background = context.rippleDrawable(
             content = ColorDrawable(context.getColor(R.color.windowSurface)),
             mask = ColorDrawable(Color.WHITE),

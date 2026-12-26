@@ -92,7 +92,6 @@ android {
             listOf(
                 "UseKtx",
                 "SetTextI18n",
-                "RtlHardcoded", "RtlCompat", "RtlEnabled",
                 "ViewConstructor",
                 "UnusedAttribute",
                 "NotifyDataSetChanged",

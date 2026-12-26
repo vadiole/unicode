@@ -15,6 +15,7 @@ import vadiole.unicode.ui.common.CollectionItemDecoration
 import vadiole.unicode.ui.common.CollectionView
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.exactly
+import vadiole.unicode.ui.common.isLanguageRtl
 import vadiole.unicode.ui.common.strongEaseOut
 
 class BlockSelectorView(
@@ -54,7 +55,7 @@ class BlockSelectorView(
     }
 
     var onScrollProgressChanged: ((Float, Boolean) -> Unit)? = null
-    private val divider = CollectionItemDecoration(leftPadding = BlockSelectorCell.textStart(context).toFloat())
+    private val divider = CollectionItemDecoration(startPadding = BlockSelectorCell.textStart(context).toFloat())
     private val measuringCell = BlockSelectorCell(context)
     private val rowHeights = IntArray(blocks.size)
     private var rowWidth = 0
@@ -84,7 +85,7 @@ class BlockSelectorView(
                 interpolator = strongEaseOut
                 addAnimation(
                     ScaleAnimation(
-                        0.95f, 1f, 0.95f, 1f, Animation.RELATIVE_TO_SELF, 0.1f, Animation.RELATIVE_TO_SELF, 0.5f
+                        0.95f, 1f, 0.95f, 1f, Animation.RELATIVE_TO_SELF, if (context.isLanguageRtl) 0.9f else 0.1f, Animation.RELATIVE_TO_SELF, 0.5f
                     ).apply {
                         duration = 300
                     }

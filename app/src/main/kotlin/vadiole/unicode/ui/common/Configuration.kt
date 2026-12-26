@@ -16,3 +16,9 @@ val Configuration.latinDigitsLocale: Locale
     get() = Locale.Builder().setLocale(ConfigurationCompat.getLocales(this)[0] ?: Locale.getDefault()).setUnicodeLocaleKeyword("nu", "latn").build()
 
 fun Resources.formatNumber(value: Int): String = NumberFormat.getIntegerInstance(configuration.latinDigitsLocale).format(value)
+
+fun String.withLatinDigits(): String {
+    val latin = StringBuilder(this)
+    for (index in indices) if (this[index].isDigit()) latin.setCharAt(index, '0' + Character.digit(this[index], 10))
+    return latin.toString()
+}

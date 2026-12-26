@@ -45,7 +45,7 @@ class KeyboardBlocksView(
     init {
         layoutManager = blocksLayoutManager
         adapter = blocksAdapter
-        addItemDecoration(CollectionItemDecoration(leftPadding = BlockSelectorCell.textStart(context).toFloat()))
+        addItemDecoration(CollectionItemDecoration(startPadding = BlockSelectorCell.textStart(context).toFloat()))
         ViewCompat.setAccessibilityPaneTitle(this, context.getString(R.string.table_choose_block))
     }
 

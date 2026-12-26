@@ -23,16 +23,17 @@ class SettingsTopBar(context: Context, title: String, onBack: () -> Unit) : Fram
             setPadding(4.dp(context), 0, 4.dp(context), 0)
             contentDescription = context.getString(R.string.settings_back)
             onClick = { onBack() }
-        }, frameParams(56.dp(context), barHeight, Gravity.LEFT or Gravity.BOTTOM))
+        }, frameParams(56.dp(context), barHeight, Gravity.START or Gravity.BOTTOM))
         addView(TextView(context).apply {
             textSize = TEXT_TITLE
             typeface = fontSemibold
             includeFontPadding = false
-            gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            textAlignment = TEXT_ALIGNMENT_VIEW_START
             setTextColor(context.getColor(R.color.windowTextPrimary))
             text = title
             setAccessibilityHeading(this, true)
-        }, frameParams(wrapContent, barHeight, Gravity.LEFT or Gravity.BOTTOM, marginLeft = 56.dp(context)))
+        }, frameParams(wrapContent, barHeight, Gravity.START or Gravity.BOTTOM, marginStart = 56.dp(context)))
         setOnApplyWindowInsetsListener(this) { _, insets ->
             updatePadding(left = insets.systemBarsAndCutout.left, top = insets.statusBars.top, right = insets.systemBarsAndCutout.right)
             insets

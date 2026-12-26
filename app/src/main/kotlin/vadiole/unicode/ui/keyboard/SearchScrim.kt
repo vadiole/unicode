@@ -18,6 +18,7 @@ import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.matchParent
+import vadiole.unicode.ui.common.setRootDirection
 import kotlin.math.hypot
 
 class SearchScrim(private val anchor: View) {
@@ -74,7 +75,10 @@ class SearchScrim(private val anchor: View) {
         alpha = 0f
         contentDescription = context.getString(R.string.search_close)
     }
-    private val root = FrameLayout(context).apply { addView(dim, frameParams(matchParent, matchParent)) }
+    private val root = FrameLayout(context).apply {
+        setRootDirection(mirrors = false)
+        addView(dim, frameParams(matchParent, matchParent))
+    }
     private val popup = PopupWindow(root).apply {
         isFocusable = false
         isClippingEnabled = false

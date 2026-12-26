@@ -91,6 +91,7 @@ class KeyboardPreview(context: Context, private val tasks: Tasks, hasStar: Boole
         get() = !animatorsEnabled || accessibility.isTouchExplorationEnabled
 
     init {
+        layoutDirection = LAYOUT_DIRECTION_LTR
         setWillNotDraw(false)
         addView(screen, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
         screen.pivotX = 0f

@@ -22,7 +22,7 @@ import android.widget.Toast.LENGTH_SHORT
 import androidx.core.view.ViewCompat
 import androidx.core.view.children
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
+import androidx.core.view.updatePaddingRelative
 import kotlin.math.atan2
 import kotlin.math.sqrt
 import vadiole.unicode.R
@@ -44,6 +44,7 @@ import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.TEXT_TITLE
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.isLandscape
+import vadiole.unicode.ui.common.isRtl
 import vadiole.unicode.ui.common.hairline
 import vadiole.unicode.ui.common.frameParams
 import vadiole.unicode.ui.common.linearParams
@@ -55,6 +56,7 @@ import vadiole.unicode.ui.common.maxContentWidth
 import vadiole.unicode.ui.common.systemBarsAndCutout
 import vadiole.unicode.ui.common.statusBars
 import vadiole.unicode.ui.common.toClipboard
+import vadiole.unicode.ui.common.wrapBidi
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.common.onClick
 import vadiole.unicode.ui.common.onLongClick
@@ -93,6 +95,7 @@ class DetailsSheet(
     private val subtitleHeight = 18.dp(context)
     private val charViewHeight = 200.dp(context)
     private val actionGroupGap = 16.dp(context)
+    private val infoGap = 8.dp(context)
     private val bottomBuffer = 36.dp(context)
     private val hairlinePx = hairline(context)
     private var sideInset = 0
@@ -112,7 +115,8 @@ class DetailsSheet(
     private val title = TextView(context).apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_TITLE)
         minHeight = titleHeight
-        gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
+        gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        textAlignment = TEXT_ALIGNMENT_VIEW_START
         includeFontPadding = false
         ellipsize = TextUtils.TruncateAt.END
         typeface = fontSemibold
@@ -123,8 +127,8 @@ class DetailsSheet(
     private val subtitle = TextView(context).apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_SECONDARY)
         minHeight = subtitleHeight
-        gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
-        textAlignment = TEXT_ALIGNMENT_CENTER
+        gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        textAlignment = TEXT_ALIGNMENT_VIEW_START
         ellipsize = TextUtils.TruncateAt.END
         includeFontPadding = false
         typeface = fontRegular
@@ -178,9 +182,23 @@ class DetailsSheet(
         }
     }
 
-    private val infoViewsContainer = LinearLayout(context).apply {
+    private val infoViewsContainer = object : LinearLayout(context) {
+        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+            super.onLayout(changed, l, t, r, b)
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE && isRtl) placeFromRight()
+        }
+
+        private fun placeFromRight() {
+            var edge = width
+            for (index in 0 until childCount) {
+                val child = getChildAt(index)
+                child.offsetLeftAndRight(edge - child.right)
+                edge = child.left - infoGap
+            }
+        }
+    }.apply {
         showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
-        dividerDrawable = GradientDrawable().apply { setSize(8.dp(context), 0) }
+        dividerDrawable = GradientDrawable().apply { setSize(infoGap, 0) }
         infoViews.forEach(::addView)
     }
 
@@ -272,7 +290,7 @@ class DetailsSheet(
     private val bottomBlock = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         layoutParams = if (isWide) linearParams(0, wrapContent, weight = 1f) else linearParams(matchParent, wrapContent)
-        setPadding(if (isWide) 0 else screenPadding, if (isWide) screenPadding else 0, screenPadding, screenPadding + bottomBuffer)
+        setPaddingRelative(if (isWide) 0 else screenPadding, if (isWide) screenPadding else 0, screenPadding, screenPadding + bottomBuffer)
         addView(infoViewsContainer)
         if (!mergedActions) addView(tableActionGroup)
         addView(actionGroup)
@@ -332,11 +350,11 @@ class DetailsSheet(
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = minOf(MeasureSpec.getSize(widthMeasureSpec) - sideInset * 2, maxWidth)
         val widthSpec = MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY)
-        bottomBlock.updatePadding(bottom = screenPadding + bottomBuffer + navigationInset)
+        bottomBlock.updatePaddingRelative(bottom = screenPadding + bottomBuffer + navigationInset)
         super.onMeasure(widthSpec, heightMeasureSpec)
         val overflow = measuredHeight - (MeasureSpec.getSize(heightMeasureSpec) - statusInset)
         if (overflow > 0) {
-            bottomBlock.updatePadding(bottom = screenPadding + navigationInset + maxOf(0, bottomBuffer - overflow))
+            bottomBlock.updatePaddingRelative(bottom = screenPadding + navigationInset + maxOf(0, bottomBuffer - overflow))
             super.onMeasure(widthSpec, heightMeasureSpec)
         }
     }
@@ -471,7 +489,7 @@ class DetailsSheet(
     private fun copy(text: String) {
         context.toClipboard("Unicode", text)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            Toast.makeText(context, context.getString(R.string.toast_copied_to_clipboard, text), LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.toast_copied_to_clipboard, context.wrapBidi(text)), LENGTH_SHORT).show()
         }
     }
 

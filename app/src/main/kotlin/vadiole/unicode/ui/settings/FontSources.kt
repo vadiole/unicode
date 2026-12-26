@@ -133,7 +133,11 @@ class FontSources(context: Context) : ViewGroup(context) {
         setWillNotDraw(false)
         clipChildren = false
         val language = ConfigurationCompat.getLocales(resources.configuration)[0]?.language
-        val separator = if (language == "ja" || language == "zh") "、" else ", "
+        val separator = when (language) {
+            "ja", "zh" -> "、"
+            "ar" -> "،\u200F "
+            else -> ", "
+        }
         val list = SpannableStringBuilder()
         for ((index, link) in links.withIndex()) {
             if (index > 0) list.append(separator)
@@ -182,17 +186,22 @@ class FontSources(context: Context) : ViewGroup(context) {
         val lastLine = layout.lineCount - 1
         for ((index, link) in links.withIndex()) {
             val line = layout.getLineForOffset(link.start)
-            val textLeft = side + layout.getPrimaryHorizontal(link.start)
-            val textRight = side + if (layout.getLineForOffset(link.end) == line) layout.getPrimaryHorizontal(link.end) else layout.getLineRight(line)
+            val direction = layout.getParagraphDirection(line)
+            val textStart = side + layout.getPrimaryHorizontal(link.start)
+            val textEnd = side + when {
+                layout.getLineForOffset(link.end) == line -> layout.getPrimaryHorizontal(link.end)
+                direction == Layout.DIR_RIGHT_TO_LEFT -> layout.getLineLeft(line)
+                else -> layout.getLineRight(line)
+            }
             val previous = links.getOrNull(index - 1)?.takeIf { layout.getLineForOffset(it.end) == line }
             val next = links.getOrNull(index + 1)?.takeIf { layout.getLineForOffset(it.start) == line }
-            val left = if (previous != null) (side + layout.getPrimaryHorizontal(previous.end) + textLeft) / 2f else maxOf(0f, textLeft - edgeReach)
-            val right = if (next != null) (textRight + side + layout.getPrimaryHorizontal(next.start)) / 2f else minOf(width.toFloat(), textRight + edgeReach)
+            val start = if (previous != null) (side + layout.getPrimaryHorizontal(previous.end) + textStart) / 2f else textStart - direction * edgeReach
+            val end = if (next != null) (textEnd + side + layout.getPrimaryHorizontal(next.start)) / 2f else textEnd + direction * edgeReach
             val lineTop = gapAbove + layout.getLineTop(line)
             val lineBottom = gapAbove + layout.getLineBottom(line)
             val top = if (line == 0) 0 else lineTop
             val bottom = if (line == lastLine) height else lineBottom
-            link.layout(left.toInt(), top, right.toInt(), bottom)
+            link.layout(maxOf(0f, minOf(start, end)).toInt(), top, minOf(width.toFloat(), maxOf(start, end)).toInt(), bottom)
         }
     }
 
