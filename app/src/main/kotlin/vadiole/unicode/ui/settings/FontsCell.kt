@@ -144,7 +144,10 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
 
     private val listener = object : FontRepository.Listener {
         override fun onFontListChanged() {
-            if (drag != null && rebindDragged()) return
+            if (drag != null && rebindDragged()) {
+                updateImporting()
+                return
+            }
             cancelDrag()
             updateRows(animate = isLaidOut)
             updateImporting()

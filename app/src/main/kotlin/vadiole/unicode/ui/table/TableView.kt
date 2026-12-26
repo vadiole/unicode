@@ -152,12 +152,17 @@ open class TableView(
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-        if (event.actionMasked == MotionEvent.ACTION_DOWN) catchGlide()
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) caughtGlide = catchGlide()
         val zoom = zoom ?: return super.dispatchTouchEvent(event)
         return zoom.onTouchEvent(event) || super.dispatchTouchEvent(event)
     }
 
     fun dispatchToList(ev: MotionEvent) = super.dispatchTouchEvent(ev)
+
+    override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
+        val intercepted = super.onInterceptTouchEvent(event)
+        return intercepted || (caughtGlide && event.actionMasked == MotionEvent.ACTION_DOWN)
+    }
 
     fun rowAt(position: Int) = tableLayoutManager.findViewByPosition(position) as? CharRow
 
@@ -295,6 +300,7 @@ open class TableView(
     }
 
     private var glideListener: GlideListener? = null
+    private var caughtGlide = false
     private var glideRow = -1
     private var glideDirection = 0
     private var glideTravel = 0
@@ -376,14 +382,15 @@ open class TableView(
         endGlide(landed = true)
     }
 
-    private fun catchGlide() {
-        if (glideListener == null) return
+    private fun catchGlide(): Boolean {
+        if (glideListener == null) return false
         if (glideOld != null) {
             finishGlide()
-            return
+            return true
         }
         glideSpring.cancel()
         endGlide(landed = false)
+        return true
     }
 
     private fun endGlide(landed: Boolean) {
@@ -399,6 +406,7 @@ open class TableView(
             val top = tableLayoutManager.findViewByPosition(glideRow)?.top
             if (top == null || (top != paddingTop && canScrollVertically(if (top > paddingTop) 1 else -1))) placeTop(glideRow)
         }
+        scheduleRefineEmoji(SHARPEN_DELAY)
         listener.onGlideEnd(landed)
     }
 

@@ -820,7 +820,7 @@ class KeyboardView(
     override fun announce(text: CharSequence) = typedStatus.say(text)
 
     fun resumeState(packageName: String?, at: Long): KeyboardResume = KeyboardResume(
-        anchor = placeAnchor(),
+        anchor = settledAnchor(),
         offset = placeOffset(),
         spanCount = spanCount,
         rowHeight = rowHeight(),
@@ -1696,6 +1696,11 @@ class KeyboardView(
         if (jumpPending) return
         jumpPending = true
         tableView.doOnPreDraw { jumpPending = false }
+    }
+
+    private fun settledAnchor(): Int {
+        tableView.finishGlide()
+        return placeAnchor()
     }
 
     private fun landOn(section: Int, marks: Boolean = true) {

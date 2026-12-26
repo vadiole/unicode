@@ -42,6 +42,7 @@ class TitleRoll(private val view: View, private val host: Host) {
     private var downY = 0f
     private var lastY = 0f
     private var rollStart = 0
+    private var rollStartTitle = ""
     private var shownPosition = 0f
     private var isSettling = false
     private var velocityTracker: VelocityTracker? = null
@@ -153,6 +154,7 @@ class TitleRoll(private val view: View, private val host: Host) {
         tracker.clear()
         tracker.addMovement(event)
         rollStart = delegate.startIndex().coerceIn(0, count - 1)
+        rollStartTitle = host.rollTitle
         if (isSettling && count == roll.count && rollStart == roll.index) roll.start(count, rollStart, shownPosition) else roll.start(count, rollStart)
         isSettling = false
         lastY = event.getY(index)
@@ -278,7 +280,7 @@ class TitleRoll(private val view: View, private val host: Host) {
         if (index !in 0 until roll.count || slotOf(index) >= 0) return
         val slot = if (unitIndex[0] == base || unitIndex[0] == base + 1) 1 else 0
         unitIndex[slot] = index
-        host.fitUnit(slot, if (index == rollStart) host.rollTitle else host.rollDelegate?.nameAt(index).orEmpty())
+        host.fitUnit(slot, if (index == rollStart) rollStartTitle else host.rollDelegate?.nameAt(index).orEmpty())
     }
 
     private fun clearUnits() {

@@ -26,6 +26,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
@@ -95,7 +96,10 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             var isWritten = connection.commitText(styled, 1)
             if (isWritten) {
                 val kept = keptLength(connection.getTextBeforeCursor(styled.length, 0), styled)
-                if (kept < styled.length) {
+                val written = if (kept < styled.length) writtenLength(connection, start) else kept
+                if (written > kept) {
+                    connection.setSelection(start, start + written)
+                } else if (kept < styled.length) {
                     isWritten = false
                     if (connection.setSelection(start, start + kept)) connection.commitText(original, 1)
                     connection.setSelection(start, start + original.length)
@@ -500,6 +504,12 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         } catch (e: ActivityNotFoundException) {
             Log.e("Keyboard", "No app screen for $destination", e)
         }
+    }
+
+    private fun writtenLength(connection: InputConnection, start: Int): Int {
+        val text = connection.getExtractedText(ExtractedTextRequest(), 0) ?: return -1
+        if (text.selectionStart < 0) return -1
+        return text.startOffset + text.selectionStart - start
     }
 
     private fun keptLength(before: CharSequence?, written: String): Int {

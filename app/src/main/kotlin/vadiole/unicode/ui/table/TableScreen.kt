@@ -548,6 +548,7 @@ class TableScreen(
     private val fastScrollDelegate = object : FastScrollView.Delegate {
         override fun onFastScrollStart() {
             zoom.finishNow()
+            tableView.finishGlide()
             pinnedBlock = null
         }
 
@@ -956,6 +957,7 @@ class TableScreen(
 
     fun saveState() {
         zoom.finishNow(forceReveal = true)
+        tableView.finishGlide()
         if (tableView.firstVisibleRow >= 0 && tableController.tableChars.isNotEmpty()) {
             userConfig.tableScrollCodePoint = currentPlace()
             userConfig.tableScrollOffset = tableView.firstVisibleRowOffset
@@ -1107,6 +1109,7 @@ class TableScreen(
             R.id.action_table_zoom_out -> 1
             else -> return false
         }
+        tableView.finishGlide()
         zoom.stepAtCenter(direction, announce = true)
         return true
     }
@@ -1123,7 +1126,10 @@ class TableScreen(
             KeyEvent.KEYCODE_0, KeyEvent.KEYCODE_NUMPAD_0 -> 0
             else -> return false
         }
-        if (event.action == KeyEvent.ACTION_DOWN) zoom.stepAtCenter(direction, announce = false)
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            tableView.finishGlide()
+            zoom.stepAtCenter(direction, announce = false)
+        }
         return true
     }
 
