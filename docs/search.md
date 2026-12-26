@@ -33,6 +33,7 @@ Paths are relative to `app/src/main/kotlin/vadiole/unicode/`.
 7. Words (`search/SearchTokens.kt`): runs of letters and digits in any script. Everything else separates words, so `less-than` is `less` and `than`. Repeated words count once, at most 16 words are used. The generator folds with the same code. Folding, one code point at a time:
    - lower case by `Character.toLowerCase`, which does not depend on the locale (`İ` is `i`);
    - Latin letters lose their diacritics (`é` is `e`, `ł` `l`, `ø` `o`, `đ` `d`, `ı` `i`), `ß` is `ss`, `æ` `ae`, `œ` `oe`. Letters of other scripts keep theirs: `й` is not `и`, `ά` is not `α`;
+   - Arabic letters that are often typed for one another are one: `أ`, `إ`, `آ` and `ٱ` are `ا`, `ة` is `ه`, `ى` is `ي`;
    - katakana is hiragana, half-width katakana is full-width (a half-width voiced mark joins its letter), full-width Latin letters and digits are ASCII, Greek final sigma is sigma;
    - a combining mark after a Latin letter is dropped; a combining accent (U+0300..036F) or kana voiced mark after another letter is composed with it when a composed letter exists (`и` + breve is `й`), otherwise dropped; the marks of U+0900..109F (Devanagari to Myanmar) stay in the word; other marks, variation selectors and format characters are dropped.
 8. Symbol keywords: a query of symbols and digits with at least one symbol and no letters or spaces (`<3`, `+1`, `-1`) is also looked up, exactly, among the keywords that are written that way.
@@ -111,7 +112,7 @@ Files in `app/src/testDebug/resources/search/`, also bundled as assets of the de
 
 Queries are escaped: `\\` backslash, `\s` a space at an edge or after another space, `\x{HEX}` any character outside printable ASCII.
 
-The seam is `SearchEngine` (`app/src/debug/kotlin/vadiole/unicode/search/SearchEngine.kt`): a query and a limit in, ordered code points and a total out, a limit of 0 or less meaning no limit. The suite runs with every character shown and English only. `LocalizedSearchTest` covers de, uk, ja and zh-CN, the folding and how far English results move when a language is added.
+The seam is `SearchEngine` (`app/src/debug/kotlin/vadiole/unicode/search/SearchEngine.kt`): a query and a limit in, ordered code points and a total out, a limit of 0 or less meaning no limit. The suite runs with every character shown and English only. `LocalizedSearchTest` covers de, uk, ja, zh-CN and ar, the folding and how far English results move when a language is added.
 
 - On the JVM: `./gradlew testDebugUnitTest`. The report is `app/build/reports/search/verify.txt`.
 - On a device: `tools/search-golden.sh verify <serial>`.

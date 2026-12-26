@@ -14,6 +14,7 @@ class LocalizedSearchTest {
     private val ukrainian by lazy { TestData.localized("uk") }
     private val japanese by lazy { TestData.localized("ja") }
     private val chinese by lazy { TestData.localized("zh-rCN") }
+    private val arabic by lazy { TestData.localized("ar") }
 
     private fun assertFinds(search: CharSearch, query: String, codePoint: Int, top: Int = 64) {
         val found = search.search(query, top).codePoints
@@ -47,6 +48,14 @@ class LocalizedSearchTest {
         assertArrayEquals(sharp, german.search("strasse", 0).codePoints)
         assertArrayEquals(sharp, german.search("STRASSE", 0).codePoints)
         assertTrue(0x1F68A in sharp && 0x1F30C in sharp && 0x26D4 in sharp)
+    }
+
+    @Test
+    fun arabicSpellingsAreEqual() {
+        assertFinds(arabic, "ارنب", 0x1F407, 3)
+        assertFinds(arabic, "اسد", 0x1F981, 3)
+        assertFinds(arabic, "أسد", 0x1F981, 3)
+        assertArrayEquals(arabic.search("ابتسامة", 0).codePoints, arabic.search("إبتسامه", 0).codePoints)
     }
 
     @Test
@@ -90,7 +99,7 @@ class LocalizedSearchTest {
             query.all { it.code < 0x80 } && words.isNotEmpty() && words.all { word -> word.length > 1 && word.any { it.isLetter() } }
         }
         assertTrue("${queries.size}", queries.size > 800)
-        for ((language, search) in listOf("de" to german, "uk" to ukrainian, "ja" to japanese, "zh-CN" to chinese)) {
+        for ((language, search) in listOf("de" to german, "uk" to ukrainian, "ja" to japanese, "zh-CN" to chinese, "ar" to arabic)) {
             var same = 0
             var sameFirst = 0
             for (query in queries) {
@@ -122,6 +131,7 @@ class LocalizedSearchTest {
         assertEquals(listOf("はーと"), words("ハート"))
         assertEquals(listOf("abc123"), words("ＡＢｃ１２３"))
         assertEquals(listOf("καρδιά", "σοσ"), words("Καρδιά ΣΟΣ"))
+        assertEquals(words("ارنب الي ابتسامه"), words("أَرنب إلى آبتسامة"))
         assertEquals(listOf("दिल", "की", "धड़कन"), words("दिल की धड़कन"))
         assertEquals(listOf("i", "istanbul"), words("I İstanbul"))
         assertEquals(listOf("a"), words("á️"))
