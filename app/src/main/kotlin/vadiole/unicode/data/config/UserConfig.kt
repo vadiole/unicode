@@ -38,6 +38,7 @@ class UserConfig(context: Context) {
         private const val key_tableZoomStep = "tableZoomStep"
         private const val key_searchEnabled = "searchEnabled"
         private const val key_blockPickerEnabled = "blockPickerEnabled"
+        private const val key_spliceFarJumps = "spliceFarJumps"
         private const val key_recentsShown = "recentsShown"
         private const val key_favoritesEnabled = "favoritesEnabled"
         private const val key_favoritesInTable = "favoritesInTable"
@@ -240,6 +241,10 @@ class UserConfig(context: Context) {
     var searchEnabled: Boolean
         get() = sharedPreferences.getBoolean(key_searchEnabled, true)
         set(value) = editor.putBoolean(key_searchEnabled, value).apply()
+
+    var spliceFarJumps: Boolean
+        get() = sharedPreferences.getBoolean(key_spliceFarJumps, true)
+        set(value) = editor.putBoolean(key_spliceFarJumps, value).apply()
 
     var blockPickerEnabled: Boolean
         get() = sharedPreferences.getBoolean(key_blockPickerEnabled, true)

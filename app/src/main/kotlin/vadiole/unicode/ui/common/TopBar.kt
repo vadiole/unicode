@@ -205,6 +205,16 @@ class TopBar(
 
     fun endRoll() = titleRoll.end()
 
+    fun slideTitle(to: String, direction: Int) {
+        val from = titleView.text.toString()
+        setTitle(to)
+        if (width > 0 && isBlockPickerEnabled && !isSearchShown) titleRoll.startSlide(from, to, direction)
+    }
+
+    fun setTitleSlide(progress: Float) = titleRoll.slideTo(progress)
+
+    fun endTitleSlide() = titleRoll.endSlide()
+
     override fun onDetachedFromWindow() {
         titleRoll.detach()
         chevronSpring.snapTo(1f)

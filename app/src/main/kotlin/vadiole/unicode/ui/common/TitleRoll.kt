@@ -61,7 +61,32 @@ class TitleRoll(private val view: View, private val host: Host) {
     val isRolling: Boolean
         get() = state == ACTIVE
     val showsDrum: Boolean
-        get() = state == ACTIVE || isSettling
+        get() = state == ACTIVE || isSettling || slideDirection != 0
+    private var slideDirection = 0
+
+    fun startSlide(from: String, to: String, direction: Int) {
+        end()
+        if (direction == 0 || from == to) return
+        slideDirection = direction
+        clearUnits()
+        host.fitUnit(0, from)
+        host.fitUnit(1, to)
+        host.onRollClaimed()
+        shownPosition = 0f
+        view.invalidate()
+    }
+
+    fun slideTo(progress: Float) {
+        if (slideDirection == 0) return
+        shownPosition = progress * slideDirection
+        view.invalidate()
+    }
+
+    fun endSlide() {
+        if (slideDirection == 0) return
+        slideDirection = 0
+        rest()
+    }
 
     fun onTouchEvent(event: MotionEvent): Boolean {
         val action = event.actionMasked
@@ -81,6 +106,7 @@ class TitleRoll(private val view: View, private val host: Host) {
     }
 
     private fun startGesture(event: MotionEvent) {
+        endSlide()
         if (isSettling) settleSpring.cancel()
         state = NONE
         val delegate = host.rollDelegate ?: return
@@ -206,6 +232,7 @@ class TitleRoll(private val view: View, private val host: Host) {
     }
 
     fun end() {
+        endSlide()
         finishSettle()
         if (state == WATCH) state = NONE
         if (state != ACTIVE) return
@@ -236,7 +263,7 @@ class TitleRoll(private val view: View, private val host: Host) {
 
     fun onSizeChanged() {
         clearUnits()
-        if (showsDrum) refreshUnits()
+        if (slideDirection != 0) endSlide() else if (showsDrum) refreshUnits()
     }
 
     private fun refreshUnits() {
@@ -267,17 +294,25 @@ class TitleRoll(private val view: View, private val host: Host) {
     fun draw(canvas: Canvas) {
         val save = canvas.save()
         host.clipDrum(canvas)
-        val base = floor(shownPosition).toInt()
-        drawUnit(canvas, base)
-        drawUnit(canvas, base + 1)
+        if (slideDirection != 0) {
+            drawSlot(canvas, 0, -shownPosition)
+            drawSlot(canvas, 1, slideDirection - shownPosition)
+        } else {
+            val base = floor(shownPosition).toInt()
+            drawUnit(canvas, base)
+            drawUnit(canvas, base + 1)
+        }
         canvas.restoreToCount(save)
     }
 
     private fun drawUnit(canvas: Canvas, index: Int) {
         val slot = if (index in 0 until roll.count) slotOf(index) else -1
-        if (slot < 0) return
+        if (slot >= 0) drawSlot(canvas, slot, index - shownPosition)
+    }
+
+    private fun drawSlot(canvas: Canvas, slot: Int, offset: Float) {
         val radius = view.height / 2f
-        val angle = BlockRoll.drumAngle(index - shownPosition, stepHeight, radius)
+        val angle = BlockRoll.drumAngle(offset, stepHeight, radius)
         val facing = cos(angle)
         val shown = (facing * facing * 255).toInt()
         if (shown <= 0) return

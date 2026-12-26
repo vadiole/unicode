@@ -442,6 +442,16 @@ class KeyboardHeader(
 
     fun endRoll() = titleRoll.end()
 
+    fun slideTitle(to: String, direction: Int) {
+        val from = title
+        title = to
+        if (width > 0 && !isPeeking) titleRoll.startSlide(from, to, direction)
+    }
+
+    fun setTitleSlide(progress: Float) = titleRoll.slideTo(progress)
+
+    fun endTitleSlide() = titleRoll.endSlide()
+
     fun cancelRoll() {
         endStepAnnouncement()
         titleRoll.end()

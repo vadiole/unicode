@@ -1,7 +1,10 @@
 package vadiole.unicode.ui.table
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Picture
+import android.os.Build
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -10,6 +13,8 @@ import kotlin.math.abs
 import androidx.core.view.doOnNextLayout
 import androidx.recyclerview.widget.LinearLayoutManager
 import vadiole.unicode.ui.common.CollectionView
+import vadiole.unicode.ui.common.SpringAnimator
+import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.showsLayoutBounds
 
 open class TableView(
@@ -99,6 +104,7 @@ open class TableView(
     private val readoutLineEnds = IntArray(1)
 
     override fun onDetachedFromWindow() {
+        finishGlide()
         zoom?.finishNow(forceReveal = true)
         releaseRowSprites()
         super.onDetachedFromWindow()
@@ -139,6 +145,7 @@ open class TableView(
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        finishGlide()
         zoom?.finishNow()
         super.onSizeChanged(w, h, oldw, oldh)
         val densestRow = rowWidth / maxColumns
@@ -146,6 +153,7 @@ open class TableView(
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) catchGlide()
         val zoom = zoom ?: return super.dispatchTouchEvent(event)
         return zoom.onTouchEvent(event) || super.dispatchTouchEvent(event)
     }
@@ -220,6 +228,7 @@ open class TableView(
         if (zoom == null || event.actionMasked != MotionEvent.ACTION_SCROLL || event.metaState and KeyEvent.META_CTRL_ON == 0) return super.onGenericMotionEvent(event)
         val delta = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
         if (delta == 0f) return true
+        finishGlide()
         if ((wheelZoom > 0f && delta < 0f) || (wheelZoom < 0f && delta > 0f)) wheelZoom = 0f
         wheelZoom += delta
         if (abs(wheelZoom) >= 1f) {
@@ -255,6 +264,7 @@ open class TableView(
     }
 
     fun scrollToProgress(progress: Float, precisionLevel: Int) {
+        finishGlide()
         val itemCount = adapter.itemCount
         if (itemCount <= 0) return
         pendingRow = -1
@@ -276,6 +286,7 @@ open class TableView(
     }
 
     fun scrollToPositionInCenter(row: Int, indexInRow: Int) {
+        finishGlide()
         val offset = measuredHeight / 2
         tableLayoutManager.scrollToPositionWithOffset(row, offset)
         doOnNextLayout {
@@ -284,7 +295,137 @@ open class TableView(
         }
     }
 
+    private var glideListener: GlideListener? = null
+    private var glideRow = -1
+    private var glideDirection = 0
+    private var glideTravel = 0
+    private var glideDone = 0
+    private var glideOld: Bitmap? = null
+    private var glideShift = 0f
+    private val glideSpring = SpringAnimator(
+        GLIDE_STIFFNESS,
+        minVisibleChange = GLIDE_VISIBLE_CHANGE,
+        onUpdate = { applyGlide(it) },
+        onEnd = { canceled -> if (!canceled) endGlide(landed = true) },
+    )
+    val isGliding: Boolean
+        get() = glideListener != null
+
+    fun glideTo(row: Int, splice: Boolean, listener: GlideListener): Int {
+        finishGlide()
+        stopScroll()
+        val rowHeight = getChildAt(0)?.height ?: 0
+        val viewport = height - paddingTop - paddingBottom
+        val first = tableLayoutManager.findFirstVisibleItemPosition()
+        val firstTop = tableLayoutManager.findViewByPosition(first)?.top
+        if (!animatorsEnabled || rowHeight <= 0 || viewport <= 0 || firstTop == null || pendingRow >= 0 || zoom?.isActive == true) {
+            placeTop(row)
+            return 0
+        }
+        val current = first.toLong() * rowHeight - (firstTop - paddingTop)
+        val end = maxOf(0L, adapter.itemCount.toLong() * rowHeight - viewport)
+        val target = (row.toLong() * rowHeight).coerceIn(0L, end)
+        val distance = target - current
+        if (distance == 0L) return 0
+        val direction = if (distance > 0L) 1 else -1
+        glideRow = row
+        glideDirection = direction
+        glideDone = 0
+        glideTravel = distance.toInt()
+        if (abs(distance) > viewport.toLong() * GLIDE_NEAR_VIEWPORTS) {
+            val old = if (splice) snapshot() else null
+            if (old != null) {
+                glideOld = old
+                glideShift = direction * height.toFloat()
+                glideTravel = 0
+                placeTop(row)
+            } else {
+                glideTravel = direction * (viewport * GLIDE_SWAP_TRAVEL).toInt()
+                val start = target - glideTravel
+                val startRow = (start / rowHeight).toInt()
+                placeTop(startRow, -(start - startRow.toLong() * rowHeight).toInt())
+            }
+        }
+        glideListener = listener
+        glideSpring.value = 0f
+        glideSpring.velocity = 0f
+        glideSpring.animateTo(1f)
+        return direction
+    }
+
+    private fun snapshot(): Bitmap? {
+        if (Build.VERSION.SDK_INT < 28 || width <= 0 || height <= 0) return null
+        val picture = Picture()
+        super.draw(picture.beginRecording(width, height))
+        picture.endRecording()
+        return Bitmap.createBitmap(picture)
+    }
+
+    private fun applyGlide(progress: Float) {
+        val listener = glideListener ?: return
+        if (glideOld != null) {
+            invalidate()
+        } else if (pendingRow < 0) {
+            val reached = (glideTravel * progress).toInt()
+            scrollBy(0, reached - glideDone)
+            glideDone = reached
+        }
+        listener.onGlide(progress)
+    }
+
+    fun finishGlide() {
+        if (glideListener == null) return
+        glideSpring.cancel()
+        if (glideOld == null) placeTop(glideRow)
+        endGlide(landed = true)
+    }
+
+    private fun catchGlide() {
+        if (glideListener == null) return
+        if (glideOld != null) {
+            finishGlide()
+            return
+        }
+        glideSpring.cancel()
+        endGlide(landed = false)
+    }
+
+    private fun endGlide(landed: Boolean) {
+        val listener = glideListener ?: return
+        glideListener = null
+        val old = glideOld
+        glideOld = null
+        old?.recycle()
+        if (old != null) invalidate()
+        if (landed && old == null && pendingRow < 0) {
+            val top = tableLayoutManager.findViewByPosition(glideRow)?.top
+            if (top == null || (top != paddingTop && canScrollVertically(if (top > paddingTop) 1 else -1))) placeTop(glideRow)
+        }
+        listener.onGlideEnd(landed)
+    }
+
+    override fun draw(canvas: Canvas) {
+        val old = glideOld
+        if (old == null) {
+            super.draw(canvas)
+            return
+        }
+        val shift = glideShift * (1f - glideSpring.value)
+        val save = canvas.save()
+        canvas.clipRect(0, 0, width, height)
+        canvas.drawBitmap(old, 0f, shift - glideShift, null)
+        canvas.translate(0f, shift)
+        canvas.clipRect(0, 0, width, height)
+        super.draw(canvas)
+        canvas.restoreToCount(save)
+    }
+
     fun scrollToPositionTop(row: Int, offset: Int = 0) {
+        finishGlide()
+        placeTop(row, offset)
+    }
+
+    private fun placeTop(row: Int, offset: Int = 0) {
         pendingRow = row
         pendingRowOffset = offset
         tableLayoutManager.scrollToPositionWithOffset(row, offset)
@@ -320,6 +461,15 @@ open class TableView(
         const val FAST_ROWS_PER_SECOND = 40f
         const val SHARPEN_DELAY = 67L
         const val POOL_EXTRA_ROWS = 4
+        const val GLIDE_STIFFNESS = 320f
+        const val GLIDE_VISIBLE_CHANGE = 0.0005f
+        const val GLIDE_NEAR_VIEWPORTS = 2
+        const val GLIDE_SWAP_TRAVEL = 0.4f
+    }
+
+    interface GlideListener {
+        fun onGlide(progress: Float)
+        fun onGlideEnd(landed: Boolean)
     }
 
     interface Delegate {

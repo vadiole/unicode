@@ -115,8 +115,19 @@ class TableScreen(
         override fun onBlockSelected(block: Block) {
             popup?.dismiss()
             zoom.finishNow()
-            if (block.id == LeadingBlock.FAVORITES_ID) jumpTo(0, null) else jumpTo(grid.rowOf(tableController.getPosition(block), spanCount), block)
-            tableViewDelegate.onBlockChanged(block.name)
+            if (block.id == LeadingBlock.FAVORITES_ID) glideTo(0, null, block.name) else glideTo(grid.rowOf(tableController.getPosition(block), spanCount), block, block.name)
+        }
+    }
+    private var glideBlock: Block? = null
+    private val glideListener = object : TableView.GlideListener {
+        override fun onGlide(progress: Float) = topBar.setTitleSlide(progress)
+
+        override fun onGlideEnd(landed: Boolean) {
+            val block = glideBlock
+            glideBlock = null
+            topBar.endTitleSlide()
+            if (landed) pin(block)
+            refreshPosition()
         }
     }
     private val charCellDelegate = object : CharRow.Delegate {
@@ -347,6 +358,7 @@ class TableScreen(
 
         override fun onRollStart(): Int {
             zoom.finishNow()
+            tableView.finishGlide()
             tableView.stopScroll()
             rollBlocks = tableController.blocks
             rollLead = lead()
@@ -461,6 +473,7 @@ class TableScreen(
     private var areResultsScrollable = false
     private val tableViewDelegate = object : TableView.Delegate {
         override fun onBlockChanged(name: String?) {
+            if (isGliding()) return
             topBar.setTitle(name ?: context.getString(R.string.app_name))
         }
 
@@ -810,6 +823,26 @@ class TableScreen(
             if (pinnedBlock === block) pinnedRow = tableView.firstVisibleRow - grid.lead(spanCount)
             refreshPosition()
         }
+    }
+
+    private fun isGliding() = tableView.isGliding
+
+    private fun glideTo(row: Int, block: Block?, name: String) {
+        pinnedBlock = null
+        val direction = tableView.glideTo(row, userConfig.spliceFarJumps, glideListener)
+        if (direction == 0) {
+            jumpTo(row, block)
+            tableViewDelegate.onBlockChanged(name)
+            return
+        }
+        glideBlock = block
+        topBar.slideTitle(name, direction)
+    }
+
+    private fun pin(block: Block?) {
+        pinnedBlock = block
+        pinnedColumns = spanCount
+        pinnedRow = tableView.firstVisibleRow - grid.lead(spanCount)
     }
 
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean {

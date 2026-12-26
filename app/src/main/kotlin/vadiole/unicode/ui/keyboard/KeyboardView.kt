@@ -328,11 +328,30 @@ class KeyboardView(
     private var rolledIndex = -1
     private var headerDownIsFirst = false
     private var jumpPending = false
+    private var glideSection = -1
+    private val glideListener = object : TableView.GlideListener {
+        override fun onGlide(progress: Float) = header.setTitleSlide(progress)
+
+        override fun onGlideEnd(landed: Boolean) {
+            val section = glideSection
+            glideSection = -1
+            header.endTitleSlide()
+            if (landed) {
+                if (section == rolledIndex) rollBlocks.getOrNull(section - rollLeading)?.let { markLanding(it) }
+            } else {
+                rolledIndex = -1
+                updateTitle()
+            }
+        }
+    }
     private val blocksView = KeyboardBlocksView(context) { section ->
-        tableView.stopScroll()
-        tableView.scrollToPositionTop(sectionRow(section))
+        val direction = tableView.glideTo(sectionRow(section), userConfig.spliceFarJumps, glideListener)
         closeSheet(guardsNextTap = true)
-        landOn(section)
+        if (direction != 0) {
+            glideSection = section
+            header.slideTitle(sectionName(section), direction)
+        }
+        landOn(section, marks = direction == 0)
     }.apply { updatePadding(bottom = BottomRow.EDGE.dp(context)) }
     private val headerHeight = HEADER_HEIGHT.dp(context)
     private val bottomRowHeight = BottomRow.height(context, BottomRow.GRID_TOP)
@@ -700,6 +719,7 @@ class KeyboardView(
 
         override fun onRollStart(): Int {
             endEcho()
+            tableView.finishGlide()
             tableView.stopScroll()
             snapshotSections()
             return rollLeading + rollBlocks.size
@@ -1678,14 +1698,14 @@ class KeyboardView(
         tableView.doOnPreDraw { jumpPending = false }
     }
 
-    private fun landOn(section: Int) {
+    private fun landOn(section: Int, marks: Boolean = true) {
         header.title = sectionName(section)
         if (showsFavorites && section == 0 && favoriteRows == 0) {
             isHintRequested = true
             if (isTouching) topRowsDirty = true else updateTopRows(notify = true)
         }
         rolledIndex = section
-        rollBlocks.getOrNull(section - rollLeading)?.let { markLanding(it) }
+        if (marks) rollBlocks.getOrNull(section - rollLeading)?.let { markLanding(it) }
     }
 
     private fun markLanding(block: Block) {
