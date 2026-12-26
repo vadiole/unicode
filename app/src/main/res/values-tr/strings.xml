@@ -3,7 +3,7 @@
     <string name="app_name">Unicode</string>
 
     <!-- Common -->
-    <string name="action_cancel">Vazgeç</string>
+    <string name="action_cancel">İptal</string>
     <string name="error_unknown">Bilinmeyen bir hata oluştu</string>
     <string name="toast_copied_to_clipboard">%s panoya kopyalandı</string>
 
@@ -79,13 +79,13 @@
     <string name="fonts_sources">Ücretsiz yazı tipleri: %1$s</string>
     <string name="settings_enlarge_small_chars">Küçük karakterleri büyüt</string>
     <string name="settings_crash_reports">Çökme raporları</string>
-    <string name="settings_save_recents">Son karakterleri kaydet</string>
-    <string name="settings_clear_recents">Son karakterleri temizle</string>
-    <string name="toast_recents_cleared">Son karakterler temizlendi</string>
+    <string name="settings_save_recents">Son kullanılan karakterleri kaydet</string>
+    <string name="settings_clear_recents">Son kullanılan karakterleri temizle</string>
+    <string name="toast_recents_cleared">Son kullanılan karakterler temizlendi</string>
     <string name="advanced_title">Gelişmiş</string>
     <string name="advanced_search">Uygulamada arama</string>
     <string name="advanced_block_picker">Uygulamada blok seçimi</string>
-    <string name="advanced_recents">Son karakterler</string>
+    <string name="advanced_recents">Son kullanılan karakterler</string>
     <string name="advanced_favorites_in_table">Tabloda favoriler</string>
     <string name="advanced_fast_scroll">Hızlı kaydırma çubuğu</string>
     <string name="advanced_pinch_to_zoom">Tabloda sıkıştırarak yakınlaştırma</string>
@@ -121,7 +121,7 @@
 
     <!-- Crash report -->
     <string name="crash_dialog_title">Unicode durdu</string>
-    <string name="crash_dialog_message">Çökme raporu göndermek ister misin?</string>
+    <string name="crash_dialog_message">Çökme raporu göndermek ister misiniz?</string>
     <string name="crash_dont_ask_again">Bir daha sorma</string>
     <string name="crash_send">Gönder</string>
     <string name="crash_email_subject">Unicode uygulaması</string>
@@ -150,7 +150,7 @@
     <string name="keyboard_action_send">Gönder</string>
     <string name="keyboard_action_go">Git</string>
     <string name="keyboard_action_next">İleri</string>
-    <string name="keyboard_action_previous">Geri</string>
+    <string name="keyboard_action_previous">Önceki</string>
     <string name="keyboard_action_done">Bitti</string>
     <string name="keyboard_styles">Harf stilleri</string>
     <string name="keyboard_shift">Üst karakter</string>
@@ -161,14 +161,14 @@
     <string name="keyboard_setup_step">%3$s, %1$s. adım (toplam %2$s)</string>
     <string name="keyboard_setup_intro">Herhangi bir uygulamada Unicode karakterleri yazmak için bir klavye.</string>
     <string name="keyboard_lessons_title">Deneyebilecekleriniz</string>
-    <string name="keyboard_lesson_hold">Adını görmek için bir karaktere dokunup basılı tutun</string>
-    <string name="keyboard_lesson_slide">Basılı tutarken diğerlerini görmek için kaydırın</string>
-    <string name="keyboard_lesson_star">Favorilere eklemek için adın yanındaki yıldıza dokunun</string>
+    <string name="keyboard_lesson_hold">Bir karaktere dokunup basılı tutun</string>
+    <string name="keyboard_lesson_slide">Basılı tutarken kaydırın</string>
+    <string name="keyboard_lesson_star">Favorilere eklemek için yıldıza dokunun</string>
     <string name="keyboard_lesson_star_talkback">Bir karakterde “Favorilere ekle” işlemini kullanın</string>
     <string name="keyboard_lesson_space">İmleci taşımak için boşluk tuşunu sürükleyin</string>
-    <string name="keyboard_lesson_styles">Harf stilleriyle yazmak için Aa\'ya dokunun</string>
+    <string name="keyboard_lesson_styles">Harf stilleri için Aa\'ya dokunun</string>
     <string name="keyboard_lesson_styles_talkback">Boşluk tuşunun yanındaki “Harf stilleri” düğmesini kullanın</string>
-    <string name="keyboard_lesson_roll">Blok değiştirmek için blok adını yukarı veya aşağı sürükleyin</string>
+    <string name="keyboard_lesson_roll">Blok adını yukarı veya aşağı sürükleyin</string>
     <string name="keyboard_lesson_try_action">Dene</string>
     <string name="keyboard_lesson_done">Tamamlandı</string>
     <string name="keyboard_more_options">Diğer seçenekler</string>

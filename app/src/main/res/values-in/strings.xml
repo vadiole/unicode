@@ -25,13 +25,13 @@
     <string name="dock_tip_copy">Ketuk bilah untuk menyalin koleksi</string>
     <string name="dock_backspace">Hapus karakter terakhir</string>
     <string name="dock_copy_all">Salin semua</string>
-    <string name="dock_clear_all">Kosongkan koleksi</string>
+    <string name="dock_clear_all">Mengosongkan koleksi</string>
 
     <!-- Settings -->
     <string name="settings_title">Setelan</string>
     <string name="settings_back">Kembali</string>
     <string name="settings_dock">Ketuk untuk mengumpulkan</string>
-    <string name="settings_search_at_top">Penelusuran di bagian atas</string>
+    <string name="settings_search_at_top">Kotak penelusuran di bagian atas</string>
     <string name="settings_show_unsupported">Tampilkan karakter yang tidak didukung</string>
     <string name="settings_character_size_in_table">Ukuran karakter di tabel</string>
     <string name="settings_custom_font">Font kustom untuk karakter</string>
@@ -214,7 +214,7 @@
     <string name="favorites_remove">Hapus dari favorit</string>
     <string name="favorites_added">Ditambahkan ke favorit</string>
     <string name="favorites_removed">Dihapus dari favorit</string>
-    <string name="favorites_hint">Ketuk untuk menyalin. Tarik untuk menata.</string>
+    <string name="favorites_hint">Ketuk untuk menyalin. Tarik untuk menata ulang.</string>
     <string name="favorites_hint_single">Ketuk untuk menyalin.</string>
     <string name="favorites_empty_title">Belum ada favorit</string>
     <string name="favorites_empty_body">Buka karakter, lalu ketuk “Tambahkan ke favorit”. Di keyboard Unicode, sentuh lama karakter, lalu ketuk bintang.</string>

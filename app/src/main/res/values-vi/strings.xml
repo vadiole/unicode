@@ -89,7 +89,7 @@
     <string name="advanced_details_zoom">Chụm để thu phóng trong phần chi tiết</string>
     <string name="advanced_vibration">Rung trong ứng dụng</string>
     <string name="advanced_suggested">Ký tự đề xuất</string>
-    <string name="advanced_key_popup">Bật lên khi nhấn phím</string>
+    <string name="advanced_key_popup">Cửa sổ bật lên khi nhấn phím</string>
     <string name="advanced_space_cursor">Điều khiển con trỏ bằng phím cách</string>
     <string name="advanced_reset">Đặt lại về mặc định</string>
     <string name="advanced_reset_done">Đã đặt lại về mặc định</string>
@@ -158,7 +158,7 @@
     <string name="keyboard_lessons_title">Những điều nên thử</string>
     <string name="keyboard_lesson_hold">Chạm và giữ một ký tự</string>
     <string name="keyboard_lesson_slide">Tiếp tục giữ và trượt ngón tay</string>
-    <string name="keyboard_lesson_star">Nhấn vào ngôi sao để thêm yêu thích</string>
+    <string name="keyboard_lesson_star">Nhấn vào ngôi sao để thêm mục yêu thích</string>
     <string name="keyboard_lesson_star_talkback">Dùng thao tác “Thêm vào mục yêu thích” trên một ký tự</string>
     <string name="keyboard_lesson_space">Vuốt phím cách để di chuyển con trỏ</string>
     <string name="keyboard_lesson_styles">Nhấn vào Aa để chọn kiểu chữ</string>

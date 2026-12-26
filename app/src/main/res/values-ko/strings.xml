@@ -5,7 +5,7 @@
     <!-- Common -->
     <string name="action_cancel">취소</string>
     <string name="error_unknown">알 수 없는 오류가 발생했습니다</string>
-    <string name="toast_copied_to_clipboard">클립보드에 복사됨: %s</string>
+    <string name="toast_copied_to_clipboard">클립보드에 복사했습니다: %s</string>
 
     <!-- Search -->
     <string name="search_hint">검색</string>
@@ -53,7 +53,7 @@
     <string name="fonts_error_size">이 글꼴은 %1$s보다 큽니다</string>
     <string name="fonts_error_copy">글꼴을 추가하지 못했습니다. 다시 시도하세요.</string>
     <string name="fonts_error_picker">파일을 선택할 수 있는 앱이 없습니다</string>
-    <string name="fonts_turned_off">추가한 글꼴은 Unicode가 계속 중단되어 꺼졌습니다</string>
+    <string name="fonts_turned_off">Unicode가 계속 중단되어 추가한 글꼴을 껐습니다</string>
     <string name="fonts_added_status">‘%1$s’ 글꼴을 추가했습니다</string>
     <plurals name="fonts_added_count">
         <item quantity="other">글꼴 %1$s개를 추가했습니다</item>

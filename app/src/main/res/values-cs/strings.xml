@@ -24,8 +24,8 @@
     </plurals>
 
     <!-- Dock -->
-    <string name="dock_tip_collect">Klepnutím na znaky je přidáte</string>
-    <string name="dock_tip_copy">Klepnutím na lištu zkopírujete sbírku</string>
+    <string name="dock_tip_collect">Klepnutím na znaky je přidáš do sbírky</string>
+    <string name="dock_tip_copy">Klepnutím na lištu zkopíruješ sbírku</string>
     <string name="dock_backspace">Smazat poslední znak</string>
     <string name="dock_copy_all">Kopírovat vše</string>
     <string name="dock_clear_all">Vymazat sbírku</string>
@@ -34,7 +34,7 @@
     <string name="settings_title">Nastavení</string>
     <string name="settings_back">Zpět</string>
     <string name="settings_dock">Sbírat klepnutím</string>
-    <string name="settings_search_at_top">Vyhledávání nahoře</string>
+    <string name="settings_search_at_top">Hledání nahoře</string>
     <string name="settings_show_unsupported">Zobrazit nepodporované znaky</string>
     <string name="settings_character_size_in_table">Velikost znaků v tabulce</string>
     <string name="settings_custom_font">Vlastní písmo pro znaky</string>
@@ -143,7 +143,7 @@
     <string name="settings_keyboard">Klávesnice Unicode</string>
     <string name="keyboard_choose">Vybrat klávesnici</string>
     <string name="keyboard_space">mezera</string>
-    <string name="keyboard_space_description">Mezera</string>
+    <string name="keyboard_space_description">Mezerník</string>
     <string name="keyboard_delete">Smazat</string>
     <string name="keyboard_enter">Enter</string>
     <string name="keyboard_clear">Vymazat hledání</string>
@@ -164,7 +164,7 @@
     <string name="keyboard_action_next">Další</string>
     <string name="keyboard_action_previous">Předchozí</string>
     <string name="keyboard_action_done">Hotovo</string>
-    <string name="keyboard_styles">Styly písma</string>
+    <string name="keyboard_styles">Styly písmen</string>
     <string name="keyboard_shift">Shift</string>
     <string name="keyboard_shift_on">Zapnuto</string>
     <string name="keyboard_caps_lock">Caps Lock</string>
@@ -173,14 +173,14 @@
     <string name="keyboard_setup_step">%3$s, krok %1$s z %2$s</string>
     <string name="keyboard_setup_intro">Klávesnice pro psaní znaků Unicode v jakékoli aplikaci.</string>
     <string name="keyboard_lessons_title">Co vyzkoušet</string>
-    <string name="keyboard_lesson_hold">Podrž znak a uvidíš jeho název</string>
-    <string name="keyboard_lesson_slide">Nepouštěj a posunutím prstu uvidíš další</string>
-    <string name="keyboard_lesson_star">Klepnutím na hvězdičku vedle názvu přidáš znak do oblíbených</string>
+    <string name="keyboard_lesson_hold">Podrž znak</string>
+    <string name="keyboard_lesson_slide">Nepouštěj a posuň prst</string>
+    <string name="keyboard_lesson_star">Přidej do oblíbených hvězdičkou</string>
     <string name="keyboard_lesson_star_talkback">Použij u znaku akci „Přidat do oblíbených“</string>
     <string name="keyboard_lesson_space">Tažením mezerníku posuneš kurzor</string>
-    <string name="keyboard_lesson_styles">Klepnutím na Aa můžeš psát ve stylech písma</string>
-    <string name="keyboard_lesson_styles_talkback">Použij tlačítko „Styly písma“ vedle mezerníku</string>
-    <string name="keyboard_lesson_roll">Tažením názvu bloku nahoru nebo dolů přepneš blok</string>
+    <string name="keyboard_lesson_styles">Klepni na Aa a vyber styl písmen</string>
+    <string name="keyboard_lesson_styles_talkback">Použij tlačítko „Styly písmen“ vedle mezerníku</string>
+    <string name="keyboard_lesson_roll">Táhni název bloku nahoru nebo dolů</string>
     <string name="keyboard_lesson_try_action">Vyzkoušet</string>
     <string name="keyboard_lesson_done">Hotovo</string>
     <string name="keyboard_more_options">Další možnosti</string>
@@ -199,7 +199,7 @@
     <string name="keyboard_typed">Napsáno: %1$s</string>
     <string name="keyboard_vibration">Vibrace</string>
     <string name="keyboard_vibration_strength">Síla vibrací</string>
-    <string name="keyboard_vibration_note">Když je v nastavení Androidu vypnutá odezva při dotyku, klávesnice nevibruje.</string>
+    <string name="keyboard_vibration_note">Když je v nastavení Androidu vypnutá odezva při klepnutí, klávesnice nevibruje.</string>
     <string name="keyboard_vibration_note_keyboard">Když je v nastavení Androidu vypnutá vibrace klávesnice, klávesnice nevibruje.</string>
     <string name="letter_style_plain">Obyčejný</string>
     <string name="letter_style_bold">Tučný</string>
