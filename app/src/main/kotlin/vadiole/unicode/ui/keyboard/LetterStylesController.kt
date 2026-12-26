@@ -6,6 +6,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         fun compose(text: String): Boolean
         fun finish()
         fun commit(text: String): Boolean
+        fun restyle(map: IntArray): Boolean
         fun deleteBefore()
         fun enter()
         fun capsFlags(): Int
@@ -121,6 +122,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         spaceAt = NONE
         val hadCase = this.style.hasCase
         setStyle(style, map)
+        restyleSelection()
         if (runText.isNotEmpty()) {
             if (runText[runText.length - 1] == ' ') {
                 finishRun()
@@ -129,6 +131,12 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
             }
         }
         if (!hadCase && style.hasCase) autoCaps()
+    }
+
+    fun restyleSelection(): Boolean {
+        if (runText.isNotEmpty() || selectionStart < 0 || selectionStart == selectionEnd) return false
+        spaceAt = NONE
+        return output.restyle(map)
     }
 
     fun updateStyle(style: LetterStyle, map: IntArray) {

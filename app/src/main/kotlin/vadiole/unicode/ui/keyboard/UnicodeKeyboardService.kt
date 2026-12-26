@@ -82,6 +82,20 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             if (isWritten && text.codePointCount(0, text.length) == 1) typedStack.typed(text.length, cursor) else typedStack.clear()
             return isWritten
         }
+
+        override fun restyle(map: IntArray): Boolean {
+            val connection = currentInputConnection ?: return false
+            val start = stylesController.selectionStart
+            val end = stylesController.selectionEnd
+            if (start < 0 || end - start !in 1..MAX_RESTYLE) return false
+            val styled = LetterStyles.restyle(connection.getSelectedText(0) ?: return false, map) ?: return false
+            typedStack.clear()
+            connection.beginBatchEdit()
+            val isWritten = connection.commitText(styled, 1) && connection.setSelection(start, start + styled.length)
+            connection.endBatchEdit()
+            return isWritten
+        }
+
         override fun deleteBefore() = deleteBeforeCursor()
         override fun enter() = performEnter()
         override fun capsFlags(): Int {
@@ -526,6 +540,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
     companion object {
         private const val CURSOR_SETTLE = 150L
+        private const val MAX_RESTYLE = 4000
 
         @Volatile
         var isAlive = false

@@ -314,4 +314,41 @@ class LetterStyleTest {
             0x1D506, 0x1D50B, 0x1D50C, 0x1D515, 0x1D51D, 0x1D53A, 0x1D53F, 0x1D545, 0x1D547, 0x1D548, 0x1D549, 0x1D551,
         )
     }
+
+    private fun styled(text: String, style: LetterStyle) = LetterStyles.render(text, style.base)
+
+    @Test
+    fun restyleTurnsPlainTextIntoTheStyle() {
+        assertEquals(styled("Hello, World 42", LetterStyle.BOLD), LetterStyles.restyle("Hello, World 42", LetterStyle.BOLD.base))
+    }
+
+    @Test
+    fun restyleMovesStyledTextToAnotherStyleAndBackToPlain() {
+        for (from in LetterStyle.entries) {
+            if (!from.hasCase || from == LetterStyle.SMALL_CAPS || from == LetterStyle.SUPERSCRIPT) continue
+            val source = styled("Quick Brown fox 7", from)
+            assertEquals(from.id, styled("Quick Brown fox 7", LetterStyle.MONOSPACE), LetterStyles.restyle(source, LetterStyle.MONOSPACE.base) ?: source)
+            if (from != LetterStyle.PLAIN) assertEquals(from.id, "Quick Brown fox 7", LetterStyles.restyle(source, LetterStyle.PLAIN.base))
+        }
+    }
+
+    @Test
+    fun restyleKeepsTheCaseASingleCaseStyleHas() {
+        assertEquals("ABC", LetterStyles.restyle(styled("abc", LetterStyle.SQUARED), LetterStyle.PLAIN.base))
+        assertEquals("aeo", LetterStyles.restyle(styled("AEO", LetterStyle.SUBSCRIPT), LetterStyle.PLAIN.base))
+        assertEquals("abc", LetterStyles.restyle(styled("abc", LetterStyle.SMALL_CAPS), LetterStyle.PLAIN.base))
+    }
+
+    @Test
+    fun restyleLeavesOtherCharactersAndReportsNoChange() {
+        assertEquals(null, LetterStyles.restyle("Привіт 👋 — ok", LetterStyle.PLAIN.base))
+        assertEquals("Привіт 👋 — " + styled("ok", LetterStyle.ITALIC), LetterStyles.restyle("Привіт 👋 — ok", LetterStyle.ITALIC.base))
+        assertEquals(null, LetterStyles.restyle(styled("same", LetterStyle.BOLD), LetterStyle.BOLD.base))
+    }
+
+    @Test
+    fun restyleFallsBackToThePlainLetterWhereTheStyleHasNone() {
+        val map = LetterStyle.SUBSCRIPT.base
+        assertEquals(styled("a", LetterStyle.SUBSCRIPT) + "b", LetterStyles.restyle(styled("ab", LetterStyle.BOLD), map))
+    }
 }

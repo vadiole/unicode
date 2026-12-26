@@ -659,7 +659,10 @@ class KeyboardStylesView(
         val position = strip.getChildAdapterPosition(cell)
         if (position !in offered.indices) return
         val style = offered[position]
-        if (style == controller.style) return
+        if (style == controller.style) {
+            controller.restyleSelection()
+            return
+        }
         val old = offered.indexOf(controller.style)
         endPeek()
         preview.hide()
