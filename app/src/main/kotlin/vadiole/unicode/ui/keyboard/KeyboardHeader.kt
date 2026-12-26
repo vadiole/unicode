@@ -44,7 +44,12 @@ import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.sin
 
-class KeyboardHeader(context: Context, private val chevron: Boolean = true, private val ripple: Boolean = chevron) : View(context) {
+class KeyboardHeader(
+    context: Context,
+    private val chevron: Boolean = true,
+    private val ripple: Boolean = chevron,
+    private val expanded: Boolean = false,
+) : View(context) {
     private val titleSize = TEXT_TITLE.sp(context)
     private val nameSize = TEXT_BODY.sp(context)
     private val codeSize = TEXT_SECONDARY.sp(context)
@@ -156,7 +161,8 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true, priv
             fit()
             if (!isQuietPeek) contentDescription = peekDescription()
         }
-    private val chevronSize = if (chevron) 24.dp(context) else 0
+    private val showsChevron = chevron || expanded
+    private val chevronSize = if (showsChevron) 24.dp(context) else 0
     private val chevronDrawable = context.getDrawable(R.drawable.ic_chevron_down)!!.mutate().apply {
         setTint(context.getColor(R.color.windowTextSecondary))
     }
@@ -175,7 +181,15 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true, priv
     private var titleWidth = 0f
     private val chooseBlock = context.getString(R.string.table_choose_block)
     private val maskInsetX = 8f.dp(context)
-    private val maskInsetY = 4f.dp(context)
+    private val maskInsetY = 6f.dp(context)
+    private val maskChevronEnd = 2f.dp(context)
+    private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.ripple) }
+    var isHighlighted = expanded
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
     private val titleStart: Float
         get() = sidePadding + leadingInset
     private val maskRect = RectF()
@@ -333,8 +347,8 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true, priv
             titleWidth = titlePaint.measureText(fittedTitle, 0, fittedTitle.length)
             if (isPeeking) fitName(content)
             if (ripple) {
-                val maskLeft = if (leadingInset > 0f) titleStart - maskInsetX / 2f else sidePadding - maskInsetX
-                maskRect.set(maskLeft, maskInsetY, titleStart + titleWidth + chevronSize + maskInsetX / 2f, height - maskInsetY)
+                val maskEnd = if (showsChevron) maskChevronEnd else maskInsetX
+                maskRect.set(titleStart - maskInsetX, maskInsetY, titleStart + titleWidth + chevronSize + maskEnd, height - maskInsetY)
                 maskPath.rewind()
                 maskPath.addSquircle(maskRect, KeyboardSurfaces.CHIP_RADIUS.dp(context))
                 mask.invalidateSelf()
@@ -380,13 +394,21 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true, priv
         }
         if (!isPeeking) {
             if (showsLayoutBounds && rollDelegate != null) drawRollDebug(canvas)
+            if (isHighlighted && ripple) canvas.drawPath(maskPath, highlightPaint)
             canvas.drawText(fittedTitle, 0, fittedTitle.length, titleStart, baseline(titlePaint), titlePaint)
-            if (!chevron) return
+            if (!showsChevron) return
             val left = (titleStart + titleWidth).toInt()
             val top = (height - chevronSize) / 2
             chevronDrawable.setBounds(left, top, left + chevronSize, top + chevronSize)
             chevronDrawable.alpha = (chevronAlpha * 255).toInt()
-            chevronDrawable.draw(canvas)
+            if (expanded) {
+                val save = canvas.save()
+                canvas.rotate(180f, left + chevronSize / 2f, height / 2f)
+                chevronDrawable.draw(canvas)
+                canvas.restoreToCount(save)
+            } else {
+                chevronDrawable.draw(canvas)
+            }
             return
         }
         canvas.drawText(glyph, sidePadding + glyphWidth / 2f, baseline(glyphPaint), glyphPaint)

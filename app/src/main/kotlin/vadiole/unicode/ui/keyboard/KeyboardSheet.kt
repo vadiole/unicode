@@ -2,6 +2,7 @@ package vadiole.unicode.ui.keyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Canvas
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -24,7 +25,7 @@ internal class KeyboardSheet(
     onBack: () -> Unit,
     onTitle: (() -> Unit)? = null,
 ) : LinearLayout(context), KeyboardPanel {
-    private val header = KeyboardHeader(context, chevron = false, ripple = onTitle != null).apply {
+    private val header = KeyboardHeader(context, chevron = false, ripple = onTitle != null, expanded = onTitle != null).apply {
         id = generateViewId()
         leadingInset = KeyboardView.MENU_INSET.dp(context).toFloat()
         if (onTitle != null) {
@@ -67,6 +68,13 @@ internal class KeyboardSheet(
         }
         addView(headerRow, linearParams(matchParent, KeyboardView.HEADER_HEIGHT.dp(context)))
         addView(content, linearParams(matchParent, 0, weight = 1f))
+    }
+
+    private val divider = HeaderDivider(context)
+
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        divider.draw(canvas, width, KeyboardView.HEADER_HEIGHT.dp(context))
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean =

@@ -285,7 +285,7 @@ class KeyboardView(
         setOnClickListener { openMenu() }
     }
     private val menuButtonFade = MenuButtonFade(menuButton)
-    private val menu = KeyboardMenu(context, spanCount)
+    private val menu = KeyboardMenu(context)
     private var isConsumingDismiss = false
     private var sheetClosedAt = 0L
     private var sheetClosedX = 0f
@@ -360,9 +360,15 @@ class KeyboardView(
         if (tapped == Panel.STYLES && panel != Panel.STYLES) lessons.done(KeyboardLessons.STYLES)
         setPanel(KeyboardMode.toggle(panel, tapped))
     }
+    private val headerDivider = HeaderDivider(context)
     private val headerRow = object : FrameLayout(context) {
         @SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(event: MotionEvent) = true
+
+        override fun dispatchDraw(canvas: Canvas) {
+            super.dispatchDraw(canvas)
+            headerDivider.draw(canvas, width, height)
+        }
     }.apply {
         addView(headerFrame, frameParams(matchParent, matchParent))
     }
@@ -1005,6 +1011,7 @@ class KeyboardView(
                     null
                 },
                 KeyboardMenu.Item(R.drawable.ic_settings, context.getString(R.string.settings_title), isUnlocked) { openApp(AppDestination.KEYBOARD_SETTINGS) },
+                KeyboardMenu.Item(R.drawable.ic_open_app, context.getString(R.string.app_name), isUnlocked) { openApp(AppDestination.TABLE) },
             ),
         )
         menu.refreshSurface()
@@ -1782,6 +1789,7 @@ class KeyboardView(
         val active = shownPanel ?: return
         panel = target
         modeKeys.select(target, animate)
+        header.isHighlighted = target == Panel.BLOCKS
         delegate.onBackTargetChanged()
         val view = panelView(active)
         val content = view as KeyboardPanel
@@ -2224,7 +2232,7 @@ class KeyboardView(
         val isDeviceLocked: Boolean
     }
 
-    enum class AppDestination { FAVORITES, KEYBOARD_SETTINGS }
+    enum class AppDestination { FAVORITES, KEYBOARD_SETTINGS, TABLE }
 
     private enum class Peek { IDLE, HOLDING, LINGERING, PENDING, ECHO }
 

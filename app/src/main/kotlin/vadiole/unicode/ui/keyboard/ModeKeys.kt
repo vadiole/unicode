@@ -70,6 +70,7 @@ internal class ModeKeys(context: Context, private val onTap: (Panel) -> Unit) : 
     }
 
     private fun select(key: KeyView, spring: SpringAnimator, selected: Boolean, animate: Boolean) {
+        if (animate && key.isChecked != selected) key.keepPressLook(selected)
         key.isChecked = selected
         val target = if (selected) 1f else 0f
         if (animate) spring.animateTo(target) else spring.snapTo(target)

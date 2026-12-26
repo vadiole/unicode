@@ -467,6 +467,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         val intent = when (destination) {
             KeyboardView.AppDestination.FAVORITES -> Intent(this, UnicodeActivity::class.java).setAction(UnicodeActivity.ACTION_FAVORITES)
             KeyboardView.AppDestination.KEYBOARD_SETTINGS -> Intent().setClassName(this, UnicodeActivity.KEYBOARD_SETTINGS)
+            KeyboardView.AppDestination.TABLE -> Intent(this, UnicodeActivity::class.java).setAction(Intent.ACTION_MAIN)
         }
         requestHideSelf(0)
         try {

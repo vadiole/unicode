@@ -2,6 +2,7 @@ package vadiole.unicode.ui.keyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.view.MotionEvent
@@ -194,6 +195,13 @@ class KeyboardStylesView(
     private lateinit var enterKey: KeyView
     private lateinit var spaceKey: KeyView
     private lateinit var spaceCursor: SpaceCursor
+
+    private val stripDivider = HeaderDivider(context)
+
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        stripDivider.draw(canvas, width, strip.bottom)
+    }
 
     init {
         orientation = VERTICAL
