@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
@@ -47,9 +48,11 @@ internal class BlockSearchHeader(
         minHeight = fieldHeight
         imeOptions = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI or EditorInfo.IME_FLAG_NO_FULLSCREEN
         setPaddingRelative(iconStart + iconSize + ICON_GAP_DP.dp(context), 0, clearSize, 0)
-        setOnEditorActionListener { _, action, _ ->
-            if (action == EditorInfo.IME_ACTION_SEARCH) onSubmit()
-            action == EditorInfo.IME_ACTION_SEARCH
+        setOnEditorActionListener { _, action, event ->
+            val isEnter = action == EditorInfo.IME_NULL && event?.keyCode == KeyEvent.KEYCODE_ENTER
+            val submits = action == EditorInfo.IME_ACTION_SEARCH || (isEnter && event?.action == KeyEvent.ACTION_DOWN)
+            if (submits) onSubmit()
+            submits || isEnter
         }
     }
     private val clearButton: IconButton = IconButton(
@@ -60,7 +63,7 @@ internal class BlockSearchHeader(
         iconColor = context.getColor(R.color.windowTextSecondary),
         floating = false,
     ).apply {
-        contentDescription = context.getString(R.string.search_clear)
+        contentDescription = context.getString(R.string.keyboard_clear)
         visibility = GONE
         onClick = { clear() }
     }
@@ -83,6 +86,13 @@ internal class BlockSearchHeader(
     }
 
     fun hideKeyboard() = field.hideKeyboard()
+
+    fun traverseBefore(id: Int) {
+        field.accessibilityTraversalBefore = id
+        clearButton.accessibilityTraversalBefore = id
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean = true
 
     fun type(event: KeyEvent): Boolean {
         if (field.hasFocus() || !event.isPrintingKey || event.isCtrlPressed || event.isAltPressed) return false

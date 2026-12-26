@@ -10,7 +10,6 @@
     <!-- Search -->
     <string name="search_hint">搜索</string>
     <string name="search_close">关闭搜索</string>
-    <string name="search_clear">清除搜索内容</string>
     <string name="search_no_results">未找到结果</string>
     <string name="search_recents">最近使用</string>
     <string name="search_title">搜索</string>
@@ -80,6 +79,7 @@
     <string name="advanced_title">高级</string>
     <string name="advanced_search">应用内搜索</string>
     <string name="advanced_block_picker">应用内区块选择</string>
+    <string name="advanced_block_search">在区块选择中搜索</string>
     <string name="advanced_recents">最近使用的字符</string>
     <string name="advanced_favorites_in_table">表中的收藏</string>
     <string name="advanced_fast_scroll">快速滚动条</string>

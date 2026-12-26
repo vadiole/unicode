@@ -10,7 +10,6 @@
     <!-- Search -->
     <string name="search_hint">Søg</string>
     <string name="search_close">Luk søgning</string>
-    <string name="search_clear">Ryd søgning</string>
     <string name="search_no_results">Ingen resultater fundet</string>
     <string name="search_recents">Seneste</string>
     <string name="search_title">Søg</string>
@@ -86,6 +85,7 @@
     <string name="advanced_title">Avanceret</string>
     <string name="advanced_search">Søgning i appen</string>
     <string name="advanced_block_picker">Blokvælger i appen</string>
+    <string name="advanced_block_search">Søgning i blokvælgeren</string>
     <string name="advanced_recents">Seneste tegn</string>
     <string name="advanced_favorites_in_table">Favoritter i tabelen</string>
     <string name="advanced_fast_scroll">Hurtigt rullepanel</string>

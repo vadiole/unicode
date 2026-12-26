@@ -10,7 +10,6 @@
     <!-- Search -->
     <string name="search_hint">खोजें</string>
     <string name="search_close">खोज बंद करें</string>
-    <string name="search_clear">खोज साफ़ करें</string>
     <string name="search_no_results">कुछ नहीं मिला</string>
     <string name="search_recents">हाल के</string>
     <string name="search_title">खोजें</string>
@@ -86,6 +85,7 @@
     <string name="advanced_title">ऐडवांस सेटिंग</string>
     <string name="advanced_search">ऐप में खोज</string>
     <string name="advanced_block_picker">ऐप में ब्लॉक चयन</string>
+    <string name="advanced_block_search">ब्लॉक चयन में खोज</string>
     <string name="advanced_recents">हाल के वर्ण</string>
     <string name="advanced_favorites_in_table">तालिका में पसंदीदा</string>
     <string name="advanced_fast_scroll">तेज़ स्क्रोल बार</string>

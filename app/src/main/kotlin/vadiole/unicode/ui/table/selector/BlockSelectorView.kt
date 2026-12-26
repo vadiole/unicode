@@ -63,6 +63,7 @@ class BlockSelectorView(
     private val highlighter = SearchHighlighter(context.getColor(R.color.searchMatchHighlight))
     private val search by lazy(LazyThreadSafetyMode.NONE) { BlockSearch(blocks) }
     private var current = NO_POSITION
+    private var isListStale = false
     private val isFiltered: Boolean
         get() = tokens != null
     val isEmpty: Boolean
@@ -139,6 +140,7 @@ class BlockSelectorView(
         currentRipple.cancel()
         stopScroll()
         viewportHeight = 0
+        isListStale = true
         adapter.notifyDataSetChanged()
         val current = current
         if (result == null && current >= 0) {
@@ -163,6 +165,7 @@ class BlockSelectorView(
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         super.onLayout(changed, l, t, r, b)
+        isListStale = false
         updateScrollProgress()
     }
 
@@ -225,7 +228,7 @@ class BlockSelectorView(
         if (position < 0) return
         if (rowWidth == 0) rowWidth = calculateWidth() - paddingLeft - paddingRight
         val viewport = (if (height > 0) height else calculateHeight()) - paddingTop - paddingBottom
-        if (!isRowVisible(position, viewport)) {
+        if (isListStale || !isRowVisible(position, viewport)) {
             blockSelectorLayoutManager.scrollToPositionWithOffset(position, (viewport - rowHeight(position)) / 2)
         }
         currentRipple.schedule(position)

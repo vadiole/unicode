@@ -10,7 +10,6 @@
     <!-- Search -->
     <string name="search_hint">Pesquisar</string>
     <string name="search_close">Fechar pesquisa</string>
-    <string name="search_clear">Limpar pesquisa</string>
     <string name="search_no_results">Nenhum resultado encontrado</string>
     <string name="search_recents">Recentes</string>
     <string name="search_title">Pesquisar</string>
@@ -92,6 +91,7 @@
     <string name="advanced_title">Avançado</string>
     <string name="advanced_search">Pesquisa no app</string>
     <string name="advanced_block_picker">Seletor de blocos no app</string>
+    <string name="advanced_block_search">Pesquisa no seletor de blocos</string>
     <string name="advanced_recents">Caracteres recentes</string>
     <string name="advanced_favorites_in_table">Favoritos na tabela</string>
     <string name="advanced_fast_scroll">Barra de rolagem rápida</string>

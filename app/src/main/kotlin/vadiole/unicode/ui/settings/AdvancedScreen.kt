@@ -109,6 +109,7 @@ class AdvancedScreen(
     private val features = SettingsGroup(context, listOf(
         toggle(R.string.advanced_search, userConfig::searchEnabled) { delegate.onSearchEnabledChanged() },
         toggle(R.string.advanced_block_picker, userConfig::blockPickerEnabled) { delegate.onBlockPickerEnabledChanged() },
+        toggle(R.string.advanced_block_search, userConfig::blockSearchEnabled),
         toggle(R.string.advanced_recents, userConfig::recentsShown),
         favoritesCell,
     ))

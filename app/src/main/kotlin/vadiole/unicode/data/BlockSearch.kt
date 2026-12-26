@@ -14,7 +14,7 @@ class BlockSearch(private val blocks: Array<Block>) {
         if (text.isEmpty()) return null
         val tokens = words(text)
         val bands = IntArray(blocks.size) { if (tokens.isEmpty()) NONE else band(it, tokens) }
-        val code = codePoint(text)
+        val code = if (tokens.isEmpty()) Code(text.codePointAt(0), isCertain = true) else codePoint(text)
         if (code != null) {
             val holder = blocks.indexOfFirst { code.value in it.start..it.end }
             if (holder >= 0 && (code.isCertain || bands[holder] == NONE)) bands[holder] = if (code.isCertain) HOLDER else GUESSED_HOLDER

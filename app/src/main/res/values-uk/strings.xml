@@ -10,7 +10,6 @@
     <!-- Search -->
     <string name="search_hint">Пошук</string>
     <string name="search_close">Закрити пошук</string>
-    <string name="search_clear">Очистити пошук</string>
     <string name="search_no_results">Нічого не знайдено</string>
     <string name="search_recents">Останні</string>
     <string name="search_title">Пошук</string>
@@ -98,6 +97,7 @@
     <string name="advanced_title">Розширені налаштування</string>
     <string name="advanced_search">Пошук у додатку</string>
     <string name="advanced_block_picker">Вибір блоку в додатку</string>
+    <string name="advanced_block_search">Пошук під час вибору блоку</string>
     <string name="advanced_recents">Останні символи</string>
     <string name="advanced_favorites_in_table">Вибране в таблиці</string>
     <string name="advanced_fast_scroll">Смуга швидкого прокручування</string>

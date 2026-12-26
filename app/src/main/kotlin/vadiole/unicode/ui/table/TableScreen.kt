@@ -383,7 +383,15 @@ class TableScreen(
         private fun lead() = if (grid.section.isEmpty) 0 else 1
     }
     private val searchDelegate = object : SearchBar.Delegate {
-        override fun onExpanded() = showSearch()
+        override fun onExpanded() {
+            if (isImeForPicker) {
+                isImeForPicker = false
+                imeInset = windowIme
+                updateContentInsets()
+                if (!isImeAnimationRunning) applyKeyboardLift(imeInset)
+            }
+            showSearch()
+        }
         override fun onCollapsed() = hideSearchInternal()
         override fun onTextChanged(query: String) = runSearch(query)
         override fun onAnimationRunning(progress: Float) = applySearchProgress(progress)
@@ -637,7 +645,7 @@ class TableScreen(
             rightInset = insets.systemBarsAndCutout.right
             topBar.setInsets(leftInset, rightInset)
             windowIme = insets.ime.bottom
-            if (windowIme > 0 && popup?.isShowing == true) isImeForPicker = true
+            if (windowIme > 0 && popup?.isOpen == true) isImeForPicker = true
             if (windowIme == 0 && !isImeAnimationRunning) isImeForPicker = false
             imeInset = if (isImeForPicker) 0 else windowIme
             if (windowIme == 0 || !isImeAnimationRunning) fitPickerToKeyboard()
@@ -1171,10 +1179,11 @@ class TableScreen(
         if (blockList.blocks.isEmpty()) return
 
         val favorites = grid.section
-        if (popupFavorites !== favorites && popup?.isShowing != true) popup = null
+        val hasSearch = userConfig.blockSearchEnabled
+        if ((popupFavorites !== favorites || popup?.hasSearch != hasSearch) && popup?.isShowing != true) popup = null
         val popup = popup ?: run {
             val blockSelectorView = BlockSelectorView(context, blockList.withLeading(leadingBlocks(favorites)), blockSelectorDelegate, tableController.faces)
-            BlockSelectorPopup(blockSelectorView, wrapContent, wrapContent).also {
+            BlockSelectorPopup(blockSelectorView, hasSearch, wrapContent, wrapContent).also {
                 it.setOnDismissListener { setMainScrollerHidden(false) }
                 this.popup = it
                 popupFavorites = favorites

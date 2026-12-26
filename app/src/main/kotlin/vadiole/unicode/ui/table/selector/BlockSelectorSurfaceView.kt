@@ -44,6 +44,7 @@ internal object BlockSelectorGeometry {
 internal class BlockSelectorSurfaceView(
     context: Context,
     private val listView: BlockSelectorView,
+    private val hasSearch: Boolean,
 ) : FrameLayout(context) {
 
     private val floatingInset = BlockSelectorGeometry.FLOATING_INSET_DP.dp(context)
@@ -118,10 +119,15 @@ internal class BlockSelectorSurfaceView(
         alpha = 0f
         addView(listView, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
         addView(fastScrollView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        addView(header)
-        addView(emptyView)
-        isFocusableInTouchMode = true
-        descendantFocusability = FOCUS_BEFORE_DESCENDANTS
+        placeListUnderHeader()
+        if (hasSearch) {
+            if (listView.id == NO_ID) listView.id = generateViewId()
+            header.traverseBefore(listView.id)
+            addView(header)
+            addView(emptyView)
+            isFocusableInTouchMode = true
+            descendantFocusability = FOCUS_BEFORE_DESCENDANTS
+        }
         listView.onScrollProgressChanged = { progress, canScroll ->
             fastScrollView.visibility = if (canScroll) VISIBLE else INVISIBLE
             fastScrollView.setScrollProgress(progress)
@@ -145,6 +151,12 @@ internal class BlockSelectorSurfaceView(
 
     fun resetSearch() = header.reset()
 
+    private fun placeListUnderHeader() {
+        val inset = floatingInset.toInt()
+        header.measure(exactly(listView.calculateWidth() - 2 * inset), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+        listView.setHeaderHeight(if (hasSearch) header.measuredHeight else topMargin + inset + BlockSelectorGeometry.CONTENT_VERTICAL_PADDING_DP.dp(context))
+    }
+
     fun hideKeyboard() = header.hideKeyboard()
 
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
@@ -153,7 +165,7 @@ internal class BlockSelectorSurfaceView(
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean =
-        (event.action == KeyEvent.ACTION_DOWN && header.type(event)) || super.dispatchKeyEvent(event)
+        (hasSearch && event.action == KeyEvent.ACTION_DOWN && header.type(event)) || super.dispatchKeyEvent(event)
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
@@ -183,8 +195,7 @@ internal class BlockSelectorSurfaceView(
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val listWidth = listView.calculateWidth()
         val inset = floatingInset.toInt()
-        header.measure(exactly(listWidth - 2 * inset), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-        listView.setHeaderHeight(header.measuredHeight)
+        placeListUnderHeader()
         listView.measure(widthMeasureSpec, heightMeasureSpec)
         val endTouchInset = endTouchInset
         val width = listView.measuredWidth + endTouchInset

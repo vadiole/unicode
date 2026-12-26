@@ -10,7 +10,6 @@
     <!-- Search -->
     <string name="search_hint">검색</string>
     <string name="search_close">검색 닫기</string>
-    <string name="search_clear">검색어 지우기</string>
     <string name="search_no_results">검색 결과가 없습니다</string>
     <string name="search_recents">최근 사용</string>
     <string name="search_title">검색</string>
@@ -80,6 +79,7 @@
     <string name="advanced_title">고급</string>
     <string name="advanced_search">앱 내 검색</string>
     <string name="advanced_block_picker">앱 내 블록 선택</string>
+    <string name="advanced_block_search">블록 선택 내 검색</string>
     <string name="advanced_recents">최근 사용한 문자</string>
     <string name="advanced_favorites_in_table">문자표에 즐겨찾기 표시</string>
     <string name="advanced_fast_scroll">빠른 스크롤바</string>

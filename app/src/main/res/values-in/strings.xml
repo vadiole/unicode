@@ -10,7 +10,6 @@
     <!-- Search -->
     <string name="search_hint">Telusuri</string>
     <string name="search_close">Tutup penelusuran</string>
-    <string name="search_clear">Hapus penelusuran</string>
     <string name="search_no_results">Tidak ada hasil</string>
     <string name="search_recents">Terakhir digunakan</string>
     <string name="search_title">Penelusuran</string>
@@ -80,6 +79,7 @@
     <string name="advanced_title">Setelan lanjutan</string>
     <string name="advanced_search">Penelusuran di aplikasi</string>
     <string name="advanced_block_picker">Pemilih blok di aplikasi</string>
+    <string name="advanced_block_search">Penelusuran di pemilih blok</string>
     <string name="advanced_recents">Karakter yang terakhir digunakan</string>
     <string name="advanced_favorites_in_table">Favorit di tabel</string>
     <string name="advanced_fast_scroll">Bilah scroll cepat</string>

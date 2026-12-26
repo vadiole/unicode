@@ -10,7 +10,6 @@
     <!-- Search -->
     <string name="search_hint">Zoeken</string>
     <string name="search_close">Zoeken sluiten</string>
-    <string name="search_clear">Zoekopdracht wissen</string>
     <string name="search_no_results">Geen resultaten gevonden</string>
     <string name="search_recents">Recent</string>
     <string name="search_title">Zoeken</string>
@@ -86,6 +85,7 @@
     <string name="advanced_title">Geavanceerd</string>
     <string name="advanced_search">Zoeken in de app</string>
     <string name="advanced_block_picker">Blokkiezer in de app</string>
+    <string name="advanced_block_search">Zoeken in de blokkiezer</string>
     <string name="advanced_recents">Recente tekens</string>
     <string name="advanced_favorites_in_table">Favorieten in tabel</string>
     <string name="advanced_fast_scroll">Snelle schuifbalk</string>

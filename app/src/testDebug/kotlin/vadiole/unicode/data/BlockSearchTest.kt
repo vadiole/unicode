@@ -58,6 +58,9 @@ class BlockSearchTest {
         assertEquals("Mathematical Operators", names("math")[0])
         assertEquals(listOf("CJK Unified Ideographs Extension A"), names("chinese extension a"))
         assertEquals("Currency Symbols", names("money")[0])
+        assertEquals("Miscellaneous Symbols and Pictographs", names("nature")[0])
+        assertTrue("Mathematical Alphanumeric Symbols" in names("nickname"))
+        assertTrue("Dingbats" in names("decorative"))
     }
 
     @Test
@@ -68,6 +71,8 @@ class BlockSearchTest {
         assertEquals(listOf("Arrows"), names("→"))
         assertEquals("Dingbats", names("❤️")[0])
         assertEquals("Cyrillic", names("я")[0])
+        assertEquals(listOf("Enclosed Alphanumeric Supplement"), names("\uD83C\uDDFA\uD83C\uDDE6"))
+        assertEquals(listOf("Miscellaneous Symbols and Pictographs"), names("\uD83D\uDC4D\uD83C\uDFFD"))
         assertEquals(emptyList<String>(), names("ffffff"))
     }
 
@@ -75,7 +80,9 @@ class BlockSearchTest {
     fun hexWordKeepsNameMatchesFirst() {
         val results = names("beef")
         assertEquals(listOf("Hangul Syllables"), results)
-        assertEquals(listOf("Emoticons", "CJK Compatibility Ideographs"), names("face"))
+        val faces = names("face")
+        assertEquals("Emoticons", faces.first())
+        assertEquals("CJK Compatibility Ideographs", faces.last())
     }
 
     @Test

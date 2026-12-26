@@ -10,7 +10,6 @@
     <!-- Search -->
     <string name="search_hint">Rechercher</string>
     <string name="search_close">Fermer la recherche</string>
-    <string name="search_clear">Effacer la recherche</string>
     <string name="search_no_results">Aucun résultat</string>
     <string name="search_recents">Récents</string>
     <string name="search_title">Recherche</string>
@@ -92,6 +91,7 @@
     <string name="advanced_title">Paramètres avancés</string>
     <string name="advanced_search">Recherche dans l\'application</string>
     <string name="advanced_block_picker">Sélecteur de blocs dans l\'application</string>
+    <string name="advanced_block_search">Recherche dans le sélecteur de blocs</string>
     <string name="advanced_recents">Caractères récents</string>
     <string name="advanced_favorites_in_table">Favoris dans le tableau</string>
     <string name="advanced_fast_scroll">Barre de défilement rapide</string>

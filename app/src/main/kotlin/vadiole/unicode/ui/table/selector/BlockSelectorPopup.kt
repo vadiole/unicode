@@ -6,8 +6,8 @@ import android.view.WindowManager
 import android.widget.PopupWindow
 import vadiole.unicode.ui.common.setRootDirection
 
-open class BlockSelectorPopup(val view: BlockSelectorView, x: Int, y: Int) :
-    PopupWindow(BlockSelectorSurfaceView(view.context, view), x, y) {
+open class BlockSelectorPopup(val view: BlockSelectorView, val hasSearch: Boolean, x: Int, y: Int) :
+    PopupWindow(BlockSelectorSurfaceView(view.context, view, hasSearch), x, y) {
 
     private val surfaceView: BlockSelectorSurfaceView
         get() = contentView as BlockSelectorSurfaceView
@@ -64,6 +64,8 @@ open class BlockSelectorPopup(val view: BlockSelectorView, x: Int, y: Int) :
     }
 
     private var isDismissing = false
+    val isOpen: Boolean
+        get() = isShowing && !isDismissing
 
     override fun dismiss() {
         if (isDismissing) return

@@ -38,6 +38,7 @@ class UserConfig(context: Context) {
         private const val key_tableZoomStep = "tableZoomStep"
         private const val key_searchEnabled = "searchEnabled"
         private const val key_blockPickerEnabled = "blockPickerEnabled"
+        private const val key_blockSearchEnabled = "blockSearchEnabled"
         private const val key_recentsShown = "recentsShown"
         private const val key_favoritesEnabled = "favoritesEnabled"
         private const val key_favoritesInTable = "favoritesInTable"
@@ -289,6 +290,10 @@ class UserConfig(context: Context) {
         get() = sharedPreferences.getBoolean(key_keyboardPopups, true)
         set(value) = editor.putBoolean(key_keyboardPopups, value).apply()
 
+    var blockSearchEnabled: Boolean
+        get() = sharedPreferences.getBoolean(key_blockSearchEnabled, true)
+        set(value) = editor.putBoolean(key_blockSearchEnabled, value).apply()
+
     var keyboardSpaceCursor: Boolean
         get() = sharedPreferences.getBoolean(key_keyboardSpaceCursor, true)
         set(value) = editor.putBoolean(key_keyboardSpaceCursor, value).apply()
@@ -316,6 +321,7 @@ class UserConfig(context: Context) {
         !keyboardPopups,
         !keyboardSpaceCursor,
         canReportCrashes && !crashReportsEnabled,
+        !blockSearchEnabled,
     )
 
     fun resetAdvanced() {
@@ -323,6 +329,7 @@ class UserConfig(context: Context) {
         editor
             .remove(key_searchEnabled)
             .remove(key_blockPickerEnabled)
+            .remove(key_blockSearchEnabled)
             .remove(key_recentsShown)
             .remove(key_favoritesEnabled)
             .remove(key_favoritesInTable)

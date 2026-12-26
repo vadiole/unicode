@@ -10,7 +10,6 @@
     <!-- Search -->
     <string name="search_hint">Αναζήτηση</string>
     <string name="search_close">Κλείσιμο αναζήτησης</string>
-    <string name="search_clear">Απαλοιφή αναζήτησης</string>
     <string name="search_no_results">Δεν βρέθηκαν αποτελέσματα</string>
     <string name="search_recents">Πρόσφατα</string>
     <string name="search_title">Αναζήτηση</string>
@@ -86,6 +85,7 @@
     <string name="advanced_title">Για προχωρημένους</string>
     <string name="advanced_search">Αναζήτηση στην εφαρμογή</string>
     <string name="advanced_block_picker">Επιλογή μπλοκ στην εφαρμογή</string>
+    <string name="advanced_block_search">Αναζήτηση στην επιλογή μπλοκ</string>
     <string name="advanced_recents">Πρόσφατοι χαρακτήρες</string>
     <string name="advanced_favorites_in_table">Αγαπημένα στον πίνακα</string>
     <string name="advanced_fast_scroll">Γραμμή γρήγορης κύλισης</string>

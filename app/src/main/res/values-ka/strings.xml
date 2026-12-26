@@ -10,7 +10,6 @@
     <!-- Search -->
     <string name="search_hint">ძიება</string>
     <string name="search_close">ძიების დახურვა</string>
-    <string name="search_clear">ძიების გასუფთავება</string>
     <string name="search_no_results">არაფერი მოიძებნა</string>
     <string name="search_recents">ბოლო</string>
     <string name="search_title">ძიება</string>
@@ -86,6 +85,7 @@
     <string name="advanced_title">დამატებითი</string>
     <string name="advanced_search">ძიება აპში</string>
     <string name="advanced_block_picker">ბლოკის არჩევა აპში</string>
+    <string name="advanced_block_search">ძიება ბლოკის არჩევისას</string>
     <string name="advanced_recents">ბოლო სიმბოლოები</string>
     <string name="advanced_favorites_in_table">რჩეულები ცხრილში</string>
     <string name="advanced_fast_scroll">სწრაფი გადაადგილების ზოლი</string>

@@ -10,7 +10,6 @@
     <!-- Search -->
     <string name="search_hint">Ara</string>
     <string name="search_close">Aramayı kapat</string>
-    <string name="search_clear">Aramayı temizle</string>
     <string name="search_no_results">Sonuç bulunamadı</string>
     <string name="search_recents">Son kullanılanlar</string>
     <string name="search_title">Ara</string>
@@ -86,6 +85,7 @@
     <string name="advanced_title">Gelişmiş</string>
     <string name="advanced_search">Uygulamada arama</string>
     <string name="advanced_block_picker">Uygulamada blok seçimi</string>
+    <string name="advanced_block_search">Blok seçiminde arama</string>
     <string name="advanced_recents">Son kullanılan karakterler</string>
     <string name="advanced_favorites_in_table">Tabloda favoriler</string>
     <string name="advanced_fast_scroll">Hızlı kaydırma çubuğu</string>

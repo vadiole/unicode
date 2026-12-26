@@ -10,7 +10,6 @@
     <!-- Search -->
     <string name="search_hint">Sök</string>
     <string name="search_close">Stäng sökning</string>
-    <string name="search_clear">Rensa sökningen</string>
     <string name="search_no_results">Inga resultat hittades</string>
     <string name="search_recents">Senaste</string>
     <string name="search_title">Sök</string>
@@ -86,6 +85,7 @@
     <string name="advanced_title">Avancerat</string>
     <string name="advanced_search">Sökning i appen</string>
     <string name="advanced_block_picker">Blockväljare i appen</string>
+    <string name="advanced_block_search">Sökning i blockväljaren</string>
     <string name="advanced_recents">Senaste tecken</string>
     <string name="advanced_favorites_in_table">Favoriter i tabellen</string>
     <string name="advanced_fast_scroll">Snabbrullningslist</string>

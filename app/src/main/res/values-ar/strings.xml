@@ -10,7 +10,6 @@
     <!-- Search -->
     <string name="search_hint">بحث</string>
     <string name="search_close">إغلاق البحث</string>
-    <string name="search_clear">محو البحث</string>
     <string name="search_no_results">لم يتم العثور على نتائج</string>
     <string name="search_recents">المستخدمة مؤخرًا</string>
     <string name="search_title">البحث</string>
@@ -110,6 +109,7 @@
     <string name="advanced_title">الإعدادات المتقدّمة</string>
     <string name="advanced_search">البحث في التطبيق</string>
     <string name="advanced_block_picker">قائمة أقسام Unicode في التطبيق</string>
+    <string name="advanced_block_search">البحث في قائمة أقسام Unicode</string>
     <string name="advanced_recents">الرموز المستخدمة مؤخرًا</string>
     <string name="advanced_favorites_in_table">المفضّلة في الجدول</string>
     <string name="advanced_fast_scroll">شريط التمرير السريع</string>

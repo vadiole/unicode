@@ -10,7 +10,6 @@
     <!-- Search -->
     <string name="search_hint">Tìm kiếm</string>
     <string name="search_close">Đóng tìm kiếm</string>
-    <string name="search_clear">Xóa nội dung tìm kiếm</string>
     <string name="search_no_results">Không tìm thấy kết quả nào</string>
     <string name="search_recents">Gần đây</string>
     <string name="search_title">Tìm kiếm</string>
@@ -80,6 +79,7 @@
     <string name="advanced_title">Nâng cao</string>
     <string name="advanced_search">Tìm kiếm trong ứng dụng</string>
     <string name="advanced_block_picker">Bộ chọn khối trong ứng dụng</string>
+    <string name="advanced_block_search">Tìm kiếm trong bộ chọn khối</string>
     <string name="advanced_recents">Ký tự gần đây</string>
     <string name="advanced_favorites_in_table">Mục yêu thích trong bảng</string>
     <string name="advanced_fast_scroll">Thanh cuộn nhanh</string>

@@ -10,7 +10,6 @@
     <!-- Search -->
     <string name="search_hint">Iskanje</string>
     <string name="search_close">Zapri iskanje</string>
-    <string name="search_clear">Počisti iskanje</string>
     <string name="search_no_results">Ni zadetkov</string>
     <string name="search_recents">Nedavno</string>
     <string name="search_title">Iskanje</string>
@@ -98,6 +97,7 @@
     <string name="advanced_title">Napredno</string>
     <string name="advanced_search">Iskanje v aplikaciji</string>
     <string name="advanced_block_picker">Izbirnik blokov v aplikaciji</string>
+    <string name="advanced_block_search">Iskanje v izbirniku blokov</string>
     <string name="advanced_recents">Nedavni znaki</string>
     <string name="advanced_favorites_in_table">Priljubljene v tabeli</string>
     <string name="advanced_fast_scroll">Vrstica za hitro pomikanje</string>
