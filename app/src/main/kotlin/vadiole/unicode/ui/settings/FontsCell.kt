@@ -49,7 +49,7 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
     interface Delegate {
         fun onAddFont()
         fun onFontHeld(isHeld: Boolean, isToggled: Boolean)
-        fun onFontToggled(deferred: (() -> Unit)?)
+        fun onFontToggled()
         fun onFontRemoved(name: String)
     }
 
@@ -159,14 +159,11 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
     private val rowDelegate = object : FontRow.Delegate {
         override fun onToggle(row: FontRow, isOn: Boolean) {
             wasToggled = true
-            if (held != null) {
-                applyToggle(row, isOn)
-                delegate.onFontToggled(null)
-                return
-            }
-            held = row
-            delegate.onFontToggled { applyToggle(row, isOn) }
-            held = null
+            val wasSystemOn = repository.list.isSystemOn
+            if (row.id == null) repository.setSystemOn(isOn) else repository.setOn(row.id, isOn)
+            val isSystemForced = repository.list.isSystemOn && if (row.id == null) !isOn else !wasSystemOn
+            if (isSystemForced) announceStatus(context.getString(R.string.fonts_system_on_status))
+            delegate.onFontToggled()
         }
 
         override fun onPreview(row: FontRow, isOn: Boolean) {
@@ -201,13 +198,6 @@ class FontsCell(context: Context, private val delegate: Delegate) : ViewGroup(co
         override fun onDelete(row: FontRow) {
             row.id?.let { delete(it, row.label) }
         }
-    }
-
-    private fun applyToggle(row: FontRow, isOn: Boolean) {
-        val wasSystemOn = repository.list.isSystemOn
-        if (row.id == null) repository.setSystemOn(isOn) else repository.setOn(row.id, isOn)
-        val isSystemForced = repository.list.isSystemOn && if (row.id == null) !isOn else !wasSystemOn
-        if (isSystemForced) announceStatus(context.getString(R.string.fonts_system_on_status))
     }
 
     val heldRow: View?

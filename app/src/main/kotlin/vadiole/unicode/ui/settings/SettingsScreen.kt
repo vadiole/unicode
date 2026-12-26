@@ -75,7 +75,8 @@ class SettingsScreen(
         userConfig.enlargeSmallChars,
     ) { checked ->
         userConfig.enlargeSmallChars = checked
-        reveal.flash { delegate.onEnlargeSmallCharsChanged(checked) }
+        delegate.onEnlargeSmallCharsChanged(checked)
+        reveal.lingerIfShown()
     }.apply {
         switch.onPreview = { checked ->
             enlargeShown = checked
@@ -103,9 +104,7 @@ class SettingsScreen(
         )
 
         override fun onFontHeld(isHeld: Boolean, isToggled: Boolean) = reveal.hold(isHeld, linger = isToggled)
-        override fun onFontToggled(deferred: (() -> Unit)?) {
-            if (deferred == null) reveal.lingerIfShown() else reveal.flash(deferred)
-        }
+        override fun onFontToggled() = reveal.lingerIfShown()
     })
 
     private val undoBar = UndoBar(context)
