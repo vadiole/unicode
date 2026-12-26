@@ -108,6 +108,8 @@ class TableScreen(
     private var leftInset = 0
     private var rightInset = 0
     private var imeInset = 0
+    private var windowIme = 0
+    private var isImeForPicker = false
     private val statusBarPaint = Paint().apply {
         style = Paint.Style.FILL
     }
@@ -634,7 +636,11 @@ class TableScreen(
             leftInset = insets.systemBarsAndCutout.left
             rightInset = insets.systemBarsAndCutout.right
             topBar.setInsets(leftInset, rightInset)
-            imeInset = insets.ime.bottom
+            windowIme = insets.ime.bottom
+            if (windowIme > 0 && popup?.isShowing == true) isImeForPicker = true
+            if (windowIme == 0 && !isImeAnimationRunning) isImeForPicker = false
+            imeInset = if (isImeForPicker) 0 else windowIme
+            if (windowIme == 0 || !isImeAnimationRunning) fitPickerToKeyboard()
             updateContentInsets()
             if (!isImeAnimationRunning) applyKeyboardLift(imeInset)
             insets
@@ -652,13 +658,15 @@ class TableScreen(
                     insets: WindowInsetsCompat,
                     runningAnimations: MutableList<WindowInsetsAnimationCompat>
                 ): WindowInsetsCompat {
-                    if (isImeAnimationRunning) applyKeyboardLift(insets.ime.bottom)
+                    if (isImeAnimationRunning) applyKeyboardLift(if (isImeForPicker) 0 else insets.ime.bottom)
                     return insets
                 }
 
                 override fun onEnd(animation: WindowInsetsAnimationCompat) {
                     if (animation.typeMask and WindowInsetsCompat.Type.ime() != 0) {
                         isImeAnimationRunning = false
+                        if (windowIme == 0) isImeForPicker = false
+                        fitPickerToKeyboard()
                         applyKeyboardLift(imeInset)
                     }
                 }
@@ -1181,6 +1189,7 @@ class TableScreen(
         }
         tableView.stopScroll()
         val currentId = tableView.currentBlock()?.id
+        popup.resetSearch()
         popup.view.showCurrent(popup.view.blocks.indexOfFirst { it.id == currentId })
         val popupWidth = popup.view.calculateWidth()
         val isRtl = isRtl
@@ -1193,6 +1202,13 @@ class TableScreen(
         val yOffset = (-8).dp(context)
         popup.setAnchorX(if (topBar.centerTitle) Float.NaN else 0f)
         popup.showAsDropDown(topBar, xOffset, yOffset, LEFT or TOP)
+    }
+
+    private fun fitPickerToKeyboard() {
+        val popup = popup ?: return
+        val location = IntArray(2)
+        getLocationOnScreen(location)
+        popup.setKeyboardTop(if (isImeForPicker && windowIme > 0) location[1] + height - windowIme else Int.MAX_VALUE)
     }
 
     private fun setMainScrollerHidden(hidden: Boolean) {

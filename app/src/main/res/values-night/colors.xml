@@ -16,6 +16,7 @@
     <color name="windowDivider">#53545558</color>
     <color name="floatingBorder">#26FFFFFF</color>
     <color name="searchFieldCursor">#FF4498F2</color>
+    <color name="searchFieldFill">#14FFFFFF</color>
     <color name="searchMatchHighlight">#3DFFFFFF</color>
 
     <color name="keyboardSurface">#FF1C1C1F</color>

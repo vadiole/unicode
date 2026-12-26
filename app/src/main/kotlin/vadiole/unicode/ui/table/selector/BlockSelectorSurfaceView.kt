@@ -5,16 +5,26 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Outline
 import android.graphics.Path
+import android.graphics.Rect
 import android.os.Build
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewOutlineProvider
+import android.view.ViewTreeObserver
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
+import android.widget.TextView
 import androidx.core.animation.addListener
 import androidx.core.graphics.withClip
+import vadiole.unicode.R
 import vadiole.unicode.ui.common.FloatingSurfaceDrawable
+import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.exactly
+import vadiole.unicode.ui.common.fontRegular
 import vadiole.unicode.ui.common.mirrorX
 import vadiole.unicode.ui.common.setBoundsRelative
 import vadiole.unicode.ui.common.strongEaseOut
@@ -57,10 +67,40 @@ internal class BlockSelectorSurfaceView(
         override fun onFastScrollStart() = listView.stopScroll()
         override fun onFastScroll(progress: Float, precisionLevel: Int) = listView.scrollToProgress(progress)
     }).apply {
-        val cornerInset = 8.dp(context)
-        setPadding(0, listView.paddingTop + cornerInset, 0, listView.paddingBottom + cornerInset)
         visibility = INVISIBLE
     }
+    private val scrollerInset = 8.dp(context)
+    private val header = BlockSearchHeader(
+        context = context,
+        topInset = topMargin + floatingInset.toInt(),
+        onQueryChanged = { query ->
+            listView.filter(query)
+            emptyView.visibility = if (listView.isEmpty) VISIBLE else GONE
+        },
+        onSubmit = { listView.selectFirst() },
+    )
+    private val emptyView = TextView(context).apply {
+        text = context.getString(R.string.search_no_results)
+        setTextColor(context.getColor(R.color.windowTextSecondary))
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_BODY)
+        typeface = fontRegular
+        gravity = Gravity.CENTER
+        includeFontPadding = false
+        accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
+        visibility = GONE
+    }
+    private val visibleFrame = Rect()
+    private val location = IntArray(2)
+    private val fitToKeyboard = ViewTreeObserver.OnGlobalLayoutListener { updateHeightLimit() }
+    var onOverflowChanged: ((Int) -> Unit)? = null
+    private var overflow = 0
+    private var restingTop = 0
+    var keyboardTop = Int.MAX_VALUE
+        set(value) {
+            if (field == value) return
+            field = value
+            updateHeightLimit()
+        }
     private val fastScrollGestureRouter = FastScrollGestureRouter(this)
     private val endTouchInset: Int
         get() = ((context.resources.displayMetrics.widthPixels - listView.calculateWidth()) / 2).coerceIn(0, 16.dp(context))
@@ -78,6 +118,10 @@ internal class BlockSelectorSurfaceView(
         alpha = 0f
         addView(listView, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
         addView(fastScrollView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(header)
+        addView(emptyView)
+        isFocusableInTouchMode = true
+        descendantFocusability = FOCUS_BEFORE_DESCENDANTS
         listView.onScrollProgressChanged = { progress, canScroll ->
             fastScrollView.visibility = if (canScroll) VISIBLE else INVISIBLE
             fastScrollView.setScrollProgress(progress)
@@ -94,6 +138,39 @@ internal class BlockSelectorSurfaceView(
             listView.clipToOutline = true
             fastScrollView.outlineProvider = surfaceOutline
             fastScrollView.clipToOutline = true
+            header.outlineProvider = surfaceOutline
+            header.clipToOutline = true
+        }
+    }
+
+    fun resetSearch() = header.reset()
+
+    fun hideKeyboard() = header.hideKeyboard()
+
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        info.isFocusable = false
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        (event.action == KeyEvent.ACTION_DOWN && header.type(event)) || super.dispatchKeyEvent(event)
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        viewTreeObserver.addOnGlobalLayoutListener(fitToKeyboard)
+    }
+
+    private fun updateHeightLimit() {
+        if (height == 0) return
+        getWindowVisibleDisplayFrame(visibleFrame)
+        getLocationOnScreen(location)
+        if (overflow == 0) restingTop = location[1]
+        val available = if (keyboardTop == Int.MAX_VALUE) Int.MAX_VALUE else keyboardTop - restingTop
+        val overflow = (listView.minHeight - available).coerceIn(0, (restingTop - visibleFrame.top).coerceAtLeast(0))
+        listView.heightLimit = if (available == Int.MAX_VALUE) available else available + overflow
+        if (this.overflow != overflow) {
+            this.overflow = overflow
+            onOverflowChanged?.invoke(overflow)
         }
     }
 
@@ -104,13 +181,26 @@ internal class BlockSelectorSurfaceView(
         fastScrollGestureRouter.onTouchEvent(event) || super.onTouchEvent(event)
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val listWidth = listView.calculateWidth()
+        val inset = floatingInset.toInt()
+        header.measure(exactly(listWidth - 2 * inset), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+        listView.setHeaderHeight(header.measuredHeight)
         listView.measure(widthMeasureSpec, heightMeasureSpec)
         val endTouchInset = endTouchInset
         val width = listView.measuredWidth + endTouchInset
         val height = listView.measuredHeight
-        fastScrollView.setPaddingRelative(0, fastScrollView.paddingTop, endTouchInset + floatingInset.toInt(), fastScrollView.paddingBottom)
+        fastScrollView.setPaddingRelative(0, listView.paddingTop + scrollerInset, endTouchInset + inset, listView.paddingBottom + scrollerInset)
         fastScrollView.measure(exactly(width), exactly(height))
+        emptyView.measure(exactly(listWidth - 2 * inset), exactly((height - listView.paddingTop - listView.paddingBottom).coerceAtLeast(0)))
         setMeasuredDimension(width, height)
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        val inset = floatingInset.toInt()
+        val start = listView.left + inset
+        header.layout(start, 0, start + header.measuredWidth, header.measuredHeight)
+        emptyView.layout(start, listView.paddingTop, start + emptyView.measuredWidth, listView.paddingTop + emptyView.measuredHeight)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -133,6 +223,7 @@ internal class BlockSelectorSurfaceView(
     }
 
     override fun onDetachedFromWindow() {
+        viewTreeObserver.removeOnGlobalLayoutListener(fitToKeyboard)
         fastScrollGestureRouter.cancel()
         cancelShowAnimator()
         super.onDetachedFromWindow()
@@ -214,6 +305,7 @@ internal class BlockSelectorSurfaceView(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             listView.invalidateOutline()
             fastScrollView.invalidateOutline()
+            header.invalidateOutline()
         } else {
             surfaceDrawable.copySurfacePath(clipPath)
         }

@@ -21,6 +21,21 @@ open class BlockSelectorPopup(val view: BlockSelectorView, x: Int, y: Int) :
         animationStyle = 0
         isOutsideTouchable = true
         isClippingEnabled = true
+        softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
+        surfaceView.onOverflowChanged = { overflow ->
+            val anchor = anchor
+            if (anchor != null && isShowing) update(anchor, xOffset, yOffset - overflow, -1, -1)
+        }
+    }
+
+    private var anchor: View? = null
+    private var xOffset = 0
+    private var yOffset = 0
+
+    fun resetSearch() = surfaceView.resetSearch()
+
+    fun setKeyboardTop(y: Int) {
+        surfaceView.keyboardTop = y
     }
 
     private fun dimBehind() {
@@ -54,6 +69,7 @@ open class BlockSelectorPopup(val view: BlockSelectorView, x: Int, y: Int) :
         if (isDismissing) return
         isDismissing = true
         setTouchInteractive(false)
+        surfaceView.hideKeyboard()
         dismissDim()
         surfaceView.dismiss {
             isDismissing = false
@@ -78,6 +94,9 @@ open class BlockSelectorPopup(val view: BlockSelectorView, x: Int, y: Int) :
     override fun showAsDropDown(anchor: View?, xoff: Int, yoff: Int, gravity: Int) {
         isTouchable = true
         isFocusable = true
+        this.anchor = anchor
+        xOffset = xoff
+        yOffset = yoff
         super.showAsDropDown(anchor, xoff, yoff, gravity)
         dimBehind()
         surfaceView.show()

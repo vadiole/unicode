@@ -10,6 +10,7 @@
     <!-- Search -->
     <string name="search_hint">Telusuri</string>
     <string name="search_close">Tutup penelusuran</string>
+    <string name="search_clear">Hapus penelusuran</string>
     <string name="search_no_results">Tidak ada hasil</string>
     <string name="search_recents">Terakhir digunakan</string>
     <string name="search_title">Penelusuran</string>

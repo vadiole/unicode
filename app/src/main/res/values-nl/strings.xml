@@ -10,6 +10,7 @@
     <!-- Search -->
     <string name="search_hint">Zoeken</string>
     <string name="search_close">Zoeken sluiten</string>
+    <string name="search_clear">Zoekopdracht wissen</string>
     <string name="search_no_results">Geen resultaten gevonden</string>
     <string name="search_recents">Recent</string>
     <string name="search_title">Zoeken</string>

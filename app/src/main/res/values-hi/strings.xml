@@ -10,6 +10,7 @@
     <!-- Search -->
     <string name="search_hint">खोजें</string>
     <string name="search_close">खोज बंद करें</string>
+    <string name="search_clear">खोज साफ़ करें</string>
     <string name="search_no_results">कुछ नहीं मिला</string>
     <string name="search_recents">हाल के</string>
     <string name="search_title">खोजें</string>

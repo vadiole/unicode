@@ -10,6 +10,7 @@
     <!-- Search -->
     <string name="search_hint">بحث</string>
     <string name="search_close">إغلاق البحث</string>
+    <string name="search_clear">محو البحث</string>
     <string name="search_no_results">لم يتم العثور على نتائج</string>
     <string name="search_recents">المستخدمة مؤخرًا</string>
     <string name="search_title">البحث</string>

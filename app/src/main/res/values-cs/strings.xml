@@ -10,6 +10,7 @@
     <!-- Search -->
     <string name="search_hint">Hledat</string>
     <string name="search_close">Zavřít hledání</string>
+    <string name="search_clear">Vymazat hledání</string>
     <string name="search_no_results">Nic nenalezeno</string>
     <string name="search_recents">Nedávné</string>
     <string name="search_title">Hledání</string>

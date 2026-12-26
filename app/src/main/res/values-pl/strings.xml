@@ -10,6 +10,7 @@
     <!-- Search -->
     <string name="search_hint">Szukaj</string>
     <string name="search_close">Zamknij wyszukiwanie</string>
+    <string name="search_clear">Wyczyść wyszukiwanie</string>
     <string name="search_no_results">Brak wyników</string>
     <string name="search_recents">Ostatnie</string>
     <string name="search_title">Wyszukiwanie</string>

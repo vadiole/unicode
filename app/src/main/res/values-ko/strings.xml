@@ -10,6 +10,7 @@
     <!-- Search -->
     <string name="search_hint">검색</string>
     <string name="search_close">검색 닫기</string>
+    <string name="search_clear">검색어 지우기</string>
     <string name="search_no_results">검색 결과가 없습니다</string>
     <string name="search_recents">최근 사용</string>
     <string name="search_title">검색</string>

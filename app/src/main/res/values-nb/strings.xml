@@ -10,6 +10,7 @@
     <!-- Search -->
     <string name="search_hint">Søk</string>
     <string name="search_close">Lukk søk</string>
+    <string name="search_clear">Tøm søket</string>
     <string name="search_no_results">Ingen resultater funnet</string>
     <string name="search_recents">Nylig brukt</string>
     <string name="search_title">Søk</string>

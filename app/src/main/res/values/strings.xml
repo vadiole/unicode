@@ -10,6 +10,8 @@
     <!-- Search -->
     <string name="search_hint">Search</string>
     <string name="search_close">Close search</string>
+    <!-- TalkBack label of the small cross button inside a search field. It removes the typed text and keeps the field open. -->
+    <string name="search_clear">Clear search</string>
     <string name="search_no_results">No results found</string>
     <string name="search_recents">Recents</string>
     <string name="search_title">Search</string>

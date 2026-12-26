@@ -10,6 +10,7 @@
     <!-- Search -->
     <string name="search_hint">ძიება</string>
     <string name="search_close">ძიების დახურვა</string>
+    <string name="search_clear">ძიების გასუფთავება</string>
     <string name="search_no_results">არაფერი მოიძებნა</string>
     <string name="search_recents">ბოლო</string>
     <string name="search_title">ძიება</string>

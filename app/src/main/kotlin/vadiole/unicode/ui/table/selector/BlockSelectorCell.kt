@@ -90,7 +90,7 @@ class BlockSelectorCell(context: Context) : TextView(context) {
         )
     }
 
-    fun bind(name: String, blockList: BlockList, position: Int, faces: CharFaces? = null) {
+    fun bind(name: CharSequence, blockList: BlockList, position: Int, faces: CharFaces? = null) {
         text = name
         val type = blockList.types[position].toInt()
         val offset = position * BlockList.ICON_SLOTS
