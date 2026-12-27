@@ -55,7 +55,7 @@
     <string name="fonts_error_size">Skrifttypen er større enn %1$s</string>
     <string name="fonts_error_copy">Kunne ikke legge til skrifttypen. Prøv igjen.</string>
     <string name="fonts_error_picker">Ingen app for å velge en fil</string>
-    <string name="fonts_turned_off">Skrifttypene du la til, er slått av fordi Unicode lukket seg gjentatte ganger</string>
+    <string name="fonts_turned_off">Skrifttypene dine er slått av fordi Unicode lukket seg gang på gang</string>
     <string name="fonts_added_status">«%1$s» er lagt til</string>
     <plurals name="fonts_added_count">
         <item quantity="one">%1$s skrifttype er lagt til</item>

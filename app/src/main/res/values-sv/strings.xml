@@ -55,7 +55,7 @@
     <string name="fonts_error_size">Typsnittet är större än %1$s</string>
     <string name="fonts_error_copy">Det gick inte att lägga till typsnittet. Försök igen.</string>
     <string name="fonts_error_picker">Ingen app för att välja en fil</string>
-    <string name="fonts_turned_off">Typsnitten du har lagt till är avstängda eftersom Unicode stängdes gång på gång</string>
+    <string name="fonts_turned_off">Dina typsnitt är avstängda eftersom Unicode stängdes gång på gång</string>
     <string name="fonts_added_status">”%1$s” har lagts till</string>
     <plurals name="fonts_added_count">
         <item quantity="one">%1$s typsnitt har lagts till</item>

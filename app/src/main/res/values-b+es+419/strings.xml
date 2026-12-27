@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Unicode</string>
+
+    <!-- Common -->
+    <string name="action_cancel">Cancelar</string>
+    <string name="error_unknown">Se produjo un error desconocido</string>
+    <string name="toast_copied_to_clipboard">Se copió %s en el portapapeles</string>
+
+    <!-- Search -->
+    <string name="search_hint">Buscar</string>
+    <string name="search_close">Cerrar búsqueda</string>
+    <string name="search_no_results">No se encontraron resultados</string>
+    <string name="search_recents">Recientes</string>
+    <string name="search_title">Buscar</string>
+    <string name="table_choose_block">Elegir bloque Unicode</string>
+    <string name="table_zoom_in">Mostrar menos caracteres por fila</string>
+    <string name="table_zoom_out">Mostrar más caracteres por fila</string>
+    <plurals name="table_columns">
+        <item quantity="one">%d carácter por fila</item>
+        <item quantity="many">%d caracteres por fila</item>
+        <item quantity="other">%d caracteres por fila</item>
+    </plurals>
+
+    <!-- Dock -->
+    <string name="dock_tip_collect">Presiona los caracteres para reunirlos</string>
+    <string name="dock_tip_copy">Presiona la barra para copiar la colección</string>
+    <string name="dock_backspace">Borrar el último carácter</string>
+    <string name="dock_copy_all">Copiar todo</string>
+    <string name="dock_clear_all">Vaciar colección</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Configuración</string>
+    <string name="settings_back">Atrás</string>
+    <string name="settings_dock">Presiona para reunir</string>
+    <string name="settings_search_at_top">Barra de búsqueda arriba</string>
+    <string name="settings_show_unsupported">Mostrar caracteres no compatibles</string>
+    <string name="settings_character_size_in_table">Tamaño de caracteres en la tabla</string>
+    <string name="settings_custom_font">Fuente personalizada para caracteres</string>
+    <string name="fonts_system">Fuente del sistema</string>
+    <string name="fonts_add">Agregar fuente</string>
+    <string name="fonts_adding">Agregando fuente…</string>
+    <string name="fonts_adding_many">Agregando fuentes…</string>
+    <string name="fonts_delete">Eliminar fuente</string>
+    <string name="fonts_missing">Falta el archivo</string>
+    <string name="fonts_already_added">“%1$s” ya está en la lista</string>
+    <plurals name="fonts_already_added_count">
+        <item quantity="one">%1$s fuente ya está en la lista</item>
+        <item quantity="many">%1$s fuentes ya están en la lista</item>
+        <item quantity="other">%1$s fuentes ya están en la lista</item>
+    </plurals>
+    <string name="fonts_limit">No caben más fuentes. Elimina una para agregar otra.</string>
+    <string name="fonts_error_unreadable">No se pudo leer esta fuente. Elige un archivo TTF, OTF o ZIP.</string>
+    <string name="fonts_error_no_fonts">Este archivo ZIP no contiene fuentes</string>
+    <string name="fonts_error_archive">No se pudo abrir este archivo ZIP</string>
+    <string name="fonts_error_no_characters">Esta fuente no tiene caracteres Unicode</string>
+    <string name="fonts_error_size">Esta fuente pesa más de %1$s</string>
+    <string name="fonts_error_copy">No se pudo agregar la fuente. Vuelve a intentarlo.</string>
+    <string name="fonts_error_picker">No hay ninguna app para elegir un archivo</string>
+    <string name="fonts_turned_off">Se desactivaron tus fuentes porque Unicode se cerraba una y otra vez</string>
+    <string name="fonts_added_status">Se agregó “%1$s”</string>
+    <plurals name="fonts_added_count">
+        <item quantity="one">Se agregó %1$s fuente</item>
+        <item quantity="many">Se agregaron %1$s fuentes</item>
+        <item quantity="other">Se agregaron %1$s fuentes</item>
+    </plurals>
+    <plurals name="fonts_skipped_limit">
+        <item quantity="one">No se agregó %1$s fuente: la lista está llena</item>
+        <item quantity="many">No se agregaron %1$s fuentes: la lista está llena</item>
+        <item quantity="other">No se agregaron %1$s fuentes: la lista está llena</item>
+    </plurals>
+    <plurals name="fonts_skipped_not_fonts">
+        <item quantity="one">%1$s archivo no es una fuente</item>
+        <item quantity="many">%1$s archivos no son fuentes</item>
+        <item quantity="other">%1$s archivos no son fuentes</item>
+    </plurals>
+    <plurals name="fonts_skipped_failed">
+        <item quantity="one">No se pudo agregar %1$s archivo</item>
+        <item quantity="many">No se pudieron agregar %1$s archivos</item>
+        <item quantity="other">No se pudieron agregar %1$s archivos</item>
+    </plurals>
+    <string name="fonts_deleted_status">Se eliminó “%1$s”</string>
+    <string name="undo">Deshacer</string>
+    <string name="fonts_system_on_status">Se activó la fuente del sistema</string>
+    <string name="fonts_sources">Fuentes gratuitas: %1$s</string>
+    <string name="settings_enlarge_small_chars">Agrandar caracteres pequeños</string>
+    <string name="settings_crash_reports">Informes de fallas</string>
+    <string name="settings_save_recents">Guardar caracteres recientes</string>
+    <string name="settings_clear_recents">Borrar caracteres recientes</string>
+    <string name="toast_recents_cleared">Se borraron los caracteres recientes</string>
+    <string name="advanced_title">Configuración avanzada</string>
+    <string name="advanced_search">Búsqueda en la app</string>
+    <string name="advanced_block_picker">Selector de bloques en la app</string>
+    <string name="advanced_block_search">Búsqueda en el selector de bloques</string>
+    <string name="advanced_recents">Caracteres recientes</string>
+    <string name="advanced_favorites_in_table">Favoritos en la tabla</string>
+    <string name="advanced_fast_scroll">Barra de desplazamiento rápido</string>
+    <string name="advanced_pinch_to_zoom">Pellizca para hacer zoom en la tabla</string>
+    <string name="advanced_columns">Caracteres por fila</string>
+    <string name="advanced_block_dividers">Separadores de bloques</string>
+    <string name="advanced_tap_to_copy">Presiona para copiar</string>
+    <string name="advanced_details_zoom">Pellizca para hacer zoom en los detalles</string>
+    <string name="advanced_vibration">Vibración en la app</string>
+    <string name="advanced_suggested">Caracteres sugeridos</string>
+    <string name="advanced_key_popup">Ampliar al presionar teclas</string>
+    <string name="advanced_space_cursor">Control del cursor con la barra espaciadora</string>
+    <string name="advanced_reset">Restablecer valores predeterminados</string>
+    <string name="advanced_reset_done">Se restablecieron los valores predeterminados</string>
+    <string name="about_title">Acerca de</string>
+    <string name="about_app_version">Versión de la app</string>
+    <string name="about_unicode_version">Versión de Unicode</string>
+    <string name="about_rate">Calificar en Google Play</string>
+    <string name="about_feedback">Comentarios e ideas</string>
+    <string name="about_feedback_note">Reporta un error o sugiere una función. ¡Leo todos los correos!</string>
+    <string name="about_author">Diseñado y desarrollado por @vadiole</string>
+    <string name="about_feedback_subject">Comentarios e ideas</string>
+    <string name="about_info_copied">Se copió la información de la app</string>
+    <string name="about_no_browser">No hay ningún navegador instalado</string>
+
+    <!-- Details -->
+    <string name="details_find_in_table">Ver en la tabla</string>
+    <string name="details_add">Agregar a la colección</string>
+    <string name="details_copy_to_clipboard">Copiar en el portapapeles</string>
+    <string name="details_info_code">Código</string>
+    <string name="details_info_html">HTML</string>
+    <string name="details_info_css">CSS</string>
+    <string name="details_info_version">Versión</string>
+
+    <!-- Crash report -->
+    <string name="crash_dialog_title">Unicode se detuvo</string>
+    <string name="crash_dialog_message">¿Quieres enviar un informe de fallas?</string>
+    <string name="crash_dont_ask_again">No volver a preguntar</string>
+    <string name="crash_send">Enviar</string>
+    <string name="crash_email_subject">App Unicode</string>
+    <string name="crash_send_via_email">Enviar por correo</string>
+    <string name="crash_no_email_clients">No hay apps de correo instaladas</string>
+
+    <string name="settings_keyboard">Teclado Unicode</string>
+    <string name="keyboard_choose">Elegir teclado</string>
+    <string name="keyboard_space">espacio</string>
+    <string name="keyboard_space_description">Espacio</string>
+    <string name="keyboard_delete">Borrar</string>
+    <string name="keyboard_enter">Intro</string>
+    <string name="keyboard_clear">Borrar búsqueda</string>
+    <string name="keyboard_header">%1$s. Elegir bloque Unicode</string>
+    <string name="keyboard_search_empty">Busca por nombre o código</string>
+    <string name="keyboard_suggested">Sugeridos</string>
+    <string name="keyboard_favorites_empty">Mantén presionado un carácter y luego presiona la estrella para agregarlo aquí.</string>
+    <string name="keyboard_favorites_empty_talkback">Usa la acción “Agregar a favoritos” en cualquier carácter para agregarlo aquí.</string>
+    <string name="keyboard_setup_enable">Activar en la configuración de Android</string>
+    <string name="keyboard_setup_manage">Configuración de teclado de Android</string>
+    <string name="keyboard_setup_switch">Cambiar de teclado</string>
+    <string name="keyboard_setup_selected">Seleccionado</string>
+    <string name="keyboard_setup_try">Escribe aquí para probarlo</string>
+    <string name="keyboard_setup_on">Activado</string>
+    <string name="keyboard_action_search">Buscar</string>
+    <string name="keyboard_action_send">Enviar</string>
+    <string name="keyboard_action_go">Ir</string>
+    <string name="keyboard_action_next">Siguiente</string>
+    <string name="keyboard_action_previous">Anterior</string>
+    <string name="keyboard_action_done">Listo</string>
+    <string name="keyboard_styles">Estilos de letra</string>
+    <string name="keyboard_shift">Mayúsculas</string>
+    <string name="keyboard_shift_on">Activadas</string>
+    <string name="keyboard_caps_lock">Bloqueo de mayúsculas</string>
+    <string name="keyboard_caps_lock_action">Activar bloqueo de mayúsculas</string>
+    <string name="keyboard_not_styled">Sin estilo</string>
+    <string name="keyboard_setup_step">%3$s, paso %1$s de %2$s</string>
+    <string name="keyboard_setup_intro">Un teclado para escribir caracteres Unicode en cualquier app.</string>
+    <string name="keyboard_lessons_title">Cosas para probar</string>
+    <string name="keyboard_lesson_hold">Mantén presionado un carácter</string>
+    <string name="keyboard_lesson_slide">Sin soltar, desliza el dedo</string>
+    <string name="keyboard_lesson_star">Presiona la estrella para agregar un favorito</string>
+    <string name="keyboard_lesson_star_talkback">Usa la acción “Agregar a favoritos” en un carácter</string>
+    <string name="keyboard_lesson_space">Arrastra la barra espaciadora para mover el cursor</string>
+    <string name="keyboard_lesson_styles">Presiona Aa para ver los estilos de letra</string>
+    <string name="keyboard_lesson_styles_talkback">Usa el botón “Estilos de letra” que está junto a la barra espaciadora</string>
+    <string name="keyboard_lesson_roll">Arrastra el nombre del bloque hacia arriba o abajo</string>
+    <string name="keyboard_lesson_try_action">Probar</string>
+    <string name="keyboard_lesson_done">Completado</string>
+    <string name="keyboard_more_options">Más opciones</string>
+    <string name="keyboard_resize">Cambiar tamaño</string>
+    <plurals name="keyboard_rows">
+        <item quantity="one">%1$s fila</item>
+        <item quantity="many">%1$s filas</item>
+        <item quantity="other">%1$s filas</item>
+    </plurals>
+    <string name="keyboard_height">Altura del teclado</string>
+    <string name="keyboard_resize_reset">Restablecer</string>
+    <string name="keyboard_resize_done">Listo</string>
+    <string name="keyboard_previous_block">Bloque anterior</string>
+    <string name="keyboard_next_block">Bloque siguiente</string>
+    <string name="keyboard_typed">Escrito: %1$s</string>
+    <string name="keyboard_vibration">Vibración</string>
+    <string name="keyboard_vibration_strength">Intensidad de la vibración</string>
+    <string name="keyboard_vibration_note">Si la respuesta táctil está desactivada en la configuración de Android, el teclado no vibra.</string>
+    <string name="keyboard_vibration_note_keyboard">Si la vibración del teclado está desactivada en la configuración de Android, el teclado no vibra.</string>
+    <string name="letter_style_plain">Normal</string>
+    <string name="letter_style_bold">Negrita</string>
+    <string name="letter_style_italic">Cursiva</string>
+    <string name="letter_style_bold_italic">Negrita cursiva</string>
+    <string name="letter_style_script">Manuscrito</string>
+    <string name="letter_style_bold_script">Manuscrito negrita</string>
+    <string name="letter_style_fraktur">Fraktur</string>
+    <string name="letter_style_bold_fraktur">Fraktur negrita</string>
+    <string name="letter_style_double_struck">Doble trazo</string>
+    <string name="letter_style_small_caps">Versalitas</string>
+    <string name="letter_style_circled">En círculo</string>
+    <string name="letter_style_negative_circled">En círculo relleno</string>
+    <string name="letter_style_squared">En cuadrado</string>
+    <string name="letter_style_fullwidth">Ancho completo</string>
+    <string name="letter_style_superscript">Superíndice</string>
+    <string name="letter_style_subscript">Subíndice</string>
+    <string name="letter_style_sans">Sans serif</string>
+    <string name="letter_style_sans_bold">Sans serif negrita</string>
+    <string name="letter_style_sans_italic">Sans serif cursiva</string>
+    <string name="letter_style_sans_bold_italic">Sans serif negrita cursiva</string>
+    <string name="letter_style_monospace">Monoespaciado</string>
+    <string name="favorites_title">Favoritos</string>
+    <string name="favorite">Favorito</string>
+    <string name="favorites_first_added">Los favoritos aparecen primero en el teclado.</string>
+    <string name="favorites_first_added_app">Abre los favoritos con la estrella de arriba.</string>
+    <string name="favorites_full_hint">No caben más favoritos. Quita uno para agregar otro.</string>
+    <string name="favorites_full">No caben más favoritos</string>
+    <string name="favorite_state">En favoritos</string>
+    <string name="favorite_cell_description">%1$s, en favoritos</string>
+    <string name="favorites_add">Agregar a favoritos</string>
+    <string name="favorites_remove">Quitar de favoritos</string>
+    <string name="favorites_added">Se agregó a favoritos</string>
+    <string name="favorites_removed">Se quitó de favoritos</string>
+    <string name="favorites_hint">Presiona para copiar. Arrastra para reordenar.</string>
+    <string name="favorites_hint_single">Presiona para copiar.</string>
+    <string name="favorites_empty_title">Aún no hay favoritos</string>
+    <string name="favorites_empty_body">Abre un carácter y presiona “Agregar a favoritos”. En el teclado Unicode, mantén presionado un carácter y luego presiona la estrella.</string>
+    <string name="favorites_empty_body_app">Abre un carácter y presiona “Agregar a favoritos”.</string>
+    <string name="favorites_empty_body_talkback">Usa la acción “Agregar a favoritos” en cualquier carácter.</string>
+    <string name="favorites_removed_state">Se quitó de favoritos</string>
+    <string name="favorites_move_up">Mover hacia arriba</string>
+    <string name="favorites_move_down">Mover hacia abajo</string>
+    <string name="favorites_position">%1$s de %2$s</string>
+    <string name="favorites_empty_body_hold">Mantén presionado un carácter y luego presiona “Agregar a favoritos”. En el teclado Unicode, presiona la estrella.</string>
+    <string name="favorites_empty_body_hold_app">Mantén presionado un carácter y luego presiona “Agregar a favoritos”.</string>
+    <string name="keyboard_setup_off">Desactivado</string>
+</resources>

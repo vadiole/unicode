@@ -15,6 +15,7 @@ class LocalizedSearchTest {
     private val japanese by lazy { TestData.localized("ja") }
     private val chinese by lazy { TestData.localized("zh-rCN") }
     private val arabic by lazy { TestData.localized("ar") }
+    private val latinAmerican by lazy { TestData.localized("b+es+419") }
 
     private fun assertFinds(search: CharSearch, query: String, codePoint: Int, top: Int = 64) {
         val found = search.search(query, top).codePoints
@@ -56,6 +57,15 @@ class LocalizedSearchTest {
         assertFinds(arabic, "اسد", 0x1F981, 3)
         assertFinds(arabic, "أسد", 0x1F981, 3)
         assertArrayEquals(arabic.search("ابتسامة", 0).codePoints, arabic.search("إبتسامه", 0).codePoints)
+    }
+
+    @Test
+    fun latinAmericanSpanishHasItsOwnWordsOverSpanish() {
+        assertFinds(latinAmerican, "auto", 0x1F697, 3)
+        assertFinds(latinAmerican, "frutilla", 0x1F353, 3)
+        assertFinds(latinAmerican, "computadora", 0x1F4BB)
+        assertFinds(latinAmerican, "corazón rojo", 0x2764, 3)
+        assertFinds(latinAmerican, "almohadilla", 0x23, 3)
     }
 
     @Test

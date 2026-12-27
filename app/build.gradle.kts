@@ -12,7 +12,7 @@ android {
         applicationId = "vadiole.unicode"
         minSdk = 23
         targetSdk = 37
-        versionCode = 181
+        versionCode = 182
         versionName = "1.14.0"
         buildConfigField("String", "UNICODE_VERSION", "\"18.0.0\"")
         base.archivesName.set("unicode-v$versionName")
@@ -20,7 +20,7 @@ android {
 
     androidResources {
         generateLocaleConfig = true
-        localeFilters += listOf("en", "ar", "cs", "da", "de", "el", "es", "fr", "hi", "in", "it", "ja", "ka", "ko", "nb", "nl", "pl", "pt", "pt-rBR", "ru", "sl", "sv", "tr", "uk", "vi", "zh-rCN")
+        localeFilters += listOf("en", "ar", "b+es+419", "cs", "da", "de", "el", "es", "fr", "hi", "in", "it", "ja", "ka", "ko", "nb", "nl", "pl", "pt", "pt-rBR", "ru", "sl", "sv", "tr", "uk", "vi", "zh-rCN")
     }
 
     signingConfigs {
