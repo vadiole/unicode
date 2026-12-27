@@ -223,6 +223,7 @@
     <string name="letter_style_sans_italic">Bezszeryfowa kursywa</string>
     <string name="letter_style_sans_bold_italic">Bezszeryfowa gruba kursywa</string>
     <string name="letter_style_monospace">Stałej szerokości</string>
+    <string name="letter_style_upside_down">Do góry nogami</string>
     <string name="favorites_title">Ulubione</string>
     <string name="favorite">Ulubione</string>
     <string name="favorites_first_added">Ulubione są na początku klawiatury.</string>

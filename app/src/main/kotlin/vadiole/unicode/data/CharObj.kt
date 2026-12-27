@@ -13,7 +13,7 @@ class CharObj(
     val hex = codePointRaw.toString(16).uppercase(Locale.ENGLISH).padStart(4, '0')
     val infoValues: Array<String> = arrayOf(
         "U+$hex",
-        "&#$codePointRaw",
+        "&#$codePointRaw;",
         "\\$hex",
         version,
     )

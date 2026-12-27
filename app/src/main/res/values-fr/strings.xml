@@ -216,6 +216,7 @@
     <string name="letter_style_sans_italic">Sans serif italique</string>
     <string name="letter_style_sans_bold_italic">Sans serif gras italique</string>
     <string name="letter_style_monospace">Chasse fixe</string>
+    <string name="letter_style_upside_down">À l\'envers</string>
     <string name="favorites_title">Favoris</string>
     <string name="favorite">Favori</string>
     <string name="favorites_first_added">Les favoris sont en tête du clavier.</string>

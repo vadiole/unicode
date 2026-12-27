@@ -209,6 +209,7 @@
     <string name="letter_style_sans_italic">Schreefloos cursief</string>
     <string name="letter_style_sans_bold_italic">Schreefloos vet cursief</string>
     <string name="letter_style_monospace">Vaste breedte</string>
+    <string name="letter_style_upside_down">Ondersteboven</string>
     <string name="favorites_title">Favorieten</string>
     <string name="favorite">Favoriet</string>
     <string name="favorites_first_added">Favorieten staan bovenaan in het toetsenbord.</string>

@@ -202,6 +202,7 @@
     <string name="letter_style_sans_italic">サンセリフ斜体</string>
     <string name="letter_style_sans_bold_italic">サンセリフ太字斜体</string>
     <string name="letter_style_monospace">等幅</string>
+    <string name="letter_style_upside_down">上下逆さま</string>
     <string name="favorites_title">お気に入り</string>
     <string name="favorite">お気に入り</string>
     <string name="favorites_first_added">お気に入りがキーボードの先頭に並びます。</string>

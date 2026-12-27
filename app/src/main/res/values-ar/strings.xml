@@ -238,6 +238,7 @@
     <string name="letter_style_sans_italic">مائل بدون زوائد</string>
     <string name="letter_style_sans_bold_italic">غامق مائل بدون زوائد</string>
     <string name="letter_style_monospace">ثابت العرض</string>
+    <string name="letter_style_upside_down">مقلوب</string>
     <string name="favorites_title">المفضّلة</string>
     <string name="favorite">رمز مفضّل</string>
     <string name="favorites_first_added">تظهر المفضّلة أولاً في لوحة المفاتيح.</string>

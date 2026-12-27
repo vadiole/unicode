@@ -223,6 +223,7 @@
     <string name="letter_style_sans_italic">Курсив без зарубок</string>
     <string name="letter_style_sans_bold_italic">Жирний курсив без зарубок</string>
     <string name="letter_style_monospace">Моноширинний</string>
+    <string name="letter_style_upside_down">Догори дриґом</string>
     <string name="favorites_title">Вибране</string>
     <string name="favorite">Вибране</string>
     <string name="favorites_first_added">Вибране йде першим на клавіатурі.</string>
@@ -235,8 +236,8 @@
     <string name="favorites_remove">Видалити з вибраного</string>
     <string name="favorites_added">Додано до вибраного</string>
     <string name="favorites_removed">Видалено з вибраного</string>
-    <string name="favorites_hint">Дотик копіює, перетягування переміщує.</string>
-    <string name="favorites_hint_single">Дотик копіює.</string>
+    <string name="favorites_hint">Торкніться, щоб скопіювати. Перетягніть, щоб змінити порядок.</string>
+    <string name="favorites_hint_single">Торкніться, щоб скопіювати.</string>
     <string name="favorites_empty_title">Поки немає вибраного</string>
     <string name="favorites_empty_body">Відкрийте символ і торкніться «Додати до вибраного». На клавіатурі Unicode торкніться й утримуйте символ, потім торкніться зірочки.</string>
     <string name="favorites_empty_body_app">Відкрийте символ і торкніться «Додати до вибраного».</string>

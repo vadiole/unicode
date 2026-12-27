@@ -211,9 +211,13 @@ class CharSearch(private val data: UnicodeData, private val index: SearchIndex, 
 
     private fun hasSymbols(text: String, start: Int, end: Int): Boolean {
         var i = start
+        var inWord = false
         while (i < end) {
             val cp = text.codePointAt(i)
-            if (cp >= 0x80 && SearchTokens.typeOf(cp) >= SearchTokens.SYMBOL) return true
+            val type = SearchTokens.typeOf(cp)
+            val wordMark = inWord && type == SearchTokens.MARK && cp in SearchTokens.SCRIPT_MARK_FIRST..SearchTokens.SCRIPT_MARK_LAST
+            if (cp >= 0x80 && type >= SearchTokens.SYMBOL && !wordMark) return true
+            inWord = type == SearchTokens.WORD || wordMark
             i += Character.charCount(cp)
         }
         return false

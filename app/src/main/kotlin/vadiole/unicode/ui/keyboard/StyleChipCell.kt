@@ -41,6 +41,7 @@ class StyleChipCell(context: Context) : View(context) {
     private var textLeft = 0f
     private var drawnSize = 0f
     private var isDimmed = false
+    private var isReversed = false
 
     var isChecked = false
     var surfaceAlpha = 0f
@@ -72,9 +73,10 @@ class StyleChipCell(context: Context) : View(context) {
         if (surfaceVersion != KeyboardSurfaces.version) refreshSurface()
     }
 
-    fun setSpecimen(specimen: CharSequence, map: IntArray, dimmable: Boolean) {
+    fun setSpecimen(specimen: CharSequence, map: IntArray, dimmable: Boolean, reversed: Boolean) {
         val start = maxOf(0, specimen.length - MAX_SOURCE)
-        if (map === this.map && isSource(specimen, start)) return
+        if (map === this.map && reversed == isReversed && isSource(specimen, start)) return
+        isReversed = reversed
         source.setLength(0)
         source.append(specimen, start, specimen.length)
         this.map = map
@@ -105,7 +107,7 @@ class StyleChipCell(context: Context) : View(context) {
         rendered.setLength(0)
         holes = 0
         for (i in source.indices) {
-            val char = source[i]
+            val char = source[if (isReversed) source.length - 1 - i else i]
             val start = rendered.length
             rendered.appendCodePoint(LetterStyles.codePoint(char, map))
             if (LetterStyles.isHole(char, map)) {
@@ -125,7 +127,7 @@ class StyleChipCell(context: Context) : View(context) {
             paint.textSize = drawnSize
             drawnWidth = full * drawnSize / textSize
             if (drawnWidth > available) {
-                text = TextUtils.ellipsize(rendered, paint, available, TextUtils.TruncateAt.START)
+                text = TextUtils.ellipsize(rendered, paint, available, if (isReversed) TextUtils.TruncateAt.END else TextUtils.TruncateAt.START)
                 drawnWidth = paint.measureText(text, 0, text.length)
             }
         }
@@ -135,14 +137,17 @@ class StyleChipCell(context: Context) : View(context) {
     }
 
     private fun buildSegments() {
-        val cut = if (text.length == rendered.length) 0 else rendered.length - text.length + 1
+        val isCut = text.length != rendered.length
+        val cut = if (isCut && !isReversed) rendered.length - text.length + 1 else 0
         val lead = if (cut == 0) 0 else 1
+        val limit = if (isCut && isReversed) text.length - 1 else text.length
         segments = 0
         var position = 0
         for (i in 0 until holes) {
             if (holeEnds[i] <= cut) continue
             val start = maxOf(holeStarts[i] - cut, 0) + lead
-            val end = holeEnds[i] - cut + lead
+            val end = minOf(holeEnds[i] - cut + lead, limit)
+            if (start >= end) continue
             if (start > position) addSegment(position, start, false)
             addSegment(start, end, true)
             position = end
