@@ -9,6 +9,7 @@ import vadiole.unicode.ui.keyboard.BlockRoll
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.floor
+import kotlin.math.sign
 import kotlin.math.sin
 
 class TitleRoll(private val view: View, private val host: Host) {
@@ -64,6 +65,8 @@ class TitleRoll(private val view: View, private val host: Host) {
     val showsDrum: Boolean
         get() = state == ACTIVE || isSettling || slideDirection != 0
     private var slideDirection = 0
+    private var drift = 0f
+    private var drawnPosition = 0f
 
     fun startSlide(from: String, to: String, direction: Int) {
         end()
@@ -284,6 +287,8 @@ class TitleRoll(private val view: View, private val host: Host) {
     }
 
     private fun clearUnits() {
+        drift = 0f
+        drawnPosition = shownPosition
         unitIndex.fill(-1)
         unitBase = Int.MIN_VALUE
     }
@@ -294,6 +299,8 @@ class TitleRoll(private val view: View, private val host: Host) {
     }
 
     fun draw(canvas: Canvas) {
+        drift = (drift + (shownPosition - drawnPosition) / DRIFT_STEPS).coerceIn(-1f, 1f)
+        drawnPosition = shownPosition
         val save = canvas.save()
         host.clipDrum(canvas)
         if (slideDirection != 0) {
@@ -316,7 +323,9 @@ class TitleRoll(private val view: View, private val host: Host) {
         val radius = view.height / 2f
         val angle = BlockRoll.drumAngle(offset, stepHeight, radius)
         val facing = cos(angle)
-        val shown = (facing * facing * 255).toInt()
+        val leaving = (-sign(offset) * drift).coerceIn(0f, 1f)
+        val gone = ((abs(offset) - LEAVE_START) / (LEAVE_END - LEAVE_START)).coerceIn(0f, 1f)
+        val shown = (facing * facing * (1f - leaving * gone * gone * (3f - 2f * gone)) * 255).toInt()
         if (shown <= 0) return
         val save = canvas.save()
         canvas.translate(0f, radius + radius * sin(angle))
@@ -339,5 +348,8 @@ class TitleRoll(private val view: View, private val host: Host) {
         const val ACTIVE = 2
         const val IGNORED = 3
         const val SETTLE_VISIBLE_CHANGE = 0.005f
+        const val DRIFT_STEPS = 0.15f
+        const val LEAVE_START = 0.1f
+        const val LEAVE_END = 0.6f
     }
 }
