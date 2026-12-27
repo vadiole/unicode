@@ -203,6 +203,7 @@
     <string name="letter_style_sans_italic">Không chân nghiêng</string>
     <string name="letter_style_sans_bold_italic">Không chân đậm nghiêng</string>
     <string name="letter_style_monospace">Đơn cách</string>
+    <string name="letter_style_upside_down">Lộn ngược</string>
     <string name="favorites_title">Yêu thích</string>
     <string name="favorite">Yêu thích</string>
     <string name="favorites_first_added">Mục yêu thích hiện đầu tiên trên bàn phím.</string>

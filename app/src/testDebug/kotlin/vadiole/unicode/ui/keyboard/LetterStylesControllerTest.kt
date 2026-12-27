@@ -78,10 +78,10 @@ class LetterStylesControllerTest {
             return true
         }
 
-        override fun restyle(map: IntArray): Boolean {
+        override fun restyle(map: IntArray, reversed: Boolean): Boolean {
             val start = minOf(selStart, selEnd)
             val end = maxOf(selStart, selEnd)
-            val styled = LetterStyles.restyle(text.substring(start, end), map) ?: return false
+            val styled = LetterStyles.restyle(text.substring(start, end), map, reversed) ?: return false
             calls += "restyle:$styled"
             text.replace(start, end, styled)
             selStart = start
@@ -777,6 +777,91 @@ class LetterStylesControllerTest {
         assertEquals("a b", controller.run.toString())
         assertEquals(" a b", typed())
         assertEquals("a b", composing())
+    }
+
+    @Test
+    fun upsideDownTypesTheRunBackwardsWithTheCursorAtItsEnd() {
+        session("say ", 4)
+        style(LetterStyle.UPSIDE_DOWN)
+        type("hi")
+        deliver()
+        assertEquals("say ᴉɥ", typed())
+        assertEquals("ᴉɥ", composing())
+        assertEquals(6, controller.selectionEnd)
+        space()
+        type("you")
+        deliver()
+        assertEquals("say noʎ ᴉɥ", typed())
+        assertEquals(typed().length, controller.selectionEnd)
+        backspace()
+        deliver()
+        assertEquals("say oʎ ᴉɥ", typed())
+        assertEquals("hi yo", controller.run.toString())
+        controller.finishRun()
+        deliver()
+        assertEquals("say oʎ ᴉɥ", typed())
+        assertEquals("", composing())
+    }
+
+    @Test
+    fun upsideDownKeepsSpacesAroundTheRunWhereTheyWereTyped() {
+        session("say", 3)
+        style(LetterStyle.UPSIDE_DOWN)
+        space()
+        type("hi")
+        space()
+        deliver()
+        assertEquals("say ᴉɥ ", typed())
+        assertEquals(typed().length, controller.selectionEnd)
+        style(LetterStyle.BOLD)
+        type("you")
+        deliver()
+        assertEquals("say ᴉɥ " + LetterStyles.render("you", LetterStyle.BOLD.base), typed())
+    }
+
+    @Test
+    fun upsideDownComposesFromTheFirstLetterInAnUndecidedSession() {
+        output.reset("", 0)
+        controller.startSession(-1, -1, restarting = false)
+        style(LetterStyle.UPSIDE_DOWN)
+        type("hello")
+        deliver()
+        assertEquals("ollǝɥ", typed())
+        assertEquals("hello", controller.run.toString())
+        assertTrue(output.calls.none { it.startsWith("commit") })
+    }
+
+    @Test
+    fun upsideDownTwiceGivesTheSelectionBack() {
+        session("say bad now", 4, 7)
+        style(LetterStyle.UPSIDE_DOWN)
+        controller.restyleSelection()
+        deliver()
+        assertEquals("say pɐq now", typed())
+        controller.restyleSelection()
+        deliver()
+        assertEquals("say bad now", typed())
+    }
+
+    @Test
+    fun switchingToAndFromUpsideDownTurnsTheRunAround() {
+        type("abc")
+        style(LetterStyle.UPSIDE_DOWN)
+        assertEquals("ɔqɐ", typed())
+        style(LetterStyle.BOLD)
+        assertEquals(LetterStyles.render("abc", LetterStyle.BOLD.base), typed())
+        assertEquals(typed(), composing())
+    }
+
+    @Test
+    fun upsideDownTurnsASelectionAround() {
+        session("say hello now", 4, 9)
+        style(LetterStyle.UPSIDE_DOWN)
+        controller.restyleSelection()
+        deliver()
+        assertEquals("say ollǝɥ now", typed())
+        assertEquals(4, controller.selectionStart)
+        assertEquals(9, controller.selectionEnd)
     }
 
     @Test

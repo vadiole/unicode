@@ -203,6 +203,7 @@
     <string name="letter_style_sans_italic">Sans-serif miring</string>
     <string name="letter_style_sans_bold_italic">Sans-serif tebal miring</string>
     <string name="letter_style_monospace">Monospace</string>
+    <string name="letter_style_upside_down">Terbalik</string>
     <string name="favorites_title">Favorit</string>
     <string name="favorite">Favorit</string>
     <string name="favorites_first_added">Favorit tampil paling atas di keyboard.</string>

@@ -209,6 +209,7 @@
     <string name="letter_style_sans_italic">Sans serif kursiv</string>
     <string name="letter_style_sans_bold_italic">Sans serif fet kursiv</string>
     <string name="letter_style_monospace">Fast bredd</string>
+    <string name="letter_style_upside_down">Upp och ner</string>
     <string name="favorites_title">Favoriter</string>
     <string name="favorite">Favorit</string>
     <string name="favorites_first_added">Favoriter visas först på tangentbordet.</string>

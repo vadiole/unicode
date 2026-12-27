@@ -444,7 +444,7 @@ class KeyboardStylesView(
             style.hasCase -> SPECIMEN
             else -> SPECIMEN_SINGLE
         }
-        cell.setSpecimen(specimen, mapOf(style), dimmable = style != LetterStyle.PLAIN)
+        cell.setSpecimen(specimen, mapOf(style), dimmable = style != LetterStyle.PLAIN, reversed = style.isReversed)
     }
 
     override fun flush() = roll.flush()

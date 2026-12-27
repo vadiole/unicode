@@ -216,6 +216,7 @@
     <string name="letter_style_sans_italic">Sans serif itálico</string>
     <string name="letter_style_sans_bold_italic">Sans serif negrito itálico</string>
     <string name="letter_style_monospace">Monoespaçado</string>
+    <string name="letter_style_upside_down">De cabeça para baixo</string>
     <string name="favorites_title">Favoritos</string>
     <string name="favorite">Favorito</string>
     <string name="favorites_first_added">Os favoritos vêm primeiro no teclado.</string>

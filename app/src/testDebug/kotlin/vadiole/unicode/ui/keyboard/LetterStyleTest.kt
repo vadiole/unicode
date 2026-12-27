@@ -10,12 +10,81 @@ class LetterStyleTest {
     private fun cp(style: LetterStyle, char: Char) = style.base[char.code]
 
     @Test
-    fun twentyOneStylesWithStableIds() {
-        assertEquals(21, LetterStyle.entries.size)
+    fun twentyTwoStylesWithStableIds() {
+        assertEquals(22, LetterStyle.entries.size)
         assertEquals(LetterStyle.entries.size, LetterStyle.entries.map { it.id }.toSet().size)
         assertEquals(LetterStyle.BOLD, LetterStyle.DEFAULT)
         assertEquals(LetterStyle.DOUBLE_STRUCK, LetterStyle.of("double_struck"))
         assertEquals(null, LetterStyle.of("alphabet"))
+        assertEquals(LetterStyle.UPSIDE_DOWN, LetterStyle.entries.last())
+        assertEquals(listOf(LetterStyle.UPSIDE_DOWN), LetterStyle.entries.filter { it.isReversed })
+    }
+
+    @Test
+    fun upsideDownTurnsLettersDigitsAndPunctuation() {
+        val map = LetterStyle.UPSIDE_DOWN.base
+        assertEquals("ɐqɔpǝɟƃɥᴉɾʞlɯuodbɹsʇnʌʍxʎz", LetterStyles.render("abcdefghijklmnopqrstuvwxyz", map))
+        assertEquals("ꓯꓭꓛꓷꓱꓞꓨHIꓩꓘꓶWNOꓒΌꓤSꓕꓵꓥMX⅄Z", LetterStyles.render("ABCDEFGHIJKLMNOPQRSTUVWXYZ", map))
+        assertEquals("0ƖᄅƐㄣϛ9ㄥ86", LetterStyles.render("0123456789", map))
+        assertEquals("'˙,-¿¡/|⅋ ", LetterStyles.render(",.'-?!/|& ", map))
+        for (pair in listOf("bq", "dp", "nu", "MW", "69", ",'")) {
+            assertEquals(pair, pair[1].code, cp(LetterStyle.UPSIDE_DOWN, pair[0]))
+            assertEquals(pair, pair[0].code, cp(LetterStyle.UPSIDE_DOWN, pair[1]))
+        }
+        for (codePoint in map) {
+            val direction = Character.getDirectionality(codePoint)
+            assertTrue(Integer.toHexString(codePoint), direction != Character.DIRECTIONALITY_RIGHT_TO_LEFT && direction != Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC)
+        }
+    }
+
+    @Test
+    fun reversedRenderRunsBackwards() {
+        val map = LetterStyle.UPSIDE_DOWN.base
+        assertEquals("ollǝɥ", LetterStyles.render("hello", map, reversed = true))
+        assertEquals("¡plɹoʍ 'ollǝH", LetterStyles.render("Hello, world!", map, reversed = true))
+        assertEquals(LetterStyles.render("hello", map), LetterStyles.render("hello", map, reversed = false))
+        assertEquals(styled("b", LetterStyle.BOLD) + styled("a", LetterStyle.BOLD), LetterStyles.render("ab", LetterStyle.BOLD.base, reversed = true))
+    }
+
+    @Test
+    fun restyleReversedTurnsTheWholeSelectionAround() {
+        val map = LetterStyle.UPSIDE_DOWN.base
+        assertEquals("ollǝɥ", LetterStyles.restyle("hello", map, reversed = true))
+        assertEquals("ɐ \uD83D\uDC4B \u00E9 ǝ\u0301", LetterStyles.restyle("e\u0301 \u00E9 \uD83D\uDC4B a", map, reversed = true))
+        assertEquals("qɐ", LetterStyles.restyle(styled("ab", LetterStyle.BOLD), map, reversed = true))
+        assertEquals(null, LetterStyles.restyle("oxo", map, reversed = true))
+        assertEquals("ɐ\nq", LetterStyles.restyle("b\na", map, reversed = true))
+        assertEquals("(ᴉɥ) [ʞo] „ou„ ‾", LetterStyles.restyle("_ \"no\" [ok] (hi)", map, reversed = true))
+        assertEquals("ooz", LetterStyles.restyle("zoo", map, reversed = true))
+    }
+
+    @Test
+    fun restyleReversedTwiceGivesTheTextBack() {
+        val map = LetterStyle.UPSIDE_DOWN.base
+        for (text in listOf("bad", "Hello, (World) 42!", "Quick \"brown\" fox_jumps & 6 < 9?", "MW pd un", "caf\u00E9 \uD83D\uDC4B")) {
+            val turned = LetterStyles.restyle(text, map, reversed = true)
+            assertEquals(text, text, LetterStyles.restyle(turned!!, map, reversed = true))
+        }
+        assertEquals("pɐq", LetterStyles.restyle("bad", map, reversed = true))
+    }
+
+    @Test
+    fun restyleReversedKeepsOuterSpaceClustersAndTextWithoutTurnedLetters() {
+        val map = LetterStyle.UPSIDE_DOWN.base
+        assertEquals(" ollǝɥ \n", LetterStyles.restyle(" hello \n", map, reversed = true))
+        assertEquals(null, LetterStyles.restyle("Привіт", map, reversed = true))
+        assertEquals(null, LetterStyles.restyle("  ", map, reversed = true))
+        assertEquals(null, LetterStyles.restyle("(\u4F60\u597D)", map, reversed = true))
+        assertEquals("\uC6D4\u1105\u0196", LetterStyles.restyle("12\uC6D4", map, reversed = true))
+        assertEquals("\uD83D\uDC4B\uD83C\uDFFD ᴉɥ", LetterStyles.restyle("hi \uD83D\uDC4B\uD83C\uDFFD", map, reversed = true))
+        val family = "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67"
+        assertEquals("$family ᴉɥ", LetterStyles.restyle("hi $family", map, reversed = true))
+    }
+
+    @Test
+    fun otherStylesLeaveTurnedSignsPeopleTypeOnTheirOwn() {
+        assertEquals("\uD835\uDC00 \u214B \uD835\uDC01 \u2144", LetterStyles.restyle("A \u214B B \u2144", LetterStyle.BOLD.base))
+        assertEquals(null, LetterStyles.restyle("\u214B \u2144", LetterStyle.PLAIN.base))
     }
 
     @Test
@@ -161,7 +230,7 @@ class LetterStyleTest {
             '/' to 0xFF0F, '|' to 0xFF5C, '&' to 0xFF06, ' ' to 0x3000,
         )
         for ((char, codePoint) in fullwidth) assertEquals("$char", codePoint, cp(LetterStyle.FULLWIDTH, char))
-        for (style in LetterStyle.entries.filter { it != LetterStyle.FULLWIDTH }) {
+        for (style in LetterStyle.entries.filter { it != LetterStyle.FULLWIDTH && it != LetterStyle.UPSIDE_DOWN }) {
             for (char in fullwidth.keys) assertEquals("$style $char", char.code, cp(style, char))
         }
         for (style in LetterStyle.entries) {
@@ -230,7 +299,7 @@ class LetterStyleTest {
 
     @Test
     fun unicodeNamesMatchTheStyle() {
-        for (style in LetterStyle.entries) {
+        for (style in LetterStyle.entries.filter { it != LetterStyle.UPSIDE_DOWN }) {
             for (char in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789") {
                 val codePoint = cp(style, char)
                 if (codePoint == 0 || codePoint == char.code || !Character.isDefined(codePoint)) continue
@@ -325,7 +394,7 @@ class LetterStyleTest {
     @Test
     fun restyleMovesStyledTextToAnotherStyleAndBackToPlain() {
         for (from in LetterStyle.entries) {
-            if (from in setOf(LetterStyle.SMALL_CAPS, LetterStyle.SUPERSCRIPT, LetterStyle.SUBSCRIPT, LetterStyle.FULLWIDTH)) continue
+            if (from in setOf(LetterStyle.SMALL_CAPS, LetterStyle.SUPERSCRIPT, LetterStyle.SUBSCRIPT, LetterStyle.FULLWIDTH, LetterStyle.UPSIDE_DOWN)) continue
             val text = if (from.caseMode == CaseMode.UPPER_ONLY) "QUICK BROWN FOX" else "Quick Brown fox"
             val source = styled(text, from)
             assertEquals(from.id, styled(text, LetterStyle.MONOSPACE), LetterStyles.restyle(source, LetterStyle.MONOSPACE.base) ?: source)

@@ -209,6 +209,7 @@
     <string name="letter_style_sans_italic">უსერიფო დახრილი</string>
     <string name="letter_style_sans_bold_italic">უსერიფო მუქი დახრილი</string>
     <string name="letter_style_monospace">ფიქსირებული სიგანის</string>
+    <string name="letter_style_upside_down">თავდაყირა</string>
     <string name="favorites_title">რჩეულები</string>
     <string name="favorite">რჩეული</string>
     <string name="favorites_first_added">რჩეულები პირველია კლავიატურაში.</string>

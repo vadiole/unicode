@@ -1,6 +1,7 @@
 package vadiole.unicode.ui.keyboard
 
 import androidx.annotation.StringRes
+import java.text.BreakIterator
 import vadiole.unicode.R
 
 enum class CaseMode { BOTH, UPPER_ONLY, LOWER_ONLY }
@@ -26,7 +27,11 @@ enum class LetterStyle(val id: String, val caseMode: CaseMode, @StringRes val ti
     SANS_BOLD("sans_bold", CaseMode.BOTH, R.string.letter_style_sans_bold),
     SANS_ITALIC("sans_italic", CaseMode.BOTH, R.string.letter_style_sans_italic),
     SANS_BOLD_ITALIC("sans_bold_italic", CaseMode.BOTH, R.string.letter_style_sans_bold_italic),
-    MONOSPACE("monospace", CaseMode.BOTH, R.string.letter_style_monospace);
+    MONOSPACE("monospace", CaseMode.BOTH, R.string.letter_style_monospace),
+    UPSIDE_DOWN("upside_down", CaseMode.BOTH, R.string.letter_style_upside_down);
+
+    val isReversed: Boolean
+        get() = this == UPSIDE_DOWN
 
     val hasCase: Boolean
         get() = caseMode == CaseMode.BOTH
@@ -71,6 +76,20 @@ object LetterStyles {
         0x2090, 0, 0, 0, 0x2091, 0, 0, 0x2095, 0x1D62, 0x2C7C, 0x2096, 0x2097, 0x2098,
         0x2099, 0x2092, 0x209A, 0, 0x1D63, 0x209B, 0x209C, 0x1D64, 0x1D65, 0, 0x2093, 0, 0,
     )
+
+    private val UPSIDE_DOWN_SMALL = intArrayOf(
+        0x0250, 'q'.code, 0x0254, 'p'.code, 0x01DD, 0x025F, 0x0183, 0x0265, 0x1D09, 0x027E, 0x029E, 'l'.code, 0x026F,
+        'u'.code, 'o'.code, 'd'.code, 'b'.code, 0x0279, 's'.code, 0x0287, 'n'.code, 0x028C, 0x028D, 'x'.code, 0x028E, 'z'.code,
+    )
+    private val UPSIDE_DOWN_CAPITAL = intArrayOf(
+        0xA4EF, 0xA4ED, 0xA4DB, 0xA4F7, 0xA4F1, 0xA4DE, 0xA4E8, 'H'.code, 'I'.code, 0xA4E9, 0xA4D8, 0xA4F6, 'W'.code,
+        'N'.code, 'O'.code, 0xA4D2, 0x038C, 0xA4E4, 'S'.code, 0xA4D5, 0xA4F5, 0xA4E5, 'M'.code, 'X'.code, 0x2144, 'Z'.code,
+    )
+    private val UPSIDE_DOWN_DIGITS = intArrayOf('0'.code, 0x0196, 0x1105, 0x0190, 0x3123, 0x03DB, '9'.code, 0x3125, '8'.code, '6'.code)
+    private const val UPSIDE_DOWN_PAIRS = "()[]{}<>"
+    private const val ZERO_WIDTH_JOINER = 0x200D
+    private val SKIN_TONES = 0x1F3FB..0x1F3FF
+    private const val UPSIDE_DOWN_PUNCTUATION = "'\u02D9,-\u00BF\u00A1/|\u214B"
 
     internal fun build(style: LetterStyle): IntArray {
         val map = IntArray(SIZE)
@@ -153,6 +172,17 @@ object LetterStyles {
             }
 
             LetterStyle.SQUARED -> letters(map, 0x1F130, 0x1F130)
+            LetterStyle.UPSIDE_DOWN -> {
+                for (i in 0 until 26) {
+                    map['a'.code + i] = UPSIDE_DOWN_SMALL[i]
+                    map['A'.code + i] = UPSIDE_DOWN_CAPITAL[i]
+                }
+                for (i in 0 until 10) map['0'.code + i] = UPSIDE_DOWN_DIGITS[i]
+                for (i in PUNCTUATION.indices) map[PUNCTUATION[i].code] = UPSIDE_DOWN_PUNCTUATION[i].code
+                for (i in UPSIDE_DOWN_PAIRS.indices) map[UPSIDE_DOWN_PAIRS[i].code] = UPSIDE_DOWN_PAIRS[i xor 1].code
+                map['"'.code] = 0x201E
+                map['_'.code] = 0x203E
+            }
         }
         return map
     }
@@ -224,12 +254,82 @@ object LetterStyles {
         return builder.toString()
     }
 
+    fun render(source: CharSequence, map: IntArray, reversed: Boolean): String {
+        if (!reversed) return render(source, map)
+        var from = 0
+        while (from < source.length && source[from] == ' ') from++
+        var to = source.length
+        while (to > from && source[to - 1] == ' ') to--
+        val builder = StringBuilder(source.length * 2)
+        for (i in 0 until from) builder.appendCodePoint(codePoint(source[i], map))
+        for (i in to - 1 downTo from) builder.appendCodePoint(codePoint(source[i], map))
+        for (i in to until source.length) builder.appendCodePoint(codePoint(source[i], map))
+        return builder.toString()
+    }
+
+    private val uprightKeys: IntArray
+    private val uprightChars: CharArray
+
+    init {
+        val base = LetterStyle.UPSIDE_DOWN.base
+        val sources = (0 until SIZE).filter { base[it] >= SIZE }.sortedBy { base[it] }
+        uprightKeys = IntArray(sources.size) { base[sources[it]] }
+        uprightChars = CharArray(sources.size) { sources[it].toChar() }
+    }
+
+    private fun turned(codePoint: Int, map: IntArray): Int {
+        if (codePoint < SIZE) return codePoint(codePoint.toChar(), map)
+        val index = uprightKeys.binarySearch(codePoint)
+        return if (index < 0) codePoint else uprightChars[index].code
+    }
+
+    private fun turns(codePoint: Int): Boolean =
+        if (codePoint < SIZE) codePoint.toChar().isLetterOrDigit() else uprightKeys.binarySearch(codePoint) >= 0
+
+    private fun staysWithPrevious(text: String, start: Int): Boolean {
+        val codePoint = text.codePointAt(start)
+        return codePoint == ZERO_WIDTH_JOINER || codePoint in SKIN_TONES || text.codePointBefore(start) == ZERO_WIDTH_JOINER
+    }
+
+    private fun turn(source: CharSequence, map: IntArray): String? {
+        val text = source.toString()
+        var from = 0
+        while (from < text.length && text[from].isWhitespace()) from++
+        var to = text.length
+        while (to > from && text[to - 1].isWhitespace()) to--
+        if (from == to) return null
+        val breaks = BreakIterator.getCharacterInstance()
+        breaks.setText(text.substring(from, to))
+        val builder = StringBuilder(text.length * 2).append(text, 0, from)
+        var turnsAny = false
+        var end = to
+        var start = breaks.last() + from
+        while (start > from) {
+            start = breaks.previous() + from
+            if (start > from && staysWithPrevious(text, start)) continue
+            var index = start
+            while (index < end) {
+                val codePoint = text.codePointAt(index)
+                val plain = plain(codePoint)
+                if (turns(plain)) turnsAny = true
+                builder.appendCodePoint(turned(plain, map))
+                index += Character.charCount(codePoint)
+            }
+            end = start
+        }
+        builder.append(text, to, text.length)
+        if (!turnsAny) return null
+        val result = builder.toString()
+        return if (result == text) null else result
+    }
+
     private val plainKeys: IntArray
     private val plainChars: CharArray
 
     init {
         val found = HashMap<Int, Char>()
         for (style in LetterStyle.values()) {
+            if (style.isReversed) continue
             val base = style.base
             val prefersCapital = style.caseMode == CaseMode.UPPER_ONLY
             for (c in 0 until SIZE) {
@@ -252,7 +352,8 @@ object LetterStyles {
         return if (index < 0) codePoint else plainChars[index].code
     }
 
-    fun restyle(source: CharSequence, map: IntArray): String? {
+    fun restyle(source: CharSequence, map: IntArray, reversed: Boolean = false): String? {
+        if (reversed) return turn(source, map)
         val builder = StringBuilder(source.length * 2)
         var index = 0
         var changed = false

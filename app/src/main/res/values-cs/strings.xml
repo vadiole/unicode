@@ -223,6 +223,7 @@
     <string name="letter_style_sans_italic">Bezpatková kurzíva</string>
     <string name="letter_style_sans_bold_italic">Bezpatková tučná kurzíva</string>
     <string name="letter_style_monospace">Neproporcionální</string>
+    <string name="letter_style_upside_down">Vzhůru nohama</string>
     <string name="favorites_title">Oblíbené</string>
     <string name="favorite">Oblíbené</string>
     <string name="favorites_first_added">Oblíbené jsou na klávesnici první.</string>

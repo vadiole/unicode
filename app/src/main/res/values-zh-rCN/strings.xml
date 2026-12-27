@@ -202,6 +202,7 @@
     <string name="letter_style_sans_italic">无衬线斜体</string>
     <string name="letter_style_sans_bold_italic">无衬线粗斜体</string>
     <string name="letter_style_monospace">等宽</string>
+    <string name="letter_style_upside_down">上下颠倒</string>
     <string name="favorites_title">收藏</string>
     <string name="favorite">收藏</string>
     <string name="favorites_first_added">收藏会显示在键盘的最前面。</string>

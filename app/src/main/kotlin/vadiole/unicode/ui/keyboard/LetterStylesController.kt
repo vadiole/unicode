@@ -6,7 +6,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
         fun compose(text: String): Boolean
         fun finish()
         fun commit(text: String): Boolean
-        fun restyle(map: IntArray): Boolean
+        fun restyle(map: IntArray, reversed: Boolean): Boolean
         fun deleteBefore()
         fun enter()
         fun capsFlags(): Int
@@ -135,7 +135,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
     fun restyleSelection(): Boolean {
         if (runText.isNotEmpty() || selectionStart < 0 || selectionStart == selectionEnd) return false
         spaceAt = NONE
-        return output.restyle(map)
+        return output.restyle(map, style.isReversed)
     }
 
     fun updateStyle(style: LetterStyle, map: IntArray) {
@@ -461,7 +461,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
     private fun insert(source: Char) {
         spaceAt = NONE
         val isUndecided = cursor == UNKNOWN && !canCompose
-        if (isDirect || (runText.isEmpty() && isUndecided)) {
+        if (isDirect || (runText.isEmpty() && isUndecided && !style.isReversed)) {
             val batch = beginEdit(false)
             commitTracked(LetterStyles.render(source, map), source)
             if (batch) output.endBatch()
@@ -486,7 +486,7 @@ class LetterStylesController(private val output: Output, private val doubleTapTi
     }
 
     private fun sendRun(): Boolean {
-        val rendered = LetterStyles.render(runText, map)
+        val rendered = LetterStyles.render(runText, map, style.isReversed)
         if (!output.compose(rendered)) {
             clearRunState()
             return false

@@ -209,6 +209,7 @@
     <string name="letter_style_sans_italic">सैन्स-सेरिफ़ इटैलिक</string>
     <string name="letter_style_sans_bold_italic">सैन्स-सेरिफ़ बोल्ड इटैलिक</string>
     <string name="letter_style_monospace">मोनोस्पेस</string>
+    <string name="letter_style_upside_down">उल्टा</string>
     <string name="favorites_title">पसंदीदा</string>
     <string name="favorite">पसंदीदा</string>
     <string name="favorites_first_added">पसंदीदा वर्ण कीबोर्ड में सबसे पहले दिखते हैं।</string>

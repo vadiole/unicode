@@ -223,6 +223,7 @@
     <string name="letter_style_sans_italic">Ležeče brez serifov</string>
     <string name="letter_style_sans_bold_italic">Krepko ležeče brez serifov</string>
     <string name="letter_style_monospace">Enakomerna širina</string>
+    <string name="letter_style_upside_down">Na glavo</string>
     <string name="favorites_title">Priljubljene</string>
     <string name="favorite">Priljubljeno</string>
     <string name="favorites_first_added">Priljubljeni znaki so prvi na tipkovnici.</string>

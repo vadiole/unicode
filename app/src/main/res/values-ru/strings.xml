@@ -223,6 +223,7 @@
     <string name="letter_style_sans_italic">Курсив без засечек</string>
     <string name="letter_style_sans_bold_italic">Жирный курсив без засечек</string>
     <string name="letter_style_monospace">Моноширинный</string>
+    <string name="letter_style_upside_down">Вверх ногами</string>
     <string name="favorites_title">Избранное</string>
     <string name="favorite">Избранное</string>
     <string name="favorites_first_added">Избранное — первое на клавиатуре.</string>

@@ -203,6 +203,7 @@
     <string name="letter_style_sans_italic">산세리프 기울임꼴</string>
     <string name="letter_style_sans_bold_italic">굵은 산세리프 기울임꼴</string>
     <string name="letter_style_monospace">고정폭</string>
+    <string name="letter_style_upside_down">거꾸로</string>
     <string name="favorites_title">즐겨찾기</string>
     <string name="favorite">즐겨찾기</string>
     <string name="favorites_first_added">즐겨찾기는 키보드 맨 앞에 표시됩니다.</string>

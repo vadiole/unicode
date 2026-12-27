@@ -84,13 +84,13 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             return isWritten
         }
 
-        override fun restyle(map: IntArray): Boolean {
+        override fun restyle(map: IntArray, reversed: Boolean): Boolean {
             val connection = currentInputConnection ?: return false
             val start = stylesController.selectionStart
             val end = stylesController.selectionEnd
             if (start < 0 || end - start !in 1..MAX_RESTYLE) return false
             val original = connection.getSelectedText(0)?.toString() ?: return false
-            val styled = LetterStyles.restyle(original, map) ?: return false
+            val styled = LetterStyles.restyle(original, map, reversed) ?: return false
             typedStack.clear()
             connection.beginBatchEdit()
             var isWritten = connection.commitText(styled, 1)

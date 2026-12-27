@@ -223,6 +223,7 @@
     <string name="letter_style_sans_italic">Курсив без зарубок</string>
     <string name="letter_style_sans_bold_italic">Жирний курсив без зарубок</string>
     <string name="letter_style_monospace">Моноширинний</string>
+    <string name="letter_style_upside_down">Догори дриґом</string>
     <string name="favorites_title">Вибране</string>
     <string name="favorite">Вибране</string>
     <string name="favorites_first_added">Вибране йде першим на клавіатурі.</string>

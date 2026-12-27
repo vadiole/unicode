@@ -209,6 +209,7 @@
     <string name="letter_style_sans_italic">Tırnaksız italik</string>
     <string name="letter_style_sans_bold_italic">Tırnaksız kalın italik</string>
     <string name="letter_style_monospace">Eş aralıklı</string>
+    <string name="letter_style_upside_down">Baş aşağı</string>
     <string name="favorites_title">Favoriler</string>
     <string name="favorite">Favori</string>
     <string name="favorites_first_added">Favoriler klavyede en başta görünür.</string>
