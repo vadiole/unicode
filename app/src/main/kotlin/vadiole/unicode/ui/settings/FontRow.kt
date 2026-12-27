@@ -58,8 +58,10 @@ class FontRow(context: Context, val id: String?, private val delegate: Delegate)
     private val fillPath = Path()
     private var lift = 0f
     private var press = 0f
-    private val liftSpring = SpringAnimator(LIFT_STIFFNESS, minVisibleChange = 0.002f, onUpdate = { applyLift(it, press) })
-    private val pressSpring = SpringAnimator(LIFT_STIFFNESS, minVisibleChange = 0.002f, onUpdate = { applyLift(lift, it) })
+    private var squeeze = 0f
+    private val liftSpring = SpringAnimator(LIFT_STIFFNESS, minVisibleChange = 0.002f, onUpdate = { applyLift(it, press, squeeze) })
+    private val pressSpring = SpringAnimator(LIFT_STIFFNESS, minVisibleChange = 0.002f, onUpdate = { applyLift(lift, it, squeeze) })
+    private val squeezeSpring = SpringAnimator(LIFT_STIFFNESS, minVisibleChange = 0.002f, onUpdate = { applyLift(lift, press, it) })
     var onLanded: (() -> Unit)? = null
 
     val isLifted: Boolean
@@ -103,7 +105,7 @@ class FontRow(context: Context, val id: String?, private val delegate: Delegate)
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         minimumHeight = 48.dp(context)
-        setPaddingRelative(16.dp(context), 0, 4.dp(context), 0)
+        setPaddingRelative(16.dp(context), 0, 16.dp(context), 0)
         setWillNotDraw(false)
         isHapticFeedbackEnabled = false
         isFocusable = true
@@ -115,9 +117,9 @@ class FontRow(context: Context, val id: String?, private val delegate: Delegate)
             setPadding(0, 10.dp(context), 0, 10.dp(context))
             addView(name, linearParams(matchParent, wrapContent))
             addView(note, linearParams(matchParent, wrapContent, marginTop = 2.dp(context)))
-        }, linearParams(0, wrapContent, Gravity.CENTER_VERTICAL, weight = 1f, marginEnd = 16.dp(context)))
-        addView(switch, linearParams(wrapContent, wrapContent, Gravity.CENTER_VERTICAL, marginEnd = (if (handle == null) HANDLE_WIDTH + SWITCH_GAP else SWITCH_GAP).dp(context)))
+        }, linearParams(0, wrapContent, Gravity.CENTER_VERTICAL, weight = 1f, marginEnd = (if (handle == null) TEXT_GAP else HANDLE_GAP).dp(context)))
         handle?.let { addView(it, linearParams(HANDLE_WIDTH.dp(context), matchParent)) }
+        addView(switch, linearParams(wrapContent, wrapContent, Gravity.CENTER_VERTICAL))
         outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -175,11 +177,11 @@ class FontRow(context: Context, val id: String?, private val delegate: Delegate)
         switch.setState(isOn, animate)
     }
 
-    fun isOnHandle(x: Float) = handle != null && if (isRtl) x < handle.right else x >= handle.left
+    fun isOnHandle(x: Float) = handle != null && x >= handle.left && x < handle.right
 
     fun getHandleBounds(out: Rect): Boolean {
         if (handle == null) return false
-        if (isRtl) out.set(0, 0, handle.right, height) else out.set(handle.left, 0, width, height)
+        out.set(handle.left, 0, handle.right, height)
         return true
     }
 
@@ -193,15 +195,28 @@ class FontRow(context: Context, val id: String?, private val delegate: Delegate)
         pressSpring.animateTo(if (isShrunk) 1f else 0f)
     }
 
+    fun squeezeTo(amount: Float) {
+        squeezeSpring.cancel()
+        if (amount != squeeze) applyLift(lift, press, amount)
+    }
+
+    fun releaseSqueeze() {
+        if (squeeze == 0f) return
+        squeezeSpring.value = squeeze
+        squeezeSpring.animateTo(0f)
+    }
+
     fun stopSprings() {
         pressSpring.cancel()
         liftSpring.cancel()
+        squeezeSpring.cancel()
     }
 
-    private fun applyLift(lift: Float, press: Float) {
+    private fun applyLift(lift: Float, press: Float, squeeze: Float) {
         this.lift = lift
         this.press = press
-        val scale = (1f + (LIFT_SCALE - 1f) * lift) * (1f + (ARMED_SCALE - 1f) * press)
+        this.squeeze = squeeze
+        val scale = (1f + (LIFT_SCALE - 1f) * lift) * (1f + (ARMED_SCALE - 1f) * press) * (1f - SQUEEZE_SCALE * squeeze)
         scaleX = scale
         scaleY = scale
         translationZ = liftZ * lift
@@ -236,12 +251,14 @@ class FontRow(context: Context, val id: String?, private val delegate: Delegate)
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         stopSprings()
-        applyLift(0f, 0f)
+        applyLift(0f, 0f, 0f)
     }
 
     private companion object {
         const val HANDLE_WIDTH = 48
-        const val SWITCH_GAP = 12
+        const val TEXT_GAP = 16
+        const val HANDLE_GAP = 4
+        const val SQUEEZE_SCALE = 0.1f
         const val LIFT_STIFFNESS = 800f
         const val LIFT_SCALE = 1.015f
         const val ARMED_SCALE = 0.96f

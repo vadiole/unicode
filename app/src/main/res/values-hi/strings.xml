@@ -85,6 +85,7 @@
     <string name="advanced_title">ऐडवांस सेटिंग</string>
     <string name="advanced_search">ऐप में खोज</string>
     <string name="advanced_block_picker">ऐप में ब्लॉक चयन</string>
+    <string name="advanced_block_search">ब्लॉक चयन में खोज</string>
     <string name="advanced_recents">हाल के वर्ण</string>
     <string name="advanced_favorites_in_table">तालिका में पसंदीदा</string>
     <string name="advanced_fast_scroll">तेज़ स्क्रोल बार</string>
@@ -93,7 +94,7 @@
     <string name="advanced_block_dividers">ब्लॉक डिवाइडर</string>
     <string name="advanced_tap_to_copy">टैप करके कॉपी करें</string>
     <string name="advanced_details_zoom">विवरण में पिंच करके ज़ूम करें</string>
-    <string name="advanced_vibration">ऐप में कंपन</string>
+    <string name="advanced_vibration">ऐप में वाइब्रेशन</string>
     <string name="advanced_suggested">सुझाए गए वर्ण</string>
     <string name="advanced_key_popup">बटन दबाने पर पॉप-अप</string>
     <string name="advanced_space_cursor">स्पेस बार से कर्सर कंट्रोल</string>
@@ -111,7 +112,7 @@
     <string name="about_no_browser">कोई ब्राउज़र इंस्टॉल नहीं है</string>
 
     <!-- Details -->
-    <string name="details_find_in_table">तालिका में खोजें</string>
+    <string name="details_find_in_table">तालिका में दिखाएँ</string>
     <string name="details_add">संग्रह में जोड़ें</string>
     <string name="details_copy_to_clipboard">क्लिपबोर्ड पर कॉपी करें</string>
     <string name="details_info_code">कोड</string>
@@ -121,7 +122,7 @@
 
     <!-- Crash report -->
     <string name="crash_dialog_title">Unicode अचानक बंद हो गया</string>
-    <string name="crash_dialog_message">क्रैश रिपोर्ट भेजना चाहोगे?</string>
+    <string name="crash_dialog_message">क्रैश रिपोर्ट भेजें?</string>
     <string name="crash_dont_ask_again">फिर से न पूछें</string>
     <string name="crash_send">भेजें</string>
     <string name="crash_email_subject">Unicode ऐप</string>
@@ -148,7 +149,7 @@
     <string name="keyboard_setup_on">चालू</string>
     <string name="keyboard_action_search">खोजें</string>
     <string name="keyboard_action_send">भेजें</string>
-    <string name="keyboard_action_go">जाएं</string>
+    <string name="keyboard_action_go">जाएँ</string>
     <string name="keyboard_action_next">अगला</string>
     <string name="keyboard_action_previous">पिछला</string>
     <string name="keyboard_action_done">हो गया</string>
@@ -161,14 +162,14 @@
     <string name="keyboard_setup_step">%3$s, %2$s में से चरण %1$s</string>
     <string name="keyboard_setup_intro">किसी भी ऐप में Unicode वर्ण टाइप करने के लिए कीबोर्ड।</string>
     <string name="keyboard_lessons_title">इन्हें आज़माएँ</string>
-    <string name="keyboard_lesson_hold">किसी वर्ण का नाम देखने के लिए उसे दबाकर रखें</string>
-    <string name="keyboard_lesson_slide">दबाए रखते हुए दूसरे वर्ण देखने के लिए उंगली खिसकाएँ</string>
-    <string name="keyboard_lesson_star">पसंदीदा में जोड़ने के लिए नाम के पास वाले तारे पर टैप करें</string>
+    <string name="keyboard_lesson_hold">किसी वर्ण को दबाकर रखें</string>
+    <string name="keyboard_lesson_slide">दबाए रखकर उँगली खिसकाएँ</string>
+    <string name="keyboard_lesson_star">पसंदीदा जोड़ने के लिए तारे पर टैप करें</string>
     <string name="keyboard_lesson_star_talkback">किसी वर्ण पर “पसंदीदा में जोड़ें” कार्रवाई इस्तेमाल करें</string>
     <string name="keyboard_lesson_space">कर्सर खिसकाने के लिए स्पेस बार को खींचें</string>
-    <string name="keyboard_lesson_styles">अक्षर शैलियों में लिखने के लिए Aa पर टैप करें</string>
+    <string name="keyboard_lesson_styles">अक्षर शैलियों के लिए Aa पर टैप करें</string>
     <string name="keyboard_lesson_styles_talkback">स्पेस बार के पास “अक्षर शैलियाँ” बटन इस्तेमाल करें</string>
-    <string name="keyboard_lesson_roll">ब्लॉक बदलने के लिए ब्लॉक के नाम को ऊपर या नीचे खींचें</string>
+    <string name="keyboard_lesson_roll">ब्लॉक का नाम ऊपर या नीचे खींचें</string>
     <string name="keyboard_lesson_try_action">आज़माएँ</string>
     <string name="keyboard_lesson_done">हो गया</string>
     <string name="keyboard_more_options">ज़्यादा विकल्प</string>
@@ -177,16 +178,16 @@
         <item quantity="one">%1$s पंक्ति</item>
         <item quantity="other">%1$s पंक्तियाँ</item>
     </plurals>
-    <string name="keyboard_height">कीबोर्ड की ऊंचाई</string>
+    <string name="keyboard_height">कीबोर्ड की ऊँचाई</string>
     <string name="keyboard_resize_reset">रीसेट करें</string>
     <string name="keyboard_resize_done">हो गया</string>
     <string name="keyboard_previous_block">पिछला ब्लॉक</string>
     <string name="keyboard_next_block">अगला ब्लॉक</string>
     <string name="keyboard_typed">टाइप किया गया: %1$s</string>
-    <string name="keyboard_vibration">कंपन</string>
-    <string name="keyboard_vibration_strength">कंपन की तीव्रता</string>
-    <string name="keyboard_vibration_note">Android सेटिंग में टच फ़ीडबैक बंद होने पर कीबोर्ड वाइब्रेट नहीं करता।</string>
-    <string name="keyboard_vibration_note_keyboard">Android सेटिंग में कीबोर्ड वाइब्रेशन बंद होने पर कीबोर्ड वाइब्रेट नहीं करता।</string>
+    <string name="keyboard_vibration">वाइब्रेशन</string>
+    <string name="keyboard_vibration_strength">वाइब्रेशन की तीव्रता</string>
+    <string name="keyboard_vibration_note">Android सेटिंग में “टच के लिए वाइब्रेशन” बंद होने पर कीबोर्ड वाइब्रेट नहीं करता।</string>
+    <string name="keyboard_vibration_note_keyboard">Android सेटिंग में “कीबोर्ड के लिए वाइब्रेशन” बंद होने पर कीबोर्ड वाइब्रेट नहीं करता।</string>
     <string name="letter_style_plain">सामान्य</string>
     <string name="letter_style_bold">बोल्ड</string>
     <string name="letter_style_italic">इटैलिक</string>

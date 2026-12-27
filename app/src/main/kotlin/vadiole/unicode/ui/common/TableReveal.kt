@@ -38,6 +38,7 @@ class TableReveal(
         } else {
             holds = maxOf(0, holds - 1)
             if (holds > 0) return
+            if (linger && isRevealed) revealTable()
             val wait = if (linger) LINGER else MIN_DURATION - (SystemClock.uptimeMillis() - start)
             if (wait > 0L) postDelayed(restoreRunnable, wait) else restore()
         }

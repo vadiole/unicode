@@ -32,7 +32,7 @@
     <string name="settings_title">Instellingen</string>
     <string name="settings_back">Terug</string>
     <string name="settings_dock">Tik om te verzamelen</string>
-    <string name="settings_search_at_top">Zoeken bovenaan</string>
+    <string name="settings_search_at_top">Zoekbalk bovenaan</string>
     <string name="settings_show_unsupported">Niet-ondersteunde tekens tonen</string>
     <string name="settings_character_size_in_table">Tekengrootte in tabel</string>
     <string name="settings_custom_font">Eigen lettertype voor tekens</string>
@@ -55,7 +55,7 @@
     <string name="fonts_error_size">Dit lettertype is groter dan %1$s</string>
     <string name="fonts_error_copy">Kan het lettertype niet toevoegen. Probeer het opnieuw.</string>
     <string name="fonts_error_picker">Geen app om een bestand te kiezen</string>
-    <string name="fonts_turned_off">Toegevoegde lettertypen staan uit omdat Unicode steeds werd gesloten</string>
+    <string name="fonts_turned_off">Toegevoegde lettertypen staan uit omdat Unicode steeds stopte</string>
     <string name="fonts_added_status">‘%1$s’ toegevoegd</string>
     <plurals name="fonts_added_count">
         <item quantity="one">%1$s lettertype toegevoegd</item>
@@ -85,6 +85,7 @@
     <string name="advanced_title">Geavanceerd</string>
     <string name="advanced_search">Zoeken in de app</string>
     <string name="advanced_block_picker">Blokkiezer in de app</string>
+    <string name="advanced_block_search">Zoeken in de blokkiezer</string>
     <string name="advanced_recents">Recente tekens</string>
     <string name="advanced_favorites_in_table">Favorieten in tabel</string>
     <string name="advanced_fast_scroll">Snelle schuifbalk</string>
@@ -111,7 +112,7 @@
     <string name="about_no_browser">Geen browser geïnstalleerd</string>
 
     <!-- Details -->
-    <string name="details_find_in_table">Zoeken in tabel</string>
+    <string name="details_find_in_table">Tonen in tabel</string>
     <string name="details_add">Toevoegen aan collectie</string>
     <string name="details_copy_to_clipboard">Kopiëren naar klembord</string>
     <string name="details_info_code">Code</string>
@@ -121,11 +122,11 @@
 
     <!-- Crash report -->
     <string name="crash_dialog_title">Unicode is gestopt</string>
-    <string name="crash_dialog_message">Wil je een crashrapport versturen?</string>
+    <string name="crash_dialog_message">Wil je een crashrapport verzenden?</string>
     <string name="crash_dont_ask_again">Niet meer vragen</string>
-    <string name="crash_send">Versturen</string>
+    <string name="crash_send">Verzenden</string>
     <string name="crash_email_subject">Unicode-app</string>
-    <string name="crash_send_via_email">Versturen via e-mail</string>
+    <string name="crash_send_via_email">Verzenden via e-mail</string>
     <string name="crash_no_email_clients">Geen e-mailapps geïnstalleerd</string>
 
     <string name="settings_keyboard">Unicode-toetsenbord</string>
@@ -161,14 +162,14 @@
     <string name="keyboard_setup_step">%3$s, stap %1$s van %2$s</string>
     <string name="keyboard_setup_intro">Een toetsenbord om Unicode-tekens te typen in elke app.</string>
     <string name="keyboard_lessons_title">Probeer dit</string>
-    <string name="keyboard_lesson_hold">Houd een teken ingedrukt om de naam te zien</string>
-    <string name="keyboard_lesson_slide">Blijf ingedrukt houden en schuif om andere te zien</string>
-    <string name="keyboard_lesson_star">Tik op de ster naast de naam om het toe te voegen aan favorieten</string>
+    <string name="keyboard_lesson_hold">Houd een teken ingedrukt</string>
+    <string name="keyboard_lesson_slide">Blijf ingedrukt houden en schuif</string>
+    <string name="keyboard_lesson_star">Tik op de ster voor een favoriet</string>
     <string name="keyboard_lesson_star_talkback">Gebruik de actie ‘Toevoegen aan favorieten’ op een teken</string>
     <string name="keyboard_lesson_space">Sleep de spatiebalk om de cursor te verplaatsen</string>
-    <string name="keyboard_lesson_styles">Tik op Aa om in letterstijlen te typen</string>
+    <string name="keyboard_lesson_styles">Tik op Aa voor letterstijlen</string>
     <string name="keyboard_lesson_styles_talkback">Gebruik de knop ‘Letterstijlen’ naast de spatiebalk</string>
-    <string name="keyboard_lesson_roll">Sleep de bloknaam omhoog of omlaag om van blok te wisselen</string>
+    <string name="keyboard_lesson_roll">Sleep de bloknaam omhoog of omlaag</string>
     <string name="keyboard_lesson_try_action">Proberen</string>
     <string name="keyboard_lesson_done">Klaar</string>
     <string name="keyboard_more_options">Meer opties</string>
@@ -185,7 +186,7 @@
     <string name="keyboard_typed">Getypt: %1$s</string>
     <string name="keyboard_vibration">Trillen</string>
     <string name="keyboard_vibration_strength">Trilsterkte</string>
-    <string name="keyboard_vibration_note">Als aanraakfeedback uitstaat in de Android-instellingen, trilt het toetsenbord niet.</string>
+    <string name="keyboard_vibration_note">Als tikfeedback uitstaat in de Android-instellingen, trilt het toetsenbord niet.</string>
     <string name="keyboard_vibration_note_keyboard">Als toetsenbordtrilling uitstaat in de Android-instellingen, trilt het toetsenbord niet.</string>
     <string name="letter_style_plain">Normaal</string>
     <string name="letter_style_bold">Vet</string>

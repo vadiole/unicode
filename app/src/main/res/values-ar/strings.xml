@@ -109,6 +109,7 @@
     <string name="advanced_title">الإعدادات المتقدّمة</string>
     <string name="advanced_search">البحث في التطبيق</string>
     <string name="advanced_block_picker">قائمة أقسام Unicode في التطبيق</string>
+    <string name="advanced_block_search">البحث في قائمة أقسام Unicode</string>
     <string name="advanced_recents">الرموز المستخدمة مؤخرًا</string>
     <string name="advanced_favorites_in_table">المفضّلة في الجدول</string>
     <string name="advanced_fast_scroll">شريط التمرير السريع</string>

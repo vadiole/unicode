@@ -26,6 +26,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
@@ -82,6 +83,34 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
             if (isWritten && text.codePointCount(0, text.length) == 1) typedStack.typed(text.length, cursor) else typedStack.clear()
             return isWritten
         }
+
+        override fun restyle(map: IntArray): Boolean {
+            val connection = currentInputConnection ?: return false
+            val start = stylesController.selectionStart
+            val end = stylesController.selectionEnd
+            if (start < 0 || end - start !in 1..MAX_RESTYLE) return false
+            val original = connection.getSelectedText(0)?.toString() ?: return false
+            val styled = LetterStyles.restyle(original, map) ?: return false
+            typedStack.clear()
+            connection.beginBatchEdit()
+            var isWritten = connection.commitText(styled, 1)
+            if (isWritten) {
+                val kept = keptLength(connection.getTextBeforeCursor(styled.length, 0), styled)
+                val written = if (kept < styled.length) writtenLength(connection, start) else kept
+                if (written > kept) {
+                    connection.setSelection(start, start + written)
+                } else if (kept < styled.length) {
+                    isWritten = false
+                    if (connection.setSelection(start, start + kept)) connection.commitText(original, 1)
+                    connection.setSelection(start, start + original.length)
+                } else {
+                    connection.setSelection(start, start + styled.length)
+                }
+            }
+            connection.endBatchEdit()
+            return isWritten
+        }
+
         override fun deleteBefore() = deleteBeforeCursor()
         override fun enter() = performEnter()
         override fun capsFlags(): Int {
@@ -467,6 +496,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         val intent = when (destination) {
             KeyboardView.AppDestination.FAVORITES -> Intent(this, UnicodeActivity::class.java).setAction(UnicodeActivity.ACTION_FAVORITES)
             KeyboardView.AppDestination.KEYBOARD_SETTINGS -> Intent().setClassName(this, UnicodeActivity.KEYBOARD_SETTINGS)
+            KeyboardView.AppDestination.TABLE -> Intent(this, UnicodeActivity::class.java).setAction(Intent.ACTION_MAIN)
         }
         requestHideSelf(0)
         try {
@@ -474,6 +504,20 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
         } catch (e: ActivityNotFoundException) {
             Log.e("Keyboard", "No app screen for $destination", e)
         }
+    }
+
+    private fun writtenLength(connection: InputConnection, start: Int): Int {
+        val text = connection.getExtractedText(ExtractedTextRequest(), 0) ?: return -1
+        if (text.selectionStart < 0) return -1
+        return text.startOffset + text.selectionStart - start
+    }
+
+    private fun keptLength(before: CharSequence?, written: String): Int {
+        if (before == null) return written.length
+        for (length in minOf(written.length, before.length) downTo 1) {
+            if (before.regionMatches(before.length - length, written, 0, length)) return length
+        }
+        return 0
     }
 
     private fun switchAway(): Boolean {
@@ -525,6 +569,7 @@ class UnicodeKeyboardService : InputMethodService(), KeyboardView.Delegate {
 
     companion object {
         private const val CURSOR_SETTLE = 150L
+        private const val MAX_RESTYLE = 4000
 
         @Volatile
         var isAlive = false

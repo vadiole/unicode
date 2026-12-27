@@ -32,9 +32,9 @@
     <string name="settings_title">Inställningar</string>
     <string name="settings_back">Tillbaka</string>
     <string name="settings_dock">Tryck för att samla</string>
-    <string name="settings_search_at_top">Sök överst</string>
+    <string name="settings_search_at_top">Sökfält överst</string>
     <string name="settings_show_unsupported">Visa tecken som inte stöds</string>
-    <string name="settings_character_size_in_table">Teckenstorlek i tabell</string>
+    <string name="settings_character_size_in_table">Teckenstorlek i tabellen</string>
     <string name="settings_custom_font">Eget typsnitt för tecken</string>
     <string name="fonts_system">Systemets typsnitt</string>
     <string name="fonts_add">Lägg till typsnitt</string>
@@ -85,17 +85,18 @@
     <string name="advanced_title">Avancerat</string>
     <string name="advanced_search">Sökning i appen</string>
     <string name="advanced_block_picker">Blockväljare i appen</string>
+    <string name="advanced_block_search">Sökning i blockväljaren</string>
     <string name="advanced_recents">Senaste tecken</string>
-    <string name="advanced_favorites_in_table">Favoriter i tabell</string>
+    <string name="advanced_favorites_in_table">Favoriter i tabellen</string>
     <string name="advanced_fast_scroll">Snabbrullningslist</string>
-    <string name="advanced_pinch_to_zoom">Nyp för att zooma i tabell</string>
+    <string name="advanced_pinch_to_zoom">Nyp för att zooma i tabellen</string>
     <string name="advanced_columns">Tecken per rad</string>
     <string name="advanced_block_dividers">Blockavdelare</string>
     <string name="advanced_tap_to_copy">Tryck för att kopiera</string>
-    <string name="advanced_details_zoom">Nyp för att zooma i detaljer</string>
+    <string name="advanced_details_zoom">Nyp för att zooma i detaljerna</string>
     <string name="advanced_vibration">Vibration i appen</string>
     <string name="advanced_suggested">Föreslagna tecken</string>
-    <string name="advanced_key_popup">Popup vid knapptryck</string>
+    <string name="advanced_key_popup">Popup vid tangenttryck</string>
     <string name="advanced_space_cursor">Markörkontroll med mellanslagstangenten</string>
     <string name="advanced_reset">Återställ till standard</string>
     <string name="advanced_reset_done">Standardinställningarna har återställts</string>
@@ -111,7 +112,7 @@
     <string name="about_no_browser">Ingen webbläsare installerad</string>
 
     <!-- Details -->
-    <string name="details_find_in_table">Hitta i tabell</string>
+    <string name="details_find_in_table">Hitta i tabellen</string>
     <string name="details_add">Lägg till i samlingen</string>
     <string name="details_copy_to_clipboard">Kopiera till urklipp</string>
     <string name="details_info_code">Kod</string>
@@ -138,8 +139,8 @@
     <string name="keyboard_header">%1$s. Välj Unicode-block</string>
     <string name="keyboard_search_empty">Sök på namn eller kod</string>
     <string name="keyboard_suggested">Förslag</string>
-    <string name="keyboard_favorites_empty">Tryck länge på ett tecken och sedan på stjärnan för att lägga till det här.</string>
-    <string name="keyboard_favorites_empty_talkback">Använd åtgärden ”Lägg till i favoriter” på valfritt tecken för att lägga till det här.</string>
+    <string name="keyboard_favorites_empty">Tryck länge på ett tecken och sedan på stjärnan för att lägga till tecknet här.</string>
+    <string name="keyboard_favorites_empty_talkback">Använd åtgärden ”Lägg till i favoriter” på valfritt tecken för att lägga till tecknet här.</string>
     <string name="keyboard_setup_enable">Aktivera i Android-inställningarna</string>
     <string name="keyboard_setup_manage">Tangentbordsinställningar i Android</string>
     <string name="keyboard_setup_switch">Byt tangentbord</string>
@@ -148,7 +149,7 @@
     <string name="keyboard_setup_on">På</string>
     <string name="keyboard_action_search">Sök</string>
     <string name="keyboard_action_send">Skicka</string>
-    <string name="keyboard_action_go">Gå</string>
+    <string name="keyboard_action_go">Kör</string>
     <string name="keyboard_action_next">Nästa</string>
     <string name="keyboard_action_previous">Föregående</string>
     <string name="keyboard_action_done">Klar</string>
@@ -161,14 +162,14 @@
     <string name="keyboard_setup_step">%3$s, steg %1$s av %2$s</string>
     <string name="keyboard_setup_intro">Ett tangentbord för att skriva Unicode-tecken i alla appar.</string>
     <string name="keyboard_lessons_title">Saker att prova</string>
-    <string name="keyboard_lesson_hold">Tryck länge på ett tecken för att se dess namn</string>
-    <string name="keyboard_lesson_slide">Håll kvar och dra för att se andra</string>
-    <string name="keyboard_lesson_star">Tryck på stjärnan bredvid namnet för att lägga till tecknet i favoriter</string>
+    <string name="keyboard_lesson_hold">Tryck länge på ett tecken</string>
+    <string name="keyboard_lesson_slide">Håll kvar och dra</string>
+    <string name="keyboard_lesson_star">Lägg till en favorit med stjärnan</string>
     <string name="keyboard_lesson_star_talkback">Använd åtgärden ”Lägg till i favoriter” på ett tecken</string>
     <string name="keyboard_lesson_space">Dra i mellanslagstangenten för att flytta markören</string>
-    <string name="keyboard_lesson_styles">Tryck på Aa för att skriva med bokstavsstilar</string>
+    <string name="keyboard_lesson_styles">Tryck på Aa för bokstavsstilar</string>
     <string name="keyboard_lesson_styles_talkback">Använd knappen ”Bokstavsstilar” bredvid mellanslagstangenten</string>
-    <string name="keyboard_lesson_roll">Dra blocknamnet uppåt eller nedåt för att byta block</string>
+    <string name="keyboard_lesson_roll">Dra blocknamnet uppåt eller nedåt</string>
     <string name="keyboard_lesson_try_action">Prova</string>
     <string name="keyboard_lesson_done">Klart</string>
     <string name="keyboard_more_options">Fler alternativ</string>
@@ -185,7 +186,7 @@
     <string name="keyboard_typed">Skrivet: %1$s</string>
     <string name="keyboard_vibration">Vibration</string>
     <string name="keyboard_vibration_strength">Vibrationsstyrka</string>
-    <string name="keyboard_vibration_note">När haptisk feedback vid tryck är avstängd i Android-inställningarna vibrerar inte tangentbordet.</string>
+    <string name="keyboard_vibration_note">När tryckåterkoppling är avstängd i Android-inställningarna vibrerar inte tangentbordet.</string>
     <string name="keyboard_vibration_note_keyboard">När tangentbordsvibration är avstängd i Android-inställningarna vibrerar inte tangentbordet.</string>
     <string name="letter_style_plain">Normal</string>
     <string name="letter_style_bold">Fet</string>
@@ -212,8 +213,8 @@
     <string name="favorite">Favorit</string>
     <string name="favorites_first_added">Favoriter visas först på tangentbordet.</string>
     <string name="favorites_first_added_app">Öppna favoriter med stjärnan högst upp.</string>
-    <string name="favorites_full_hint">Favoriterna är fulla. Ta bort en först.</string>
-    <string name="favorites_full">Favoriterna är fulla</string>
+    <string name="favorites_full_hint">Favoritlistan är full. Ta bort en först.</string>
+    <string name="favorites_full">Favoritlistan är full</string>
     <string name="favorite_state">Favorit</string>
     <string name="favorite_cell_description">%1$s, favorit</string>
     <string name="favorites_add">Lägg till i favoriter</string>

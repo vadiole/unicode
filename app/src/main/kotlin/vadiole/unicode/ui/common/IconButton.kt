@@ -23,6 +23,7 @@ class IconButton(
     altIcon: Drawable? = null,
     surfaceShadow: Drawable? = null,
     pressScale: Boolean = true,
+    private val rippleRadius: Int = 20.dp(context),
 ) : View(context) {
 
     private val swapIcon = SwapIconDrawable(context, icon, altIcon ?: icon).apply {
@@ -133,7 +134,7 @@ class IconButton(
 
     private fun updateRippleInset() {
         val ripple = ripple ?: context.rippleDrawable(mask = rippleMask).apply {
-            radius = 20.dp(context)
+            radius = rippleRadius
         }.also { ripple = it }
         val extraWidth = (width - paddingLeft - paddingRight - size).coerceAtLeast(0)
         val extraHeight = (height - paddingTop - paddingBottom - size).coerceAtLeast(0)

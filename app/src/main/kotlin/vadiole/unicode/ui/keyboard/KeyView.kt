@@ -96,8 +96,11 @@ class KeyView(
                 setTint(selectedIconColor)
                 bounds = checkNotNull(icon).bounds
             }
+            if (value == 0f || value == 1f) pressLinger = LINGER_NONE
             invalidate()
         }
+    private var pressLinger = LINGER_NONE
+    private var isFiringPress = false
     private var selectedIcon: Drawable? = null
     private var keyColor = 0
     private var shadeColor = 0
@@ -505,7 +508,10 @@ class KeyView(
         takeTracker()?.onCommit()
         val fire = isPressed && isPending && (!isHeld || firesAfterHold)
         release(animatePreview = true)
-        if (fire) performClick()
+        if (!fire) return
+        isFiringPress = true
+        performClick()
+        isFiringPress = false
     }
 
     internal var slides = false
@@ -526,6 +532,14 @@ class KeyView(
         if (held && firesAfterHold && onHold != null) {
             removeCallbacks(holdRunnable)
             holdRunnable.run()
+        }
+    }
+
+    internal fun keepPressLook(selecting: Boolean) {
+        pressLinger = when {
+            !isPressed && !isFiringPress -> LINGER_NONE
+            selecting -> LINGER_ON
+            else -> LINGER_OFF
         }
     }
 
@@ -676,7 +690,7 @@ class KeyView(
         if (!flat) drawSurface(canvas)
         drawPress(canvas)
         drawIcon(canvas, previousIcon, iconMorph.outAlpha)
-        drawIcon(canvas, icon, iconMorph.inAlpha)
+        if (selection < SELECTED_ICON_FROM || selectedIcon == null) drawIcon(canvas, icon, iconMorph.inAlpha)
         drawSelectedIcon(canvas)
         if (morph < 1f) drawLabel(canvas, previous, previousAlpha())
         drawLabel(canvas, current, currentAlpha())
@@ -693,7 +707,7 @@ class KeyView(
             canvas.translate(0f, -shadeOffset)
         }
         keyPaint.color = if (selection > 0f) {
-            val on = if (isPressed) ColorUtils.blendARGB(selectedColor, keyColor, SELECTED_PRESS) else selectedColor
+            val on = if (isPressed || pressLinger == LINGER_OFF) ColorUtils.blendARGB(selectedColor, keyColor, SELECTED_PRESS) else selectedColor
             ColorUtils.blendARGB(keyColor, on, selection)
         } else {
             keyColor
@@ -702,18 +716,14 @@ class KeyView(
     }
 
     private fun drawPress(canvas: Canvas) {
-        if (!isPressed || selection >= 1f) return
+        if (!isPressed && pressLinger != LINGER_ON || selection >= 1f) return
         pressPaint.color = pressColor
         pressPaint.alpha = (Color.alpha(pressColor) * (1f - selection)).toInt()
         canvas.drawPath(shapePath, pressPaint)
     }
 
     private fun drawSelectedIcon(canvas: Canvas) {
-        val drawable = selectedIcon ?: return
-        if (selection <= 0f) return
-        drawable.alpha = (OPAQUE * selection).toInt()
-        drawable.draw(canvas)
-        drawable.alpha = OPAQUE
+        if (selection >= SELECTED_ICON_FROM) selectedIcon?.draw(canvas)
     }
 
     private fun drawIcon(canvas: Canvas, drawable: Drawable?, alpha: Float) {
@@ -783,6 +793,10 @@ class KeyView(
         const val ICON_MIN_CHANGE = 0.002f
         const val OPAQUE = 255
         const val SELECTED_PRESS = 0.2f
+        const val SELECTED_ICON_FROM = 0.5f
+        const val LINGER_NONE = 0
+        const val LINGER_ON = 1
+        const val LINGER_OFF = 2
         const val TOGGLE_BUTTON_CLASS = "android.widget.ToggleButton"
     }
 }

@@ -8,6 +8,7 @@ import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.VelocityTracker
@@ -90,8 +91,20 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     private var isNavBackInProgress = false
     private var isSearchBackInProgress = false
     private var isGestureIgnored = false
+    private var isPointerDown = false
+    private var lastRawX = 0f
+    private var lastRawY = 0f
+    private var holdPick = HOLD_PICK_NONE
+    private var holdPickX = 0f
+    private var holdPickY = 0f
+    private var holdPointer = MotionEvent.INVALID_POINTER_ID
 
     companion object {
+        private const val HOLD_PICK_NONE = 0
+        private const val HOLD_PICK_STARTED = 1
+        private const val HOLD_PICK_WAITING = 2
+        private const val HOLD_PICK_ACTIVE = 3
+        private const val HOLD_PICK_DONE = 4
         private const val SPRING_STIFFNESS = 600f
         private const val MAX_DIM = 0.6f
         private const val FAVORITE_FADE_FROM = 0.85f
@@ -104,6 +117,26 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         private const val SCREEN_ADVANCED = 5
         private const val START_WATCH = 5000L
         const val REQUEST_FONT = 1
+        private const val DOWNLOADS_AUTHORITY = "com.android.providers.downloads.documents"
+        private const val DOWNLOADS_ROOT = "downloads"
+        private val FONT_MIME_TYPES = arrayOf(
+            "font/*",
+            "application/zip",
+            "application/x-zip-compressed",
+            "application/x-zip",
+            "application/font-ttf",
+            "application/font-otf",
+            "application/x-font",
+            "application/force-download",
+            "application/download",
+            "application/x-font-ttf",
+            "application/x-font-otf",
+            "application/x-font-truetype",
+            "application/x-font-opentype",
+            "application/font-sfnt",
+            "application/vnd.ms-opentype",
+            "application/octet-stream",
+        )
     }
     private var touchDownX = -1f
     private var touchDownY = -1f
@@ -116,9 +149,14 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
     private val searchController = SearchController(unicodeStorage, recentRepository, shown = tableController.shown)
     private val dockController = DockController(userConfig)
     private val tableDelegate = object : TableScreen.Delegate {
-        override fun onShowDetails(codePoint: CodePoint) {
+        override fun onShowDetails(codePoint: CodePoint, held: Boolean) {
             recentRepository.record(codePoint)
             showDetailsBottomSheet(codePoint)
+            if (held && isPointerDown && detailsSheet != null) {
+                holdPick = HOLD_PICK_STARTED
+                holdPickX = lastRawX
+                holdPickY = lastRawY
+            }
         }
 
         override fun onItemAdded(codePoint: CodePoint) = recentRepository.record(codePoint)
@@ -373,8 +411,9 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType("*/*")
-            .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("font/*", "application/*"))
+            .putExtra(Intent.EXTRA_MIME_TYPES, FONT_MIME_TYPES)
             .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        if (Build.VERSION.SDK_INT >= 26) intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, DocumentsContract.buildDocumentUri(DOWNLOADS_AUTHORITY, DOWNLOADS_ROOT))
         try {
             (context as Activity).startActivityForResult(intent, REQUEST_FONT)
         } catch (e: ActivityNotFoundException) {
@@ -557,6 +596,55 @@ class NavigationView(context: Context) : FrameLayout(context), StatusHost {
         openAnimation.value = view.translationY
         openAnimation.velocity = startVelocity
         openAnimation.animateTo(toPosition.toFloat())
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        val action = event.actionMasked
+        lastRawX = event.rawX
+        lastRawY = event.rawY
+        if (action == MotionEvent.ACTION_DOWN) {
+            isPointerDown = true
+            holdPick = HOLD_PICK_NONE
+            holdPointer = event.getPointerId(0)
+        }
+        val isEnd = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL
+        if (isEnd) isPointerDown = false
+        if (holdPick == HOLD_PICK_NONE) return super.dispatchTouchEvent(event)
+        pickHeld(event, isEnd)
+        return true
+    }
+
+    private fun pickHeld(event: MotionEvent, isEnd: Boolean) {
+        val sheet = detailsSheet
+        if (holdPick == HOLD_PICK_STARTED) {
+            holdPick = HOLD_PICK_WAITING
+            val cancel = MotionEvent.obtain(event)
+            cancel.action = MotionEvent.ACTION_CANCEL
+            super.dispatchTouchEvent(cancel)
+            cancel.recycle()
+        }
+        val pointer = event.findPointerIndex(holdPointer)
+        val isLifted = event.actionMasked == MotionEvent.ACTION_POINTER_UP && event.actionIndex == pointer
+        if (sheet == null || !isDetailsOpenOrOpening || pointer < 0 || isLifted) {
+            sheet?.endPick(commit = false)
+            holdPick = if (isEnd) HOLD_PICK_NONE else HOLD_PICK_DONE
+            return
+        }
+        val rawX = event.rawX - event.x + event.getX(pointer)
+        val rawY = event.rawY - event.y + event.getY(pointer)
+        if (holdPick == HOLD_PICK_WAITING && hypot(rawX - holdPickX, rawY - holdPickY) > scaledTouchSlop) holdPick = HOLD_PICK_ACTIVE
+        if (holdPick == HOLD_PICK_ACTIVE) {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_MOVE -> sheet.pick(rawX, rawY)
+                MotionEvent.ACTION_UP -> {
+                    sheet.pick(rawX, rawY)
+                    sheet.endPick(commit = true)
+                }
+
+                MotionEvent.ACTION_CANCEL -> sheet.endPick(commit = false)
+            }
+        }
+        if (isEnd) holdPick = HOLD_PICK_NONE
     }
 
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean {

@@ -106,12 +106,21 @@ class AdvancedScreen(
         delegate.onKeyboardEnabledChanged()
         keyboardFold.setOpen(userConfig.keyboardEnabled)
     }
+    private val blockPickerCell = toggle(R.string.advanced_block_picker, userConfig::blockPickerEnabled) {
+        delegate.onBlockPickerEnabledChanged()
+        blockPickerFold.setOpen(userConfig.blockPickerEnabled)
+    }
     private val features = SettingsGroup(context, listOf(
         toggle(R.string.advanced_search, userConfig::searchEnabled) { delegate.onSearchEnabledChanged() },
-        toggle(R.string.advanced_block_picker, userConfig::blockPickerEnabled) { delegate.onBlockPickerEnabledChanged() },
+        blockPickerCell,
+    ))
+    private val blockPickerFold: SettingsFold = SettingsFold(blockPickerCell, isHeadFirst = false, listOf(
+        toggle(R.string.advanced_block_search, userConfig::blockSearchEnabled),
+    ), userConfig.blockPickerEnabled, endsCard = false)
+    private val moreFeatures = SettingsGroup(context, listOf(
         toggle(R.string.advanced_recents, userConfig::recentsShown),
         favoritesCell,
-    ))
+    ), continuesCard = true)
     private val keyboard = SettingsGroup(context, listOf(keyboardCell))
     private val favoritesFold: SettingsFold = SettingsFold(favoritesCell, isHeadFirst = false, listOf(
         toggle(R.string.advanced_favorites_in_table, userConfig::favoritesInTable) { delegate.onFavoritesInTableChanged() },
@@ -122,7 +131,11 @@ class AdvancedScreen(
         toggle(R.string.advanced_space_cursor, userConfig::keyboardSpaceCursor),
     ), userConfig.keyboardEnabled)
     private val list = SettingsList(context).apply {
-        add(features.apply { addView(favoritesFold, linearParams(matchParent, wrapContent)) })
+        add(features.apply {
+            addView(blockPickerFold, linearParams(matchParent, wrapContent))
+            addView(moreFeatures, linearParams(matchParent, wrapContent))
+            addView(favoritesFold, linearParams(matchParent, wrapContent))
+        })
         add(SettingsGroup(context, listOf(
             toggle(R.string.advanced_pinch_to_zoom, userConfig::tableZoomEnabled) { delegate.onTableZoomEnabledChanged() },
             columnsCell,

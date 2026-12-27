@@ -49,6 +49,10 @@ object LetterStyles {
     private const val FULLWIDTH_PUNCTUATION = "，．＇－？！／｜＆"
     private const val IDEOGRAPHIC_SPACE = 0x3000
     private const val MAX_MISSING_LETTERS = 3
+    private const val MATH_START = 0x1D400
+    private val LETTERLIKE = 0x2100..0x214F
+    private val CIRCLED_LETTERS = 0x24B6..0x24E9
+    private val ENCLOSED_LETTERS = 0x1F130..0x1F189
 
     private val SMALL_CAPS = intArrayOf(
         0x1D00, 0x0299, 0x1D04, 0x1D05, 0x1D07, 0xA730, 0x0262, 0x029C, 0x026A, 0x1D0A, 0x1D0B, 0x029F, 0x1D0D,
@@ -218,6 +222,49 @@ object LetterStyles {
         val builder = StringBuilder(source.length * 2)
         for (i in source.indices) builder.appendCodePoint(codePoint(source[i], map))
         return builder.toString()
+    }
+
+    private val plainKeys: IntArray
+    private val plainChars: CharArray
+
+    init {
+        val found = HashMap<Int, Char>()
+        for (style in LetterStyle.values()) {
+            val base = style.base
+            val prefersCapital = style.caseMode == CaseMode.UPPER_ONLY
+            for (c in 0 until SIZE) {
+                val codePoint = base[c]
+                if (codePoint < SIZE || !isStyleOnly(codePoint)) continue
+                val known = found[codePoint]
+                if (known == null || c.toChar().isUpperCase() == prefersCapital && known.isUpperCase() != prefersCapital) found[codePoint] = c.toChar()
+            }
+        }
+        plainKeys = found.keys.toIntArray().also { it.sort() }
+        plainChars = CharArray(plainKeys.size) { found.getValue(plainKeys[it]) }
+    }
+
+    private fun isStyleOnly(codePoint: Int): Boolean =
+        codePoint >= MATH_START || codePoint in LETTERLIKE || codePoint in CIRCLED_LETTERS || codePoint in ENCLOSED_LETTERS
+
+    fun plain(codePoint: Int): Int {
+        if (codePoint < SIZE) return codePoint
+        val index = plainKeys.binarySearch(codePoint)
+        return if (index < 0) codePoint else plainChars[index].code
+    }
+
+    fun restyle(source: CharSequence, map: IntArray): String? {
+        val builder = StringBuilder(source.length * 2)
+        var index = 0
+        var changed = false
+        while (index < source.length) {
+            val codePoint = Character.codePointAt(source, index)
+            val plain = plain(codePoint)
+            val styled = if (plain < SIZE) codePoint(plain.toChar(), map) else plain
+            if (styled != codePoint) changed = true
+            builder.appendCodePoint(styled)
+            index += Character.charCount(codePoint)
+        }
+        return if (changed) builder.toString() else null
     }
 
     fun render(char: Char, map: IntArray): String {

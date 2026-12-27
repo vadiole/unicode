@@ -25,13 +25,13 @@
     <string name="dock_tip_copy">Ketuk bilah untuk menyalin koleksi</string>
     <string name="dock_backspace">Hapus karakter terakhir</string>
     <string name="dock_copy_all">Salin semua</string>
-    <string name="dock_clear_all">Kosongkan koleksi</string>
+    <string name="dock_clear_all">Mengosongkan koleksi</string>
 
     <!-- Settings -->
     <string name="settings_title">Setelan</string>
     <string name="settings_back">Kembali</string>
     <string name="settings_dock">Ketuk untuk mengumpulkan</string>
-    <string name="settings_search_at_top">Penelusuran di bagian atas</string>
+    <string name="settings_search_at_top">Kotak penelusuran di bagian atas</string>
     <string name="settings_show_unsupported">Tampilkan karakter yang tidak didukung</string>
     <string name="settings_character_size_in_table">Ukuran karakter di tabel</string>
     <string name="settings_custom_font">Font kustom untuk karakter</string>
@@ -79,6 +79,7 @@
     <string name="advanced_title">Setelan lanjutan</string>
     <string name="advanced_search">Penelusuran di aplikasi</string>
     <string name="advanced_block_picker">Pemilih blok di aplikasi</string>
+    <string name="advanced_block_search">Penelusuran di pemilih blok</string>
     <string name="advanced_recents">Karakter yang terakhir digunakan</string>
     <string name="advanced_favorites_in_table">Favorit di tabel</string>
     <string name="advanced_fast_scroll">Bilah scroll cepat</string>
@@ -160,7 +161,7 @@
     <string name="keyboard_lesson_slide">Tetap tahan, lalu geser</string>
     <string name="keyboard_lesson_star">Ketuk bintang untuk menambah favorit</string>
     <string name="keyboard_lesson_star_talkback">Gunakan tindakan “Tambahkan ke favorit” pada karakter</string>
-    <string name="keyboard_lesson_space">Geser spasi untuk memindahkan kursor</string>
+    <string name="keyboard_lesson_space">Geser tombol spasi untuk memindahkan kursor</string>
     <string name="keyboard_lesson_styles">Ketuk Aa untuk gaya huruf</string>
     <string name="keyboard_lesson_styles_talkback">Gunakan tombol “Gaya huruf” di samping tombol spasi</string>
     <string name="keyboard_lesson_roll">Geser nama blok ke atas atau bawah</string>
@@ -214,7 +215,7 @@
     <string name="favorites_remove">Hapus dari favorit</string>
     <string name="favorites_added">Ditambahkan ke favorit</string>
     <string name="favorites_removed">Dihapus dari favorit</string>
-    <string name="favorites_hint">Ketuk untuk menyalin. Tarik untuk menata.</string>
+    <string name="favorites_hint">Ketuk untuk menyalin. Tarik untuk menata ulang.</string>
     <string name="favorites_hint_single">Ketuk untuk menyalin.</string>
     <string name="favorites_empty_title">Belum ada favorit</string>
     <string name="favorites_empty_body">Buka karakter, lalu ketuk “Tambahkan ke favorit”. Di keyboard Unicode, sentuh lama karakter, lalu ketuk bintang.</string>

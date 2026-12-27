@@ -54,6 +54,7 @@ import vadiole.unicode.ui.common.Screen
 import vadiole.unicode.ui.common.SearchBar
 import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.DotsLoader
+import vadiole.unicode.ui.common.TitleRoll
 import vadiole.unicode.ui.common.TopBar
 import vadiole.unicode.ui.common.animatorsEnabled
 import vadiole.unicode.ui.common.announceStatus
@@ -107,6 +108,8 @@ class TableScreen(
     private var leftInset = 0
     private var rightInset = 0
     private var imeInset = 0
+    private var windowIme = 0
+    private var isImeForPicker = false
     private val statusBarPaint = Paint().apply {
         style = Paint.Style.FILL
     }
@@ -114,8 +117,19 @@ class TableScreen(
         override fun onBlockSelected(block: Block) {
             popup?.dismiss()
             zoom.finishNow()
-            if (block.id == LeadingBlock.FAVORITES_ID) jumpTo(0, null) else jumpTo(grid.rowOf(tableController.getPosition(block), spanCount), block)
-            tableViewDelegate.onBlockChanged(block.name)
+            if (block.id == LeadingBlock.FAVORITES_ID) glideTo(0, null, block.name) else glideTo(grid.rowOf(tableController.getPosition(block), spanCount), block, block.name)
+        }
+    }
+    private var glideBlock: Block? = null
+    private val glideListener = object : TableView.GlideListener {
+        override fun onGlide(progress: Float) = topBar.setTitleSlide(progress)
+
+        override fun onGlideEnd(landed: Boolean) {
+            val block = glideBlock
+            glideBlock = null
+            topBar.endTitleSlide()
+            if (landed) pin(block)
+            refreshPosition()
         }
     }
     private val charCellDelegate = object : CharRow.Delegate {
@@ -132,7 +146,7 @@ class TableScreen(
         override fun onLongClick(codePoint: CodePoint) {
             val sequence = grid.textOf(codePoint.value)
             if (sequence == null && (isDockEnabled || userConfig.tapCopies)) {
-                delegate.onShowDetails(codePoint)
+                delegate.onShowDetails(codePoint, held = true)
             } else {
                 copyText(sequence ?: codePoint.char)
             }
@@ -212,7 +226,7 @@ class TableScreen(
         override fun onLongClick(codePoint: CodePoint) {
             if (isDockEnabled || userConfig.tapCopies) {
                 hideKeyboard()
-                delegate.onShowDetails(codePoint)
+                delegate.onShowDetails(codePoint, held = true)
             } else {
                 copyText(codePoint.char)
             }
@@ -328,8 +342,56 @@ class TableScreen(
         onSettingsClick = { delegate.onSettingsClick() },
         onFavoritesClick = { delegate.onShowFavorites() },
     )
+    private var rollBlocks: Array<Block> = emptyArray()
+    private var rollLead = 0
+    private val titleRollDelegate = object : TitleRoll.Delegate {
+        override fun canRoll(byTouch: Boolean): Boolean =
+            tableController.blocks.isNotEmpty() && !searchBar.isExpanded() && popup?.isShowing != true
+
+        override fun sectionCount(): Int = lead() + tableController.blocks.size
+
+        override fun startIndex(): Int {
+            val block = tableView.currentBlock() ?: return 0
+            if (block.id == LeadingBlock.FAVORITES_ID) return 0
+            return rollLead + maxOf(0, rollBlocks.indexOfFirst { it.id == block.id })
+        }
+
+        override fun nameAt(index: Int): String = if (index < rollLead) grid.favoritesBlock.name else rollBlocks[index - rollLead].name
+
+        override fun onRollStart(): Int {
+            zoom.finishNow()
+            tableView.finishGlide()
+            tableView.stopScroll()
+            rollBlocks = tableController.blocks
+            rollLead = lead()
+            return rollLead + rollBlocks.size
+        }
+
+        override fun onRollCommit(index: Int) {
+            if (index < rollLead) {
+                jumpTo(0, null)
+                tableViewDelegate.onBlockChanged(grid.favoritesBlock.name)
+                return
+            }
+            val block = rollBlocks.getOrNull(index - rollLead) ?: return
+            jumpTo(grid.rowOf(tableController.getPosition(block), spanCount), block)
+            tableViewDelegate.onBlockChanged(block.name)
+        }
+
+        override fun onRollLand(index: Int) = Unit
+
+        private fun lead() = if (grid.section.isEmpty) 0 else 1
+    }
     private val searchDelegate = object : SearchBar.Delegate {
-        override fun onExpanded() = showSearch()
+        override fun onExpanded() {
+            if (isImeForPicker) {
+                isImeForPicker = false
+                imeInset = windowIme
+                updateContentInsets()
+                if (!isImeAnimationRunning) applyKeyboardLift(imeInset)
+            }
+            showSearch()
+        }
         override fun onCollapsed() = hideSearchInternal()
         override fun onTextChanged(query: String) = runSearch(query)
         override fun onAnimationRunning(progress: Float) = applySearchProgress(progress)
@@ -421,6 +483,7 @@ class TableScreen(
     private var areResultsScrollable = false
     private val tableViewDelegate = object : TableView.Delegate {
         override fun onBlockChanged(name: String?) {
+            if (isGliding()) return
             topBar.setTitle(name ?: context.getString(R.string.app_name))
         }
 
@@ -495,6 +558,7 @@ class TableScreen(
     private val fastScrollDelegate = object : FastScrollView.Delegate {
         override fun onFastScrollStart() {
             zoom.finishNow()
+            tableView.finishGlide()
             pinnedBlock = null
         }
 
@@ -580,7 +644,11 @@ class TableScreen(
             leftInset = insets.systemBarsAndCutout.left
             rightInset = insets.systemBarsAndCutout.right
             topBar.setInsets(leftInset, rightInset)
-            imeInset = insets.ime.bottom
+            windowIme = insets.ime.bottom
+            if (windowIme > 0 && popup?.isOpen == true) isImeForPicker = true
+            if (windowIme == 0 && !isImeAnimationRunning) isImeForPicker = false
+            imeInset = if (isImeForPicker) 0 else windowIme
+            if (windowIme == 0 || !isImeAnimationRunning) fitPickerToKeyboard()
             updateContentInsets()
             if (!isImeAnimationRunning) applyKeyboardLift(imeInset)
             insets
@@ -598,19 +666,22 @@ class TableScreen(
                     insets: WindowInsetsCompat,
                     runningAnimations: MutableList<WindowInsetsAnimationCompat>
                 ): WindowInsetsCompat {
-                    if (isImeAnimationRunning) applyKeyboardLift(insets.ime.bottom)
+                    if (isImeAnimationRunning) applyKeyboardLift(if (isImeForPicker) 0 else insets.ime.bottom)
                     return insets
                 }
 
                 override fun onEnd(animation: WindowInsetsAnimationCompat) {
                     if (animation.typeMask and WindowInsetsCompat.Type.ime() != 0) {
                         isImeAnimationRunning = false
+                        if (windowIme == 0) isImeForPicker = false
+                        fitPickerToKeyboard()
                         applyKeyboardLift(imeInset)
                     }
                 }
             }
         )
         addView(rootContainer, frameParams(matchParent, matchParent))
+        topBar.rollDelegate = titleRollDelegate
         rootContainer.addView(topBar, linearParams(matchParent, topBarHeight))
         rootContainer.addView(contentContainer, linearParams(matchParent, 0, weight = 1f))
         contentContainer.addView(tableLayer, frameParams(matchParent, matchParent))
@@ -771,6 +842,26 @@ class TableScreen(
         }
     }
 
+    private fun isGliding() = tableView.isGliding
+
+    private fun glideTo(row: Int, block: Block?, name: String) {
+        pinnedBlock = null
+        val direction = tableView.glideTo(row, glideListener)
+        if (direction == 0) {
+            jumpTo(row, block)
+            tableViewDelegate.onBlockChanged(name)
+            return
+        }
+        glideBlock = block
+        topBar.slideTitle(name, direction)
+    }
+
+    private fun pin(block: Block?) {
+        pinnedBlock = block
+        pinnedColumns = spanCount
+        pinnedRow = tableView.firstVisibleRow - grid.lead(spanCount)
+    }
+
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
         val scroller = if (searchBar.isExpanded()) searchFastScrollView else fastScrollView
         return fastScrollGestureRouter.onInterceptTouchEvent(event, scroller)
@@ -882,6 +973,7 @@ class TableScreen(
 
     fun saveState() {
         zoom.finishNow(forceReveal = true)
+        tableView.finishGlide()
         if (tableView.firstVisibleRow >= 0 && tableController.tableChars.isNotEmpty()) {
             userConfig.tableScrollCodePoint = currentPlace()
             userConfig.tableScrollOffset = tableView.firstVisibleRowOffset
@@ -1033,6 +1125,7 @@ class TableScreen(
             R.id.action_table_zoom_out -> 1
             else -> return false
         }
+        tableView.finishGlide()
         zoom.stepAtCenter(direction, announce = true)
         return true
     }
@@ -1049,7 +1142,10 @@ class TableScreen(
             KeyEvent.KEYCODE_0, KeyEvent.KEYCODE_NUMPAD_0 -> 0
             else -> return false
         }
-        if (event.action == KeyEvent.ACTION_DOWN) zoom.stepAtCenter(direction, announce = false)
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            tableView.finishGlide()
+            zoom.stepAtCenter(direction, announce = false)
+        }
         return true
     }
 
@@ -1083,10 +1179,11 @@ class TableScreen(
         if (blockList.blocks.isEmpty()) return
 
         val favorites = grid.section
-        if (popupFavorites !== favorites && popup?.isShowing != true) popup = null
+        val hasSearch = userConfig.blockSearchEnabled
+        if ((popupFavorites !== favorites || popup?.hasSearch != hasSearch) && popup?.isShowing != true) popup = null
         val popup = popup ?: run {
             val blockSelectorView = BlockSelectorView(context, blockList.withLeading(leadingBlocks(favorites)), blockSelectorDelegate, tableController.faces)
-            BlockSelectorPopup(blockSelectorView, wrapContent, wrapContent).also {
+            BlockSelectorPopup(blockSelectorView, hasSearch, wrapContent, wrapContent).also {
                 it.setOnDismissListener { setMainScrollerHidden(false) }
                 this.popup = it
                 popupFavorites = favorites
@@ -1101,6 +1198,7 @@ class TableScreen(
         }
         tableView.stopScroll()
         val currentId = tableView.currentBlock()?.id
+        popup.resetSearch()
         popup.view.showCurrent(popup.view.blocks.indexOfFirst { it.id == currentId })
         val popupWidth = popup.view.calculateWidth()
         val isRtl = isRtl
@@ -1113,6 +1211,13 @@ class TableScreen(
         val yOffset = (-8).dp(context)
         popup.setAnchorX(if (topBar.centerTitle) Float.NaN else 0f)
         popup.showAsDropDown(topBar, xOffset, yOffset, LEFT or TOP)
+    }
+
+    private fun fitPickerToKeyboard() {
+        val popup = popup ?: return
+        val location = IntArray(2)
+        getLocationOnScreen(location)
+        popup.setKeyboardTop(if (isImeForPicker && windowIme > 0) location[1] + height - windowIme else Int.MAX_VALUE)
     }
 
     private fun setMainScrollerHidden(hidden: Boolean) {
@@ -1378,7 +1483,7 @@ class TableScreen(
     }
 
     interface Delegate {
-        fun onShowDetails(codePoint: CodePoint)
+        fun onShowDetails(codePoint: CodePoint, held: Boolean = false)
 
         fun onItemAdded(codePoint: CodePoint)
 

@@ -20,6 +20,7 @@ import android.widget.TextView
 import android.widget.Toast
 import android.widget.Toast.LENGTH_SHORT
 import androidx.core.view.ViewCompat
+import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.updatePaddingRelative
@@ -59,6 +60,7 @@ import vadiole.unicode.ui.common.toClipboard
 import vadiole.unicode.ui.common.wrapBidi
 import vadiole.unicode.ui.common.wrapContent
 import vadiole.unicode.ui.common.onClick
+import vadiole.unicode.ui.common.playHaptic
 import vadiole.unicode.ui.common.onLongClick
 import vadiole.unicode.ui.settings.KeyboardStatus
 
@@ -245,6 +247,39 @@ class DetailsSheet(
     }
 
     private var zoomsGlyph = false
+    private val pickLocation = IntArray(2)
+    private var picked: ActionCell? = null
+
+    fun pick(rawX: Float, rawY: Float) {
+        var target: ActionCell? = null
+        for (action in arrayOf(actionCopy, actionAdd, actionFavorite, actionViewInTable)) {
+            if (!action.isShown || !action.isEnabled) continue
+            action.getLocationOnScreen(pickLocation)
+            val x = rawX - pickLocation[0]
+            val y = rawY - pickLocation[1]
+            if (x < 0f || y < 0f || x >= action.width || y >= action.height) continue
+            action.drawableHotspotChanged(x, y)
+            target = action
+            break
+        }
+        if (target === picked) return
+        picked?.let {
+            it.isPressed = false
+            it.jumpDrawablesToCurrentState()
+        }
+        picked = target
+        if (target == null) return
+        target.isPressed = true
+        target.jumpDrawablesToCurrentState()
+        playHaptic(HapticFeedbackConstantsCompat.SEGMENT_TICK)
+    }
+
+    fun endPick(commit: Boolean) {
+        val target = picked ?: return
+        picked = null
+        target.isPressed = false
+        if (commit) target.performClick()
+    }
 
     fun setDockEnabled(enabled: Boolean) = setActionShown(actionAdd, enabled)
 

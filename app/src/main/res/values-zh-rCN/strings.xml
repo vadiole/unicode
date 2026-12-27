@@ -53,7 +53,7 @@
     <string name="fonts_error_size">此字体超过 %1$s</string>
     <string name="fonts_error_copy">无法添加字体。请重试。</string>
     <string name="fonts_error_picker">没有可用于选择文件的应用</string>
-    <string name="fonts_turned_off">由于 Unicode 多次关闭，已停用添加的字体</string>
+    <string name="fonts_turned_off">由于 Unicode 多次停止运行，已关闭添加的字体</string>
     <string name="fonts_added_status">已添加“%1$s”</string>
     <plurals name="fonts_added_count">
         <item quantity="other">已添加 %1$s 个字体</item>
@@ -79,6 +79,7 @@
     <string name="advanced_title">高级</string>
     <string name="advanced_search">应用内搜索</string>
     <string name="advanced_block_picker">应用内区块选择</string>
+    <string name="advanced_block_search">在区块选择中搜索</string>
     <string name="advanced_recents">最近使用的字符</string>
     <string name="advanced_favorites_in_table">表中的收藏</string>
     <string name="advanced_fast_scroll">快速滚动条</string>
@@ -89,7 +90,7 @@
     <string name="advanced_details_zoom">在详情中双指缩放</string>
     <string name="advanced_vibration">应用内振动</string>
     <string name="advanced_suggested">推荐字符</string>
-    <string name="advanced_key_popup">按键时弹出显示</string>
+    <string name="advanced_key_popup">按键时弹出显示字符</string>
     <string name="advanced_space_cursor">使用空格键控制光标</string>
     <string name="advanced_reset">恢复默认设置</string>
     <string name="advanced_reset_done">已恢复默认设置</string>
@@ -155,14 +156,14 @@
     <string name="keyboard_setup_step">%3$s，第 %1$s 步，共 %2$s 步</string>
     <string name="keyboard_setup_intro">可在任何应用中输入 Unicode 字符的键盘。</string>
     <string name="keyboard_lessons_title">试试这些</string>
-    <string name="keyboard_lesson_hold">长按字符即可查看名称</string>
-    <string name="keyboard_lesson_slide">按住不放并滑动，即可查看其他字符</string>
-    <string name="keyboard_lesson_star">点按名称旁的星标，即可添加到收藏</string>
+    <string name="keyboard_lesson_hold">长按字符</string>
+    <string name="keyboard_lesson_slide">按住不放并滑动</string>
+    <string name="keyboard_lesson_star">点按星标即可添加到收藏</string>
     <string name="keyboard_lesson_star_talkback">对字符使用“添加到收藏”操作</string>
     <string name="keyboard_lesson_space">拖动空格键即可移动光标</string>
-    <string name="keyboard_lesson_styles">点按 Aa 即可使用字母样式输入</string>
+    <string name="keyboard_lesson_styles">点按 Aa 使用字母样式</string>
     <string name="keyboard_lesson_styles_talkback">使用空格键旁边的“字母样式”按钮</string>
-    <string name="keyboard_lesson_roll">向上或向下拖动区块名称即可切换区块</string>
+    <string name="keyboard_lesson_roll">上下拖动区块名称</string>
     <string name="keyboard_lesson_try_action">试试</string>
     <string name="keyboard_lesson_done">已完成</string>
     <string name="keyboard_more_options">更多选项</string>
@@ -178,7 +179,7 @@
     <string name="keyboard_typed">已输入：%1$s</string>
     <string name="keyboard_vibration">振动</string>
     <string name="keyboard_vibration_strength">振动强度</string>
-    <string name="keyboard_vibration_note">如果在 Android 设置中关闭了触感反馈，键盘不会振动。</string>
+    <string name="keyboard_vibration_note">如果在 Android 设置中关闭了按触反馈，键盘不会振动。</string>
     <string name="keyboard_vibration_note_keyboard">如果在 Android 设置中关闭了键盘振动，键盘不会振动。</string>
     <string name="letter_style_plain">常规</string>
     <string name="letter_style_bold">粗体</string>

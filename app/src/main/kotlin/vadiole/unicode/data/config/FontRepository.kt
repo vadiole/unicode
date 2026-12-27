@@ -210,7 +210,9 @@ class FontRepository(private val context: Context, private val userConfig: UserC
         listeners.remove(listener)
     }
 
-    fun setSystemOn(isOn: Boolean) = change(list.withSystem(isOn))
+    fun withSystem(isOn: Boolean) = list.withSystem(isOn, broken)
+
+    fun setSystemOn(isOn: Boolean) = change(withSystem(isOn))
 
     fun setOn(id: String, isOn: Boolean) = change(list.with(id, isOn))
 

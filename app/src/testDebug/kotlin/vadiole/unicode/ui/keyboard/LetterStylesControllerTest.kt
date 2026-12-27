@@ -78,6 +78,18 @@ class LetterStylesControllerTest {
             return true
         }
 
+        override fun restyle(map: IntArray): Boolean {
+            val start = minOf(selStart, selEnd)
+            val end = maxOf(selStart, selEnd)
+            val styled = LetterStyles.restyle(text.substring(start, end), map) ?: return false
+            calls += "restyle:$styled"
+            text.replace(start, end, styled)
+            selStart = start
+            selEnd = start + styled.length
+            changed()
+            return true
+        }
+
         override fun deleteBefore() {
             calls += "delete"
             deletes++
@@ -208,6 +220,32 @@ class LetterStylesControllerTest {
     }
 
     private fun typed() = output.text.toString()
+
+    @Test
+    fun choosingAStyleRestylesTheSelection() {
+        session("say hello now", 4, 9)
+        style(LetterStyle.ITALIC)
+        controller.restyleSelection()
+        deliver()
+        val hello = LetterStyles.render("hello", LetterStyle.ITALIC.base)
+        assertEquals("say $hello now", typed())
+        assertEquals(4, controller.selectionStart)
+        assertEquals(4 + hello.length, controller.selectionEnd)
+        style(LetterStyle.MONOSPACE)
+        controller.restyleSelection()
+        deliver()
+        assertEquals("say " + LetterStyles.render("hello", LetterStyle.MONOSPACE.base) + " now", typed())
+    }
+
+    @Test
+    fun choosingAStyleWithoutASelectionWritesNothing() {
+        session("say hello now", 4)
+        style(LetterStyle.ITALIC)
+        controller.restyleSelection()
+        deliver()
+        assertEquals("say hello now", typed())
+        assertTrue(output.calls.none { it.startsWith("restyle") })
+    }
 
     @Test
     fun tapTogglesShift() {

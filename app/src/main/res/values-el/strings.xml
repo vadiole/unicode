@@ -23,16 +23,16 @@
 
     <!-- Dock -->
     <string name="dock_tip_collect">Πατήστε χαρακτήρες για να τους συλλέξετε</string>
-    <string name="dock_tip_copy">Πατήστε τη γραμμή για αντιγραφή της συλλογής</string>
+    <string name="dock_tip_copy">Πατήστε τη συλλογή για να την αντιγράψετε</string>
     <string name="dock_backspace">Διαγραφή τελευταίου χαρακτήρα</string>
     <string name="dock_copy_all">Αντιγραφή όλων</string>
-    <string name="dock_clear_all">Εκκαθάριση συλλογής</string>
+    <string name="dock_clear_all">Απαλοιφή συλλογής</string>
 
     <!-- Settings -->
     <string name="settings_title">Ρυθμίσεις</string>
     <string name="settings_back">Πίσω</string>
     <string name="settings_dock">Συλλογή με πάτημα</string>
-    <string name="settings_search_at_top">Αναζήτηση στο επάνω μέρος</string>
+    <string name="settings_search_at_top">Πλαίσιο αναζήτησης επάνω</string>
     <string name="settings_show_unsupported">Εμφάνιση μη υποστηριζόμενων χαρακτήρων</string>
     <string name="settings_character_size_in_table">Μέγεθος χαρακτήρων στον πίνακα</string>
     <string name="settings_custom_font">Δική σας γραμματοσειρά για χαρακτήρες</string>
@@ -81,10 +81,11 @@
     <string name="settings_crash_reports">Αναφορές σφαλμάτων</string>
     <string name="settings_save_recents">Αποθήκευση πρόσφατων χαρακτήρων</string>
     <string name="settings_clear_recents">Απαλοιφή πρόσφατων χαρακτήρων</string>
-    <string name="toast_recents_cleared">Οι πρόσφατοι χαρακτήρες διαγράφηκαν</string>
+    <string name="toast_recents_cleared">Έγινε απαλοιφή των πρόσφατων χαρακτήρων</string>
     <string name="advanced_title">Για προχωρημένους</string>
     <string name="advanced_search">Αναζήτηση στην εφαρμογή</string>
     <string name="advanced_block_picker">Επιλογή μπλοκ στην εφαρμογή</string>
+    <string name="advanced_block_search">Αναζήτηση στην επιλογή μπλοκ</string>
     <string name="advanced_recents">Πρόσφατοι χαρακτήρες</string>
     <string name="advanced_favorites_in_table">Αγαπημένα στον πίνακα</string>
     <string name="advanced_fast_scroll">Γραμμή γρήγορης κύλισης</string>
@@ -95,7 +96,7 @@
     <string name="advanced_details_zoom">Τσίμπημα για ζουμ στις λεπτομέρειες</string>
     <string name="advanced_vibration">Δόνηση στην εφαρμογή</string>
     <string name="advanced_suggested">Προτεινόμενοι χαρακτήρες</string>
-    <string name="advanced_key_popup">Αναδυόμενο με το πάτημα πλήκτρου</string>
+    <string name="advanced_key_popup">Εμφάνιση με το πάτημα πλήκτρου</string>
     <string name="advanced_space_cursor">Έλεγχος δρομέα με το πλήκτρο διαστήματος</string>
     <string name="advanced_reset">Επαναφορά προεπιλογών</string>
     <string name="advanced_reset_done">Οι προεπιλογές αποκαταστάθηκαν</string>
@@ -121,7 +122,7 @@
 
     <!-- Crash report -->
     <string name="crash_dialog_title">Το Unicode σταμάτησε</string>
-    <string name="crash_dialog_message">Θέλεις να στείλεις αναφορά σφάλματος;</string>
+    <string name="crash_dialog_message">Θέλετε να στείλετε αναφορά σφάλματος;</string>
     <string name="crash_dont_ask_again">Να μην ερωτηθώ ξανά</string>
     <string name="crash_send">Αποστολή</string>
     <string name="crash_email_subject">Εφαρμογή Unicode</string>
@@ -161,21 +162,21 @@
     <string name="keyboard_setup_step">%3$s, βήμα %1$s από %2$s</string>
     <string name="keyboard_setup_intro">Ένα πληκτρολόγιο για πληκτρολόγηση χαρακτήρων Unicode σε οποιαδήποτε εφαρμογή.</string>
     <string name="keyboard_lessons_title">Δοκιμάστε</string>
-    <string name="keyboard_lesson_hold">Πατήστε παρατεταμένα έναν χαρακτήρα για να δείτε το όνομά του</string>
-    <string name="keyboard_lesson_slide">Συνεχίστε να πατάτε και σύρετε για να δείτε άλλους</string>
-    <string name="keyboard_lesson_star">Πατήστε το αστέρι δίπλα στο όνομα για προσθήκη στα αγαπημένα</string>
+    <string name="keyboard_lesson_hold">Πατήστε παρατεταμένα έναν χαρακτήρα</string>
+    <string name="keyboard_lesson_slide">Συνεχίστε να πατάτε και σύρετε</string>
+    <string name="keyboard_lesson_star">Πατήστε το αστέρι για προσθήκη στα αγαπημένα</string>
     <string name="keyboard_lesson_star_talkback">Χρησιμοποιήστε την ενέργεια «Προσθήκη στα αγαπημένα» σε έναν χαρακτήρα</string>
     <string name="keyboard_lesson_space">Σύρετε το πλήκτρο διαστήματος για να μετακινήσετε τον δρομέα</string>
-    <string name="keyboard_lesson_styles">Πατήστε Aa για να γράψετε με στυλ γραμμάτων</string>
+    <string name="keyboard_lesson_styles">Πατήστε Aa για στυλ γραμμάτων</string>
     <string name="keyboard_lesson_styles_talkback">Χρησιμοποιήστε το κουμπί «Στυλ γραμμάτων» δίπλα στο πλήκτρο διαστήματος</string>
-    <string name="keyboard_lesson_roll">Σύρετε το όνομα του μπλοκ πάνω ή κάτω για να αλλάξετε μπλοκ</string>
+    <string name="keyboard_lesson_roll">Σύρετε το όνομα του μπλοκ πάνω ή κάτω</string>
     <string name="keyboard_lesson_try_action">Δοκιμή</string>
     <string name="keyboard_lesson_done">Ολοκληρώθηκε</string>
     <string name="keyboard_more_options">Περισσότερες επιλογές</string>
     <string name="keyboard_resize">Αλλαγή μεγέθους</string>
     <plurals name="keyboard_rows">
-        <item quantity="one">%1$s σειρά</item>
-        <item quantity="other">%1$s σειρές</item>
+        <item quantity="one">%1$s γραμμή</item>
+        <item quantity="other">%1$s γραμμές</item>
     </plurals>
     <string name="keyboard_height">Ύψος πληκτρολογίου</string>
     <string name="keyboard_resize_reset">Επαναφορά</string>
@@ -185,7 +186,7 @@
     <string name="keyboard_typed">Πληκτρολογήθηκε: %1$s</string>
     <string name="keyboard_vibration">Δόνηση</string>
     <string name="keyboard_vibration_strength">Ένταση δόνησης</string>
-    <string name="keyboard_vibration_note">Όταν η απόκριση αφής είναι απενεργοποιημένη στις ρυθμίσεις του Android, το πληκτρολόγιο δεν δονείται.</string>
+    <string name="keyboard_vibration_note">Όταν η ανάδραση αφής είναι απενεργοποιημένη στις ρυθμίσεις του Android, το πληκτρολόγιο δεν δονείται.</string>
     <string name="keyboard_vibration_note_keyboard">Όταν η δόνηση πληκτρολογίου είναι απενεργοποιημένη στις ρυθμίσεις του Android, το πληκτρολόγιο δεν δονείται.</string>
     <string name="letter_style_plain">Απλό</string>
     <string name="letter_style_bold">Έντονο</string>
@@ -213,7 +214,7 @@
     <string name="favorites_first_added">Αγαπημένα: πρώτα στο πληκτρολόγιο.</string>
     <string name="favorites_first_added_app">Αγαπημένα: στο αστέρι επάνω.</string>
     <string name="favorites_full_hint">Τα αγαπημένα γέμισαν. Αφαιρέστε πρώτα ένα.</string>
-    <string name="favorites_full">Τα αγαπημένα είναι πλήρη</string>
+    <string name="favorites_full">Τα αγαπημένα γέμισαν</string>
     <string name="favorite_state">Στα αγαπημένα</string>
     <string name="favorite_cell_description">%1$s, στα αγαπημένα</string>
     <string name="favorites_add">Προσθήκη στα αγαπημένα</string>

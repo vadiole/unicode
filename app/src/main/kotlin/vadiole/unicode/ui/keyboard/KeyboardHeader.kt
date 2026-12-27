@@ -15,9 +15,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import android.view.MotionEvent
-import android.view.VelocityTracker
 import android.view.View
-import android.view.ViewConfiguration
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
@@ -30,6 +28,7 @@ import vadiole.unicode.ui.common.SpringAnimator
 import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.TEXT_SECONDARY
 import vadiole.unicode.ui.common.TEXT_TITLE
+import vadiole.unicode.ui.common.TitleRoll
 import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontSemibold
@@ -39,12 +38,13 @@ import vadiole.unicode.ui.common.sp
 import androidx.core.os.ConfigurationCompat
 import vadiole.unicode.ui.table.inEnglish
 import java.util.Locale
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.floor
-import kotlin.math.sin
 
-class KeyboardHeader(context: Context, private val chevron: Boolean = true, private val ripple: Boolean = chevron) : View(context) {
+class KeyboardHeader(
+    context: Context,
+    private val chevron: Boolean = true,
+    private val ripple: Boolean = chevron,
+    private val expanded: Boolean = false,
+) : View(context) {
     private val titleSize = TEXT_TITLE.sp(context)
     private val nameSize = TEXT_BODY.sp(context)
     private val codeSize = TEXT_SECONDARY.sp(context)
@@ -110,32 +110,47 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true, priv
             fit()
         }
     var rollDelegate: RollDelegate? = null
-    private val roll = BlockRoll()
-    private var rollState = ROLL_NONE
-    private var activeId = MotionEvent.INVALID_POINTER_ID
-    private var downX = 0f
-    private var downY = 0f
-    private var lastY = 0f
-    private var rollStart = 0
-    private var shownPosition = 0f
-    private var isSettling = false
-    private var velocityTracker: VelocityTracker? = null
-    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private val titleRoll = TitleRoll(this, object : TitleRoll.Host {
+        override val rollDelegate: TitleRoll.Delegate?
+            get() = this@KeyboardHeader.rollDelegate
+        override val rollTitle: String
+            get() = title
+
+        override fun canRollFrom(x: Float): Boolean =
+            chevron && isEnabled && isClickable && !isPeeking && x >= leadingInset && x <= width - trailingInset
+
+        override fun pressTouch(event: MotionEvent): Boolean = super@KeyboardHeader.onTouchEvent(event)
+
+        override fun onRollClaimed() {
+            chevronSpring.snapTo(0f)
+            endStepAnnouncement()
+        }
+
+        override fun onRollRest() {
+            if (chevronAlpha != 1f) chevronSpring.animateTo(1f)
+        }
+
+        override fun onRollTick() = KeyFeedback.tick(this@KeyboardHeader)
+
+        override fun fitUnit(slot: Int, name: String) {
+            val content = width - sidePadding * 2 - leadingInset - chevronSize
+            unitText[slot] = TextUtils.ellipsize(name, titlePaint, content.coerceAtLeast(0f), TextUtils.TruncateAt.END)
+        }
+
+        override fun clipDrum(canvas: Canvas) {
+            canvas.clipRect(titleStart - tickerInset, 0f, (width - tickerEnd).toFloat(), height.toFloat())
+        }
+
+        override fun drawUnit(canvas: Canvas, slot: Int, alpha: Int) {
+            val text = unitText[slot] ?: return
+            titlePaint.alpha = alpha
+            canvas.drawText(text, 0, text.length, titleStart, baseline(titlePaint), titlePaint)
+        }
+    })
     private val density = context.resources.displayMetrics.density
-    private val stepHeight = BlockRoll.STEP_DP.dp(context)
     private val tickerInset = TICKER_INSET.dp(context)
     private val tickerEnd = KeyboardView.HEADER_END.dp(context)
-    private val unitIndex = intArrayOf(-1, -1)
     private val unitText = arrayOfNulls<CharSequence>(UNIT_SLOTS)
-    private var unitBase = Int.MIN_VALUE
-    private val settleSpring by lazy(LazyThreadSafetyMode.NONE) {
-        SpringAnimator(
-            BlockRoll.SETTLE_STIFFNESS,
-            minVisibleChange = SETTLE_VISIBLE_CHANGE,
-            onUpdate = { setRollPosition(it) },
-            onEnd = { canceled -> if (!canceled) endTicker() },
-        )
-    }
     private val previousBlockAction by lazy(LazyThreadSafetyMode.NONE) {
         AccessibilityActionCompat(R.id.action_previous_block, context.getString(R.string.keyboard_previous_block))
     }
@@ -145,9 +160,9 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true, priv
     private val debugPaint by lazy(LazyThreadSafetyMode.NONE) { Paint().apply { color = DEBUG_COLOR } }
     private var isStepAnnouncing = false
     val isRolling: Boolean
-        get() = rollState == ROLL_ACTIVE
+        get() = titleRoll.isRolling
     private val showsTicker: Boolean
-        get() = rollState == ROLL_ACTIVE || isSettling
+        get() = titleRoll.showsDrum
     var nameOverride: String? = null
         set(value) {
             if (field == value) return
@@ -156,7 +171,8 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true, priv
             fit()
             if (!isQuietPeek) contentDescription = peekDescription()
         }
-    private val chevronSize = if (chevron) 24.dp(context) else 0
+    private val showsChevron = chevron || expanded
+    private val chevronSize = if (showsChevron) 24.dp(context) else 0
     private val chevronDrawable = context.getDrawable(R.drawable.ic_chevron_down)!!.mutate().apply {
         setTint(context.getColor(R.color.windowTextSecondary))
     }
@@ -175,7 +191,15 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true, priv
     private var titleWidth = 0f
     private val chooseBlock = context.getString(R.string.table_choose_block)
     private val maskInsetX = 8f.dp(context)
-    private val maskInsetY = 4f.dp(context)
+    private val maskInsetY = 6f.dp(context)
+    private val maskChevronEnd = 2f.dp(context)
+    private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.ripple) }
+    var isHighlighted = expanded
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
     private val titleStart: Float
         get() = sidePadding + leadingInset
     private val maskRect = RectF()
@@ -321,9 +345,8 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true, priv
         codeFitSize = minOf(codeSize, maxText)
         codePaint.textSize = codeFitSize
         wrapPaint.textSize = minOf(codeSize, h * MAX_WRAP_SHARE)
-        clearUnits()
         fit()
-        if (showsTicker) refreshUnits()
+        titleRoll.onSizeChanged()
     }
 
     private fun fit() {
@@ -333,8 +356,8 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true, priv
             titleWidth = titlePaint.measureText(fittedTitle, 0, fittedTitle.length)
             if (isPeeking) fitName(content)
             if (ripple) {
-                val maskLeft = if (leadingInset > 0f) titleStart - maskInsetX / 2f else sidePadding - maskInsetX
-                maskRect.set(maskLeft, maskInsetY, titleStart + titleWidth + chevronSize + maskInsetX / 2f, height - maskInsetY)
+                val maskEnd = if (showsChevron) maskChevronEnd else maskInsetX
+                maskRect.set(titleStart - maskInsetX, maskInsetY, titleStart + titleWidth + chevronSize + maskEnd, height - maskInsetY)
                 maskPath.rewind()
                 maskPath.addSquircle(maskRect, KeyboardSurfaces.CHIP_RADIUS.dp(context))
                 mask.invalidateSelf()
@@ -374,19 +397,28 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true, priv
 
     override fun onDraw(canvas: Canvas) {
         if (!isPeeking && showsTicker) {
-            drawTicker(canvas)
+            titleRoll.draw(canvas)
+            titlePaint.alpha = 255
             if (showsLayoutBounds) drawRollDebug(canvas)
             return
         }
         if (!isPeeking) {
             if (showsLayoutBounds && rollDelegate != null) drawRollDebug(canvas)
+            if (isHighlighted && ripple) canvas.drawPath(maskPath, highlightPaint)
             canvas.drawText(fittedTitle, 0, fittedTitle.length, titleStart, baseline(titlePaint), titlePaint)
-            if (!chevron) return
+            if (!showsChevron) return
             val left = (titleStart + titleWidth).toInt()
             val top = (height - chevronSize) / 2
             chevronDrawable.setBounds(left, top, left + chevronSize, top + chevronSize)
             chevronDrawable.alpha = (chevronAlpha * 255).toInt()
-            chevronDrawable.draw(canvas)
+            if (expanded) {
+                val save = canvas.save()
+                canvas.rotate(180f, left + chevronSize / 2f, height / 2f)
+                chevronDrawable.draw(canvas)
+                canvas.restoreToCount(save)
+            } else {
+                chevronDrawable.draw(canvas)
+            }
             return
         }
         canvas.drawText(glyph, sidePadding + glyphWidth / 2f, baseline(glyphPaint), glyphPaint)
@@ -404,239 +436,25 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true, priv
 
     private fun baseline(paint: Paint) = (height - paint.descent() - paint.ascent()) / 2f
 
-    override fun onTouchEvent(event: MotionEvent): Boolean {
-        val action = event.actionMasked
-        if (action == MotionEvent.ACTION_DOWN) startGesture(event)
-        val handled = when (rollState) {
-            ROLL_NONE -> super.onTouchEvent(event)
-            ROLL_WATCH -> watch(event)
-            ROLL_ACTIVE -> rollWith(event)
-            else -> {
-                if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) rollState = ROLL_NONE
-                true
-            }
-        }
-        val isDeciding = rollState == ROLL_WATCH && action != MotionEvent.ACTION_UP && action != MotionEvent.ACTION_CANCEL
-        if (rollState != ROLL_ACTIVE && !isDeciding) resumeSettle()
-        return handled
+    override fun onTouchEvent(event: MotionEvent): Boolean = titleRoll.onTouchEvent(event)
+
+    fun finishSettle() = titleRoll.finishSettle()
+
+    fun endRoll() = titleRoll.end()
+
+    fun slideTitle(to: String, direction: Int) {
+        val from = title
+        title = to
+        if (width > 0 && !isPeeking) titleRoll.startSlide(from, to, direction)
     }
 
-    private fun startGesture(event: MotionEvent) {
-        if (isSettling) settleSpring.cancel()
-        rollState = ROLL_NONE
-        val delegate = rollDelegate ?: return
-        if (!chevron || !isEnabled || !isClickable) return
-        if (isPeeking || event.x < leadingInset || event.x > width - trailingInset) return
-        if (!delegate.canRoll(byTouch = true)) return
-        activeId = event.getPointerId(0)
-        downX = event.x
-        downY = event.y
-        rollState = ROLL_WATCH
-    }
+    fun setTitleSlide(progress: Float) = titleRoll.slideTo(progress)
 
-    private fun watch(event: MotionEvent): Boolean {
-        when (event.actionMasked) {
-            MotionEvent.ACTION_POINTER_DOWN -> {
-                cancelPress(event)
-                rollState = ROLL_IGNORED
-                return true
-            }
-            MotionEvent.ACTION_MOVE -> {
-                val index = event.findPointerIndex(activeId)
-                if (index < 0) return true
-                val dx = event.getX(index) - downX
-                val dy = event.getY(index) - downY
-                if (dx * dx + dy * dy > touchSlop.toFloat() * touchSlop) {
-                    if (abs(dy) > abs(dx) && claim(event, index)) return true
-                    cancelPress(event)
-                    rollState = ROLL_IGNORED
-                    return true
-                }
-            }
-        }
-        return super.onTouchEvent(event)
-    }
-
-    private fun claim(event: MotionEvent, index: Int): Boolean {
-        val delegate = rollDelegate ?: return false
-        if (isPeeking || !delegate.canRoll(byTouch = true)) return false
-        val count = delegate.onRollStart()
-        if (count < 2) return false
-        chevronSpring.snapTo(0f)
-        cancelPress(event)
-        jumpDrawablesToCurrentState()
-        parent?.requestDisallowInterceptTouchEvent(true)
-        endStepAnnouncement()
-        val tracker = velocityTracker ?: VelocityTracker.obtain().also { velocityTracker = it }
-        tracker.clear()
-        tracker.addMovement(event)
-        rollStart = delegate.startIndex().coerceIn(0, count - 1)
-        if (isSettling && count == roll.count && rollStart == roll.index) roll.start(count, rollStart, shownPosition) else roll.start(count, rollStart)
-        isSettling = false
-        lastY = event.getY(index)
-        clearUnits()
-        rollState = ROLL_ACTIVE
-        setRollPosition(roll.drawPosition)
-        return true
-    }
-
-    private fun rollWith(event: MotionEvent): Boolean {
-        when (event.actionMasked) {
-            MotionEvent.ACTION_POINTER_DOWN -> {
-                endRoll()
-                return true
-            }
-            MotionEvent.ACTION_MOVE -> drag(event)
-            MotionEvent.ACTION_POINTER_UP -> if (event.getPointerId(event.actionIndex) == activeId) lift(event, event.actionIndex)
-            MotionEvent.ACTION_UP -> lift(event, event.actionIndex)
-            MotionEvent.ACTION_CANCEL -> cancelRoll()
-        }
-        return true
-    }
-
-    private fun drag(event: MotionEvent) {
-        val index = event.findPointerIndex(activeId)
-        if (index < 0) return
-        val tracker = velocityTracker ?: return
-        tracker.addMovement(event)
-        val y = event.getY(index)
-        val dy = y - lastY
-        lastY = y
-        if (roll.drag(BlockRoll.steps(dy, stepHeight))) {
-            rollDelegate?.onRollCommit(roll.index)
-            KeyFeedback.tick(this)
-        }
-        setRollPosition(roll.drawPosition)
-    }
-
-    private fun lift(event: MotionEvent, index: Int) {
-        val tracker = velocityTracker
-        tracker?.addMovement(event)
-        tracker?.computeCurrentVelocity(1000)
-        val velocity = -(tracker?.getYVelocity(activeId) ?: 0f) / stepHeight
-        val x = event.getX(index)
-        val y = event.getY(index)
-        val isTap = roll.isTap() && x >= 0f && x <= width && y >= 0f && y <= height
-        val from = roll.drawPosition
-        val settleVelocity = roll.releaseVelocity(velocity)
-        roll.land()
-        isSettling = true
-        rollState = if (event.actionMasked == MotionEvent.ACTION_UP) ROLL_NONE else ROLL_IGNORED
-        if (roll.committedThisGesture) rollDelegate?.onRollLand(roll.index)
-        settle(from, settleVelocity)
-        if (isTap) performClick()
-    }
-
-    private fun settle(from: Float, velocity: Float) {
-        val target = roll.index.toFloat()
-        if (from == target) {
-            endTicker()
-            return
-        }
-        val spring = settleSpring
-        spring.value = from
-        spring.velocity = velocity
-        spring.animateTo(target)
-    }
-
-    private fun resumeSettle() {
-        if (isSettling && !settleSpring.isRunning) settle(shownPosition, 0f)
-    }
-
-    fun finishSettle() {
-        if (!isSettling) return
-        settleSpring.cancel()
-        endTicker()
-    }
-
-    fun endRoll() {
-        finishSettle()
-        if (rollState == ROLL_WATCH) rollState = ROLL_NONE
-        if (rollState != ROLL_ACTIVE) return
-        rollState = ROLL_IGNORED
-        roll.land()
-        if (roll.committedThisGesture) rollDelegate?.onRollLand(roll.index)
-        endTicker()
-    }
+    fun endTitleSlide() = titleRoll.endSlide()
 
     fun cancelRoll() {
         endStepAnnouncement()
-        endRoll()
-    }
-
-    private fun endTicker() {
-        isSettling = false
-        if (chevronAlpha != 1f) chevronSpring.animateTo(1f)
-        invalidate()
-    }
-
-    private fun cancelPress(event: MotionEvent) {
-        val cancel = MotionEvent.obtain(event)
-        cancel.action = MotionEvent.ACTION_CANCEL
-        super.onTouchEvent(cancel)
-        cancel.recycle()
-    }
-
-    private fun setRollPosition(position: Float) {
-        shownPosition = position
-        refreshUnits()
-        invalidate()
-    }
-
-    private fun refreshUnits() {
-        val base = floor(shownPosition).toInt()
-        if (base == unitBase) return
-        unitBase = base
-        fillUnit(base, base)
-        fillUnit(base + 1, base)
-    }
-
-    private fun fillUnit(index: Int, base: Int) {
-        if (index !in 0 until roll.count || slotOf(index) >= 0) return
-        val slot = if (unitIndex[0] == base || unitIndex[0] == base + 1) 1 else 0
-        val content = width - sidePadding * 2 - leadingInset - chevronSize
-        val name = if (index == rollStart) title else rollDelegate?.nameAt(index).orEmpty()
-        val text = TextUtils.ellipsize(name, titlePaint, content.coerceAtLeast(0f), TextUtils.TruncateAt.END)
-        unitIndex[slot] = index
-        unitText[slot] = text
-    }
-
-    private fun clearUnits() {
-        unitIndex.fill(-1)
-        unitBase = Int.MIN_VALUE
-    }
-
-    private fun slotOf(index: Int): Int {
-        for (slot in 0 until UNIT_SLOTS) if (unitIndex[slot] == index) return slot
-        return -1
-    }
-
-    private fun drawTicker(canvas: Canvas) {
-        val save = canvas.save()
-        canvas.clipRect(titleStart - tickerInset, 0f, (width - tickerEnd).toFloat(), height.toFloat())
-        val base = floor(shownPosition).toInt()
-        drawUnit(canvas, base)
-        drawUnit(canvas, base + 1)
-        canvas.restoreToCount(save)
-        titlePaint.alpha = 255
-    }
-
-    private fun drawUnit(canvas: Canvas, index: Int) {
-        val slot = if (index in 0 until roll.count) slotOf(index) else -1
-        if (slot < 0) return
-        val text = unitText[slot] ?: return
-        val radius = height / 2f
-        val angle = BlockRoll.drumAngle(index - shownPosition, stepHeight, radius)
-        val facing = cos(angle)
-        val shown = (facing * facing * 255).toInt()
-        if (shown <= 0) return
-        val save = canvas.save()
-        canvas.translate(0f, radius + radius * sin(angle))
-        canvas.scale(1f, facing)
-        canvas.translate(0f, -radius)
-        titlePaint.alpha = shown
-        canvas.drawText(text, 0, text.length, titleStart, baseline(titlePaint), titlePaint)
-        canvas.restoreToCount(save)
+        titleRoll.end()
     }
 
     private fun drawRollDebug(canvas: Canvas) {
@@ -652,34 +470,19 @@ class KeyboardHeader(context: Context, private val chevron: Boolean = true, priv
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
-        cancelRoll()
+        endStepAnnouncement()
+        titleRoll.detach()
         if (chevronAlpha != 1f) chevronSpring.snapTo(1f)
-        rollState = ROLL_NONE
-        velocityTracker?.recycle()
-        velocityTracker = null
     }
 
-    interface RollDelegate {
-        fun canRoll(byTouch: Boolean): Boolean
-        fun sectionCount(): Int
-        fun startIndex(): Int
-        fun nameAt(index: Int): String
-        fun onRollStart(): Int
-        fun onRollCommit(index: Int)
-        fun onRollLand(index: Int)
-    }
+    interface RollDelegate : TitleRoll.Delegate
 
     private companion object {
         const val ABBREVIATION_SCALE = 0.5f
         const val MAX_TEXT_SHARE = 0.45f
         const val MAX_WRAP_SHARE = 0.34f
-        const val ROLL_NONE = 0
-        const val ROLL_WATCH = 1
-        const val ROLL_ACTIVE = 2
-        const val ROLL_IGNORED = 3
         const val UNIT_SLOTS = 2
         const val TICKER_INSET = 4f
-        const val SETTLE_VISIBLE_CHANGE = 0.005f
         const val CHEVRON_VISIBLE_CHANGE = 0.002f
         const val DEBUG_COLOR = 0x80FF0080.toInt()
     }

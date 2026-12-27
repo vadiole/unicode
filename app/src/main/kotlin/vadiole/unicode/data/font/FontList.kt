@@ -8,7 +8,11 @@ class FontList private constructor(val isSystemOn: Boolean, val fonts: List<Font
 
     fun indexOf(id: String) = fonts.indexOfFirst { it.id == id }
 
-    fun withSystem(isOn: Boolean) = of(isOn, fonts)
+    fun withSystem(isOn: Boolean, broken: Set<String> = emptySet()): FontList {
+        if (isOn || fonts.any { it.isOn && it.id !in broken }) return of(isOn, fonts)
+        val next = fonts.firstOrNull { it.id !in broken } ?: return this
+        return of(false, fonts.map { if (it === next) it.with(isOn = true) else it })
+    }
 
     fun with(id: String, isOn: Boolean) = of(isSystemOn, fonts.map { if (it.id == id) it.with(isOn) else it })
 

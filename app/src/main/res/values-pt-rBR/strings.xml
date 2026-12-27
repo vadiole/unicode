@@ -91,6 +91,7 @@
     <string name="advanced_title">Avançado</string>
     <string name="advanced_search">Pesquisa no app</string>
     <string name="advanced_block_picker">Seletor de blocos no app</string>
+    <string name="advanced_block_search">Pesquisa no seletor de blocos</string>
     <string name="advanced_recents">Caracteres recentes</string>
     <string name="advanced_favorites_in_table">Favoritos na tabela</string>
     <string name="advanced_fast_scroll">Barra de rolagem rápida</string>
@@ -167,14 +168,14 @@
     <string name="keyboard_setup_step">%3$s, etapa %1$s de %2$s</string>
     <string name="keyboard_setup_intro">Um teclado para digitar caracteres Unicode em qualquer app.</string>
     <string name="keyboard_lessons_title">Experimente</string>
-    <string name="keyboard_lesson_hold">Toque e mantenha pressionado um caractere para ver o nome dele</string>
-    <string name="keyboard_lesson_slide">Sem soltar, deslize para ver outros</string>
-    <string name="keyboard_lesson_star">Toque na estrela ao lado do nome para adicionar aos favoritos</string>
+    <string name="keyboard_lesson_hold">Toque e mantenha pressionado um caractere</string>
+    <string name="keyboard_lesson_slide">Sem soltar, deslize o dedo</string>
+    <string name="keyboard_lesson_star">Toque na estrela para adicionar um favorito</string>
     <string name="keyboard_lesson_star_talkback">Use a ação “Adicionar aos favoritos” em um caractere</string>
     <string name="keyboard_lesson_space">Arraste a barra de espaço para mover o cursor</string>
-    <string name="keyboard_lesson_styles">Toque em Aa para digitar com estilos de letra</string>
+    <string name="keyboard_lesson_styles">Toque em Aa para ver os estilos de letra</string>
     <string name="keyboard_lesson_styles_talkback">Use o botão “Estilos de letra” ao lado da barra de espaço</string>
-    <string name="keyboard_lesson_roll">Arraste o nome do bloco para cima ou para baixo para trocar de bloco</string>
+    <string name="keyboard_lesson_roll">Arraste o nome do bloco para cima ou para baixo</string>
     <string name="keyboard_lesson_try_action">Testar</string>
     <string name="keyboard_lesson_done">Concluído</string>
     <string name="keyboard_more_options">Mais opções</string>
@@ -192,7 +193,7 @@
     <string name="keyboard_typed">Digitado: %1$s</string>
     <string name="keyboard_vibration">Vibração</string>
     <string name="keyboard_vibration_strength">Intensidade da vibração</string>
-    <string name="keyboard_vibration_note">Quando o retorno tátil está desativado nas configurações do Android, o teclado não vibra.</string>
+    <string name="keyboard_vibration_note">Quando o feedback por toque está desativado nas configurações do Android, o teclado não vibra.</string>
     <string name="keyboard_vibration_note_keyboard">Quando a vibração do teclado está desativada nas configurações do Android, o teclado não vibra.</string>
     <string name="letter_style_plain">Normal</string>
     <string name="letter_style_bold">Negrito</string>

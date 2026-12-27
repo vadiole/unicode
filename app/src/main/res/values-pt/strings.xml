@@ -25,7 +25,7 @@
     <!-- Dock -->
     <string name="dock_tip_collect">Toque nos carateres para os juntar</string>
     <string name="dock_tip_copy">Toque na barra para copiar a coleção</string>
-    <string name="dock_backspace">Apagar o último carater</string>
+    <string name="dock_backspace">Apagar o último caráter</string>
     <string name="dock_copy_all">Copiar tudo</string>
     <string name="dock_clear_all">Limpar coleção</string>
 
@@ -36,7 +36,7 @@
     <string name="settings_search_at_top">Pesquisa no topo</string>
     <string name="settings_show_unsupported">Mostrar carateres não suportados</string>
     <string name="settings_character_size_in_table">Tamanho dos carateres na tabela</string>
-    <string name="settings_custom_font">Tipo de letra próprio para carateres</string>
+    <string name="settings_custom_font">Tipo de letra personalizado para carateres</string>
     <string name="fonts_system">Tipo de letra do sistema</string>
     <string name="fonts_add">Adicionar tipo de letra</string>
     <string name="fonts_adding">A adicionar tipo de letra…</string>
@@ -91,6 +91,7 @@
     <string name="advanced_title">Avançadas</string>
     <string name="advanced_search">Pesquisa na app</string>
     <string name="advanced_block_picker">Seletor de blocos na app</string>
+    <string name="advanced_block_search">Pesquisa no seletor de blocos</string>
     <string name="advanced_recents">Carateres recentes</string>
     <string name="advanced_favorites_in_table">Favoritos na tabela</string>
     <string name="advanced_fast_scroll">Barra de deslocamento rápido</string>
@@ -127,7 +128,7 @@
 
     <!-- Crash report -->
     <string name="crash_dialog_title">O Unicode parou</string>
-    <string name="crash_dialog_message">Queres enviar um relatório de erro?</string>
+    <string name="crash_dialog_message">Quer enviar um relatório de erro?</string>
     <string name="crash_dont_ask_again">Não perguntar novamente</string>
     <string name="crash_send">Enviar</string>
     <string name="crash_email_subject">App Unicode</string>
@@ -167,14 +168,14 @@
     <string name="keyboard_setup_step">%3$s, passo %1$s de %2$s</string>
     <string name="keyboard_setup_intro">Um teclado para escrever carateres Unicode em qualquer app.</string>
     <string name="keyboard_lessons_title">Experimente</string>
-    <string name="keyboard_lesson_hold">Toque sem soltar num caráter para ver o nome</string>
-    <string name="keyboard_lesson_slide">Sem soltar, deslize para ver outros</string>
-    <string name="keyboard_lesson_star">Toque na estrela junto ao nome para adicionar aos favoritos</string>
+    <string name="keyboard_lesson_hold">Toque sem soltar num caráter</string>
+    <string name="keyboard_lesson_slide">Sem soltar, deslize o dedo</string>
+    <string name="keyboard_lesson_star">Toque na estrela para adicionar um favorito</string>
     <string name="keyboard_lesson_star_talkback">Utilize a ação «Adicionar aos favoritos» num caráter</string>
     <string name="keyboard_lesson_space">Arraste a barra de espaço para mover o cursor</string>
-    <string name="keyboard_lesson_styles">Toque em Aa para escrever com estilos de letra</string>
-    <string name="keyboard_lesson_styles_talkback">Utilize o botão «Estilos de letra» ao lado da barra de espaços</string>
-    <string name="keyboard_lesson_roll">Arraste o nome do bloco para cima ou para baixo para mudar de bloco</string>
+    <string name="keyboard_lesson_styles">Toque em Aa para ver os estilos de letra</string>
+    <string name="keyboard_lesson_styles_talkback">Utilize o botão «Estilos de letra» ao lado da barra de espaço</string>
+    <string name="keyboard_lesson_roll">Arraste o nome do bloco para cima ou para baixo</string>
     <string name="keyboard_lesson_try_action">Experimentar</string>
     <string name="keyboard_lesson_done">Concluído</string>
     <string name="keyboard_more_options">Mais opções</string>
@@ -192,7 +193,7 @@
     <string name="keyboard_typed">Escrito: %1$s</string>
     <string name="keyboard_vibration">Vibração</string>
     <string name="keyboard_vibration_strength">Intensidade da vibração</string>
-    <string name="keyboard_vibration_note">Quando o feedback tátil está desativado nas definições do Android, o teclado não vibra.</string>
+    <string name="keyboard_vibration_note">Quando a vibração tátil está desativada nas definições do Android, o teclado não vibra.</string>
     <string name="keyboard_vibration_note_keyboard">Quando a vibração do teclado está desativada nas definições do Android, o teclado não vibra.</string>
     <string name="letter_style_plain">Normal</string>
     <string name="letter_style_bold">Negrito</string>

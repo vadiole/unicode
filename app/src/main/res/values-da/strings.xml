@@ -32,9 +32,9 @@
     <string name="settings_title">Indstillinger</string>
     <string name="settings_back">Tilbage</string>
     <string name="settings_dock">Tryk for at samle</string>
-    <string name="settings_search_at_top">Søgning øverst</string>
+    <string name="settings_search_at_top">Søgefelt øverst</string>
     <string name="settings_show_unsupported">Vis tegn, der ikke understøttes</string>
-    <string name="settings_character_size_in_table">Tegnstørrelse i tabel</string>
+    <string name="settings_character_size_in_table">Tegnstørrelse i tabelen</string>
     <string name="settings_custom_font">Egen skrifttype til tegn</string>
     <string name="fonts_system">Systemets skrifttype</string>
     <string name="fonts_add">Tilføj skrifttype</string>
@@ -85,14 +85,15 @@
     <string name="advanced_title">Avanceret</string>
     <string name="advanced_search">Søgning i appen</string>
     <string name="advanced_block_picker">Blokvælger i appen</string>
+    <string name="advanced_block_search">Søgning i blokvælgeren</string>
     <string name="advanced_recents">Seneste tegn</string>
-    <string name="advanced_favorites_in_table">Favoritter i tabel</string>
-    <string name="advanced_fast_scroll">Hurtig rullepanel</string>
-    <string name="advanced_pinch_to_zoom">Knib for at zoome i tabel</string>
+    <string name="advanced_favorites_in_table">Favoritter i tabelen</string>
+    <string name="advanced_fast_scroll">Hurtigt rullepanel</string>
+    <string name="advanced_pinch_to_zoom">Knib for at zoome i tabelen</string>
     <string name="advanced_columns">Tegn per række</string>
     <string name="advanced_block_dividers">Blokadskillere</string>
     <string name="advanced_tap_to_copy">Tryk for at kopiere</string>
-    <string name="advanced_details_zoom">Knib for at zoome i detaljer</string>
+    <string name="advanced_details_zoom">Knib for at zoome i detaljerne</string>
     <string name="advanced_vibration">Vibration i appen</string>
     <string name="advanced_suggested">Foreslåede tegn</string>
     <string name="advanced_key_popup">Pop op ved tastetryk</string>
@@ -111,7 +112,7 @@
     <string name="about_no_browser">Ingen browser installeret</string>
 
     <!-- Details -->
-    <string name="details_find_in_table">Find i tabel</string>
+    <string name="details_find_in_table">Find i tabelen</string>
     <string name="details_add">Føj til samlingen</string>
     <string name="details_copy_to_clipboard">Kopiér til udklipsholder</string>
     <string name="details_info_code">Kode</string>
@@ -151,9 +152,9 @@
     <string name="keyboard_action_go">Gå</string>
     <string name="keyboard_action_next">Næste</string>
     <string name="keyboard_action_previous">Forrige</string>
-    <string name="keyboard_action_done">Udført</string>
+    <string name="keyboard_action_done">Udfør</string>
     <string name="keyboard_styles">Bogstavstile</string>
-    <string name="keyboard_shift">Skift</string>
+    <string name="keyboard_shift">Shift</string>
     <string name="keyboard_shift_on">Til</string>
     <string name="keyboard_caps_lock">Caps Lock</string>
     <string name="keyboard_caps_lock_action">Slå Caps Lock til</string>
@@ -161,14 +162,14 @@
     <string name="keyboard_setup_step">%3$s, trin %1$s af %2$s</string>
     <string name="keyboard_setup_intro">Et tastatur til at skrive Unicode-tegn i alle apps.</string>
     <string name="keyboard_lessons_title">Ting, du kan prøve</string>
-    <string name="keyboard_lesson_hold">Hold fingeren på et tegn for at se dets navn</string>
-    <string name="keyboard_lesson_slide">Bliv ved med at holde, og glid for at se andre</string>
-    <string name="keyboard_lesson_star">Tryk på stjernen ved navnet for at føje tegnet til favoritter</string>
+    <string name="keyboard_lesson_hold">Hold fingeren på et tegn</string>
+    <string name="keyboard_lesson_slide">Hold fingeren nede, og glid</string>
+    <string name="keyboard_lesson_star">Tilføj en favorit med stjernen</string>
     <string name="keyboard_lesson_star_talkback">Brug handlingen »Føj til favoritter« på et tegn</string>
     <string name="keyboard_lesson_space">Træk mellemrumstasten for at flytte markøren</string>
-    <string name="keyboard_lesson_styles">Tryk på Aa for at skrive med bogstavstile</string>
+    <string name="keyboard_lesson_styles">Tryk på Aa for bogstavstile</string>
     <string name="keyboard_lesson_styles_talkback">Brug knappen »Bogstavstile« ved siden af mellemrumstasten</string>
-    <string name="keyboard_lesson_roll">Træk bloknavnet op eller ned for at skifte blok</string>
+    <string name="keyboard_lesson_roll">Træk bloknavnet op eller ned</string>
     <string name="keyboard_lesson_try_action">Prøv det</string>
     <string name="keyboard_lesson_done">Udført</string>
     <string name="keyboard_more_options">Flere valgmuligheder</string>
@@ -179,13 +180,13 @@
     </plurals>
     <string name="keyboard_height">Tastaturhøjde</string>
     <string name="keyboard_resize_reset">Nulstil</string>
-    <string name="keyboard_resize_done">Udført</string>
+    <string name="keyboard_resize_done">Udfør</string>
     <string name="keyboard_previous_block">Forrige blok</string>
     <string name="keyboard_next_block">Næste blok</string>
     <string name="keyboard_typed">Skrevet: %1$s</string>
     <string name="keyboard_vibration">Vibration</string>
     <string name="keyboard_vibration_strength">Vibrationsstyrke</string>
-    <string name="keyboard_vibration_note">Når berøringsfeedback er slået fra i Android-indstillingerne, vibrerer tastaturet ikke.</string>
+    <string name="keyboard_vibration_note">Når feedback ved tryk er slået fra i Android-indstillingerne, vibrerer tastaturet ikke.</string>
     <string name="keyboard_vibration_note_keyboard">Når tastaturvibration er slået fra i Android-indstillingerne, vibrerer tastaturet ikke.</string>
     <string name="letter_style_plain">Almindelig</string>
     <string name="letter_style_bold">Fed</string>

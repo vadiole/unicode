@@ -85,6 +85,7 @@
     <string name="advanced_title">Erweitert</string>
     <string name="advanced_search">Suche in der App</string>
     <string name="advanced_block_picker">Blockauswahl in der App</string>
+    <string name="advanced_block_search">Suche in der Blockauswahl</string>
     <string name="advanced_recents">Zuletzt verwendete Zeichen</string>
     <string name="advanced_favorites_in_table">Favoriten in der Tabelle</string>
     <string name="advanced_fast_scroll">Schnelle Bildlaufleiste</string>
@@ -133,7 +134,7 @@
     <string name="keyboard_space">Leertaste</string>
     <string name="keyboard_space_description">Leertaste</string>
     <string name="keyboard_delete">Löschen</string>
-    <string name="keyboard_enter">Eingabe</string>
+    <string name="keyboard_enter">Eingabetaste</string>
     <string name="keyboard_clear">Suche leeren</string>
     <string name="keyboard_header">%1$s. Unicode-Block auswählen</string>
     <string name="keyboard_search_empty">Nach Name oder Code suchen</string>
@@ -161,14 +162,14 @@
     <string name="keyboard_setup_step">%3$s, Schritt %1$s von %2$s</string>
     <string name="keyboard_setup_intro">Eine Tastatur zum Eingeben von Unicode-Zeichen in jeder App.</string>
     <string name="keyboard_lessons_title">Zum Ausprobieren</string>
-    <string name="keyboard_lesson_hold">Halte ein Zeichen gedrückt, um seinen Namen zu sehen</string>
-    <string name="keyboard_lesson_slide">Halte gedrückt und zieh weiter, um andere zu sehen</string>
-    <string name="keyboard_lesson_star">Tippe auf den Stern neben dem Namen, um das Zeichen zu Favoriten hinzuzufügen</string>
+    <string name="keyboard_lesson_hold">Halte ein Zeichen gedrückt</string>
+    <string name="keyboard_lesson_slide">Zieh den Finger, ohne loszulassen</string>
+    <string name="keyboard_lesson_star">Tippe für Favoriten auf den Stern</string>
     <string name="keyboard_lesson_star_talkback">Nutze bei einem Zeichen die Aktion „Zu Favoriten hinzufügen“</string>
     <string name="keyboard_lesson_space">Zieh die Leertaste, um den Cursor zu bewegen</string>
-    <string name="keyboard_lesson_styles">Tippe auf Aa, um in Schriftstilen zu schreiben</string>
+    <string name="keyboard_lesson_styles">Tippe auf Aa für Schriftstile</string>
     <string name="keyboard_lesson_styles_talkback">Nutze die Schaltfläche „Schriftstile“ neben der Leertaste</string>
-    <string name="keyboard_lesson_roll">Zieh den Blocknamen nach oben oder unten, um den Block zu wechseln</string>
+    <string name="keyboard_lesson_roll">Zieh den Blocknamen nach oben oder unten</string>
     <string name="keyboard_lesson_try_action">Ausprobieren</string>
     <string name="keyboard_lesson_done">Erledigt</string>
     <string name="keyboard_more_options">Weitere Optionen</string>
@@ -185,8 +186,8 @@
     <string name="keyboard_typed">Eingegeben: %1$s</string>
     <string name="keyboard_vibration">Vibration</string>
     <string name="keyboard_vibration_strength">Vibrationsstärke</string>
-    <string name="keyboard_vibration_note">Wenn haptisches Feedback bei Berührung in den Android-Einstellungen aus ist, vibriert die Tastatur nicht.</string>
-    <string name="keyboard_vibration_note_keyboard">Wenn die Tastaturvibration in den Android-Einstellungen aus ist, vibriert die Tastatur nicht.</string>
+    <string name="keyboard_vibration_note">Wenn haptisches Feedback in den Android-Einstellungen aus ist, vibriert die Tastatur nicht.</string>
+    <string name="keyboard_vibration_note_keyboard">Wenn die Tastenvibration in den Android-Einstellungen aus ist, vibriert die Tastatur nicht.</string>
     <string name="letter_style_plain">Normal</string>
     <string name="letter_style_bold">Fett</string>
     <string name="letter_style_italic">Kursiv</string>

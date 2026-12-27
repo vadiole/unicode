@@ -4,7 +4,7 @@
 
     <!-- Common -->
     <string name="action_cancel">Cancelar</string>
-    <string name="error_unknown">Ocurrió un error desconocido</string>
+    <string name="error_unknown">Se ha producido un error desconocido</string>
     <string name="toast_copied_to_clipboard">%s copiado al portapapeles</string>
 
     <!-- Search -->
@@ -33,7 +33,7 @@
     <string name="settings_title">Ajustes</string>
     <string name="settings_back">Atrás</string>
     <string name="settings_dock">Toca para reunir</string>
-    <string name="settings_search_at_top">Búsqueda arriba</string>
+    <string name="settings_search_at_top">Barra de búsqueda arriba</string>
     <string name="settings_show_unsupported">Mostrar caracteres no compatibles</string>
     <string name="settings_character_size_in_table">Tamaño de caracteres en la tabla</string>
     <string name="settings_custom_font">Fuente propia para los caracteres</string>
@@ -91,6 +91,7 @@
     <string name="advanced_title">Avanzado</string>
     <string name="advanced_search">Búsqueda en la app</string>
     <string name="advanced_block_picker">Selector de bloques en la app</string>
+    <string name="advanced_block_search">Búsqueda en el selector de bloques</string>
     <string name="advanced_recents">Caracteres recientes</string>
     <string name="advanced_favorites_in_table">Favoritos en la tabla</string>
     <string name="advanced_fast_scroll">Barra de desplazamiento rápido</string>
@@ -117,7 +118,7 @@
     <string name="about_no_browser">No hay ningún navegador instalado</string>
 
     <!-- Details -->
-    <string name="details_find_in_table">Buscar en la tabla</string>
+    <string name="details_find_in_table">Ver en la tabla</string>
     <string name="details_add">Añadir a la colección</string>
     <string name="details_copy_to_clipboard">Copiar al portapapeles</string>
     <string name="details_info_code">Código</string>
@@ -126,7 +127,7 @@
     <string name="details_info_version">Versión</string>
 
     <!-- Crash report -->
-    <string name="crash_dialog_title">Unicode se detuvo</string>
+    <string name="crash_dialog_title">Unicode ha dejado de funcionar</string>
     <string name="crash_dialog_message">¿Quieres enviar un informe de error?</string>
     <string name="crash_dont_ask_again">No volver a preguntar</string>
     <string name="crash_send">Enviar</string>
@@ -167,14 +168,14 @@
     <string name="keyboard_setup_step">%3$s, paso %1$s de %2$s</string>
     <string name="keyboard_setup_intro">Un teclado para escribir caracteres Unicode en cualquier app.</string>
     <string name="keyboard_lessons_title">Cosas que probar</string>
-    <string name="keyboard_lesson_hold">Mantén pulsado un carácter para ver su nombre</string>
-    <string name="keyboard_lesson_slide">Sin soltar, desliza para ver otros</string>
-    <string name="keyboard_lesson_star">Toca la estrella junto al nombre para añadir el carácter a favoritos</string>
+    <string name="keyboard_lesson_hold">Mantén pulsado un carácter</string>
+    <string name="keyboard_lesson_slide">Sin soltar, desliza el dedo</string>
+    <string name="keyboard_lesson_star">Toca la estrella para añadir un favorito</string>
     <string name="keyboard_lesson_star_talkback">Usa la acción «Añadir a favoritos» en un carácter</string>
     <string name="keyboard_lesson_space">Arrastra la barra espaciadora para mover el cursor</string>
-    <string name="keyboard_lesson_styles">Toca Aa para escribir con estilos de letra</string>
+    <string name="keyboard_lesson_styles">Toca Aa para ver los estilos de letra</string>
     <string name="keyboard_lesson_styles_talkback">Usa el botón «Estilos de letra» que hay junto a la barra espaciadora</string>
-    <string name="keyboard_lesson_roll">Arrastra el nombre del bloque hacia arriba o hacia abajo para cambiar de bloque</string>
+    <string name="keyboard_lesson_roll">Arrastra el nombre del bloque arriba o abajo</string>
     <string name="keyboard_lesson_try_action">Probar</string>
     <string name="keyboard_lesson_done">Hecho</string>
     <string name="keyboard_more_options">Más opciones</string>

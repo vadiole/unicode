@@ -34,7 +34,7 @@
     <string name="settings_title">Настройки</string>
     <string name="settings_back">Назад</string>
     <string name="settings_dock">Собирать нажатием</string>
-    <string name="settings_search_at_top">Поиск сверху</string>
+    <string name="settings_search_at_top">Строка поиска сверху</string>
     <string name="settings_show_unsupported">Показывать неподдерживаемые символы</string>
     <string name="settings_character_size_in_table">Размер символов в таблице</string>
     <string name="settings_custom_font">Свой шрифт для символов</string>
@@ -97,6 +97,7 @@
     <string name="advanced_title">Расширенные настройки</string>
     <string name="advanced_search">Поиск в приложении</string>
     <string name="advanced_block_picker">Выбор блока в приложении</string>
+    <string name="advanced_block_search">Поиск при выборе блока</string>
     <string name="advanced_recents">Недавние символы</string>
     <string name="advanced_favorites_in_table">Избранное в таблице</string>
     <string name="advanced_fast_scroll">Полоса быстрой прокрутки</string>
@@ -109,7 +110,7 @@
     <string name="advanced_suggested">Рекомендуемые символы</string>
     <string name="advanced_key_popup">Увеличение символов при нажатии</string>
     <string name="advanced_space_cursor">Управление курсором с помощью пробела</string>
-    <string name="advanced_reset">Восстановить по умолчанию</string>
+    <string name="advanced_reset">Восстановить настройки по умолчанию</string>
     <string name="advanced_reset_done">Настройки по умолчанию восстановлены</string>
     <string name="about_title">О приложении</string>
     <string name="about_app_version">Версия приложения</string>
@@ -173,14 +174,14 @@
     <string name="keyboard_setup_step">%3$s, шаг %1$s из %2$s</string>
     <string name="keyboard_setup_intro">Клавиатура для ввода символов Unicode в любом приложении.</string>
     <string name="keyboard_lessons_title">Что попробовать</string>
-    <string name="keyboard_lesson_hold">Нажмите и удерживайте символ, чтобы увидеть его название</string>
-    <string name="keyboard_lesson_slide">Не отпуская, проведите пальцем, чтобы увидеть другие</string>
-    <string name="keyboard_lesson_star">Нажмите на звёздочку рядом с названием, чтобы добавить символ в избранное</string>
+    <string name="keyboard_lesson_hold">Нажмите и удерживайте символ</string>
+    <string name="keyboard_lesson_slide">Не отпуская, проведите пальцем</string>
+    <string name="keyboard_lesson_star">Добавьте в избранное звёздочкой</string>
     <string name="keyboard_lesson_star_talkback">Используйте действие «Добавить в избранное» на символе</string>
     <string name="keyboard_lesson_space">Проведите по пробелу, чтобы переместить курсор</string>
-    <string name="keyboard_lesson_styles">Нажмите Aa, чтобы печатать стилями букв</string>
+    <string name="keyboard_lesson_styles">Нажмите Aa, чтобы выбрать стиль букв</string>
     <string name="keyboard_lesson_styles_talkback">Используйте кнопку «Стили букв» рядом с пробелом</string>
-    <string name="keyboard_lesson_roll">Проведите по названию блока вверх или вниз, чтобы сменить блок</string>
+    <string name="keyboard_lesson_roll">Проведите по названию блока вверх или вниз</string>
     <string name="keyboard_lesson_try_action">Попробовать</string>
     <string name="keyboard_lesson_done">Готово</string>
     <string name="keyboard_more_options">Другие параметры</string>
@@ -199,7 +200,7 @@
     <string name="keyboard_typed">Введено: %1$s</string>
     <string name="keyboard_vibration">Вибрация</string>
     <string name="keyboard_vibration_strength">Сила вибрации</string>
-    <string name="keyboard_vibration_note">Если в настройках Android выключен виброотклик при касании, клавиатура не вибрирует.</string>
+    <string name="keyboard_vibration_note">Если в настройках Android выключена вибрация при касании, клавиатура не вибрирует.</string>
     <string name="keyboard_vibration_note_keyboard">Если в настройках Android выключена вибрация клавиатуры, клавиатура не вибрирует.</string>
     <string name="letter_style_plain">Обычный</string>
     <string name="letter_style_bold">Жирный</string>

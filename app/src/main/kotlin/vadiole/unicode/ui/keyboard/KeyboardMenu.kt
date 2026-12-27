@@ -19,7 +19,7 @@ import androidx.core.os.ConfigurationCompat
 import androidx.core.view.ViewCompat
 import vadiole.unicode.R
 import vadiole.unicode.ui.common.DISABLED_ALPHA
-import vadiole.unicode.ui.common.TEXT_SECONDARY
+import vadiole.unicode.ui.common.TEXT_BODY
 import vadiole.unicode.ui.common.addSquircle
 import vadiole.unicode.ui.common.dp
 import vadiole.unicode.ui.common.fontRegular
@@ -30,11 +30,11 @@ import vadiole.unicode.ui.common.sp
 import vadiole.unicode.ui.common.wrapContent
 import java.util.Locale
 
-internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(context) {
+internal class KeyboardMenu(context: Context) : ScrollView(context) {
     class Item(@DrawableRes val icon: Int, val label: String, val isEnabled: Boolean, val onClick: () -> Unit)
 
-    private val grid = TileGrid(context, spanCount)
-    private val tiles = ArrayList<TileView>(3)
+    private val grid = TileGrid(context)
+    private val tiles = ArrayList<TileView>(4)
 
     val firstItem: TileView?
         get() = tiles.firstOrNull { it.visibility == VISIBLE }
@@ -68,52 +68,57 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
 
     override fun shouldDelayChildPressedState(): Boolean = false
 
-    private class TileGrid(context: Context, private val spanCount: Int) : ViewGroup(context) {
+    private class TileGrid(context: Context) : ViewGroup(context) {
         private val padding = KeyboardView.TABLE_PADDING.dp(context) - BottomRow.HALF.dp(context)
         private val top = (BottomRow.GRID_TOP - BottomRow.HALF).dp(context)
-        private val perRow = maxOf(1, spanCount / TILE_SPAN)
+        private val wideWidth = WIDE_WIDTH.dp(context)
+        private var perRow = COLUMNS
 
         override fun shouldDelayChildPressedState(): Boolean = false
 
-        private fun tileLeft(width: Int, slot: Int): Int = padding + (width - 2 * padding) * slot * TILE_SPAN / spanCount
+        private fun fitsWords(columnWidth: Int): Boolean {
+            for (index in 0 until childCount) {
+                val child = getChildAt(index) as TileView
+                if (child.visibility != GONE && !child.fitsWords(columnWidth)) return false
+            }
+            return true
+        }
+
+        private fun tileLeft(width: Int, slot: Int): Int = padding + (width - 2 * padding) * slot / perRow
 
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val width = MeasureSpec.getSize(widthMeasureSpec)
-            var height = top
-            var rowHeight = 0
-            var slot = 0
+            perRow = if (width >= wideWidth) COLUMNS_WIDE else COLUMNS
+            while (perRow > 1 && !fitsWords((width - 2 * padding) / perRow)) perRow /= 2
+            var tileHeight = 0
+            var count = 0
             for (index in 0 until childCount) {
                 val child = getChildAt(index)
                 if (child.visibility == GONE) continue
+                val slot = count++ % perRow
                 val tileWidth = tileLeft(width, slot + 1) - tileLeft(width, slot)
                 child.measure(MeasureSpec.makeMeasureSpec(tileWidth, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-                rowHeight = maxOf(rowHeight, child.measuredHeight)
-                if (++slot == perRow) {
-                    height += rowHeight
-                    rowHeight = 0
-                    slot = 0
-                }
+                tileHeight = maxOf(tileHeight, child.measuredHeight)
             }
-            height += rowHeight + top
-            setMeasuredDimension(width, height)
+            for (index in 0 until childCount) {
+                val child = getChildAt(index)
+                if (child.visibility == GONE || child.measuredHeight == tileHeight) continue
+                child.measure(MeasureSpec.makeMeasureSpec(child.measuredWidth, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(tileHeight, MeasureSpec.EXACTLY))
+            }
+            val rows = (count + perRow - 1) / perRow
+            setMeasuredDimension(width, 2 * top + rows * tileHeight)
         }
 
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
             val width = r - l
-            var y = top
-            var rowHeight = 0
-            var slot = 0
+            var count = 0
             for (index in 0 until childCount) {
                 val child = getChildAt(index)
                 if (child.visibility == GONE) continue
-                val left = tileLeft(width, slot)
+                val left = tileLeft(width, count % perRow)
+                val y = top + count / perRow * child.measuredHeight
                 child.layout(left, y, left + child.measuredWidth, y + child.measuredHeight)
-                rowHeight = maxOf(rowHeight, child.measuredHeight)
-                if (++slot == perRow) {
-                    y += rowHeight
-                    rowHeight = 0
-                    slot = 0
-                }
+                count++
             }
         }
     }
@@ -121,16 +126,16 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
     class TileView(context: Context) : View(context) {
         private val inset = BottomRow.HALF.dp(context).toFloat()
         private val iconSize = ICON_SIZE.dp(context)
-        private val iconTop = ICON_TOP.dp(context)
-        private val labelTop = iconTop + iconSize + LABEL_GAP.dp(context)
-        private val labelSide = LABEL_SIDE.dp(context)
-        private val labelBottom = LABEL_BOTTOM.dp(context)
+        private val iconStart = inset.toInt() + ICON_START.dp(context)
+        private val labelStart = iconStart + iconSize + LABEL_GAP.dp(context)
+        private val labelEnd = inset.toInt() + LABEL_END.dp(context)
+        private val labelPadding = LABEL_PADDING.dp(context)
         private val minHeight = MIN_HEIGHT.dp(context)
         private val radius = groupRadius(context).toFloat()
         private val shadeOffset = keyShadeOffset(context)
         private val contentColor = context.getColor(R.color.windowTextPrimary)
         private val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            textSize = TEXT_SECONDARY.sp(context)
+            textSize = TEXT_BODY.sp(context)
             typeface = fontRegular
             color = contentColor
             textLocale = ConfigurationCompat.getLocales(context.resources.configuration)[0] ?: Locale.getDefault()
@@ -144,6 +149,7 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
         private var icon: Drawable? = null
         private var label = ""
         private var layout: StaticLayout? = null
+        private var labelLeft = 0f
         private var onClick: () -> Unit = {}
 
         init {
@@ -171,6 +177,11 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
             onClick = item.onClick
         }
 
+        fun fitsWords(width: Int): Boolean {
+            val room = width - labelStart - labelEnd
+            return label.split(' ').all { textPaint.measureText(it) <= room }
+        }
+
         fun refreshSurface() {
             keyPaint.color = KeyboardSurfaces.key
             shadePaint.color = KeyboardSurfaces.keyShade
@@ -181,15 +192,18 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
         @SuppressLint("WrongConstant")
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val width = MeasureSpec.getSize(widthMeasureSpec)
-            val labelWidth = (width - 2 * (inset.toInt() + labelSide)).coerceAtLeast(1)
+            val labelWidth = (width - labelStart - labelEnd).coerceAtLeast(1)
             val text = layout?.takeIf { it.width == labelWidth } ?: StaticLayout.Builder.obtain(label, 0, label.length, textPaint, labelWidth)
-                .setAlignment(Layout.Alignment.ALIGN_CENTER)
                 .setIncludePad(false)
                 .setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED)
                 .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NORMAL)
                 .build()
-                .also { layout = it }
-            setMeasuredDimension(width, maxOf(minHeight, labelTop + text.height + labelBottom) + 2 * inset.toInt())
+                .also {
+                    layout = it
+                    labelLeft = it.blockLeft()
+                }
+            val wanted = maxOf(minHeight, text.height + 2 * labelPadding) + 2 * inset.toInt()
+            setMeasuredDimension(width, resolveSize(wanted, heightMeasureSpec))
         }
 
         override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -200,9 +214,8 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
         }
 
         private fun placeIcon() {
-            val left = (width - iconSize) / 2
-            val top = inset.toInt() + iconTop
-            icon?.setBounds(left, top, left + iconSize, top + iconSize)
+            val top = (height - shadeOffset.toInt() - iconSize) / 2
+            icon?.setBounds(iconStart, top, iconStart + iconSize, top + iconSize)
         }
 
         override fun drawableStateChanged() {
@@ -219,7 +232,7 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
             icon?.draw(canvas)
             val text = layout ?: return
             val save = canvas.save()
-            canvas.translate((width - text.width) / 2f, inset + labelTop)
+            canvas.translate(labelStart - labelLeft, (height - shadeOffset - text.height) / 2f)
             text.draw(canvas)
             canvas.restoreToCount(save)
         }
@@ -230,12 +243,14 @@ internal class KeyboardMenu(context: Context, spanCount: Int) : ScrollView(conte
     }
 
     private companion object {
-        const val TILE_SPAN = 2
+        const val COLUMNS = 2
+        const val COLUMNS_WIDE = 4
+        const val WIDE_WIDTH = 560
         const val ICON_SIZE = 24
-        const val ICON_TOP = 14
-        const val LABEL_GAP = 6
-        const val LABEL_SIDE = 4
-        const val LABEL_BOTTOM = 10
-        const val MIN_HEIGHT = 76
+        const val ICON_START = 14
+        const val LABEL_GAP = 12
+        const val LABEL_END = 12
+        const val LABEL_PADDING = 8
+        const val MIN_HEIGHT = 52
     }
 }

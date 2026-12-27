@@ -11,12 +11,22 @@ import vadiole.unicode.ui.common.matchParent
 import vadiole.unicode.ui.common.wrapContent
 
 @SuppressLint("ViewConstructor")
-class SettingsFold(private val head: ToggleCell, private val isHeadFirst: Boolean, rows: List<View>, open: Boolean) : FoldBox(head.context, 0) {
+class SettingsFold(
+    private val head: ToggleCell,
+    private val isHeadFirst: Boolean,
+    rows: List<View>,
+    open: Boolean,
+    private val endsCard: Boolean = true,
+) : FoldBox(head.context, 0) {
     private var isHeadLast: Boolean? = null
     private val spring = SpringAnimator(STIFFNESS, minVisibleChange = MIN_VISIBLE_CHANGE, onUpdate = { applyProgress(it) })
 
     init {
         addView(SettingsGroup(context, rows, continuesCard = true), frameParams(matchParent, wrapContent))
+        if (!endsCard) {
+            (rows.last() as? ToggleCell)?.cell?.setCorners(top = false, bottom = false)
+            head.cell.setCorners(top = isHeadFirst, bottom = false)
+        }
         spring.snapTo(if (open) 1f else 0f)
     }
 
@@ -30,7 +40,7 @@ class SettingsFold(private val head: ToggleCell, private val isHeadFirst: Boolea
         alpha = ((progress - MIDPOINT) / (1f - MIDPOINT)).coerceIn(0f, 1f)
         visibility = if (progress > 0f) VISIBLE else GONE
         val isLast = alpha == 0f
-        if (isHeadLast == isLast) return
+        if (!endsCard || isHeadLast == isLast) return
         isHeadLast = isLast
         head.cell.setCorners(top = isHeadFirst, bottom = isLast)
     }

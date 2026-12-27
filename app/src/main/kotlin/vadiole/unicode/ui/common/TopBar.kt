@@ -1,14 +1,18 @@
 package vadiole.unicode.ui.common
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.os.Build
+import android.text.TextPaint
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.MotionEvent
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.view.ViewCompat
@@ -78,6 +82,84 @@ class TopBar(
     private var leftInset = 0
     private var rightInset = 0
     private val location = IntArray(2)
+    var rollDelegate: TitleRoll.Delegate? = null
+    private val titleColor = context.getColor(R.color.windowTextPrimary)
+    private val drumPaint = TextPaint(titleView.paint)
+    private val drumText = arrayOfNulls<CharSequence>(DRUM_SLOTS)
+    private val drumSize = FloatArray(DRUM_SLOTS)
+    private val rollTick = TickHaptic(this, ROLL_TICK)
+    private val chevronSpring = SpringAnimator(
+        CHEVRON_STIFFNESS,
+        minVisibleChange = 0.002f,
+        value = 1f,
+        onUpdate = {
+            chevron.alpha = (it * 255).toInt()
+            titleView.invalidate()
+        },
+    )
+    private val titleRoll = TitleRoll(this, object : TitleRoll.Host {
+        override val rollDelegate: TitleRoll.Delegate?
+            get() = this@TopBar.rollDelegate
+        override val rollTitle: String
+            get() = titleView.text.toString()
+
+        override fun canRollFrom(x: Float): Boolean = isBlockPickerEnabled && !isSearchShown && titleView.alpha >= 1f
+
+        override fun pressTouch(event: MotionEvent): Boolean = super@TopBar.onTouchEvent(event)
+
+        override fun onRollClaimed() {
+            chevronSpring.snapTo(0f)
+            titleView.setTextColor(Color.TRANSPARENT)
+        }
+
+        override fun onRollRest() {
+            titleView.setTextColor(titleColor)
+            chevronSpring.animateTo(1f)
+        }
+
+        override fun onRollTick() = rollTick.perform()
+
+        override fun fitUnit(slot: Int, name: String) {
+            val available = titleRoom()
+            drumSize[slot] = fittedSize(name, available)
+            drumPaint.textSize = drumSize[slot]
+            drumText[slot] = TextUtils.ellipsize(name, drumPaint, available.coerceAtLeast(0).toFloat(), TextUtils.TruncateAt.END)
+        }
+
+        override fun clipDrum(canvas: Canvas) {
+            val startButtons = if (centerTitle) slotWidth else 0
+            val endButtons = if (centerTitle) slotWidth else reservedWidth
+            val left = leftInset + if (isRtl) endButtons else startButtons
+            val right = width - rightInset - if (isRtl) startButtons else endButtons
+            canvas.clipRect(left, 0, right, height)
+        }
+
+        override fun drawUnit(canvas: Canvas, slot: Int, alpha: Int) {
+            val text = drumText[slot] ?: return
+            val shown = titleView.paint
+            drumPaint.textSize = drumSize[slot]
+            drumPaint.color = titleColor
+            drumPaint.alpha = (alpha * titleView.alpha).toInt()
+            val baseline = titleView.top + titleView.baseline + (shown.descent() + shown.ascent() - drumPaint.descent() - drumPaint.ascent()) / 2f
+            val x = when {
+                centerTitle -> {
+                    drumPaint.textAlign = Paint.Align.CENTER
+                    titleView.left + (titleView.width - chevronReserve()) / 2f + if (isRtl) chevronReserve() else 0
+                }
+
+                isRtl -> {
+                    drumPaint.textAlign = Paint.Align.RIGHT
+                    (titleView.right - titleView.paddingRight).toFloat()
+                }
+
+                else -> {
+                    drumPaint.textAlign = Paint.Align.LEFT
+                    (titleView.left + titleView.paddingLeft).toFloat()
+                }
+            }
+            canvas.drawText(text, 0, text.length, x, baseline, drumPaint)
+        }
+    })
 
     init {
         setBackgroundColor(this.context.getColor(R.color.layer1))
@@ -113,6 +195,45 @@ class TopBar(
         }
     }
 
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(event: MotionEvent): Boolean = titleRoll.onTouchEvent(event)
+
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        if (titleRoll.showsDrum) titleRoll.draw(canvas)
+    }
+
+    fun endRoll() = titleRoll.end()
+
+    fun slideTitle(to: String, direction: Int) {
+        val from = titleView.text.toString()
+        setTitle(to)
+        if (width > 0 && isBlockPickerEnabled && !isSearchShown) titleRoll.startSlide(from, to, direction)
+    }
+
+    fun setTitleSlide(progress: Float) = titleRoll.slideTo(progress)
+
+    fun endTitleSlide() = titleRoll.endSlide()
+
+    override fun onDetachedFromWindow() {
+        titleRoll.detach()
+        chevronSpring.snapTo(1f)
+        super.onDetachedFromWindow()
+    }
+
+    private fun chevronReserve(): Int = if (isBlockPickerEnabled) chevron.intrinsicWidth + titleView.compoundDrawablePadding else 0
+
+    private fun titleRoom(): Int = width - titleInsets - reservedWidth - sidePadding - titleEndPadding - chevronReserve()
+
+    private fun fittedSize(text: String, available: Int): Float {
+        val metrics = resources.displayMetrics
+        for (sizeSp in MAX_TITLE_SP downTo MIN_TITLE_SP + 1) {
+            titlePaint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp.toFloat(), metrics)
+            if (titlePaint.measureText(text) <= available) return titlePaint.textSize
+        }
+        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, MIN_TITLE_SP.toFloat(), metrics)
+    }
+
     override fun performLongClick(): Boolean {
         gateSystemHaptics()
         return super.performLongClick()
@@ -121,6 +242,7 @@ class TopBar(
     fun setBlockPickerEnabled(enabled: Boolean) {
         if (isBlockPickerEnabled == enabled) return
         isBlockPickerEnabled = enabled
+        if (!enabled) titleRoll.end()
         isClickable = enabled
         titleView.setCompoundDrawablesRelative(null, null, if (enabled) chevron else null, null)
         ViewCompat.setAccessibilityHeading(titleView, !enabled)
@@ -191,6 +313,7 @@ class TopBar(
     fun setSearchShown(shown: Boolean) {
         if (isSearchShown == shown) return
         isSearchShown = shown
+        if (shown) titleRoll.end()
         updateTooltip()
         val accessibility = if (shown) IMPORTANT_FOR_ACCESSIBILITY_NO else IMPORTANT_FOR_ACCESSIBILITY_AUTO
         for (button in arrayOf(settingsButton, favoritesButton)) {
@@ -215,6 +338,7 @@ class TopBar(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         updateTitleWidth()
+        titleRoll.onSizeChanged()
     }
 
     fun setInsets(left: Int, right: Int) {
@@ -243,24 +367,16 @@ class TopBar(
     }
 
     private fun fitTitle() {
-        val chevronWidth = if (isBlockPickerEnabled) chevron.intrinsicWidth + titleView.compoundDrawablePadding else 0
-        val available = width - titleInsets - reservedWidth - sidePadding - titleEndPadding - chevronWidth
+        val available = titleRoom()
         if (available <= 0) return
-        val text = titleView.text.toString()
-        val metrics = resources.displayMetrics
-        var fittingSp = MIN_TITLE_SP
-        for (sizeSp in MAX_TITLE_SP downTo MIN_TITLE_SP) {
-            titlePaint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp.toFloat(), metrics)
-            if (titlePaint.measureText(text) <= available) {
-                fittingSp = sizeSp
-                break
-            }
-        }
-        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, fittingSp.toFloat())
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_PX, fittedSize(titleView.text.toString(), available))
     }
 
     companion object {
         private const val MIN_TITLE_SP = 9
         private const val MAX_TITLE_SP = 17
+        private const val DRUM_SLOTS = 2
+        private const val ROLL_TICK = 0.5f
+        private const val CHEVRON_STIFFNESS = 900f
     }
 }

@@ -4,7 +4,7 @@
 
     <!-- Common -->
     <string name="action_cancel">Cancel</string>
-    <string name="error_unknown">Unknown error occurred</string>
+    <string name="error_unknown">An unknown error occurred</string>
     <string name="toast_copied_to_clipboard">%s copied to clipboard</string>
 
     <!-- Search -->
@@ -35,9 +35,9 @@
     <string name="settings_title">Settings</string>
     <string name="settings_back">Back</string>
     <string name="settings_dock">Tap to collect</string>
-    <string name="settings_search_at_top">Search at the top</string>
+    <string name="settings_search_at_top">Search bar at the top</string>
     <string name="settings_show_unsupported">Show unsupported characters</string>
-    <string name="settings_character_size_in_table">Character size in table</string>
+    <string name="settings_character_size_in_table">Character size in the table</string>
     <!-- Settings row under settings_character_size_in_table, until the first font is added. It opens the file picker. The font draws the characters, not the text of the app. "Characters" must match settings_character_size_in_table. -->
     <string name="settings_custom_font">Custom font for characters</string>
     <!-- First row of the font list: the font of the phone, with a switch. "Font" means a typeface file here and in all fonts_ strings, not the letter styles of keyboard_styles. -->
@@ -118,6 +118,8 @@
     <string name="advanced_search">Search in the app</string>
     <!-- Switch on the Advanced screen. The block picker is the list of Unicode blocks that opens from the title of the characters table. Turning it off hides it in the app only; the keyboard keeps its list. "Block" as in table_choose_block. -->
     <string name="advanced_block_picker">Block picker in the app</string>
+    <!-- Switch on the Advanced screen, right under advanced_block_picker. Shows or hides the search field at the top of the block picker, where typing a name such as "arrows" filters the list of Unicode blocks. Same words for the block picker as in advanced_block_picker and for search as in search_title. -->
+    <string name="advanced_block_search">Search in the block picker</string>
     <!-- Switch on the Advanced screen. Turning it off hides the recently used characters in the app and the keyboard and saves no new ones. Same words as in settings_save_recents. -->
     <string name="advanced_recents">Recent characters</string>
     <!-- Switch on the Advanced screen, under the Favorites switch (favorites_title). Shows the favorites as the first section of the characters table. Same word for the table as in details_find_in_table. -->
@@ -158,7 +160,7 @@
     <string name="about_no_browser">No browser installed</string>
 
     <!-- Details -->
-    <string name="details_find_in_table">Find in table</string>
+    <string name="details_find_in_table">Show in the table</string>
     <string name="details_add">Add to collection</string>
     <string name="details_copy_to_clipboard">Copy to clipboard</string>
     <string name="details_info_code">Code</string>
@@ -169,11 +171,11 @@
     <!-- Crash report -->
     <string name="crash_dialog_title">Unicode has stopped</string>
     <string name="crash_dialog_message">Would you like to send a crash report?</string>
-    <string name="crash_dont_ask_again">Don\'t ask again</string>
+    <string name="crash_dont_ask_again">Don’t ask again</string>
     <string name="crash_send">Send</string>
     <string name="crash_email_subject">Unicode app</string>
     <string name="crash_send_via_email">Send via email</string>
-    <string name="crash_no_email_clients">No email clients installed</string>
+    <string name="crash_no_email_clients">No email app installed</string>
 
     <!-- Keyboard -->
     <string name="settings_keyboard">Unicode keyboard</string>
@@ -208,9 +210,8 @@
     <string name="keyboard_action_next">Next</string>
     <string name="keyboard_action_previous">Previous</string>
     <string name="keyboard_action_done">Done</string>
-    <!-- Content description of the button next to search at the top of the keyboard. It opens a panel for typing letters in Unicode styles such as bold or script. Also the TalkBack title of that panel. "Styles" as in typeface styles, not languages or alphabets. -->
+    <!-- Content description of the button next to search in the keyboard's bottom row. It opens a panel for typing letters in Unicode styles such as bold or script. Also the TalkBack title of that panel. "Styles" as in typeface styles, not languages or alphabets. -->
     <string name="keyboard_styles">Letter styles</string>
-    <!-- TalkBack name of the bottom-left key in the letter styles panel. It returns to the character table. -->
     <!-- TalkBack name of the shift key. Use the key's usual name on keyboards in your language. -->
     <string name="keyboard_shift">Shift</string>
     <!-- TalkBack state spoken together with the shift key's name (keyboard_shift), for example "Shift, on": the next letter will be a capital, or shift is being held. It must make sense on its own, because TalkBack may say it before or after the name. If your language agrees adjectives, agree with your word in keyboard_shift. Not the same as keyboard_setup_on. -->
@@ -236,7 +237,7 @@
     <!-- Replaces keyboard_lesson_star while TalkBack is on, no period. "Add to favorites" is the name of the accessibility action and must match favorites_add exactly. Put Add to favorites in your language's quotation marks, as in favorites_empty_body_talkback. -->
     <string name="keyboard_lesson_star_talkback">Use the Add to favorites action on a character</string>
     <!-- Row in Things to try: one short line, about 30 characters, no period. Drag sideways on the keyboard's space bar to move the text cursor. -->
-    <string name="keyboard_lesson_space">Drag space to move the cursor</string>
+    <string name="keyboard_lesson_space">Drag the space bar to move the cursor</string>
     <!-- Row in Things to try: one short line, about 30 characters, no period. Keep Aa as is: it is the label of the key that opens letter styles. "Letter styles" matches keyboard_styles, lowercase if your language allows. -->
     <string name="keyboard_lesson_styles">Tap Aa for letter styles</string>
     <!-- Replaces keyboard_lesson_styles while TalkBack is on, no period. TalkBack users hear the Aa button by its name, so this names it. "Letter styles" must match keyboard_styles exactly; put it in your language's quotation marks, as in favorites_empty_body_talkback. The button sits at the start of the keyboard's bottom row, next to the space bar. -->
@@ -247,9 +248,8 @@
     <string name="keyboard_lesson_try_action">Try it</string>
     <!-- Spoken only, by TalkBack: the state of a row in Things to try once the person has done that gesture. Never shown. -->
     <string name="keyboard_lesson_done">Done</string>
-    <!-- TalkBack name of the button at the start of the keyboard's title row, drawn as four small squares, and the title shown at the top of the panel it opens: Resize, Favorites, Settings. Use the platform's usual words for an overflow menu. -->
+    <!-- TalkBack name of the button at the start of the keyboard's title row, drawn as four small squares, and the title shown at the top of the panel it opens: Resize, Favorites, Settings, Unicode. Use the platform's usual words for an overflow menu. -->
     <string name="keyboard_more_options">More options</string>
-    <!-- Keyboard menu item. Opens the app's screen titled settings_keyboard ("Unicode keyboard"). A shorter form such as "Settings" is fine when the menu makes the keyboard clear. It may wrap. -->
     <!-- Keyboard menu item. A short verb: starts a mode where dragging makes the keyboard taller or shorter. It may wrap. -->
     <string name="keyboard_resize">Resize</string>
     <!-- While resizing: the keyboard's height in rows of characters, for example "6 rows". %1$s is the number of rows, 2 to 8. Shown small, centred in the title row between Reset and Done, and spoken by TalkBack as the value of keyboard_height. -->

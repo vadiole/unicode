@@ -58,9 +58,19 @@ object EmojiGlyphs {
     private val pinned = arrayOfNulls<Bitmap>(MAX_PINNED)
     private val pinnedReleased = BooleanArray(MAX_PINNED)
     private var pinnedCount = 0
+    private var reuseHolds = 0
+
+    fun holdReuse() {
+        reuseHolds++
+    }
+
+    fun resumeReuse() {
+        if (reuseHolds > 0) reuseHolds--
+    }
 
     fun obtainStrip(width: Int, height: Int): Bitmap {
-        for (index in freeCount - 1 downTo 0) {
+        val reusable = if (reuseHolds > 0) 0 else freeCount
+        for (index in reusable - 1 downTo 0) {
             val strip = free[index]!!
             if (strip.width != width || strip.height != height) continue
             System.arraycopy(free, index + 1, free, index, freeCount - index - 1)

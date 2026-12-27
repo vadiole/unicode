@@ -34,7 +34,7 @@
     <string name="settings_title">Налаштування</string>
     <string name="settings_back">Назад</string>
     <string name="settings_dock">Збирати дотиком</string>
-    <string name="settings_search_at_top">Пошук угорі</string>
+    <string name="settings_search_at_top">Рядок пошуку вгорі</string>
     <string name="settings_show_unsupported">Показувати непідтримувані символи</string>
     <string name="settings_character_size_in_table">Розмір символів у таблиці</string>
     <string name="settings_custom_font">Власний шрифт для символів</string>
@@ -97,6 +97,7 @@
     <string name="advanced_title">Розширені налаштування</string>
     <string name="advanced_search">Пошук у додатку</string>
     <string name="advanced_block_picker">Вибір блоку в додатку</string>
+    <string name="advanced_block_search">Пошук під час вибору блоку</string>
     <string name="advanced_recents">Останні символи</string>
     <string name="advanced_favorites_in_table">Вибране в таблиці</string>
     <string name="advanced_fast_scroll">Смуга швидкого прокручування</string>
@@ -109,7 +110,7 @@
     <string name="advanced_suggested">Рекомендовані символи</string>
     <string name="advanced_key_popup">Збільшення символів при натисканні</string>
     <string name="advanced_space_cursor">Керування курсором за допомогою пробілу</string>
-    <string name="advanced_reset">Відновити типові</string>
+    <string name="advanced_reset">Відновити типові налаштування</string>
     <string name="advanced_reset_done">Типові налаштування відновлено</string>
     <string name="about_title">Про додаток</string>
     <string name="about_app_version">Версія додатка</string>
@@ -171,16 +172,16 @@
     <string name="keyboard_caps_lock_action">Увімкнути Caps Lock</string>
     <string name="keyboard_not_styled">Без стилю</string>
     <string name="keyboard_setup_step">%3$s, крок %1$s з %2$s</string>
-    <string name="keyboard_setup_intro">Клавіатура для введення символів Unicode в будь-якому застосунку.</string>
+    <string name="keyboard_setup_intro">Клавіатура для введення символів Unicode в будь-якому додатку.</string>
     <string name="keyboard_lessons_title">Що спробувати</string>
-    <string name="keyboard_lesson_hold">Торкніться й утримуйте символ, щоб побачити його назву</string>
-    <string name="keyboard_lesson_slide">Не відпускаючи, проведіть пальцем, щоб побачити інші</string>
-    <string name="keyboard_lesson_star">Торкніться зірочки біля назви, щоб додати символ до вибраного</string>
+    <string name="keyboard_lesson_hold">Торкніться й утримуйте символ</string>
+    <string name="keyboard_lesson_slide">Не відпускаючи, проведіть пальцем</string>
+    <string name="keyboard_lesson_star">Додайте до вибраного зірочкою</string>
     <string name="keyboard_lesson_star_talkback">Скористайтеся дією «Додати до вибраного» на символі</string>
     <string name="keyboard_lesson_space">Проведіть по пробілу, щоб перемістити курсор</string>
-    <string name="keyboard_lesson_styles">Торкніться Aa, щоб друкувати стилями літер</string>
+    <string name="keyboard_lesson_styles">Торкніться Aa, щоб вибрати стиль літер</string>
     <string name="keyboard_lesson_styles_talkback">Скористайтеся кнопкою «Стилі літер» поруч із пробілом</string>
-    <string name="keyboard_lesson_roll">Проведіть по назві блоку вгору або вниз, щоб змінити блок</string>
+    <string name="keyboard_lesson_roll">Проведіть по назві блоку вгору чи вниз</string>
     <string name="keyboard_lesson_try_action">Спробувати</string>
     <string name="keyboard_lesson_done">Готово</string>
     <string name="keyboard_more_options">Інші параметри</string>
@@ -199,7 +200,7 @@
     <string name="keyboard_typed">Введено: %1$s</string>
     <string name="keyboard_vibration">Вібрація</string>
     <string name="keyboard_vibration_strength">Сила вібрації</string>
-    <string name="keyboard_vibration_note">Якщо в налаштуваннях Android вимкнено вібровідгук на дотик, клавіатура не вібрує.</string>
+    <string name="keyboard_vibration_note">Якщо в налаштуваннях Android вимкнено реакцію на дотик, клавіатура не вібрує.</string>
     <string name="keyboard_vibration_note_keyboard">Якщо в налаштуваннях Android вимкнено вібрацію клавіатури, клавіатура не вібрує.</string>
     <string name="letter_style_plain">Звичайний</string>
     <string name="letter_style_bold">Жирний</string>
@@ -209,7 +210,7 @@
     <string name="letter_style_bold_script">Жирний рукописний</string>
     <string name="letter_style_fraktur">Фрактура</string>
     <string name="letter_style_bold_fraktur">Жирна фрактура</string>
-    <string name="letter_style_double_struck">Подвійний штрих</string>
+    <string name="letter_style_double_struck">Ажурний</string>
     <string name="letter_style_small_caps">Капітель</string>
     <string name="letter_style_circled">У колі</string>
     <string name="letter_style_negative_circled">У зафарбованому колі</string>
@@ -225,8 +226,8 @@
     <string name="favorites_title">Вибране</string>
     <string name="favorite">Вибране</string>
     <string name="favorites_first_added">Вибране йде першим на клавіатурі.</string>
-    <string name="favorites_first_added_app">Вибране — за зірочкою вгорі.</string>
-    <string name="favorites_full_hint">У вибраному немає місця. Видаліть один.</string>
+    <string name="favorites_first_added_app">Вибране відкривається зірочкою вгорі.</string>
+    <string name="favorites_full_hint">У вибраному немає місця. Видаліть один символ.</string>
     <string name="favorites_full">У вибраному немає місця</string>
     <string name="favorite_state">У вибраному</string>
     <string name="favorite_cell_description">%1$s, у вибраному</string>

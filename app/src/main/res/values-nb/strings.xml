@@ -11,7 +11,7 @@
     <string name="search_hint">Søk</string>
     <string name="search_close">Lukk søk</string>
     <string name="search_no_results">Ingen resultater funnet</string>
-    <string name="search_recents">Siste</string>
+    <string name="search_recents">Nylig brukt</string>
     <string name="search_title">Søk</string>
     <string name="table_choose_block">Velg Unicode-blokk</string>
     <string name="table_zoom_in">Vis færre tegn per rad</string>
@@ -32,9 +32,9 @@
     <string name="settings_title">Innstillinger</string>
     <string name="settings_back">Tilbake</string>
     <string name="settings_dock">Trykk for å samle</string>
-    <string name="settings_search_at_top">Søk øverst</string>
+    <string name="settings_search_at_top">Søkefelt øverst</string>
     <string name="settings_show_unsupported">Vis tegn som ikke støttes</string>
-    <string name="settings_character_size_in_table">Tegnstørrelse i tabell</string>
+    <string name="settings_character_size_in_table">Tegnstørrelse i tabellen</string>
     <string name="settings_custom_font">Egen skrifttype for tegn</string>
     <string name="fonts_system">Systemets skrifttype</string>
     <string name="fonts_add">Legg til skrifttype</string>
@@ -79,20 +79,21 @@
     <string name="fonts_sources">Gratis skrifttyper: %1$s</string>
     <string name="settings_enlarge_small_chars">Forstørr små tegn</string>
     <string name="settings_crash_reports">Krasjrapporter</string>
-    <string name="settings_save_recents">Lagre siste tegn</string>
-    <string name="settings_clear_recents">Tøm siste tegn</string>
-    <string name="toast_recents_cleared">Siste tegn er tømt</string>
+    <string name="settings_save_recents">Lagre nylig brukte tegn</string>
+    <string name="settings_clear_recents">Fjern nylig brukte tegn</string>
+    <string name="toast_recents_cleared">Nylig brukte tegn er fjernet</string>
     <string name="advanced_title">Avansert</string>
     <string name="advanced_search">Søk i appen</string>
     <string name="advanced_block_picker">Blokkvelger i appen</string>
-    <string name="advanced_recents">Siste tegn</string>
-    <string name="advanced_favorites_in_table">Favoritter i tabell</string>
+    <string name="advanced_block_search">Søk i blokkvelgeren</string>
+    <string name="advanced_recents">Nylig brukte tegn</string>
+    <string name="advanced_favorites_in_table">Favoritter i tabellen</string>
     <string name="advanced_fast_scroll">Hurtigrullefelt</string>
-    <string name="advanced_pinch_to_zoom">Knip for å zoome i tabell</string>
+    <string name="advanced_pinch_to_zoom">Knip for å zoome i tabellen</string>
     <string name="advanced_columns">Tegn per rad</string>
     <string name="advanced_block_dividers">Blokkskiller</string>
     <string name="advanced_tap_to_copy">Trykk for å kopiere</string>
-    <string name="advanced_details_zoom">Knip for å zoome i detaljer</string>
+    <string name="advanced_details_zoom">Knip for å zoome i detaljene</string>
     <string name="advanced_vibration">Vibrering i appen</string>
     <string name="advanced_suggested">Foreslåtte tegn</string>
     <string name="advanced_key_popup">Forstørr ved tastetrykk</string>
@@ -104,14 +105,14 @@
     <string name="about_unicode_version">Unicode-versjon</string>
     <string name="about_rate">Vurder på Google Play</string>
     <string name="about_feedback">Tilbakemelding og ideer</string>
-    <string name="about_feedback_note">Rapporter en feil eller foreslå en funksjon. Jeg leser hver e-post!</string>
+    <string name="about_feedback_note">Rapporter en feil, eller foreslå en funksjon. Jeg leser hver e-post!</string>
     <string name="about_author">Designet og utviklet av @vadiole</string>
     <string name="about_feedback_subject">Tilbakemelding og ideer</string>
     <string name="about_info_copied">Appinformasjon kopiert</string>
     <string name="about_no_browser">Ingen nettleser installert</string>
 
     <!-- Details -->
-    <string name="details_find_in_table">Finn i tabell</string>
+    <string name="details_find_in_table">Finn i tabellen</string>
     <string name="details_add">Legg til i samlingen</string>
     <string name="details_copy_to_clipboard">Kopier til utklippstavlen</string>
     <string name="details_info_code">Kode</string>
@@ -121,7 +122,7 @@
 
     <!-- Crash report -->
     <string name="crash_dialog_title">Unicode har stoppet</string>
-    <string name="crash_dialog_message">Vil du sende en feilrapport?</string>
+    <string name="crash_dialog_message">Vil du sende en krasjrapport?</string>
     <string name="crash_dont_ask_again">Ikke spør igjen</string>
     <string name="crash_send">Send</string>
     <string name="crash_email_subject">Unicode-app</string>
@@ -148,7 +149,7 @@
     <string name="keyboard_setup_on">På</string>
     <string name="keyboard_action_search">Søk</string>
     <string name="keyboard_action_send">Send</string>
-    <string name="keyboard_action_go">Gå</string>
+    <string name="keyboard_action_go">Utfør</string>
     <string name="keyboard_action_next">Neste</string>
     <string name="keyboard_action_previous">Forrige</string>
     <string name="keyboard_action_done">Ferdig</string>
@@ -161,14 +162,14 @@
     <string name="keyboard_setup_step">%3$s, trinn %1$s av %2$s</string>
     <string name="keyboard_setup_intro">Et tastatur for å skrive Unicode-tegn i alle apper.</string>
     <string name="keyboard_lessons_title">Ting du kan prøve</string>
-    <string name="keyboard_lesson_hold">Trykk og hold på et tegn for å se navnet</string>
-    <string name="keyboard_lesson_slide">Fortsett å holde og skyv for å se andre</string>
-    <string name="keyboard_lesson_star">Trykk på stjernen ved navnet for å legge tegnet til i favoritter</string>
+    <string name="keyboard_lesson_hold">Trykk og hold på et tegn</string>
+    <string name="keyboard_lesson_slide">Fortsett å holde og dra</string>
+    <string name="keyboard_lesson_star">Legg til en favoritt med stjernen</string>
     <string name="keyboard_lesson_star_talkback">Bruk handlingen «Legg til i favoritter» på et tegn</string>
     <string name="keyboard_lesson_space">Dra mellomromstasten for å flytte markøren</string>
-    <string name="keyboard_lesson_styles">Trykk på Aa for å skrive med bokstavstiler</string>
+    <string name="keyboard_lesson_styles">Trykk på Aa for bokstavstiler</string>
     <string name="keyboard_lesson_styles_talkback">Bruk knappen «Bokstavstiler» ved siden av mellomromstasten</string>
-    <string name="keyboard_lesson_roll">Dra blokknavnet opp eller ned for å bytte blokk</string>
+    <string name="keyboard_lesson_roll">Dra blokknavnet opp eller ned</string>
     <string name="keyboard_lesson_try_action">Prøv</string>
     <string name="keyboard_lesson_done">Ferdig</string>
     <string name="keyboard_more_options">Flere alternativer</string>
@@ -185,7 +186,7 @@
     <string name="keyboard_typed">Skrevet: %1$s</string>
     <string name="keyboard_vibration">Vibrering</string>
     <string name="keyboard_vibration_strength">Vibreringsstyrke</string>
-    <string name="keyboard_vibration_note">Når berøringsrespons er slått av i Android-innstillingene, vibrerer ikke tastaturet.</string>
+    <string name="keyboard_vibration_note">Når tilbakemelding ved berøring er slått av i Android-innstillingene, vibrerer ikke tastaturet.</string>
     <string name="keyboard_vibration_note_keyboard">Når tastaturvibrering er slått av i Android-innstillingene, vibrerer ikke tastaturet.</string>
     <string name="letter_style_plain">Vanlig</string>
     <string name="letter_style_bold">Fet</string>
@@ -212,8 +213,8 @@
     <string name="favorite">Favoritt</string>
     <string name="favorites_first_added">Favoritter vises først på tastaturet.</string>
     <string name="favorites_first_added_app">Åpne favoritter med stjernen øverst.</string>
-    <string name="favorites_full_hint">Favorittene er fulle. Fjern én for å legge til en ny.</string>
-    <string name="favorites_full">Favorittene er fulle</string>
+    <string name="favorites_full_hint">Favorittlisten er full. Fjern én for å legge til en ny.</string>
+    <string name="favorites_full">Favorittlisten er full</string>
     <string name="favorite_state">Favoritt</string>
     <string name="favorite_cell_description">%1$s, favoritt</string>
     <string name="favorites_add">Legg til i favoritter</string>
@@ -223,8 +224,8 @@
     <string name="favorites_hint">Trykk for å kopiere, dra for å flytte.</string>
     <string name="favorites_hint_single">Trykk for å kopiere.</string>
     <string name="favorites_empty_title">Ingen favoritter ennå</string>
-    <string name="favorites_empty_body">Åpne et tegn og trykk på «Legg til i favoritter». På Unicode-tastaturet trykker og holder du på et tegn og trykker deretter på stjernen.</string>
-    <string name="favorites_empty_body_app">Åpne et tegn og trykk på «Legg til i favoritter».</string>
+    <string name="favorites_empty_body">Åpne et tegn, og trykk på «Legg til i favoritter». På Unicode-tastaturet trykker og holder du på et tegn og trykker deretter på stjernen.</string>
+    <string name="favorites_empty_body_app">Åpne et tegn, og trykk på «Legg til i favoritter».</string>
     <string name="favorites_empty_body_talkback">Bruk handlingen «Legg til i favoritter» på et hvilket som helst tegn.</string>
     <string name="favorites_removed_state">Fjernet fra favoritter</string>
     <string name="favorites_move_up">Flytt opp</string>
