@@ -57,7 +57,7 @@
     <string name="fonts_error_size">Esta fuente pesa más de %1$s</string>
     <string name="fonts_error_copy">No se pudo agregar la fuente. Vuelve a intentarlo.</string>
     <string name="fonts_error_picker">No hay ninguna app para elegir un archivo</string>
-    <string name="fonts_turned_off">Las fuentes que agregaste están desactivadas porque Unicode se cerraba una y otra vez</string>
+    <string name="fonts_turned_off">Se desactivaron tus fuentes porque Unicode se cerraba una y otra vez</string>
     <string name="fonts_added_status">Se agregó “%1$s”</string>
     <plurals name="fonts_added_count">
         <item quantity="one">Se agregó %1$s fuente</item>
@@ -148,7 +148,7 @@
     <string name="keyboard_favorites_empty">Mantén presionado un carácter y luego presiona la estrella para agregarlo aquí.</string>
     <string name="keyboard_favorites_empty_talkback">Usa la acción “Agregar a favoritos” en cualquier carácter para agregarlo aquí.</string>
     <string name="keyboard_setup_enable">Activar en la configuración de Android</string>
-    <string name="keyboard_setup_manage">Configuración del teclado de Android</string>
+    <string name="keyboard_setup_manage">Configuración de teclado de Android</string>
     <string name="keyboard_setup_switch">Cambiar de teclado</string>
     <string name="keyboard_setup_selected">Seleccionado</string>
     <string name="keyboard_setup_try">Escribe aquí para probarlo</string>
